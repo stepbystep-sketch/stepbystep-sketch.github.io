@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>배당·세금 10초 계산기 — 목표 월배당 필요 투자금 · 양도세 · 금융소득종합과세 | 스텝바이스텝</title>
+<meta name="description" content="목표 월배당과 연 배당률로 필요 투자금을 세전·세후(15.4%)로 역산하고, 보유 투자금의 예상 월배당을 계산합니다. 해외주식 양도소득세(22%)와 금융소득종합과세(연 2,000만원 기준) 간편 체크까지.">
+<meta name="theme-color" content="#0e7c5b">
+<meta property="og:title" content="배당·세금 10초 계산기 | 스텝바이스텝">
+<meta property="og:description" content="목표 월배당에 필요한 투자금 역산, 예상 실수령 배당금, 해외주식 양도세·금융소득종합과세까지 10초 만에.">
+<meta property="og:type" content="website">
+<style>
+  .mtt-page{margin:0;padding:0;background:
+    radial-gradient(900px 420px at 50% -120px, rgba(14,124,91,.16), transparent 70%),
+    var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;line-height:1.5;min-height:100vh}
+  .mtt{
+    --bg:#f2f5f7;--card:#ffffff;--card2:#f7f9fb;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+    --brand:#0e7c5b;--brand2:#0a5f45;--brand-soft:#e5f4ee;--accent:#d97706;--danger:#dc2626;--info:#2563eb;
+    --shadow:0 10px 30px rgba(15,23,42,.07);
+    color-scheme:light dark;
+    color:var(--ink);font-family:inherit;-webkit-text-size-adjust:100%;
+    max-width:680px;margin:0 auto;padding:18px 14px 40px;font-size:15px;line-height:1.5;
+  }
+  @media (prefers-color-scheme:dark){
+    .mtt{--bg:#0b1220;--card:#111b2e;--card2:#16233a;--ink:#e7eef8;--muted:#93a4bb;--line:#253650;
+      --brand:#25b585;--brand2:#1a946c;--brand-soft:#0f2f26;--accent:#fbbf24;--danger:#f87171;--info:#60a5fa;
+      --shadow:0 12px 32px rgba(0,0,0,.4)}
+    .mtt-page{background:radial-gradient(900px 420px at 50% -120px, rgba(37,181,133,.14), transparent 70%), #0b1220}
+  }
+  .mtt *{box-sizing:border-box}
+  .mtt button,.mtt input,.mtt select{font:inherit;color:inherit}
+  .mtt h1,.mtt h2,.mtt h3,.mtt p{margin:0}
+  .mtt .hero{padding:6px 4px 16px}
+  .mtt .hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:5px 10px;margin-bottom:10px}
+  .mtt .hero h1{font-size:25px;line-height:1.25;letter-spacing:-.02em;font-weight:800}
+  .mtt .hero-sub{margin-top:8px;color:var(--muted);font-size:14px;line-height:1.55}
+  .mtt .hero-sub b{color:var(--brand);font-weight:700}
+  .mtt .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .mtt .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .mtt .card-head h2{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.35}
+  .mtt .card-head small{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;flex:0 0 auto;padding-top:2px}
+  .mtt .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:5px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .mtt .tab-btn{min-height:48px;border:0;border-radius:12px;background:transparent;font-weight:800;font-size:14.5px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+  .mtt .tab-btn.active{background:linear-gradient(180deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 6px 14px rgba(14,124,91,.28)}
+  .mtt .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .mtt .field > span{font-size:13px;font-weight:700;color:var(--muted)}
+  .mtt .field .hint{font-style:normal;font-weight:500;font-size:12px;color:var(--muted);opacity:.9}
+  .mtt .input-row{display:flex;gap:8px;align-items:center}
+  .mtt .input-wrap{position:relative;flex:1 1 auto;min-width:0}
+  .mtt input[type="number"]{width:100%;min-height:50px;padding:10px 54px 10px 14px;border-radius:13px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font-size:18px;font-weight:700;outline:none;transition:border-color .15s, box-shadow .15s;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums}
+  .mtt input[type="number"]:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,124,91,.16)}
+  .mtt .input-wrap .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;color:var(--muted);pointer-events:none}
+  .mtt .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .mtt .chip{min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--card2);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}
+  .mtt .chip.active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+  .mtt .formula{margin-top:2px;font-size:12px;color:var(--muted);line-height:1.5}
+  .mtt .res-box{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--card2);margin-top:10px}
+  .mtt .res-box.primary{border-color:var(--brand);background:var(--brand-soft)}
+  .mtt .res-box .rb-title{font-size:13px;font-weight:800;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .mtt .res-box.primary .rb-title{color:var(--brand)}
+  .mtt .big-num{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums;word-break:break-all}
+  .mtt .res-box.primary .big-num{color:var(--brand)}
+  .mtt .big-sub{font-size:13px;font-weight:700;color:var(--muted);margin-top:2px}
+  .mtt .res-box.primary .big-sub{color:var(--brand);opacity:.85}
+  .mtt .kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px}
+  .mtt .kv:first-of-type{border-top:0;margin-top:8px}
+  .mtt .kv .k{color:var(--muted);font-weight:600}
+  .mtt .kv .v{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+  .mtt .kv .v.minus{color:var(--danger)}
+  .mtt .kv .v.plus{color:var(--brand)}
+  .mtt .note-inline{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.55}
+  .mtt .gauge{margin-top:32px}
+  .mtt .gauge-track{position:relative;height:22px;border-radius:999px;background:var(--card2);border:1.5px solid var(--line);overflow:visible}
+  .mtt .gauge-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#22a06b,#34c793);transition:width .25s ease, background .25s ease}
+  .mtt .gauge-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+  .mtt .gauge-fill.over{background:linear-gradient(90deg,#dc2626,#f87171)}
+  .mtt .gauge-marker{position:absolute;top:-7px;bottom:-7px;width:3px;background:var(--ink);border-radius:3px;opacity:.75}
+  .mtt .gauge-marker::after{content:"2,000만";position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .mtt .gauge-labels{display:flex;justify-content:space-between;margin-top:24px;font-size:11px;color:var(--muted);font-weight:600}
+  .mtt .status-box{margin-top:12px;padding:13px 14px;border-radius:14px;font-size:14px;font-weight:700;line-height:1.55;border:1.5px solid var(--line);background:var(--card2)}
+  .mtt .status-box.ok{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+  .mtt .status-box.warn{border-color:var(--accent);background:rgba(217,119,6,.1);color:var(--accent)}
+  .mtt .status-box.over{border-color:var(--danger);background:rgba(220,38,38,.08);color:var(--danger)}
+  .mtt .status-box small{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--muted)}
+  .mtt .info-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .mtt .info-list li{border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--card2);font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .mtt .info-list li b{color:var(--ink);display:block;font-size:13.5px;margin-bottom:2px}
+  .mtt .ad-slot{margin:14px 0 0;min-height:88px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:14px;background:repeating-linear-gradient(45deg, transparent 0 12px, rgba(100,116,139,.05) 12px 24px);color:var(--muted)}
+  .mtt .ad-slot .ad-label{font-size:10px;font-weight:800;letter-spacing:.12em;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .mtt .ad-slot .ad-text{font-size:12.5px;line-height:1.5}
+  .mtt .ad-slot.top{margin:0 0 14px}
+  .mtt .disclaimer{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.6;padding:0 2px}
+  .mtt .use-note{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:4px 16px}
+  .mtt .use-note summary{cursor:pointer;font-weight:800;font-size:14px;padding:12px 0;list-style:none}
+  .mtt .use-note summary::-webkit-details-marker{display:none}
+  .mtt .use-note summary::after{content:"＋";float:right;color:var(--muted)}
+  .mtt .use-note[open] summary::after{content:"－"}
+  .mtt .use-note .note-body{padding:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.7}
+  .mtt .use-note .note-body ul{margin:6px 0 0;padding-left:18px}
+  .mtt .panel[hidden]{display:none}
+  .mtt footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+  .mtt .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0f172a;color:#fff;font-size:14px;font-weight:700;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+  .mtt .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-color-scheme:dark){.mtt .toast{background:#e7eef8;color:#0b1220}}
+</style>
+</head>
+<body class="mtt-page">
+<div class="mtt" id="divTaxApp">
+  <header class="hero">
+    <div class="hero-badge">💰 STEP BY STEP · 미니 도구</div>
+    <h1>배당·세금 10초 계산기</h1>
+    <p class="hero-sub">목표 월배당에 필요한 <b>투자금</b>과 내 투자금의 <b>월 실수령 배당금</b>을 세전·세후(15.4%)로 계산하고, 양도세·금융소득종합과세까지 빠르게 확인하세요.</p>
+  </header>
+
+  <!-- ▼▼▼ 수익 슬롯: 상단 광고 자리 (고단가 금융·세금 키워드) ▼▼▼
+    애드센스 승인 후 <div class="ad-slot top"> 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
+  <section class="ad-slot top" aria-label="상단 광고 영역">
+    <span class="ad-label">AD</span>
+    <span class="ad-text">상단 광고 영역 — 금융·투자·세금 고단가 애드센스 광고 코드를 이 자리에 붙여넣으세요</span>
+  </section>
+  <!-- ▲▲▲ 수익 슬롯 끝 ▲▲▲ -->
+
+  <div class="tabs" role="tablist" aria-label="계산기 탭">
+    <button type="button" class="tab-btn active" id="tabBtnDividend" role="tab" aria-selected="true" aria-controls="panelDividend" data-tab="dividend">💰 배당 계산기</button>
+    <button type="button" class="tab-btn" id="tabBtnTax" role="tab" aria-selected="false" aria-controls="panelTax" data-tab="tax">🧾 간편 세금 참고</button>
+  </div>
+
+  <main>
+    <!-- TAB 1: 배당 -->
+    <div class="panel" id="panelDividend" role="tabpanel" aria-labelledby="tabBtnDividend">
+      <section class="card" aria-labelledby="goalTitle">
+        <div class="card-head"><h2 id="goalTitle">1. 목표 월배당 필요 투자금</h2><small>연 배당률 기준</small></div>
+
+        <div class="field">
+          <span>목표 월배당</span>
+          <div class="input-row">
+            <div class="input-wrap"><input id="targetMan" type="number" inputmode="numeric" min="0" step="10" value="100" aria-label="목표 월배당 만원"><span class="unit">만원</span></div>
+          </div>
+          <div class="chips" id="targetChips">
+            <button type="button" class="chip" data-target="50">50만원</button>
+            <button type="button" class="chip active" data-target="100">100만원</button>
+            <button type="button" class="chip" data-target="200">200만원</button>
+            <button type="button" class="chip" data-target="300">300만원</button>
+          </div>
+          <div class="formula" id="targetHint">목표 월배당 1,000,000원 (연 12,000,000원)</div>
+        </div>
+
+        <div class="field">
+          <span>연 배당률 (%) <em class="hint">세전 배당수익률 기준</em></span>
+          <div class="input-row">
+            <div class="input-wrap"><input id="yieldPct" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="4" aria-label="연 배당률 퍼센트"><span class="unit">%</span></div>
+          </div>
+          <div class="chips" id="yieldChips">
+            <button type="button" class="chip" data-yield="3">3%</button>
+            <button type="button" class="chip active" data-yield="4">4%</button>
+            <button type="button" class="chip" data-yield="5">5%</button>
+            <button type="button" class="chip" data-yield="6">6%</button>
+          </div>
+        </div>
+
+        <div class="res-box" id="preTaxBox">
+          <div class="rb-title">① 세전 기준 — 월 목표액을 세전 배당으로 받는다면</div>
+          <div class="big-num" id="preTaxNeeded">–</div>
+          <div class="big-sub" id="preTaxNeededSub">필요 투자금</div>
+          <div class="kv"><span class="k">연 배당금 (세전)</span><span class="v" id="preTaxAnnual">–</span></div>
+          <div class="kv"><span class="k">배당소득세 15.4%</span><span class="v minus" id="preTaxTax">–</span></div>
+          <div class="kv"><span class="k">월 실수령 배당금</span><span class="v plus" id="preTaxMonthlyNet">–</span></div>
+        </div>
+
+        <div class="res-box primary" id="afterTaxBox">
+          <div class="rb-title">② 세후 기준 — 매달 목표액이 통장에 찍히려면</div>
+          <div class="big-num" id="afterTaxNeeded">–</div>
+          <div class="big-sub" id="afterTaxNeededSub">필요 투자금 (세후 목표 기준)</div>
+          <div class="kv"><span class="k">세전으로 받아야 할 월배당</span><span class="v" id="afterTaxMonthlyGross">–</span></div>
+          <div class="kv"><span class="k">연 배당금 (세전)</span><span class="v" id="afterTaxAnnualGross">–</span></div>
+          <div class="kv"><span class="k">연 배당소득세 (15.4%)</span><span class="v minus" id="afterTaxAnnualTax">–</span></div>
+          <div class="kv"><span class="k">월 실수령 배당금</span><span class="v plus" id="afterTaxMonthlyNet">–</span></div>
+        </div>
+        <div class="formula">필요 투자금 = 목표 월배당 × 12 ÷ (연 배당률 ÷ 100) · 세후 기준은 목표액 ÷ (1 − 0.154)로 세전 배당을 먼저 환산합니다.</div>
+      </section>
+
+      <section class="card" aria-labelledby="holdTitle">
+        <div class="card-head"><h2 id="holdTitle">2. 내 투자금 예상 배당금</h2><small>세후 실수령 기준</small></div>
+        <div class="field">
+          <span>보유 투자금</span>
+          <div class="input-row">
+            <div class="input-wrap"><input id="capitalMan" type="number" inputmode="numeric" min="0" step="100" value="5000" aria-label="보유 투자금 만원"><span class="unit">만원</span></div>
+          </div>
+          <div class="chips" id="capitalChips">
+            <button type="button" class="chip" data-capital="1000">1,000만원</button>
+            <button type="button" class="chip" data-capital="3000">3,000만원</button>
+            <button type="button" class="chip active" data-capital="5000">5,000만원</button>
+            <button type="button" class="chip" data-capital="10000">1억원</button>
+          </div>
+          <div class="formula" id="capitalHint">투자금 50,000,000원 · 연 배당률 4% 적용</div>
+        </div>
+        <div class="res-box primary">
+          <div class="rb-title">예상 월 실수령 배당금 (세후)</div>
+          <div class="big-num" id="holdMonthlyNet">–</div>
+          <div class="big-sub" id="holdMonthlyNetSub">배당소득세 15.4% 차감 후</div>
+        </div>
+        <div class="res-box">
+          <div class="kv"><span class="k">예상 연 배당금 (세전)</span><span class="v" id="holdAnnualGross">–</span></div>
+          <div class="kv"><span class="k">배당소득세 15.4%</span><span class="v minus" id="holdAnnualTax">–</span></div>
+          <div class="kv"><span class="k">세후 연 배당금</span><span class="v plus" id="holdAnnualNet">–</span></div>
+          <div class="kv"><span class="k">실질 배당수익률 (세후)</span><span class="v" id="holdNetYield">–</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: 세금 -->
+    <div class="panel" id="panelTax" role="tabpanel" aria-labelledby="tabBtnTax" hidden>
+      <section class="card" aria-labelledby="cgTitle">
+        <div class="card-head"><h2 id="cgTitle">1. 해외주식 양도소득세 계산</h2><small>250만원 공제 · 22%</small></div>
+        <div class="field">
+          <span>해외주식 매도차익 (연간 합산)</span>
+          <div class="input-row">
+            <div class="input-wrap"><input id="gainMan" type="number" inputmode="numeric" min="0" step="100" value="1000" aria-label="해외주식 매도차익 만원"><span class="unit">만원</span></div>
+          </div>
+          <div class="chips" id="gainChips">
+            <button type="button" class="chip" data-gain="500">500만원</button>
+            <button type="button" class="chip active" data-gain="1000">1,000만원</button>
+            <button type="button" class="chip" data-gain="2000">2,000만원</button>
+            <button type="button" class="chip" data-gain="5000">5,000만원</button>
+          </div>
+          <div class="formula" id="gainHint">매도차익 10,000,000원 기준</div>
+        </div>
+        <div class="res-box primary">
+          <div class="rb-title">예상 양도소득세 (22%)</div>
+          <div class="big-num" id="cgTax">–</div>
+          <div class="big-sub" id="cgTaxSub">세후 차익</div>
+        </div>
+        <div class="res-box">
+          <div class="kv"><span class="k">매도차익</span><span class="v" id="cgGain">–</span></div>
+          <div class="kv"><span class="k">기본공제 (연 250만원)</span><span class="v minus" id="cgDeduct">–</span></div>
+          <div class="kv"><span class="k">과세표준</span><span class="v" id="cgTaxable">–</span></div>
+          <div class="kv"><span class="k">세율 22% (소득세 20% + 지방세 2%)</span><span class="v minus" id="cgTaxRow">–</span></div>
+          <div class="kv"><span class="k">세후 차익</span><span class="v plus" id="cgAfterTax">–</span></div>
+        </div>
+        <div class="note-inline">계산식: (매도차익 − 250만원) × 22% · 차익이 250만원 이하면 세금이 없어요. 해외주식은 연간 매도차익에서 손실을 통산한 뒤 계산합니다.</div>
+      </section>
+
+      <section class="card" aria-labelledby="finTitle">
+        <div class="card-head"><h2 id="finTitle">2. 금융소득종합과세 체크</h2><small>연 2,000만원 기준</small></div>
+        <div class="field">
+          <span>연간 금융소득 (이자 + 배당 합계)</span>
+          <div class="input-row">
+            <div class="input-wrap"><input id="finMan" type="number" inputmode="numeric" min="0" step="100" value="1500" aria-label="연간 금융소득 만원"><span class="unit">만원</span></div>
+          </div>
+          <div class="chips" id="finChips">
+            <button type="button" class="chip" data-fin="1000">1,000만원</button>
+            <button type="button" class="chip" data-fin="1800">1,800만원</button>
+            <button type="button" class="chip" data-fin="2500">2,500만원</button>
+            <button type="button" class="chip" data-fin="4000">4,000만원</button>
+          </div>
+          <div class="formula" id="finHint">연간 금융소득 15,000,000원 기준</div>
+        </div>
+        <div class="gauge" aria-hidden="false">
+          <div class="gauge-track">
+            <div class="gauge-fill" id="finFill"></div>
+            <div class="gauge-marker" id="finMarker"></div>
+          </div>
+          <div class="gauge-labels"><span>0원</span><span id="finScaleMax">4,000만원</span></div>
+        </div>
+        <div class="status-box ok" id="finStatus">–</div>
+        <div class="note-inline">2,000만원을 넘으면 금융소득 전액이 근로소득 등 다른 종합소득과 합산돼 누진세율(6~45%)로 정산됩니다. 이미 원천징수된 15.4%는 기납부 세액으로 공제돼요.</div>
+      </section>
+
+      <section class="card" aria-labelledby="tipsTitle">
+        <div class="card-head"><h2 id="tipsTitle">알아두면 좋은 세금 상식</h2></div>
+        <ul class="info-list">
+          <li><b>배당소득세 15.4%</b>소득세 14% + 지방소득세 1.4%가 배당금 지급 시 원천징수됩니다. 국내 상장주식 배당에 적용돼요.</li>
+          <li><b>ISA · 연금저축 등 세제혜택 계좌</b>계좌 유형에 따라 과세 시점·세율·비과세 한도가 달라요. 이 계산기보다 유리할 수 있으니 함께 비교해 보세요.</li>
+          <li><b>해외주식 배당</b>현지에서 원천징수된 뒤 국내에서 15.4% 기준으로 정산되는 등 국가별 차이가 있어요.</li>
+          <li><b>금융소득종합과세</b>연간 이자·배당이 2,000만원을 초과하면 금융소득 전액이 종합과세 대상이 됩니다. 배당이 큰 해에는 미리 확인하세요.</li>
+        </ul>
+      </section>
+      <p class="disclaimer">※ 본 계산기는 참고용 간편 계산기입니다. 실제 세액은 소득 유형·공제·계좌 종류·세법 개정에 따라 달라질 수 있으니 신고·투자 판단은 세무 전문가나 국세청 등 공식 자료를 확인하세요.</p>
+    </div>
+
+    <!-- ▼▼▼ 수익 슬롯: 하단 광고 자리 ▼▼▼
+      애드센스 승인 후 <div class="ad-slot"> 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
+    <section class="ad-slot" aria-label="하단 광고 영역">
+      <span class="ad-label">AD</span>
+      <span class="ad-text">하단 광고 영역 — 애드센스 / 금융 제휴 배너 코드를 이 자리에 붙여넣으세요</span>
+    </section>
+    <!-- ▲▲▲ 수익 슬롯 끝 ▲▲▲ -->
+
+    <details class="use-note">
+      <summary>계산 기준 · 참고 사항</summary>
+      <div class="note-body">
+        <ul>
+          <li><b>배당 계산식</b>: 필요 투자금 = 목표 월배당 × 12 ÷ (연 배당률 ÷ 100). 세후 기준은 목표 월배당 ÷ (1 − 0.154)로 세전 배당을 구한 뒤 같은 식을 적용합니다.</li>
+          <li><b>배당소득세 15.4%</b>: 소득세 14% + 지방소득세 1.4%. 금융소득종합과세 대상(연 2,000만원 초과)이거나 ISA·연금저축 등 세제혜택 계좌라면 실제 세금이 달라집니다.</li>
+          <li><b>해외주식 양도세</b>: 해외주식(해외 상장 ETF 포함) 매도차익에서 연 250만원을 공제한 금액에 22%(소득세 20% + 지방세 2%)를 적용한 간편식입니다. 국내 상장주식은 대주주가 아니면 양도소득세가 없습니다.</li>
+          <li><b>금융소득종합과세</b>: 이자·배당 합계가 연 2,000만원을 초과하면 종합과세 대상이 됩니다. 초과분만이 아니라 금융소득 전액이 다른 소득과 합산됩니다.</li>
+          <li>입력값은 브라우저에만 저장되며 어디에도 전송되지 않습니다.</li>
+        </ul>
+      </div>
+    </details>
+  </main>
+
+  <footer>© 스텝바이스텝 · 배당·세금 10초 계산기<br>참고용 계산기입니다. 투자·세무 판단의 책임은 본인에게 있습니다.</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'sb-dividend-tax-v1';
+  var DIV_TAX = 0.154;          // 배당소득세: 소득세 14% + 지방소득세 1.4%
+  var CAP_GAIN_TAX = 0.22;      // 해외주식 양도소득세: 20% + 2%
+  var CAP_GAIN_DEDUCTION = 2500000; // 기본공제 250만원
+  var FIN_THRESHOLD = 20000000; // 금융소득종합과세 기준 2,000만원
+
+  function num(v, fallback) { var n = Number(v); return Number.isFinite(n) ? n : (fallback || 0); }
+  function fmtWon(n) { return Math.round(num(n, 0)).toLocaleString('ko-KR') + '원'; }
+  function koreanShort(n) {
+    n = Math.round(num(n, 0));
+    if (n < 10000) return n.toLocaleString('ko-KR') + '원';
+    var eok = Math.floor(n / 100000000);
+    var man = Math.floor((n % 100000000) / 10000);
+    var s = '';
+    if (eok) s += eok.toLocaleString('ko-KR') + '억 ';
+    if (man) s += man.toLocaleString('ko-KR') + '만 ';
+    return '약 ' + s.trim() + '원';
+  }
+
+  function defaultInputs() {
+    return { targetMan: 100, yieldPct: 4, capitalMan: 5000, gainMan: 1000, finMan: 1500 };
+  }
+
+  function computeDividend(inp) {
+    var yPct = Math.max(0, num(inp.yieldPct, 0));
+    var y = yPct / 100;
+    var target = Math.max(0, num(inp.targetMan, 0) * 10000);
+    var capital = Math.max(0, num(inp.capitalMan, 0) * 10000);
+    var valid = y > 0;
+
+    // ① 세전 기준: 목표 월배당 = 세전 배당
+    var preMonthlyGross = target;
+    var preAnnualGross = target * 12;
+    var preNeeded = valid ? preAnnualGross / y : 0;
+    var preAnnualTax = preAnnualGross * DIV_TAX;
+    var preAnnualNet = preAnnualGross - preAnnualTax;
+
+    // ② 세후 기준: 목표 월배당 = 실수령액
+    var afterMonthlyNet = target;
+    var afterAnnualNet = target * 12;
+    var afterAnnualGross = afterAnnualNet / (1 - DIV_TAX);
+    var afterMonthlyGross = afterAnnualGross / 12;
+    var afterAnnualTax = afterAnnualGross * DIV_TAX;
+    var afterNeeded = valid ? afterAnnualGross / y : 0;
+
+    // 보유 투자금
+    var holdMonthlyGross = capital * y / 12;
+    var holdAnnualGross = capital * y;
+    var holdAnnualTax = holdAnnualGross * DIV_TAX;
+    var holdAnnualNet = holdAnnualGross - holdAnnualTax;
+    var holdMonthlyNet = holdAnnualNet / 12;
+    var holdNetYieldPct = capital > 0 ? holdAnnualNet / capital * 100 : 0;
+
+    return {
+      valid: valid, yieldPct: yPct, targetMonthly: target, capital: capital,
+      preTax: { needed: preNeeded, monthlyGross: preMonthlyGross, annualGross: preAnnualGross, annualTax: preAnnualTax, annualNet: preAnnualNet, monthlyNet: preAnnualNet / 12 },
+      afterTax: { needed: afterNeeded, monthlyGross: afterMonthlyGross, annualGross: afterAnnualGross, annualTax: afterAnnualTax, annualNet: afterAnnualNet, monthlyNet: afterMonthlyNet },
+      holding: { monthlyGross: holdMonthlyGross, annualGross: holdAnnualGross, annualTax: holdAnnualTax, annualNet: holdAnnualNet, monthlyNet: holdMonthlyNet, netYieldPct: holdNetYieldPct }
+    };
+  }
+
+  function computeCapitalGains(gainWon) {
+    var gain = Math.max(0, num(gainWon, 0));
+    var deduction = Math.min(gain, CAP_GAIN_DEDUCTION);
+    var taxable = Math.max(0, gain - CAP_GAIN_DEDUCTION);
+    var tax = Math.round(taxable * CAP_GAIN_TAX);
+    return { gain: gain, deduction: deduction, taxable: taxable, tax: tax, afterTax: gain - tax, effectiveRatePct: gain > 0 ? tax / gain * 100 : 0 };
+  }
+
+  function computeFinancialIncomeCheck(incomeWon) {
+    var income = Math.max(0, num(incomeWon, 0));
+    var over = Math.max(0, income - FIN_THRESHOLD);
+    var remaining = Math.max(0, FIN_THRESHOLD - income);
+    var scaleMax = Math.max(40000000, Math.ceil(income / 10000000) * 10000000);
+    return {
+      income: income, threshold: FIN_THRESHOLD, over: over, remaining: remaining,
+      exceeded: income > FIN_THRESHOLD, ratioPct: income / FIN_THRESHOLD * 100,
+      fillPct: Math.min(100, income / scaleMax * 100),
+      markerPct: FIN_THRESHOLD / scaleMax * 100,
+      scaleMax: scaleMax
+    };
+  }
+
+  function sanitizeInputs(raw) {
+    var base = defaultInputs();
+    var out = {};
+    function safe(v, fb, min, max) {
+      if (v === null || v === undefined || v === '') return fb;
+      var n = Number(v);
+      if (!Number.isFinite(n)) return fb;
+      return Math.min(max, Math.max(min, n));
+    }
+    out.targetMan = safe(raw && raw.targetMan, base.targetMan, 0, 100000);
+    out.yieldPct = safe(raw && raw.yieldPct, base.yieldPct, 0, 100);
+    out.capitalMan = safe(raw && raw.capitalMan, base.capitalMan, 0, 100000000);
+    out.gainMan = safe(raw && raw.gainMan, base.gainMan, 0, 100000000);
+    out.finMan = safe(raw && raw.finMan, base.finMan, 0, 100000000);
+    return out;
+  }
+
+  // ============================================================
+  //  browser only
+  // ============================================================
+  function boot() {
+    var root = document.getElementById('divTaxApp');
+    if (!root) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var el = {
+      targetMan: $('targetMan'), yieldPct: $('yieldPct'), capitalMan: $('capitalMan'), gainMan: $('gainMan'), finMan: $('finMan'),
+      targetChips: $('targetChips'), yieldChips: $('yieldChips'), capitalChips: $('capitalChips'), gainChips: $('gainChips'), finChips: $('finChips'),
+      targetHint: $('targetHint'), capitalHint: $('capitalHint'), gainHint: $('gainHint'), finHint: $('finHint'),
+      preTaxNeeded: $('preTaxNeeded'), preTaxNeededSub: $('preTaxNeededSub'), preTaxAnnual: $('preTaxAnnual'), preTaxTax: $('preTaxTax'), preTaxMonthlyNet: $('preTaxMonthlyNet'),
+      afterTaxNeeded: $('afterTaxNeeded'), afterTaxNeededSub: $('afterTaxNeededSub'), afterTaxMonthlyGross: $('afterTaxMonthlyGross'), afterTaxAnnualGross: $('afterTaxAnnualGross'), afterTaxAnnualTax: $('afterTaxAnnualTax'), afterTaxMonthlyNet: $('afterTaxMonthlyNet'),
+      holdMonthlyNet: $('holdMonthlyNet'), holdMonthlyNetSub: $('holdMonthlyNetSub'), holdAnnualGross: $('holdAnnualGross'), holdAnnualTax: $('holdAnnualTax'), holdAnnualNet: $('holdAnnualNet'), holdNetYield: $('holdNetYield'),
+      cgTax: $('cgTax'), cgTaxSub: $('cgTaxSub'), cgGain: $('cgGain'), cgDeduct: $('cgDeduct'), cgTaxable: $('cgTaxable'), cgTaxRow: $('cgTaxRow'), cgAfterTax: $('cgAfterTax'),
+      finFill: $('finFill'), finMarker: $('finMarker'), finStatus: $('finStatus'), finScaleMax: $('finScaleMax'),
+      tabBtns: Array.prototype.slice.call(root.querySelectorAll('.tab-btn')), panels: { dividend: $('panelDividend'), tax: $('panelTax') }
+    };
+
+    var inputs, activeTab = 'dividend';
+    function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(inputs)); } catch (e) {} }
+    function load() {
+      var raw = null; try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+      return sanitizeInputs(raw);
+    }
+    function syncChips(groupEl, attr, value) {
+      Array.prototype.slice.call(groupEl.querySelectorAll('.chip')).forEach(function (c) {
+        c.classList.toggle('active', Number(c.getAttribute(attr)) === Number(value));
+      });
+    }
+
+    function renderDividend() {
+      var r = computeDividend(inputs);
+      var valid = r.valid;
+      el.targetHint.textContent = '목표 월배당 ' + fmtWon(r.targetMonthly) + ' (연 ' + fmtWon(r.targetMonthly * 12) + ')';
+      el.capitalHint.textContent = '투자금 ' + fmtWon(r.capital) + ' · 연 배당률 ' + r.yieldPct + '% 적용';
+
+      el.preTaxNeeded.textContent = valid ? fmtWon(r.preTax.needed) : '배당률을 입력하세요';
+      el.preTaxNeededSub.textContent = valid ? koreanShort(r.preTax.needed) + ' · 필요 투자금' : '연 배당률이 0%면 계산할 수 없어요';
+      el.preTaxAnnual.textContent = fmtWon(r.preTax.annualGross);
+      el.preTaxTax.textContent = '−' + fmtWon(r.preTax.annualTax);
+      el.preTaxMonthlyNet.textContent = fmtWon(r.preTax.monthlyNet) + ' / 월';
+
+      el.afterTaxNeeded.textContent = valid ? fmtWon(r.afterTax.needed) : '배당률을 입력하세요';
+      el.afterTaxNeededSub.textContent = valid ? koreanShort(r.afterTax.needed) + ' · 세후 목표 기준' : '연 배당률이 0%면 계산할 수 없어요';
+      el.afterTaxMonthlyGross.textContent = fmtWon(r.afterTax.monthlyGross);
+      el.afterTaxAnnualGross.textContent = fmtWon(r.afterTax.annualGross);
+      el.afterTaxAnnualTax.textContent = '−' + fmtWon(r.afterTax.annualTax);
+      el.afterTaxMonthlyNet.textContent = fmtWon(r.afterTax.monthlyNet) + ' / 월';
+
+      el.holdMonthlyNet.textContent = fmtWon(r.holding.monthlyNet) + ' / 월';
+      el.holdMonthlyNetSub.textContent = '세후 연 ' + fmtWon(r.holding.annualNet) + ' · 세전 월 ' + fmtWon(r.holding.monthlyGross);
+      el.holdAnnualGross.textContent = fmtWon(r.holding.annualGross);
+      el.holdAnnualTax.textContent = '−' + fmtWon(r.holding.annualTax);
+      el.holdAnnualNet.textContent = fmtWon(r.holding.annualNet);
+      el.holdNetYield.textContent = r.holding.netYieldPct.toFixed(2) + '%';
+
+      syncChips(el.targetChips, 'data-target', inputs.targetMan);
+      syncChips(el.yieldChips, 'data-yield', inputs.yieldPct);
+      syncChips(el.capitalChips, 'data-capital', inputs.capitalMan);
+    }
+
+    function renderTax() {
+      var cg = computeCapitalGains(num(inputs.gainMan, 0) * 10000);
+      el.gainHint.textContent = '매도차익 ' + fmtWon(cg.gain) + ' 기준';
+      el.cgTax.textContent = fmtWon(cg.tax);
+      el.cgTaxSub.textContent = '세후 차익 ' + fmtWon(cg.afterTax) + (cg.gain > 0 ? ' (실효세율 ' + cg.effectiveRatePct.toFixed(2) + '%)' : '');
+      el.cgGain.textContent = fmtWon(cg.gain);
+      el.cgDeduct.textContent = '−' + fmtWon(cg.deduction);
+      el.cgTaxable.textContent = fmtWon(cg.taxable);
+      el.cgTaxRow.textContent = '−' + fmtWon(cg.tax);
+      el.cgAfterTax.textContent = fmtWon(cg.afterTax);
+
+      var fin = computeFinancialIncomeCheck(num(inputs.finMan, 0) * 10000);
+      el.finHint.textContent = '연간 금융소득 ' + fmtWon(fin.income) + ' 기준';
+      el.finFill.style.width = fin.fillPct + '%';
+      el.finMarker.style.left = 'calc(' + fin.markerPct + '% - 1.5px)';
+      el.finScaleMax.textContent = (fin.scaleMax / 10000).toLocaleString('ko-KR') + '만원';
+      el.finFill.classList.remove('ok', 'warn', 'over');
+      el.finStatus.classList.remove('ok', 'warn', 'over');
+      if (fin.exceeded) {
+        el.finFill.classList.add('over');
+        el.finStatus.classList.add('over');
+        el.finStatus.innerHTML = '⚠️ 종합과세 대상 — 기준 초과 ' + fmtWon(fin.over) + '<small>2,000만원을 넘으면 금융소득 전액이 다른 소득과 합산돼 누진세율로 정산됩니다.</small>';
+      } else if (fin.ratioPct >= 90) {
+        el.finFill.classList.add('warn');
+        el.finStatus.classList.add('warn');
+        el.finStatus.innerHTML = '🟠 기준선 임박 — 남은 여유 ' + fmtWon(fin.remaining) + '<small>연 2,000만원을 넘지 않도록 배당·이자 일정을 점검해 보세요.</small>';
+      } else {
+        el.finFill.classList.add('ok');
+        el.finStatus.classList.add('ok');
+        el.finStatus.innerHTML = '✅ 아직 기준 이하 — 남은 여유 ' + fmtWon(fin.remaining) + '<small>2,000만원까지 ' + (fin.remaining / 10000).toLocaleString('ko-KR') + '만원 여유가 있어요.</small>';
+      }
+      syncChips(el.gainChips, 'data-gain', inputs.gainMan);
+      syncChips(el.finChips, 'data-fin', inputs.finMan);
+    }
+
+    function renderAll() { renderDividend(); renderTax(); }
+
+    function setTab(tab) {
+      activeTab = tab === 'tax' ? 'tax' : 'dividend';
+      el.tabBtns.forEach(function (b) {
+        var on = b.getAttribute('data-tab') === activeTab;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      el.panels.dividend.hidden = activeTab !== 'dividend';
+      el.panels.tax.hidden = activeTab !== 'tax';
+    }
+
+    function bindNum(input, key, min, max) {
+      input.addEventListener('input', function () {
+        var v = input.value === '' ? 0 : num(input.value, 0);
+        inputs[key] = Math.min(max, Math.max(min, v));
+        save(); renderAll();
+      });
+      input.addEventListener('blur', function () {
+        var v = Math.min(max, Math.max(min, num(input.value, 0)));
+        inputs[key] = v; input.value = v; save(); renderAll();
+      });
+    }
+    bindNum(el.targetMan, 'targetMan', 0, 100000);
+    bindNum(el.yieldPct, 'yieldPct', 0, 100);
+    bindNum(el.capitalMan, 'capitalMan', 0, 100000000);
+    bindNum(el.gainMan, 'gainMan', 0, 100000000);
+    bindNum(el.finMan, 'finMan', 0, 100000000);
+
+    function bindChips(groupEl, attr, key) {
+      groupEl.addEventListener('click', function (e) {
+        var c = e.target.closest ? e.target.closest('.chip') : null;
+        if (!c) return;
+        var v = Number(c.getAttribute(attr));
+        inputs[key] = v;
+        var input = { targetMan: el.targetMan, yieldPct: el.yieldPct, capitalMan: el.capitalMan, gainMan: el.gainMan, finMan: el.finMan }[key];
+        input.value = v;
+        save(); renderAll();
+      });
+    }
+    bindChips(el.targetChips, 'data-target', 'targetMan');
+    bindChips(el.yieldChips, 'data-yield', 'yieldPct');
+    bindChips(el.capitalChips, 'data-capital', 'capitalMan');
+    bindChips(el.gainChips, 'data-gain', 'gainMan');
+    bindChips(el.finChips, 'data-fin', 'finMan');
+
+    el.tabBtns.forEach(function (b, idx) {
+      b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          var next = el.tabBtns[(idx + (e.key === 'ArrowRight' ? 1 : el.tabBtns.length - 1)) % el.tabBtns.length];
+          next.focus(); setTab(next.getAttribute('data-tab'));
+        }
+      });
+    });
+
+    inputs = load();
+    el.targetMan.value = inputs.targetMan;
+    el.yieldPct.value = inputs.yieldPct;
+    el.capitalMan.value = inputs.capitalMan;
+    el.gainMan.value = inputs.gainMan;
+    el.finMan.value = inputs.finMan;
+    setTab('dividend');
+    renderAll();
+  }
+
+  var api = {
+    DIV_TAX: DIV_TAX, CAP_GAIN_TAX: CAP_GAIN_TAX, CAP_GAIN_DEDUCTION: CAP_GAIN_DEDUCTION, FIN_THRESHOLD: FIN_THRESHOLD,
+    defaultInputs: defaultInputs, computeDividend: computeDividend, computeCapitalGains: computeCapitalGains,
+    computeFinancialIncomeCheck: computeFinancialIncomeCheck, sanitizeInputs: sanitizeInputs,
+    fmtWon: fmtWon, koreanShort: koreanShort, num: num
+  };
+  if (typeof window !== 'undefined') window.__divtax = api;
+  if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})();
+</script>
+</body>
+</html>

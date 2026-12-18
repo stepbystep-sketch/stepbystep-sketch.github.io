@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1분 원터치 퍼팅 웹게임 — 바람·경사 읽고 홀인원 도전 | 스텝바이스텝</title>
+<meta name="description" content="누르고 있으면 파워가 차고, 손을 떼면 퍼팅! 바람과 그린 경사를 읽고 5홀 미니 라운드에 도전하는 1분 원터치 퍼팅 웹게임. 모바일·PC 모두 바로 플레이, 최고 기록 저장.">
+<meta name="theme-color" content="#0b2a1c">
+<meta property="og:title" content="1분 원터치 퍼팅 웹게임 | 스텝바이스텝">
+<meta property="og:description" content="바람·경사·파워 타이밍만으로 즐기는 5홀 미니 퍼팅 라운드. 지금 바로 도전해 보세요!">
+<meta property="og:type" content="website">
+<style>
+  .mtt-page{margin:0;padding:0;background:radial-gradient(900px 500px at 50% -100px, rgba(37,181,133,.18), transparent 70%), #07130e;color:#ecfdf5;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;line-height:1.5;min-height:100vh}
+  .mtt{
+    --bg:#07130e;--card:#0e2118;--card2:#132b20;--ink:#ecfdf5;--muted:#9ab8a9;--line:#1f3d2e;
+    --brand:#34c793;--brand2:#1e9e72;--brand-soft:#0e3325;--accent:#fbbf24;--danger:#f87171;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    color-scheme:dark;
+    color:var(--ink);font-family:inherit;-webkit-text-size-adjust:100%;
+    max-width:540px;margin:0 auto;padding:14px 12px 32px;font-size:15px;line-height:1.5;
+  }
+  .mtt *{box-sizing:border-box}
+  .mtt button{font:inherit;color:inherit}
+  .mtt h1,.mtt h2,.mtt h3,.mtt p{margin:0}
+  .mtt .game-header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:2px 4px 10px}
+  .mtt .hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:4px 9px;margin-bottom:6px}
+  .mtt .game-header h1{font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:800}
+  .mtt .icon-btn{width:44px;height:44px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);font-size:19px;cursor:pointer;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center}
+  .mtt .icon-btn:active{transform:scale(.96)}
+  .mtt .ad-slot{min-height:64px;border:1.5px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:10px 12px;background:repeating-linear-gradient(45deg, transparent 0 12px, rgba(148,163,184,.05) 12px 24px);color:var(--muted)}
+  .mtt .ad-slot .ad-label{font-size:9.5px;font-weight:800;letter-spacing:.12em;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+  .mtt .ad-slot .ad-text{font-size:11.5px;line-height:1.45}
+  .mtt .ad-slot.ad-top{margin-bottom:8px;min-height:58px}
+  .mtt .ad-slot.ad-bottom{margin-top:10px;min-height:80px}
+  .mtt .hud{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:9px 10px 8px;margin-bottom:8px;box-shadow:var(--shadow)}
+  .mtt .hud-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}
+  .mtt .hud-chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;background:var(--card2);border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mtt .hud-chip.strong{color:var(--brand);border-color:rgba(52,199,147,.4)}
+  .mtt .hud-chip.best{margin-left:auto;color:var(--accent);border-color:rgba(251,191,36,.35)}
+  .mtt .hud-chip .arrow{display:inline-block;font-size:13px;line-height:1;transition:transform .2s;transform-origin:50% 50%}
+  .mtt .power-row{display:flex;align-items:center;gap:8px;margin-top:2px}
+  .mtt .power-bar{flex:1 1 auto;height:16px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;position:relative}
+  .mtt .power-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#34c793 0%, #fbbf24 62%, #f87171 100%);transition:width .04s linear}
+  .mtt .power-pct{flex:0 0 auto;min-width:42px;text-align:right;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--brand)}
+  .mtt .power-caption{margin-top:3px;font-size:10.5px;color:var(--muted);font-weight:600;text-align:center;min-height:15px}
+  .mtt .stage{position:relative;border-radius:22px;overflow:hidden;border:1.5px solid var(--line);background:#0b2519;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .mtt canvas{display:block;width:100%;height:auto;aspect-ratio:720 / 1040;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .mtt .shot-toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.88);max-width:88%;padding:9px 18px;border-radius:999px;background:rgba(4,16,11,.82);border:1.5px solid rgba(255,255,255,.22);color:#fff;font-size:17px;font-weight:800;letter-spacing:-.01em;text-align:center;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:25;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+  .mtt .shot-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .mtt .shot-toast.good{color:#bbf7d0;border-color:rgba(52,199,147,.7)}
+  .mtt .shot-toast.warn{color:#fde68a;border-color:rgba(251,191,36,.6)}
+  .mtt .shot-toast.bad{color:#fecaca;border-color:rgba(248,113,113,.6)}
+  .mtt .shot-toast.info{font-size:14px;color:#d1fae5}
+  .mtt .overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(3,12,8,.74);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);overflow-y:auto}
+  .mtt .overlay[hidden]{display:none}
+  .mtt .ov-card{width:100%;max-width:430px;background:linear-gradient(180deg,#123126,#0b2118);border:1px solid rgba(52,199,147,.32);border-radius:20px;padding:16px 14px 14px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.55);margin:auto}
+  .mtt .ov-emoji{font-size:32px;line-height:1.1}
+  .mtt .ov-card h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+  .mtt .ov-lead{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:6px}
+  .mtt .ov-lead b{color:var(--brand)}
+  .mtt .rules{list-style:none;margin:10px 0 0;padding:0;text-align:left;display:flex;flex-direction:column;gap:5px}
+  .mtt .rules li{font-size:11.5px;line-height:1.5;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+  .mtt .rules li b{color:var(--ink)}
+  .mtt .ov-best{margin-top:9px;font-size:12px;font-weight:800;color:var(--accent)}
+  .mtt .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:13px;border:1.5px solid transparent;font-weight:800;font-size:14.5px;cursor:pointer;transition:transform .08s;white-space:nowrap}
+  .mtt .btn:active{transform:scale(.97)}
+  .mtt .btn.primary{background:linear-gradient(180deg,#34c793,#1e9e72);color:#04241b;box-shadow:0 8px 18px rgba(30,158,114,.35)}
+  .mtt .btn.ghost{background:var(--card2);border-color:var(--line);color:var(--ink)}
+  .mtt .btn.big{min-height:50px;font-size:16px;width:100%;margin-top:10px}
+  .mtt .ov-small{margin-top:7px;font-size:10.5px;color:var(--muted);line-height:1.5}
+  .mtt .res-total{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:4px;color:var(--brand);font-variant-numeric:tabular-nums}
+  .mtt .res-diff{font-size:13px;font-weight:800;color:var(--ink);margin-top:2px}
+  .mtt .res-record{font-size:11.5px;font-weight:700;color:var(--accent);margin-top:4px;min-height:16px}
+  .mtt .res-holes{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  .mtt .res-holes li{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:1px}
+  .mtt .res-holes li span{font-size:9.5px;color:var(--muted);font-weight:700}
+  .mtt .res-holes li strong{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+  .mtt .res-holes li em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--muted)}
+  .mtt .res-holes li.birdie,.mtt .res-holes li.eagle{border-color:rgba(52,199,147,.55);background:rgba(52,199,147,.12)}
+  .mtt .res-holes li.birdie em,.mtt .res-holes li.eagle em,.mtt .res-holes li.birdie strong,.mtt .res-holes li.eagle strong{color:var(--brand)}
+  .mtt .res-holes li.bogey em,.mtt .res-holes li.double em,.mtt .res-holes li.triple em{color:var(--accent)}
+  .mtt .ov-actions{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+  .mtt .ov-actions .btn.big{margin-top:0}
+  .mtt .use-note{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:4px 16px}
+  .mtt .use-note summary{cursor:pointer;font-weight:800;font-size:13.5px;padding:11px 0;list-style:none}
+  .mtt .use-note summary::-webkit-details-marker{display:none}
+  .mtt .use-note summary::after{content:"＋";float:right;color:var(--muted)}
+  .mtt .use-note[open] summary::after{content:"－"}
+  .mtt .use-note .note-body{padding:0 0 13px;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .mtt .use-note .note-body ul{margin:4px 0 0;padding-left:18px}
+  .mtt footer{margin-top:14px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
+  @media (min-width:420px){
+    .mtt .ov-actions{flex-direction:row}
+    .mtt .ov-actions .btn{flex:1 1 50%}
+  }
+</style>
+</head>
+<body class="mtt-page">
+<div class="mtt" id="puttApp">
+  <header class="game-header">
+    <div>
+      <div class="hero-badge">⛳ STEP BY STEP · 웹게임</div>
+      <h1>1분 원터치 퍼팅</h1>
+    </div>
+    <button type="button" class="icon-btn" id="soundBtn" aria-label="소리 켜기/끄기" aria-pressed="true">🔊</button>
+  </header>
+
+  <!-- ▼▼▼ 수익 슬롯: 상단 광고 자리 (플레이 방해 없는 위치) ▼▼▼
+    애드센스 승인 후 <section class="ad-slot ad-top"> 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
+  <section class="ad-slot ad-top" aria-label="상단 광고 영역">
+    <span class="ad-label">AD</span>
+    <span class="ad-text">상단 광고 영역 — 애드센스 광고 코드를 이 자리에 붙여넣으세요</span>
+  </section>
+  <!-- ▲▲▲ 수익 슬롯 끝 ▲▲▲ -->
+
+  <div class="hud" id="hud">
+    <div class="hud-row">
+      <span class="hud-chip strong" id="holeLabel">HOLE 1/5</span>
+      <span class="hud-chip" id="parLabel">PAR 3</span>
+      <span class="hud-chip" id="scoreLabel">타수 0</span>
+      <span class="hud-chip" id="diffLabel">스코어 E</span>
+      <span class="hud-chip best" id="bestLabel">최고 –</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-chip" id="distLabel">📏 –</span>
+      <span class="hud-chip" id="windLabel"><span class="arrow" id="windArrow">➜</span><span id="windLabelText">바람 –</span></span>
+      <span class="hud-chip" id="slopeLabel">⛰ 평지</span>
+    </div>
+    <div class="power-row">
+      <div class="power-bar" id="powerBar"><div class="power-fill" id="powerFill"></div></div>
+      <span class="power-pct" id="powerPct">0%</span>
+    </div>
+    <div class="power-caption" id="powerCaption">그린을 누르고 있으면 세기가 차요</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="gameCanvas" width="720" height="1040" aria-label="퍼팅 게임 그린 화면"></canvas>
+    <div class="shot-toast" id="shotToast" aria-live="polite"></div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="ov-card">
+        <div class="ov-emoji">⛳</div>
+        <h2>1분 원터치 퍼팅</h2>
+        <p class="ov-lead">그린을 누른 채 방향과 세기를 맞추고, 손을 떼면 퍼팅!<br>5홀을 돌며 <b>홀인원·버디</b>에 도전하세요.</p>
+        <ul class="rules">
+          <li><b>조준</b> 그린에서 가고 싶은 방향을 누르세요. 공 근처를 누르면 홀 방향 자동 조준!</li>
+          <li><b>세기</b> 누르고 있으면 파워 게이지가 0→100→0으로 오르내려요. 원하는 세기에서 손을 떼세요.</li>
+          <li><b>힌트</b> 바람(🌬)과 그린 경사(⛰)를 보고 살짝 틀어 치면 홀인원! (화살표 = 공이 흐르는 방향)</li>
+        </ul>
+        <div class="ov-best" id="ovBest">최고 기록: 아직 없음</div>
+        <button type="button" class="btn primary big" id="startBtn">⛳ 시작하기</button>
+        <p class="ov-small">PC에서는 스페이스바를 누르고 떼도 되고, ← → 키로 조준을 미세 조절할 수 있어요.</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="resultOverlay" hidden>
+      <div class="ov-card">
+        <div class="ov-emoji" id="resEmoji">🏆</div>
+        <h2 id="resTitle">라운드 완료!</h2>
+        <div class="res-total" id="resTotal">0타</div>
+        <div class="res-diff" id="resDiff">파 15 대비 E</div>
+        <div class="res-record" id="resRecord"></div>
+        <ul class="res-holes" id="resHoles"></ul>
+        <div class="ov-actions">
+          <button type="button" class="btn primary" id="retryBtn">🔄 다시 하기</button>
+          <button type="button" class="btn ghost" id="shareBtn">📋 결과 복사</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ▼▼▼ 수익 슬롯: 하단 광고 자리 ▼▼▼
+    애드센스 승인 후 <section class="ad-slot ad-bottom"> 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
+  <section class="ad-slot ad-bottom" aria-label="하단 광고 영역">
+    <span class="ad-label">AD</span>
+    <span class="ad-text">하단 광고 영역 — 애드센스 / 골프·여행 제휴 배너 코드를 이 자리에 붙여넣으세요</span>
+  </section>
+  <!-- ▲▲▲ 수익 슬롯 끝 ▲▲▲ -->
+
+  <details class="use-note">
+    <summary>게임 방법 · 스코어 기준</summary>
+    <div class="note-body">
+      <ul>
+        <li>5홀 미니 라운드, 모든 홀 <b>파 3</b>입니다. 1타 = 홀인원, 2타 = 버디, 3타 = 파, 4타 = 보기, 5타는 픽업(더블보기)으로 계산해요.</li>
+        <li>홀마다 <b>남은 거리 · 바람(세기와 방향) · 그린 경사(오르막/내리막/좌우 브레이크)</b>가 달라집니다. 초록색 그린 위 화살표(❯)는 공이 흐르는 내리막 방향이에요.</li>
+        <li>파워 게이지는 0% → 100% → 0%로 왕복합니다. 거리가 길수록 더 센 세기가 필요해요.</li>
+        <li>최고 기록(최소 타수)은 이 브라우저에 자동 저장돼요. 결과를 복사해 카톡으로 친구에게 공유해 보세요.</li>
+        <li>소리는 🔊 버튼으로 끌 수 있어요. 광고는 플레이 화면을 가리지 않도록 위·아래에만 배치했습니다.</li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>© 스텝바이스텝 · 1분 원터치 퍼팅<br>외부 라이브러리 없이 순수 HTML/CSS/JS로 동작합니다.</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  //  Constants & pure game logic (testable outside the browser)
+  // ============================================================
+  var W = 720, H = 1040;
+  var PPM = 45;                                       // logical px per meter
+  var FIELD = { x: 26, y: 26, w: 668, h: 988 };       // logical px
+  var BALL_START_PX = { x: 360, y: 932 };
+  var BALL_R = 13, HOLE_R = 23;
+  var PAR = 3, HOLE_COUNT = 5, MAX_STROKES = 5;
+
+  var MAX_SPEED = 10.8;                               // m/s at 100% power
+  var MIN_POWER_FRACTION = 0.12;                      // 0% power -> 12% of MAX_SPEED
+  var FRICTION = 3.0;                                 // m/s^2
+  var ACC_UPHILL = 0.70;                              // pulls back toward tee (+y screen)
+  var ACC_DOWNHILL = 0.50;                            // pulls toward hole (-y screen)
+  var ACC_BREAK = 0.70;                               // * breakStrength (0..1) along x
+  var ACC_WIND = 0.13;                                // * wind level (1..3)
+  var CAPTURE_SPEED = 3.0;                            // m/s (drop only if slower)
+  var CAPTURE_RADIUS = (HOLE_R - 5) / PPM;            // meters
+  var STOP_SPEED = 0.2;                               // m/s
+  var STEP = 1 / 180;                                 // physics step (s)
+  var CHARGE_UP = 1.05;                               // seconds for 0% -> 100%
+  var MAX_SHOT_TIME = 14;                             // s safety cap
+
+  var BOUNDS = {
+    minX: (FIELD.x + 14) / PPM, maxX: (FIELD.x + FIELD.w - 14) / PPM,
+    minY: (FIELD.y + 14) / PPM, maxY: (FIELD.y + FIELD.h - 14) / PPM
+  };
+  var BALL_START_M = { x: BALL_START_PX.x / PPM, y: BALL_START_PX.y / PPM };
+
+  var BEST_KEY = 'sb-putting-best-v1';
+  var SOUND_KEY = 'sb-putting-sound-v1';
+
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function rnd(min, max) { return min + Math.random() * (max - min); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  var DIRS8 = [
+    { x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: -1 }, { x: 0, y: 1 },
+    { x: 0.7071, y: -0.7071 }, { x: -0.7071, y: -0.7071 }, { x: 0.7071, y: 0.7071 }, { x: -0.7071, y: 0.7071 }
+  ];
+
+  function makeHole(index) {
+    var cfg = [
+      { dMin: 7.2, dMax: 8.9, spread: 0.17, windMax: 1, slope: 'easy' },
+      { dMin: 8.7, dMax: 10.4, spread: 0.21, windMax: 2, slope: 'easy' },
+      { dMin: 10.1, dMax: 11.8, spread: 0.24, windMax: 2, slope: 'mid' },
+      { dMin: 11.3, dMax: 13.0, spread: 0.26, windMax: 2, slope: 'mid' },
+      { dMin: 12.2, dMax: 13.8, spread: 0.28, windMax: 3, slope: 'hard' }
+    ][clamp(index, 0, HOLE_COUNT - 1)];
+
+    var dist = rnd(cfg.dMin, cfg.dMax);
+    var ang = rnd(-cfg.spread, cfg.spread);
+    var hx = clamp(BALL_START_M.x + Math.sin(ang) * dist, 2.3, 13.7);
+    var hy = clamp(BALL_START_M.y - Math.cos(ang) * dist, 3.4, 19.2);
+
+    var vertical = pick(cfg.slope === 'hard' ? [1, 2, 1, 2] : (cfg.slope === 'mid' ? [0, 1, 2, 1, 2] : [0, 0, 1, 2]));
+    var brk = cfg.slope === 'hard' ? pick([-1, 1, -1, 1]) : (cfg.slope === 'mid' ? pick([-1, 0, 1, 1, -1]) : pick([0, 0, -1, 1]));
+    var brkStrength = brk === 0 ? 0 : (cfg.slope === 'hard' ? 1 : (cfg.slope === 'mid' ? 0.8 : 0.55));
+
+    var windLevel = Math.round(rnd(0, cfg.windMax));
+    if (index >= 2 && windLevel < 1) windLevel = 1;
+    var wd = DIRS8[Math.floor(Math.random() * DIRS8.length)];
+    var wind = { x: wd.x * windLevel, y: wd.y * windLevel, level: windLevel, ux: wd.x, uy: wd.y };
+
+    var accel = { x: 0, y: 0 };
+    if (vertical === 1) accel.y += ACC_UPHILL;         // uphill toward hole: gravity pulls down-screen
+    else if (vertical === 2) accel.y -= ACC_DOWNHILL;  // downhill toward hole: gravity pulls up-screen
+    if (brk === -1) accel.x -= ACC_BREAK * brkStrength; // slope falls to the left
+    else if (brk === 1) accel.x += ACC_BREAK * brkStrength;
+
+    return {
+      index: index, x: hx, y: hy,
+      vertical: vertical, brk: brk, brkStrength: brkStrength,
+      wind: wind, accel: accel,
+      dist: Math.hypot(hx - BALL_START_M.x, hy - BALL_START_M.y)
+    };
+  }
+
+  // Advances the ball by dt (seconds). b = {x,y,vx,vy,t} in meters. Returns 'rolling' | 'holed' | 'stopped'.
+  function stepBall(b, hole, dt) {
+    var speed = Math.hypot(b.vx, b.vy);
+    if (speed < STOP_SPEED) { b.vx = 0; b.vy = 0; return 'stopped'; }
+
+    var ax = hole.accel.x + hole.wind.x * ACC_WIND;
+    var ay = hole.accel.y + hole.wind.y * ACC_WIND;
+    ax -= (b.vx / speed) * FRICTION;
+    ay -= (b.vy / speed) * FRICTION;
+
+    b.vx += ax * dt;
+    b.vy += ay * dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.t += dt;
+    if (b.t > MAX_SHOT_TIME) { b.vx = 0; b.vy = 0; return 'stopped'; }
+
+    var spNow = Math.hypot(b.vx, b.vy);
+    var dh = Math.hypot(b.x - hole.x, b.y - hole.y);
+    if (dh < CAPTURE_RADIUS && spNow <= CAPTURE_SPEED) {
+      b.x = hole.x; b.y = hole.y; b.vx = 0; b.vy = 0;
+      return 'holed';
+    }
+
+    if (b.x < BOUNDS.minX) { b.x = BOUNDS.minX; b.vx = Math.abs(b.vx) * 0.45; b.bounced = true; }
+    else if (b.x > BOUNDS.maxX) { b.x = BOUNDS.maxX; b.vx = -Math.abs(b.vx) * 0.45; b.bounced = true; }
+    if (b.y < BOUNDS.minY) { b.y = BOUNDS.minY; b.vy = Math.abs(b.vy) * 0.45; b.bounced = true; }
+    else if (b.y > BOUNDS.maxY) { b.y = BOUNDS.maxY; b.vy = -Math.abs(b.vy) * 0.45; b.bounced = true; }
+
+    return 'rolling';
+  }
+
+  function shootVector(power) {
+    return MAX_SPEED * (MIN_POWER_FRACTION + (1 - MIN_POWER_FRACTION) * clamp(power, 0, 1));
+  }
+
+  // Pure simulation of a full shot. start in meters, dir = unit vector (screen coords), power 0..1.
+  function simulateShot(params) {
+    var speed = shootVector(params.power);
+    var b = { x: params.start.x, y: params.start.y, vx: params.dir.x * speed, vy: params.dir.y * speed, t: 0, bounced: false };
+    var hole = params.hole;
+    var path = [{ x: b.x, y: b.y }];
+    var status = 'rolling';
+    var guard = 0;
+    while (status === 'rolling' && guard < 8000) {
+      status = stepBall(b, hole, STEP);
+      guard++;
+      if (guard % 6 === 0) path.push({ x: b.x, y: b.y });
+    }
+    return { status: status === 'holed' ? 'holed' : 'stopped', x: b.x, y: b.y, time: b.t, bounces: !!b.bounced, path: path };
+  }
+
+  function scoreName(strokes) {
+    var d = strokes - PAR;
+    if (strokes <= 1) return { name: '홀인원!', short: '홀인원', cls: 'eagle' };
+    if (d === -1) return { name: '버디!', short: '버디', cls: 'birdie' };
+    if (d === 0) return { name: '파', short: '파', cls: 'par' };
+    if (d === 1) return { name: '보기', short: '보기', cls: 'bogey' };
+    if (d === 2) return { name: '더블보기', short: '더블', cls: 'double' };
+    return { name: '트리플보기+', short: '트리플', cls: 'triple' };
+  }
+  function scoreToParText(diff) {
+    if (!diff) return 'E';
+    return (diff > 0 ? '+' : '−') + Math.abs(diff);
+  }
+  function windText(level) {
+    return level === 0 ? '없음' : level === 1 ? '약' : level === 2 ? '중' : '강';
+  }
+  function slopeText(hole) {
+    var parts = [];
+    if (hole.vertical === 1) parts.push('오르막');
+    else if (hole.vertical === 2) parts.push('내리막');
+    if (hole.brk === -1) parts.push('좌측 브레이크');
+    else if (hole.brk === 1) parts.push('우측 브레이크');
+    return parts.length ? parts.join(' · ') : '평지';
+  }
+  function buildShareText(results, total, diff, isNewBest) {
+    var lines = [];
+    lines.push('⛳ 1분 원터치 퍼팅 결과');
+    lines.push('총 ' + total + '타 (파 ' + (PAR * HOLE_COUNT) + ' 대비 ' + scoreToParText(diff) + ')');
+    lines.push(results.map(function (r, i) { return (i + 1) + '홀 ' + r.strokes + '타 ' + scoreName(r.strokes).short; }).join(' · '));
+    if (isNewBest) lines.push('🏆 신기록 달성!');
+    lines.push('나도 도전 → chaera.tistory.com');
+    return lines.join('\n');
+  }
+
+  // ============================================================
+  //  Browser game
+  // ============================================================
+  function boot() {
+    var root = document.getElementById('puttApp');
+    if (!root) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var canvas = $('gameCanvas');
+    var ctx = canvas.getContext('2d');
+    var el = {
+      soundBtn: $('soundBtn'),
+      holeLabel: $('holeLabel'), parLabel: $('parLabel'), scoreLabel: $('scoreLabel'), diffLabel: $('diffLabel'), bestLabel: $('bestLabel'),
+      distLabel: $('distLabel'), windLabel: $('windLabel'), windArrow: $('windArrow'), windLabelText: $('windLabelText'), slopeLabel: $('slopeLabel'),
+      powerFill: $('powerFill'), powerPct: $('powerPct'), powerCaption: $('powerCaption'),
+      stage: $('stage'), shotToast: $('shotToast'),
+      startOverlay: $('startOverlay'), resultOverlay: $('resultOverlay'),
+      ovBest: $('ovBest'), startBtn: $('startBtn'), retryBtn: $('retryBtn'), shareBtn: $('shareBtn'),
+      resEmoji: $('resEmoji'), resTitle: $('resTitle'), resTotal: $('resTotal'), resDiff: $('resDiff'), resRecord: $('resRecord'), resHoles: $('resHoles')
+    };
+
+    var game = {
+      phase: 'idle',            // idle | aim | charging | rolling | holed | result
+      holeIndex: 0, hole: null,
+      ball: { x: BALL_START_M.x, y: BALL_START_M.y },
+      holeStrokes: 0, results: [],
+      aim: { x: 0, y: -1 }, power: 0, chargeTime: 0,
+      shot: null, trail: [], physAcc: 0,
+      holeWaitUntil: 0, toastTimer: null, lipWarned: false,
+      pressX: 0, pressY: 0, lastAimX: 0, lastAimY: 0,
+      soundOn: true, lastPowerShown: -1, lastSummary: null
+    };
+
+    // ---------- storage ----------
+    function loadBest() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(BEST_KEY) || 'null');
+        if (raw && Number.isFinite(raw.strokes) && raw.strokes > 0) return raw;
+      } catch (e) {}
+      return null;
+    }
+    function saveBest(rec) { try { localStorage.setItem(BEST_KEY, JSON.stringify(rec)); } catch (e) {} }
+    function loadSound() {
+      try { var v = localStorage.getItem(SOUND_KEY); if (v === '0') return false; } catch (e) {}
+      return true;
+    }
+    function saveSound() { try { localStorage.setItem(SOUND_KEY, game.soundOn ? '1' : '0'); } catch (e) {} }
+
+    // ---------- sound ----------
+    var audio = null;
+    function ensureAudio() {
+      if (!game.soundOn) return null;
+      try {
+        if (!audio) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audio = new AC();
+        }
+        if (audio.state === 'suspended') audio.resume();
+        return audio;
+      } catch (e) { return null; }
+    }
+    function tone(freq, start, dur, type, vol) {
+      var ac = ensureAudio(); if (!ac) return;
+      try {
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = type || 'sine'; o.frequency.value = freq;
+        var t0 = ac.currentTime + (start || 0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0); o.stop(t0 + dur + 0.03);
+      } catch (e) {}
+    }
+    function sfx(kind) {
+      if (!game.soundOn) return;
+      if (kind === 'putt') { tone(210, 0, 0.08, 'triangle', 0.09); tone(130, 0.01, 0.1, 'sine', 0.06); }
+      else if (kind === 'charge') { tone(520, 0, 0.045, 'sine', 0.03); }
+      else if (kind === 'holed') { tone(523, 0, 0.1, 'sine', 0.06); tone(659, 0.09, 0.1, 'sine', 0.06); tone(784, 0.18, 0.2, 'sine', 0.07); }
+      else if (kind === 'eagle') { tone(523, 0, 0.09, 'sine', 0.07); tone(659, 0.08, 0.09, 'sine', 0.07); tone(784, 0.16, 0.09, 'sine', 0.07); tone(1047, 0.24, 0.3, 'sine', 0.08); }
+      else if (kind === 'record') { tone(659, 0, 0.11, 'triangle', 0.07); tone(880, 0.11, 0.11, 'triangle', 0.07); tone(1319, 0.22, 0.3, 'triangle', 0.08); }
+      else if (kind === 'bad') { tone(196, 0, 0.18, 'sawtooth', 0.03); }
+      else if (kind === 'end') { tone(392, 0, 0.14, 'sine', 0.05); tone(330, 0.14, 0.24, 'sine', 0.05); }
+    }
+    function syncSoundBtn() {
+      el.soundBtn.textContent = game.soundOn ? '🔊' : '🔇';
+      el.soundBtn.setAttribute('aria-pressed', game.soundOn ? 'true' : 'false');
+    }
+
+    // ---------- helpers ----------
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function completedStrokes() { var s = 0; game.results.forEach(function (r) { s += r.strokes; }); return s; }
+    function displayStrokes() {
+      var s = completedStrokes();
+      if (game.phase === 'aim' || game.phase === 'charging' || game.phase === 'rolling') s += game.holeStrokes;
+      return s;
+    }
+    function completedDiff() { return completedStrokes() - PAR * game.results.length; }
+    function currentDistance() {
+      if (!game.hole) return 0;
+      return Math.hypot(game.hole.x - game.ball.x, game.hole.y - game.ball.y);
+    }
+    function showToast(text, ms, cls) {
+      el.shotToast.textContent = text;
+      el.shotToast.className = 'shot-toast show' + (cls ? ' ' + cls : '');
+      clearTimeout(game.toastTimer);
+      if (ms > 0) {
+        game.toastTimer = setTimeout(function () { el.shotToast.className = 'shot-toast'; }, ms);
+      }
+    }
+    function updatePowerUI(power, charging) {
+      var pct = Math.round(clamp(power, 0, 1) * 100);
+      if (pct !== game.lastPowerShown || charging) {
+        el.powerFill.style.width = pct + '%';
+        el.powerPct.textContent = pct + '%';
+        game.lastPowerShown = pct;
+      }
+    }
+    function updateHudDistance() {
+      if (!game.hole) return;
+      el.distLabel.textContent = '📏 ' + currentDistance().toFixed(1) + 'm';
+    }
+    function updateHud() {
+      var h = game.hole;
+      el.holeLabel.textContent = 'HOLE ' + (Math.min(game.holeIndex + 1, HOLE_COUNT)) + '/' + HOLE_COUNT;
+      el.parLabel.textContent = 'PAR ' + PAR;
+      el.scoreLabel.textContent = '타수 ' + displayStrokes();
+      el.diffLabel.textContent = '스코어 ' + scoreToParText(completedDiff());
+      var best = loadBest();
+      el.bestLabel.textContent = best ? '최고 ' + best.strokes + '타 (' + scoreToParText(best.diff) + ')' : '최고 –';
+      el.ovBest.textContent = best ? '최고 기록: ' + best.strokes + '타 (파 15 대비 ' + scoreToParText(best.diff) + ')' : '최고 기록: 아직 없음';
+      if (h) {
+        updateHudDistance();
+        var ang = Math.atan2(h.wind.uy, h.wind.ux) * 180 / Math.PI;
+        el.windArrow.style.transform = 'rotate(' + ang.toFixed(0) + 'deg)';
+        el.windArrow.style.opacity = h.wind.level === 0 ? '0.3' : '1';
+        el.windLabelText.textContent = '바람 ' + windText(h.wind.level);
+        el.slopeLabel.textContent = '⛰ ' + slopeText(h);
+      }
+    }
+
+    // ---------- flow ----------
+    function resetAimToHole() {
+      var dx = game.hole.x - game.ball.x, dy = game.hole.y - game.ball.y;
+      var d = Math.hypot(dx, dy) || 1;
+      game.aim = { x: dx / d, y: dy / d };
+    }
+    function setAimFromPoint(px, py) {
+      var mx = px / PPM, my = py / PPM;
+      var dx = mx - game.ball.x, dy = my - game.ball.y;
+      var d = Math.hypot(dx, dy);
+      if (d < 0.9) { resetAimToHole(); return; }
+      game.aim = { x: dx / d, y: dy / d };
+    }
+
+    function startRound() {
+      hideOverlay(el.startOverlay);
+      hideOverlay(el.resultOverlay);
+      game.results = [];
+      game.holeStrokes = 0;
+      game.physAcc = 0;
+      startHole(0);
+    }
+    function startHole(index) {
+      game.holeIndex = index;
+      game.hole = makeHole(index);
+      game.ball = { x: BALL_START_M.x, y: BALL_START_M.y };
+      game.holeStrokes = 0;
+      game.trail = [];
+      game.shot = null;
+      game.phase = 'aim';
+      game.power = 0; game.chargeTime = 0; game.lastPowerShown = -1;
+      game.lipWarned = false;
+      game.physAcc = 0;
+      resetAimToHole();
+      el.powerFill.style.width = '0%'; el.powerPct.textContent = '0%';
+      el.powerCaption.textContent = '그린을 누르고 있으면 세기가 차요';
+      updateHud();
+      showToast('HOLE ' + (index + 1) + ' · ' + game.hole.dist.toFixed(1) + 'm', 1300, 'info');
+    }
+
+    function startCharge() {
+      if (game.phase !== 'aim') return;
+      game.phase = 'charging';
+      game.chargeTime = 0;
+      game.power = 0;
+      el.powerCaption.textContent = '원하는 세기에서 손을 떼세요!';
+      sfx('charge');
+    }
+    function updateCharge(dt) {
+      game.chargeTime += dt;
+      var cycle = CHARGE_UP * 2;
+      var u = (game.chargeTime % cycle) / CHARGE_UP;
+      game.power = u <= 1 ? u : 2 - u;
+    }
+    function releaseCharge() {
+      if (game.phase !== 'charging') return;
+      var p = clamp(game.power, 0, 1);
+      fireShot(p);
+    }
+    function cancelCharge() {
+      if (game.phase !== 'charging') return;
+      game.phase = 'aim';
+      game.power = 0;
+      el.powerCaption.textContent = '그린을 누르고 있으면 세기가 차요';
+      updatePowerUI(0, false);
+    }
+    function fireShot(power) {
+      var speed = shootVector(power);
+      game.shot = { x: game.ball.x, y: game.ball.y, vx: game.aim.x * speed, vy: game.aim.y * speed, t: 0, bounced: false };
+      game.holeStrokes += 1;
+      game.phase = 'rolling';
+      game.trail = [{ x: game.ball.x, y: game.ball.y }];
+      game.physAcc = 0;
+      game.lipWarned = false;
+      el.powerCaption.textContent = '굴러가는 중…';
+      updatePowerUI(power, false);
+      updateHud();
+      sfx('putt');
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    }
+
+    function onHoled() {
+      var strokes = game.holeStrokes;
+      game.results.push({ strokes: strokes });
+      var sc = scoreName(strokes);
+      game.phase = 'holed';
+      game.holeWaitUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 1500;
+      game.ball = { x: game.hole.x, y: game.hole.y };
+      game.trail = [{ x: game.ball.x, y: game.ball.y }];
+      game.shot = null;
+      el.powerCaption.textContent = sc.name;
+      updatePowerUI(0, false);
+      updateHud();
+      showToast(sc.name + (strokes === 1 ? ' 🎉' : ''), 1250, 'good ' + sc.cls);
+      sfx(strokes === 1 ? 'eagle' : 'holed');
+      try { if (navigator.vibrate) navigator.vibrate(strokes === 1 ? [15, 40, 25] : 20); } catch (e) {}
+    }
+    function onStopped() {
+      game.ball = { x: game.shot.x, y: game.shot.y };
+      game.trail = [{ x: game.ball.x, y: game.ball.y }];
+      game.shot = null;
+      updatePowerUI(0, false);
+      if (game.holeStrokes >= MAX_STROKES) {
+        game.results.push({ strokes: MAX_STROKES });
+        game.phase = 'holed';
+        game.holeWaitUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 1500;
+        el.powerCaption.textContent = '픽업! ' + MAX_STROKES + '타';
+        showToast('픽업! ' + MAX_STROKES + '타', 1250, 'bad');
+        sfx('bad');
+        updateHud();
+      } else {
+        game.phase = 'aim';
+        game.power = 0; game.chargeTime = 0; game.lastPowerShown = -1;
+        resetAimToHole();
+        el.powerCaption.textContent = '그린을 누르고 있으면 세기가 차요';
+        updateHud();
+      }
+    }
+    function advanceHole() {
+      if (game.holeIndex + 1 >= HOLE_COUNT) { finishRound(); return; }
+      startHole(game.holeIndex + 1);
+    }
+    function finishRound() {
+      game.phase = 'result';
+      var total = completedStrokes();
+      var diff = total - PAR * HOLE_COUNT;
+      var prevBest = loadBest();
+      var isNewBest = !prevBest || total < prevBest.strokes;
+      if (isNewBest) saveBest({ strokes: total, diff: diff, date: new Date().toISOString().slice(0, 10) });
+      game.lastSummary = { total: total, diff: diff, isNewBest: isNewBest, prevBest: prevBest };
+
+      el.resEmoji.textContent = isNewBest ? '🏆' : (diff < 0 ? '🎉' : '⛳');
+      el.resTitle.textContent = isNewBest ? '신기록 달성!' : (diff < 0 ? '언더파 달성!' : (diff === 0 ? '이븐파!' : '라운드 완료!'));
+      el.resTotal.textContent = total + '타';
+      el.resDiff.textContent = '파 ' + (PAR * HOLE_COUNT) + ' 대비 ' + scoreToParText(diff);
+      if (isNewBest) {
+        el.resRecord.textContent = '🏆 최고 기록 갱신! ' + (prevBest ? '(이전 ' + prevBest.strokes + '타)' : '(첫 기록)');
+      } else {
+        el.resRecord.textContent = '최고 기록 ' + prevBest.strokes + '타 (' + scoreToParText(prevBest.diff) + ') · 내 기록 ' + total + '타';
+      }
+      el.resHoles.innerHTML = game.results.map(function (r, i) {
+        var sc = scoreName(r.strokes);
+        return '<li class="' + sc.cls + '"><span>' + (i + 1) + '홀</span><strong>' + r.strokes + '타</strong><em>' + esc(sc.short) + '</em></li>';
+      }).join('');
+      el.shareBtn.textContent = '📋 결과 복사';
+      updateHud();
+      showOverlay(el.resultOverlay);
+      sfx(isNewBest ? 'record' : 'end');
+    }
+
+    function showOverlay(node) { node.hidden = false; }
+    function hideOverlay(node) { node.hidden = true; }
+
+    // ---------- pointer input ----------
+    function pointerLogical(e) {
+      var r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+    }
+    canvas.addEventListener('pointerdown', function (e) {
+      if (game.phase !== 'aim') return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      ensureAudio();
+      var p = pointerLogical(e);
+      game.pressX = p.x; game.pressY = p.y;
+      game.lastAimX = p.x; game.lastAimY = p.y;
+      setAimFromPoint(p.x, p.y);
+      startCharge();
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (game.phase !== 'charging') return;
+      var p = pointerLogical(e);
+      if (Math.hypot(p.x - game.lastAimX, p.y - game.lastAimY) < 9) return;
+      game.lastAimX = p.x; game.lastAimY = p.y;
+      setAimFromPoint(p.x, p.y);
+    });
+    function onPointerEnd(e) {
+      if (game.phase !== 'charging') return;
+      if (e.type === 'pointercancel') { cancelCharge(); return; }
+      releaseCharge();
+    }
+    canvas.addEventListener('pointerup', onPointerEnd);
+    canvas.addEventListener('pointercancel', onPointerEnd);
+    window.addEventListener('pointerup', function (e) {
+      if (game.phase === 'charging' && e.target !== canvas) releaseCharge();
+    });
+
+    // ---------- keyboard ----------
+    window.addEventListener('keydown', function (e) {
+      if (game.phase === 'idle' || game.phase === 'result' || game.phase === 'holed') return;
+      if (e.code === 'Space') {
+        if (game.phase === 'aim') { e.preventDefault(); ensureAudio(); startCharge(); }
+        else if (game.phase === 'rolling') { e.preventDefault(); }
+      } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+        if (game.phase === 'aim' || game.phase === 'charging') {
+          e.preventDefault();
+          var a = Math.atan2(game.aim.y, game.aim.x) + (e.code === 'ArrowLeft' ? -0.03 : 0.03);
+          game.aim = { x: Math.cos(a), y: Math.sin(a) };
+        }
+      }
+    });
+    window.addEventListener('keyup', function (e) {
+      if (e.code === 'Space' && game.phase === 'charging') { e.preventDefault(); releaseCharge(); }
+    });
+
+    // ---------- buttons ----------
+    el.startBtn.addEventListener('click', function () { ensureAudio(); startRound(); });
+    el.retryBtn.addEventListener('click', function () { hideOverlay(el.resultOverlay); startRound(); });
+    el.shareBtn.addEventListener('click', function () {
+      if (!game.lastSummary) return;
+      var s = game.lastSummary;
+      var text = buildShareText(game.results, s.total, s.diff, s.isNewBest);
+      copyText(text).then(function (ok) {
+        el.shareBtn.textContent = ok ? '✅ 복사 완료!' : '문구를 직접 복사해 주세요';
+        setTimeout(function () { el.shareBtn.textContent = '📋 결과 복사'; }, 1800);
+      });
+    });
+    el.soundBtn.addEventListener('click', function () {
+      game.soundOn = !game.soundOn;
+      saveSound(); syncSoundBtn();
+      if (game.soundOn) { ensureAudio(); sfx('charge'); }
+    });
+
+    function copyText(text) {
+      return new Promise(function (resolve) {
+        function fallback() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '0';
+            document.body.appendChild(ta);
+            ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            resolve(!!ok);
+          } catch (e) { resolve(false); }
+        }
+        try {
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { resolve(true); }, fallback);
+          else fallback();
+        } catch (e) { fallback(); }
+      });
+    }
+
+    // ---------- canvas sizing ----------
+    function resizeCanvas() {
+      var rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      var pw = Math.max(200, Math.round(rect.width * dpr));
+      var ph = Math.round(pw * H / W);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    }
+    window.addEventListener('resize', resizeCanvas);
+    if (typeof ResizeObserver !== 'undefined') {
+      try { new ResizeObserver(resizeCanvas).observe(canvas); } catch (e) {}
+    }
+
+    // ---------- drawing ----------
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+    function drawWind(c, hole, t) {
+      var w = hole.wind;
+      if (w.level <= 0) return;
+      c.save();
+      c.strokeStyle = 'rgba(255,255,255,0.14)';
+      c.lineWidth = 3.5; c.lineCap = 'round';
+      var speed = 0.055 + w.level * 0.018;
+      for (var i = 0; i < 9; i++) {
+        var phase = (t * speed + i * 0.137) % 1;
+        var baseX = FIELD.x + ((i * 173 + 70) % FIELD.w);
+        var baseY = FIELD.y + ((i * 251 + 140) % FIELD.h);
+        var len = 30 + w.level * 10;
+        var ox = baseX + w.ux * (phase - 0.5) * 240;
+        var oy = baseY + w.uy * (phase - 0.5) * 240;
+        c.globalAlpha = Math.sin(phase * Math.PI) * 0.8;
+        c.beginPath();
+        c.moveTo(ox, oy);
+        c.quadraticCurveTo(ox + w.ux * len * 0.5 - w.uy * 8, oy + w.uy * len * 0.5 + w.ux * 8, ox + w.ux * len, oy + w.uy * len);
+        c.stroke();
+      }
+      c.restore();
+    }
+    function drawSlope(c, hole, t) {
+      var ax = hole.accel.x, ay = hole.accel.y;
+      var mag = Math.hypot(ax, ay);
+      if (mag < 0.01) return;
+      var dx = -ax / mag, dy = -ay / mag;             // downhill direction
+      var ang = Math.atan2(dy, dx);
+      var cols = [104, 246, 390, 534, 630];
+      var rows = [210, 350, 490, 630, 770, 868];
+      var pulse = 0.72 + 0.28 * (Math.sin(t * 2) + 1) / 2;
+      c.save();
+      c.strokeStyle = 'rgba(255,255,255,' + (0.30 * pulse).toFixed(3) + ')';
+      c.lineWidth = 4.5; c.lineCap = 'round'; c.lineJoin = 'round';
+      for (var r = 0; r < rows.length; r++) {
+        for (var k = 0; k < cols.length; k++) {
+          var x = cols[k], y = rows[r];
+          if (Math.hypot(x - hole.x * PPM, y - hole.y * PPM) < 92) continue;
+          if (Math.hypot(x - BALL_START_PX.x, y - BALL_START_PX.y) < 84) continue;
+          c.save();
+          c.translate(x, y); c.rotate(ang);
+          c.beginPath();
+          c.moveTo(-11, -9); c.lineTo(4, 0); c.lineTo(-11, 9);
+          c.stroke();
+          c.restore();
+        }
+      }
+      c.restore();
+    }
+    function drawHole(c, hole, t) {
+      var hx = hole.x * PPM, hy = hole.y * PPM;
+      c.save();
+      // soft shadow
+      c.beginPath(); c.ellipse(hx + 3, hy + 7, HOLE_R + 7, HOLE_R + 4, 0, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(0,0,0,0.25)'; c.fill();
+      // cup
+      c.beginPath(); c.arc(hx, hy, HOLE_R, 0, Math.PI * 2);
+      var hg = c.createRadialGradient(hx - 5, hy - 5, 2, hx, hy, HOLE_R);
+      hg.addColorStop(0, '#04130b'); hg.addColorStop(0.72, '#092014'); hg.addColorStop(1, '#123a23');
+      c.fillStyle = hg; c.fill();
+      c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.55)'; c.stroke();
+      // flag pole (2.5D leaning to upper-right)
+      var tx = hx + 18, ty = hy - 136;
+      c.beginPath(); c.moveTo(hx, hy); c.lineTo(tx, ty);
+      c.lineWidth = 5; c.lineCap = 'round'; c.strokeStyle = '#f1f5f9'; c.stroke();
+      c.beginPath(); c.arc(tx, ty, 5, 0, Math.PI * 2); c.fillStyle = '#fbbf24'; c.fill();
+      // flag
+      var wave = Math.sin(t * 4.2) * 6;
+      c.beginPath();
+      c.moveTo(tx, ty + 2);
+      c.quadraticCurveTo(tx + 34, ty + 10 + wave, tx + 64, ty + 6 + wave * 0.5);
+      c.quadraticCurveTo(tx + 34, ty + 30 + wave, tx, ty + 34);
+      c.closePath();
+      c.fillStyle = '#ef4444'; c.fill();
+      c.lineWidth = 2; c.strokeStyle = 'rgba(0,0,0,0.18)'; c.stroke();
+      c.restore();
+    }
+    function drawAim(c, ball, dir, charging, t) {
+      var bx = ball.x * PPM, by = ball.y * PPM;
+      var len = charging ? 560 : 150;
+      var ex = bx + dir.x * len, ey = by + dir.y * len;
+      c.save();
+      c.strokeStyle = charging ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.42)';
+      c.lineWidth = charging ? 5.5 : 4;
+      c.setLineDash([14, 12]);
+      c.lineDashOffset = -t * 50;
+      c.beginPath();
+      c.moveTo(bx + dir.x * (BALL_R + 6), by + dir.y * (BALL_R + 6));
+      c.lineTo(ex, ey);
+      c.stroke();
+      c.setLineDash([]);
+      var ang = Math.atan2(dir.y, dir.x);
+      c.translate(ex, ey); c.rotate(ang);
+      c.beginPath(); c.moveTo(18, 0); c.lineTo(-8, -12); c.lineTo(-8, 12); c.closePath();
+      c.fillStyle = charging ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.45)';
+      c.fill();
+      c.restore();
+    }
+    function drawBall(c, bxM, byM, trail) {
+      if (trail && trail.length > 1) {
+        c.save();
+        for (var i = 1; i < trail.length; i++) {
+          var a = (i / trail.length) * 0.33;
+          c.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
+          c.beginPath();
+          c.arc(trail[i].x * PPM, trail[i].y * PPM, BALL_R * (0.25 + 0.65 * i / trail.length), 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
+      var px = bxM * PPM, py = byM * PPM;
+      c.save();
+      c.beginPath(); c.ellipse(px + 3, py + 7, BALL_R * 1.05, BALL_R * 0.72, 0, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(0,0,0,0.3)'; c.fill();
+      var bg = c.createRadialGradient(px - 5, py - 6, 2, px, py, BALL_R * 1.25);
+      bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.62, '#f1f5f9'); bg.addColorStop(1, '#b9c6d6');
+      c.beginPath(); c.arc(px, py, BALL_R, 0, Math.PI * 2);
+      c.fillStyle = bg; c.fill();
+      c.lineWidth = 2; c.strokeStyle = 'rgba(15,23,42,0.3)'; c.stroke();
+      c.fillStyle = 'rgba(100,116,139,0.38)';
+      var dim = [[-3, -2], [3, 1], [-2, 4], [4, -4]];
+      for (var d = 0; d < dim.length; d++) {
+        c.beginPath(); c.arc(px + dim[d][0], py + dim[d][1], 1.4, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+    }
+
+    function draw(t) {
+      var scale = canvas.width / W;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      // outer frame
+      var fg = ctx.createLinearGradient(0, 0, 0, H);
+      fg.addColorStop(0, '#0d3322'); fg.addColorStop(1, '#071c12');
+      ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+
+      // green
+      roundRect(ctx, FIELD.x, FIELD.y, FIELD.w, FIELD.h, 36);
+      var g = ctx.createLinearGradient(0, FIELD.y, 0, FIELD.y + FIELD.h);
+      g.addColorStop(0, '#30a866'); g.addColorStop(0.55, '#238a50'); g.addColorStop(1, '#1b7342');
+      ctx.fillStyle = g; ctx.fill();
+
+      ctx.save();
+      roundRect(ctx, FIELD.x, FIELD.y, FIELD.w, FIELD.h, 36);
+      ctx.clip();
+
+      // mowing stripes
+      ctx.fillStyle = 'rgba(255,255,255,0.045)';
+      for (var sy = FIELD.y; sy < FIELD.y + FIELD.h; sy += 96) ctx.fillRect(FIELD.x, sy, FIELD.w, 48);
+
+      // vignette
+      var rg = ctx.createRadialGradient(W / 2, H * 0.34, 60, W / 2, H * 0.52, H * 0.64);
+      rg.addColorStop(0, 'rgba(255,255,255,0.10)');
+      rg.addColorStop(1, 'rgba(0,0,0,0.20)');
+      ctx.fillStyle = rg; ctx.fillRect(FIELD.x, FIELD.y, FIELD.w, FIELD.h);
+
+      if (game.hole) {
+        drawWind(ctx, game.hole, t);
+        drawSlope(ctx, game.hole, t);
+        drawHole(ctx, game.hole, t);
+
+        if (game.phase === 'aim' || game.phase === 'charging') {
+          drawAim(ctx, game.ball, game.aim, game.phase === 'charging', t);
+        }
+        if (game.phase !== 'holed' && game.phase !== 'result') {
+          drawBall(ctx, game.ball.x, game.ball.y, game.phase === 'rolling' ? game.trail : null);
+        }
+      }
+      ctx.restore();
+
+      // frame border
+      roundRect(ctx, FIELD.x + 1.5, FIELD.y + 1.5, FIELD.w - 3, FIELD.h - 3, 35);
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.stroke();
+    }
+
+    // ---------- main loop ----------
+    var lastTs = 0;
+    function now() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+    function update(dt) {
+      if (game.phase === 'charging') {
+        updateCharge(dt);
+        updatePowerUI(game.power, true);
+      }
+      if (game.phase === 'rolling' && game.shot) {
+        game.physAcc += dt;
+        var guard = 0;
+        while (game.physAcc >= STEP && guard < 600 && game.phase === 'rolling') {
+          var shot = game.shot;
+          var st = stepBall(shot, game.hole, STEP);
+          game.physAcc -= STEP; guard++;
+          if (st === 'holed') { onHoled(); break; }
+          if (st === 'stopped') { onStopped(); break; }
+          if (!game.lipWarned) {
+            var dh = Math.hypot(shot.x - game.hole.x, shot.y - game.hole.y);
+            var sp = Math.hypot(shot.vx, shot.vy);
+            if (dh < 0.64 && sp > CAPTURE_SPEED) {
+              game.lipWarned = true;
+              showToast('⚠️ 너무 세요! 살짝만 빼세요', 950, 'warn');
+            }
+          }
+        }
+        if (game.physAcc > 0.25) game.physAcc = 0;
+        if (game.shot) {
+          game.ball = { x: game.shot.x, y: game.shot.y };
+          game.trail.push({ x: game.shot.x, y: game.shot.y });
+          if (game.trail.length > 24) game.trail.shift();
+          updateHudDistance();
+        }
+      }
+      if (game.phase === 'holed' && now() >= game.holeWaitUntil) {
+        advanceHole();
+      }
+    }
+    function frame(ts) {
+      requestAnimationFrame(frame);
+      if (!lastTs) lastTs = ts;
+      var dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+      lastTs = ts;
+      update(dt);
+      draw(ts / 1000);
+    }
+
+    // ---------- init ----------
+    game.soundOn = loadSound();
+    syncSoundBtn();
+    game.hole = makeHole(0);
+    game.ball = { x: BALL_START_M.x, y: BALL_START_M.y };
+    resetAimToHole();
+    resizeCanvas();
+    updateHud();
+    showOverlay(el.startOverlay);
+    hideOverlay(el.resultOverlay);
+    requestAnimationFrame(frame);
+  }
+
+  var api = {
+    W: W, H: H, PPM: PPM, FIELD: FIELD, BALL_START_PX: BALL_START_PX, BALL_START_M: BALL_START_M, BOUNDS: BOUNDS,
+    BALL_R: BALL_R, HOLE_R: HOLE_R, PAR: PAR, HOLE_COUNT: HOLE_COUNT, MAX_STROKES: MAX_STROKES,
+    MAX_SPEED: MAX_SPEED, MIN_POWER_FRACTION: MIN_POWER_FRACTION, FRICTION: FRICTION,
+    ACC_UPHILL: ACC_UPHILL, ACC_DOWNHILL: ACC_DOWNHILL, ACC_BREAK: ACC_BREAK, ACC_WIND: ACC_WIND,
+    CAPTURE_SPEED: CAPTURE_SPEED, CAPTURE_RADIUS: CAPTURE_RADIUS, STOP_SPEED: STOP_SPEED, STEP: STEP, CHARGE_UP: CHARGE_UP,
+    makeHole: makeHole, stepBall: stepBall, shootVector: shootVector, simulateShot: simulateShot,
+    scoreName: scoreName, scoreToParText: scoreToParText, windText: windText, slopeText: slopeText, buildShareText: buildShareText
+  };
+  if (typeof window !== 'undefined') window.__putt = api;
+  if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})();
+</script>
+</body>
+</html>

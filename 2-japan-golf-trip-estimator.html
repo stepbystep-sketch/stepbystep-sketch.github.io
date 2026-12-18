@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>일본 골프·여행 1분 견적 계산기 + 필수 준비물 체크리스트 | 스텝바이스텝</title>
+<meta name="description" content="가고시마·도쿄·후쿠오카·오키나와 일본 골프 자유여행 경비를 인원·박수·라운드 수·환율로 1분 만에 계산. 항공·숙박·그린피·렌터카·식비를 1인당/전체 엔화·원화로 보여주고 필수 준비물 체크리스트까지.">
+<meta name="theme-color" content="#0e7c5b">
+<meta property="og:title" content="일본 골프·여행 1분 견적 계산기 | 스텝바이스텝">
+<meta property="og:description" content="가고시마·도쿄·후쿠오카·오키나와 프리셋으로 1인당 예상 경비를 엔화·원화로 즉시 계산하고, 필수 준비물까지 체크하세요.">
+<meta property="og:type" content="website">
+<style>
+  .mtt-page{margin:0;padding:0;background:
+    radial-gradient(900px 420px at 50% -120px, rgba(14,124,91,.16), transparent 70%),
+    var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;line-height:1.5;min-height:100vh}
+  .mtt{
+    --bg:#f2f5f7;--card:#ffffff;--card2:#f7f9fb;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+    --brand:#0e7c5b;--brand2:#0a5f45;--brand-soft:#e5f4ee;--accent:#d97706;--danger:#dc2626;--info:#2563eb;
+    --shadow:0 10px 30px rgba(15,23,42,.07);
+    color-scheme:light dark;
+    color:var(--ink);font-family:inherit;-webkit-text-size-adjust:100%;
+    max-width:680px;margin:0 auto;padding:18px 14px 40px;font-size:15px;line-height:1.5;
+  }
+  @media (prefers-color-scheme:dark){
+    .mtt{--bg:#0b1220;--card:#111b2e;--card2:#16233a;--ink:#e7eef8;--muted:#93a4bb;--line:#253650;
+      --brand:#25b585;--brand2:#1a946c;--brand-soft:#0f2f26;--accent:#fbbf24;--danger:#f87171;--info:#60a5fa;
+      --shadow:0 12px 32px rgba(0,0,0,.4)}
+    .mtt-page{background:radial-gradient(900px 420px at 50% -120px, rgba(37,181,133,.14), transparent 70%), #0b1220}
+  }
+  .mtt *{box-sizing:border-box}
+  .mtt button,.mtt input,.mtt select{font:inherit;color:inherit}
+  .mtt h1,.mtt h2,.mtt h3,.mtt p{margin:0}
+  .mtt .hero{padding:6px 4px 16px}
+  .mtt .hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:5px 10px;margin-bottom:10px}
+  .mtt .hero h1{font-size:25px;line-height:1.25;letter-spacing:-.02em;font-weight:800}
+  .mtt .hero-sub{margin-top:8px;color:var(--muted);font-size:14px;line-height:1.55}
+  .mtt .hero-sub b{color:var(--brand);font-weight:700}
+  .mtt .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .mtt .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .mtt .card-head h2{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .mtt .card-head small{font-size:12px;color:var(--muted);font-weight:600}
+  .mtt .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .mtt .field > span{font-size:13px;font-weight:700;color:var(--muted)}
+  .mtt .field .hint{font-style:normal;font-weight:500;font-size:12px;color:var(--muted);opacity:.9}
+  .mtt input[type="number"],.mtt input[type="text"]{width:100%;min-height:48px;padding:10px 14px;border-radius:13px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font-size:16px;outline:none;transition:border-color .15s, box-shadow .15s;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums}
+  .mtt input[type="number"]:focus,.mtt input[type="text"]:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,124,91,.16)}
+  .mtt input::placeholder{color:var(--muted);opacity:.65}
+  .mtt .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:14px;border:1.5px solid transparent;font-weight:800;font-size:15px;cursor:pointer;transition:transform .08s, filter .15s;white-space:nowrap}
+  .mtt .btn:active{transform:scale(.98)}
+  .mtt .btn.primary{background:linear-gradient(180deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 6px 16px rgba(14,124,91,.28)}
+  .mtt .btn.ghost{background:var(--card2);border-color:var(--line);color:var(--ink)}
+  .mtt .btn.small{min-height:38px;padding:0 12px;font-size:13px;border-radius:11px}
+  .mtt .regions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .mtt .region-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 9px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);cursor:pointer;transition:all .15s;min-height:70px}
+  .mtt .region-btn .emo{font-size:21px;line-height:1.2}
+  .mtt .region-btn .nm{font-size:13px;font-weight:800}
+  .mtt .region-btn .sub{font-size:10.5px;color:var(--muted);font-weight:600}
+  .mtt .region-btn.active{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(14,124,91,.14) inset}
+  .mtt .region-btn.active .nm{color:var(--brand)}
+  .mtt .region-note{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.55}
+  .mtt .grid4{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  @media (min-width:520px){.mtt .grid4{grid-template-columns:repeat(4,1fr)}}
+  .mtt .unit-input{position:relative}
+  .mtt .unit-input input{padding-right:42px}
+  .mtt .unit-input .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--muted);pointer-events:none}
+  .mtt .sticky-sum{position:sticky;top:8px;z-index:30;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg, #0e7c5b, #0a5f45);color:#fff;border-radius:16px;padding:10px 12px;margin-bottom:14px;box-shadow:0 10px 24px rgba(10,95,69,.32)}
+  .mtt .sticky-sum .ss-item{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+  .mtt .sticky-sum .ss-item span{font-size:10.5px;opacity:.82;font-weight:600}
+  .mtt .sticky-sum .ss-item strong{font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .mtt .sticky-sum .ss-divider{width:1px;height:28px;background:rgba(255,255,255,.25)}
+  .mtt .sticky-sum .ss-item.grow{flex:1 1 auto}
+  .mtt .sticky-sum .btn{background:rgba(255,255,255,.16);color:#fff;box-shadow:none;flex:0 0 auto;border-radius:10px;min-height:36px;font-size:12px;padding:0 10px}
+  .mtt .cost-row{padding:12px 0;border-top:1px solid var(--line)}
+  .mtt .cost-row:first-of-type{border-top:0;padding-top:2px}
+  .mtt .cost-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .mtt .cost-name{font-size:14px;font-weight:800}
+  .mtt .cost-name small{font-weight:600;color:var(--muted);font-size:12px;margin-left:4px}
+  .mtt .cur-toggle{display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card2);flex:0 0 auto}
+  .mtt .cur-toggle button{border:0;background:transparent;min-width:38px;min-height:32px;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer}
+  .mtt .cur-toggle button.active{background:var(--brand);color:#fff}
+  .mtt .cost-body{display:flex;align-items:center;gap:8px}
+  .mtt .cost-body input{flex:1 1 auto}
+  .mtt .cost-body .cars{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:12px;color:var(--muted);font-weight:700}
+  .mtt .cost-body .cars input{width:64px;flex:0 0 auto;text-align:center;padding:8px 6px}
+  .mtt .cost-note{margin-top:5px;font-size:11.5px;color:var(--muted);font-weight:600}
+  .mtt .result-card{border-color:rgba(14,124,91,.35);background:linear-gradient(180deg, var(--card), var(--card))}
+  .mtt .big-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+  @media (min-width:520px){.mtt .big-grid{grid-template-columns:1fr 1fr}}
+  .mtt .big-stat{border-radius:18px;padding:14px 16px;background:var(--card2);border:1.5px solid var(--line)}
+  .mtt .big-stat.primary{background:var(--brand-soft);border-color:var(--brand)}
+  .mtt .big-stat .lbl{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:3px}
+  .mtt .big-stat.primary .lbl{color:var(--brand)}
+  .mtt .big-stat .krw{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums;word-break:break-all}
+  .mtt .big-stat.primary .krw{color:var(--brand)}
+  .mtt .big-stat .jpy{margin-top:3px;font-size:13.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .mtt .rate-line{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+  .mtt .bd-list{list-style:none;margin:0;padding:0;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+  .mtt .bd-list li{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border-top:1px solid var(--line);background:var(--card)}
+  .mtt .bd-list li:first-child{border-top:0}
+  .mtt .bd-main{display:flex;flex-direction:column;min-width:0}
+  .mtt .bd-name{font-size:14px;font-weight:800}
+  .mtt .bd-note{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:1px}
+  .mtt .bd-amt{text-align:right;flex:0 0 auto}
+  .mtt .bd-amt strong{display:block;font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .mtt .bd-amt small{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}
+  .mtt .aff-intro{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px}
+  .mtt .affs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mtt .aff-btn{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);text-decoration:none;color:var(--ink);transition:border-color .15s, transform .08s;min-height:76px}
+  .mtt .aff-btn:active{transform:scale(.98)}
+  .mtt .aff-btn:hover{border-color:var(--brand)}
+  .mtt .aff-btn .ttl{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .mtt .aff-btn .sub{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.4}
+  .mtt .aff-btn .tag{align-self:flex-start;margin-top:4px;font-size:10px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 7px}
+  .mtt .prog-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+  .mtt .prog-head span{font-size:13px;font-weight:700;color:var(--muted)}
+  .mtt .prog-head strong{font-size:20px;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums}
+  .mtt .prog-bar{height:12px;border-radius:999px;background:var(--card2);border:1.5px solid var(--line);overflow:hidden}
+  .mtt .prog-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg, var(--brand), #34c793);transition:width .3s ease}
+  .mtt .prog-msg{margin:8px 0 4px;font-size:12.5px;font-weight:700;color:var(--muted);min-height:18px}
+  .mtt .prog-msg.done{color:var(--brand)}
+  .mtt .ck-group{margin-top:14px}
+  .mtt .ck-group-title{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .mtt .ck-group-title::after{content:"";flex:1 1 auto;height:1px;background:var(--line)}
+  .mtt .ck-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .mtt .ck-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);cursor:pointer;user-select:none;transition:all .15s}
+  .mtt .ck-item input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--brand);flex:0 0 auto}
+  .mtt .ck-item .ck-body{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .mtt .ck-item .ck-title{font-size:14px;font-weight:800;line-height:1.4}
+  .mtt .ck-item .ck-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+  .mtt .ck-item.on{border-color:var(--brand);background:var(--brand-soft)}
+  .mtt .ck-item.on .ck-title{color:var(--brand);text-decoration:line-through;text-decoration-thickness:1.5px}
+  .mtt .ck-foot{display:flex;justify-content:flex-end;margin-top:10px}
+  .mtt .ad-slot{margin:16px 0 0;min-height:88px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:14px;background:repeating-linear-gradient(45deg, transparent 0 12px, rgba(100,116,139,.05) 12px 24px);color:var(--muted)}
+  .mtt .ad-slot .ad-label{font-size:10px;font-weight:800;letter-spacing:.12em;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .mtt .ad-slot .ad-text{font-size:12.5px;line-height:1.5}
+  .mtt .use-note{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:4px 16px}
+  .mtt .use-note summary{cursor:pointer;font-weight:800;font-size:14px;padding:12px 0;list-style:none}
+  .mtt .use-note summary::-webkit-details-marker{display:none}
+  .mtt .use-note summary::after{content:"＋";float:right;color:var(--muted)}
+  .mtt .use-note[open] summary::after{content:"－"}
+  .mtt .use-note .note-body{padding:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.7}
+  .mtt .use-note .note-body ul{margin:6px 0 0;padding-left:18px}
+  .mtt footer{margin-top:18px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+  .mtt .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0f172a;color:#fff;font-size:14px;font-weight:700;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+  .mtt .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-color-scheme:dark){.mtt .toast{background:#e7eef8;color:#0b1220}}
+</style>
+</head>
+<body class="mtt-page">
+<div class="mtt" id="tripApp">
+  <header class="hero">
+    <div class="hero-badge">⛳ STEP BY STEP · 미니 도구</div>
+    <h1>일본 골프·여행 1분 견적 계산기</h1>
+    <p class="hero-sub">지역을 고르고 인원·박수만 넣으면 <b>1인당·전체 예상 경비</b>를 엔화와 원화로 바로 보여드려요. 아래 필수 준비물 체크리스트도 함께 챙기세요.</p>
+  </header>
+
+  <div class="sticky-sum" id="stickySum" aria-live="polite">
+    <div class="ss-item"><span>1인당 예상</span><strong id="ssPerPerson">₩0</strong></div>
+    <div class="ss-divider"></div>
+    <div class="ss-item grow"><span>전체 예상</span><strong id="ssTotal">₩0</strong></div>
+    <button type="button" class="btn small" id="ssGo">내역 보기</button>
+  </div>
+
+  <main>
+    <!-- 1. 지역 프리셋 -->
+    <section class="card" aria-labelledby="regionTitle">
+      <div class="card-head"><h2 id="regionTitle">1. 여행 지역</h2><small>평균 단가 자동 입력</small></div>
+      <div class="regions" id="regions" role="group" aria-label="지역 프리셋">
+        <button type="button" class="region-btn" data-region="kagoshima"><span class="emo">🌋</span><span class="nm">가고시마</span><span class="sub">2박 2R</span></button>
+        <button type="button" class="region-btn" data-region="tokyo"><span class="emo">🗼</span><span class="nm">도쿄</span><span class="sub">2박 1R</span></button>
+        <button type="button" class="region-btn" data-region="fukuoka"><span class="emo">🍜</span><span class="nm">후쿠오카</span><span class="sub">2박 2R</span></button>
+        <button type="button" class="region-btn" data-region="okinawa"><span class="emo">🏝️</span><span class="nm">오키나와</span><span class="sub">3박 2R</span></button>
+      </div>
+      <p class="region-note" id="regionNote">지역 평균 단가와 추천 일정(박수·라운드)이 자동 입력돼요. 실제 가격은 시즌·항공권에 따라 달라지니 자유롭게 수정하세요.</p>
+    </section>
+
+    <!-- 2. 조건 -->
+    <section class="card" aria-labelledby="condTitle">
+      <div class="card-head"><h2 id="condTitle">2. 여행 조건</h2><small id="daysNote">여행 3일 (2박 + 1)</small></div>
+      <div class="grid4">
+        <label class="field"><span>인원</span>
+          <div class="unit-input"><input id="people" type="number" inputmode="numeric" min="1" max="20" step="1" value="4" aria-label="인원 수"><span class="unit">명</span></div>
+        </label>
+        <label class="field"><span>박수</span>
+          <div class="unit-input"><input id="nights" type="number" inputmode="numeric" min="0" max="30" step="1" value="2" aria-label="박수"><span class="unit">박</span></div>
+        </label>
+        <label class="field"><span>라운드 수</span>
+          <div class="unit-input"><input id="rounds" type="number" inputmode="numeric" min="0" max="20" step="1" value="2" aria-label="라운드 수"><span class="unit">R</span></div>
+        </label>
+        <label class="field"><span>환율 (100엔당)</span>
+          <div class="unit-input"><input id="rate" type="number" inputmode="decimal" min="1" max="5000" step="0.5" value="950" aria-label="환율 100엔당 원"><span class="unit">원</span></div>
+        </label>
+      </div>
+    </section>
+
+    <!-- 3. 경비 항목 -->
+    <section class="card" aria-labelledby="costTitle">
+      <div class="card-head"><h2 id="costTitle">3. 경비 항목 <small>(한 사람 또는 대당)</small></h2></div>
+
+      <div class="cost-row">
+        <div class="cost-head"><span class="cost-name">항공권 <small>1인 왕복</small></span>
+          <div class="cur-toggle" data-cur-toggle="airCur"><button type="button" data-cur="KRW">₩</button><button type="button" data-cur="JPY">¥</button></div></div>
+        <div class="cost-body"><input id="airfare" type="number" inputmode="numeric" min="0" step="1000" value="320000" aria-label="항공권 1인 왕복"></div>
+        <div class="cost-note" id="airNote"></div>
+      </div>
+
+      <div class="cost-row">
+        <div class="cost-head"><span class="cost-name">숙박 <small>1박 · 1인</small></span>
+          <div class="cur-toggle" data-cur-toggle="hotelCur"><button type="button" data-cur="KRW">₩</button><button type="button" data-cur="JPY">¥</button></div></div>
+        <div class="cost-body"><input id="hotel" type="number" inputmode="numeric" min="0" step="500" value="11000" aria-label="숙박 1박 1인"></div>
+        <div class="cost-note" id="hotelNote"></div>
+      </div>
+
+      <div class="cost-row">
+        <div class="cost-head"><span class="cost-name">그린피 <small>1라운드 · 1인</small></span>
+          <div class="cur-toggle" data-cur-toggle="greenCur"><button type="button" data-cur="KRW">₩</button><button type="button" data-cur="JPY">¥</button></div></div>
+        <div class="cost-body"><input id="green" type="number" inputmode="numeric" min="0" step="500" value="13000" aria-label="그린피 1라운드 1인"></div>
+        <div class="cost-note" id="greenNote"></div>
+      </div>
+
+      <div class="cost-row">
+        <div class="cost-head"><span class="cost-name">렌터카 <small>1일 · 1대</small></span>
+          <div class="cur-toggle" data-cur-toggle="carCur"><button type="button" data-cur="KRW">₩</button><button type="button" data-cur="JPY">¥</button></div></div>
+        <div class="cost-body">
+          <input id="car" type="number" inputmode="numeric" min="0" step="500" value="9000" aria-label="렌터카 1일 1대">
+          <label class="cars">대수 <input id="cars" type="number" inputmode="numeric" min="0" max="10" step="1" value="1" aria-label="렌터카 대수">대</label>
+        </div>
+        <div class="cost-note" id="carNote"></div>
+      </div>
+
+      <div class="cost-row">
+        <div class="cost-head"><span class="cost-name">식비 <small>1일 · 1인</small></span>
+          <div class="cur-toggle" data-cur-toggle="foodCur"><button type="button" data-cur="KRW">₩</button><button type="button" data-cur="JPY">¥</button></div></div>
+        <div class="cost-body"><input id="food" type="number" inputmode="numeric" min="0" step="500" value="7000" aria-label="식비 1일 1인"></div>
+        <div class="cost-note" id="foodNote"></div>
+      </div>
+
+      <div class="cost-row">
+        <div class="cost-head"><span class="cost-name">기타 <small>1인 총액</small></span>
+          <div class="cur-toggle" data-cur-toggle="etcCur"><button type="button" data-cur="KRW">₩</button><button type="button" data-cur="JPY">¥</button></div></div>
+        <div class="cost-body"><input id="etc" type="number" inputmode="numeric" min="0" step="500" value="8000" aria-label="기타 1인 총액"></div>
+        <div class="cost-note" id="etcNote"></div>
+      </div>
+    </section>
+
+    <!-- 4. 견적 결과 -->
+    <section class="card result-card" id="resultCard" aria-labelledby="resultTitle">
+      <div class="card-head"><h2 id="resultTitle">4. 예상 경비 결과</h2><small id="resRegion">가고시마 기준</small></div>
+      <div class="big-grid">
+        <div class="big-stat primary">
+          <div class="lbl">1인당 예상 경비</div>
+          <div class="krw" id="resPerKRW">–</div>
+          <div class="jpy" id="resPerJPY">–</div>
+        </div>
+        <div class="big-stat">
+          <div class="lbl">전체 예상 경비</div>
+          <div class="krw" id="resTotalKRW">–</div>
+          <div class="jpy" id="resTotalJPY">–</div>
+        </div>
+      </div>
+      <div class="rate-line" id="resRateLine"></div>
+      <ul class="bd-list" id="breakdown"></ul>
+    </section>
+
+    <!-- ▼▼▼ 수익 슬롯: 제휴 링크 자리 ▼▼▼
+      아래 href="#" 에 실제 제휴 링크를 붙여넣고 data-aff-placeholder 속성을 지우세요.
+      · 마이리얼트립 마케팅 파트너 링크 (호텔·항공·액티비티)
+      · 렌터카 예약 제휴 링크 (타임스·니폰렌터카 등)
+      · eSIM·와이파이 / 골프용품 쿠팡파트너스 링크 -->
+    <section class="card" aria-labelledby="affTitle">
+      <div class="card-head"><h2 id="affTitle">제휴 예약 링크</h2><small>수익 슬롯</small></div>
+      <p class="aff-intro">견적을 다 봤다면 아래에서 바로 예약으로 이어지게 하세요. 지금은 자리만 잡아 둔 상태예요.</p>
+      <div class="affs">
+        <a class="aff-btn" href="#" data-aff-placeholder="1" aria-label="마이리얼트립 호텔 항공 검색 제휴 링크 자리">
+          <span class="ttl">🏨 마이리얼트립</span><span class="sub">호텔·항공·액티비티 검색</span><span class="tag">제휴 링크 자리</span>
+        </a>
+        <a class="aff-btn" href="#" data-aff-placeholder="1" aria-label="일본 렌터카 예약 제휴 링크 자리">
+          <span class="ttl">🚗 렌터카 예약</span><span class="sub">골프백 실을 수 있는 차량 비교</span><span class="tag">제휴 링크 자리</span>
+        </a>
+        <a class="aff-btn" href="#" data-aff-placeholder="1" aria-label="eSIM 와이파이 제휴 링크 자리">
+          <span class="ttl">📶 eSIM · 와이파이</span><span class="sub">일본 데이터 요금제 비교</span><span class="tag">제휴 링크 자리</span>
+        </a>
+        <a class="aff-btn" href="#" data-aff-placeholder="1" aria-label="골프용품 제휴 링크 자리">
+          <span class="ttl">🎒 골프용품</span><span class="sub">항공커버·클럽커버·필수품</span><span class="tag">제휴 링크 자리</span>
+        </a>
+      </div>
+    </section>
+    <!-- ▲▲▲ 수익 슬롯 끝 ▲▲▲ -->
+
+    <!-- 5. 체크리스트 -->
+    <section class="card" aria-labelledby="ckTitle">
+      <div class="card-head"><h2 id="ckTitle">5. 일본 골프 여행 필수 준비물</h2><small>터치해서 체크</small></div>
+      <div class="prog-head"><span id="ckCount">0 / 12 완료</span><strong id="ckPct">0%</strong></div>
+      <div class="prog-bar" role="progressbar" aria-label="준비물 체크 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ckBar"><div class="prog-fill" id="ckFill"></div></div>
+      <div class="prog-msg" id="ckMsg"></div>
+      <div id="ckGroups"></div>
+      <div class="ck-foot"><button type="button" class="btn ghost small" id="ckReset">체크 초기화</button></div>
+    </section>
+
+    <section class="ad-slot" aria-label="광고 영역">
+      <span class="ad-label">AD</span>
+      <span class="ad-text">광고 영역 — 애드센스 / 제휴 배너 코드를 이 자리에 붙여넣으세요</span>
+    </section>
+
+    <details class="use-note">
+      <summary>계산 기준 · 참고 사항</summary>
+      <div class="note-body">
+        <ul>
+          <li><b>환율</b>: 입력한 '100엔당 원' 환율로 모든 금액을 환산합니다. 실제 카드 결제 환율·수수료와는 차이가 있어요.</li>
+          <li><b>경비 계산식</b>: 항공권은 1인 왕복 × 인원, 숙박은 1박·1인 × 박수 × 인원, 그린피는 1라운드·1인 × 라운드 × 인원, 식비는 1일·1인 × 여행 일수(박수+1) × 인원, 기타는 1인 총액 × 인원입니다. 렌터카는 1일·1대 × 여행 일수(박수+1) × 대수로 전체 금액을 구한 뒤 인원수로 나눠요.</li>
+          <li><b>지역 프리셋</b>: 시즌·환율·항공권에 따라 변동하는 대략적인 평균치입니다. 실제 예약 가격을 확인해 직접 수정하세요.</li>
+          <li>입력값과 체크리스트는 이 브라우저에만 저장되며 서버로 전송되지 않습니다.</li>
+        </ul>
+      </div>
+    </details>
+  </main>
+
+  <footer>© 스텝바이스텝 · 일본 골프·여행 1분 견적 계산기<br>참고용 예상 견적입니다. 실제 예약 전 가격을 꼭 확인하세요.</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var EST_KEY = 'sb-japan-golf-estimate-v2';
+  var CK_KEY = 'sb-japan-golf-checklist-v2';
+
+  var REGIONS = {
+    kagoshima: { name: '가고시마', nights: 2, rounds: 2, airfare: 320000, hotel: 11000, green: 13000, car: 9000, food: 7000, etc: 8000,
+      note: '🌋 가고시마 — 공항에서 시내까지 차로 약 40분. 가든CC·체리골프 씨사이드 등 해안 라운딩이 많아요. 2박 2라운드가 알찹니다.' },
+    tokyo: { name: '도쿄', nights: 2, rounds: 1, airfare: 380000, hotel: 15000, green: 18000, car: 11000, food: 9000, etc: 10000,
+      note: '🗼 도쿄 — 그린피·숙박이 다소 높은 편. 라운딩 1회 + 도쿄 시내 관광을 섞은 2박 일정이 일반적이에요.' },
+    fukuoka: { name: '후쿠오카', nights: 2, rounds: 2, airfare: 250000, hotel: 10000, green: 12000, car: 8500, food: 7000, etc: 7000,
+      note: '🍜 후쿠오카 — 항공권이 저렴하고 공항에서 골프장까지 가까워 입문 여행지로 좋아요.' },
+    okinawa: { name: '오키나와', nights: 3, rounds: 2, airfare: 420000, hotel: 14000, green: 15000, car: 10000, food: 8500, etc: 9000,
+      note: '🏝️ 오키나와 — 렌터카 이동이 많은 리조트 골프 여행지. 여유 있게 3박 일정을 추천해요.' }
+  };
+
+  var CHECKLIST = [
+    { id: 'passport', cat: '서류 · 출입국', title: '여권 유효기간 6개월 이상 확인', desc: '항공권 영문 이름과 철자가 같은지도 함께 확인하세요.' },
+    { id: 'idp', cat: '서류 · 출입국', title: '국제운전면허증 발급', desc: '운전면허증 원본 + 여권 + 사진 1장. 경찰서·면허시험장에서 당일 발급(수수료 약 8,500원). 렌터카 픽업 시 필수!' },
+    { id: 'vjw', cat: '서류 · 출입국', title: '비짓재팬웹(VJW) 입국수속 등록', desc: '출국 전 온라인 등록(무료). 입국심사·세관 QR을 캡처해 두면 공항에서 빨라요.' },
+    { id: 'insurance', cat: '서류 · 출입국', title: '여행자보험 가입', desc: '골프 플레이 중 부상이 보장되는지 확인하고 보험증을 캡처해 두세요.' },
+    { id: 'esim', cat: '통신 · 장비', title: 'eSIM · 포켓와이파이 준비', desc: '출국 전 설치·개통 확인. 내비게이션용 데이터가 넉넉한 요금제가 좋아요.' },
+    { id: 'plug', cat: '통신 · 장비', title: '110V 변환 플러그 · 보조배터리', desc: '일본은 110V. 보조배터리는 반드시 기내 수하물로 챙기세요.' },
+    { id: 'cover', cat: '통신 · 장비', title: '골프백 항공커버 · 클럽 헤드커버', desc: '항공사별 골프백 무게·수량 규정을 확인하세요. 보통 20~23kg.' },
+    { id: 'weight', cat: '통신 · 장비', title: '골프백 무게 미리 재기', desc: '집에서 체중계로 먼저 재 두면 공항 초과 수수료를 예방할 수 있어요.' },
+    { id: 'cash', cat: '현장 · 차량', title: '엔화 현금 · 100엔 동전', desc: '캐디팁·주차·간식은 현금이 편해요. 100엔 동전을 넉넉히 챙기세요.' },
+    { id: 'ic', cat: '현장 · 차량', title: 'IC카드(스이카·ICOCA) 또는 교통카드', desc: '지하철·편의점·자판기 결제용. 아이폰 지갑에 Suica를 바로 추가할 수도 있어요.' },
+    { id: 'navi', cat: '현장 · 차량', title: '골프장 MAPCODE · 주소 저장', desc: '렌터카 내비게이션에 MAPCODE나 전화번호를 입력하면 편해요. 오프라인 지도도 캡처해 두세요.' },
+    { id: 'tee', cat: '현장 · 차량', title: '골프장 예약확인서 · 캐디팁 현금', desc: '예약자명·티타임 캡처. 캐디팁은 보통 1인 ¥1,500~ (현금).' }
+  ];
+
+  function num(v, fallback) { var n = Number(v); return Number.isFinite(n) ? n : (fallback || 0); }
+  function clampInt(v, min, max) { var n = Math.round(num(v, min)); return Math.min(max, Math.max(min, n)); }
+  function fmtWon(n) { return Math.round(num(n, 0)).toLocaleString('ko-KR') + '원'; }
+  function fmtYen(n) { return '¥' + Math.round(num(n, 0)).toLocaleString('ko-KR'); }
+
+  function defaultInputs() {
+    var r = REGIONS.kagoshima;
+    return {
+      region: 'kagoshima', people: 4, nights: r.nights, rounds: r.rounds, rate: 950, cars: 1,
+      airfare: r.airfare, airCur: 'KRW', hotel: r.hotel, hotelCur: 'JPY', green: r.green, greenCur: 'JPY',
+      car: r.car, carCur: 'JPY', food: r.food, foodCur: 'JPY', etc: r.etc, etcCur: 'JPY'
+    };
+  }
+
+  function computeEstimate(inp) {
+    var people = clampInt(inp.people, 1, 20);
+    var nights = clampInt(inp.nights, 0, 30);
+    var rounds = clampInt(inp.rounds, 0, 20);
+    var cars = clampInt(inp.cars, 0, 10);
+    var rate = Math.max(0, num(inp.rate, 0));
+    var days = nights + 1;
+    function toKRW(amount, cur) { return cur === 'JPY' ? amount * rate / 100 : amount; }
+    function toJPY(krw) { return rate > 0 ? krw * 100 / rate : 0; }
+
+    var defs = [
+      { key: 'airfare', curKey: 'airCur', label: '항공권', unit: '1인 왕복', totalOrig: function (v) { return v * people; }, perOrig: function (v) { return v; } },
+      { key: 'hotel', curKey: 'hotelCur', label: '숙박', unit: '1박 · 1인', totalOrig: function (v) { return v * nights * people; }, perOrig: function (v) { return v * nights; } },
+      { key: 'green', curKey: 'greenCur', label: '그린피', unit: '1라운드 · 1인', totalOrig: function (v) { return v * rounds * people; }, perOrig: function (v) { return v * rounds; } },
+      { key: 'car', curKey: 'carCur', label: '렌터카', unit: '1일 · 1대', totalOrig: function (v) { return v * days * cars; }, perOrig: null },
+      { key: 'food', curKey: 'foodCur', label: '식비', unit: '1일 · 1인', totalOrig: function (v) { return v * days * people; }, perOrig: function (v) { return v * days; } },
+      { key: 'etc', curKey: 'etcCur', label: '기타', unit: '1인 총액', totalOrig: function (v) { return v * people; }, perOrig: function (v) { return v; } }
+    ];
+
+    var lines = [];
+    var totalKRW = 0;
+    defs.forEach(function (d) {
+      var v = Math.max(0, num(inp[d.key], 0));
+      var cur = inp[d.curKey] === 'JPY' ? 'JPY' : 'KRW';
+      var totalOrig = d.totalOrig(v);
+      var perOrig = d.perOrig ? d.perOrig(v) : null;
+      var lineKRW = toKRW(totalOrig, cur);
+      var perKRW = perOrig !== null ? toKRW(perOrig, cur) : (people > 0 ? lineKRW / people : 0);
+      totalKRW += lineKRW;
+      lines.push({
+        key: d.key, label: d.label, unit: d.unit, cur: cur, inputValue: v,
+        totalOrig: totalOrig, perOrig: perOrig,
+        totalKRW: lineKRW, totalJPY: toJPY(lineKRW),
+        perPersonKRW: perKRW, perPersonJPY: toJPY(perKRW)
+      });
+    });
+    var perPersonKRW = people > 0 ? totalKRW / people : 0;
+
+    return {
+      people: people, nights: nights, rounds: rounds, cars: cars, rate: rate, days: days,
+      totalKRW: totalKRW, totalJPY: toJPY(totalKRW),
+      perPersonKRW: perPersonKRW, perPersonJPY: toJPY(perPersonKRW),
+      lines: lines
+    };
+  }
+
+  function sanitizeEstimate(raw) {
+    var base = defaultInputs();
+    if (!raw || typeof raw !== 'object') return base;
+    var out = {};
+    out.region = REGIONS[raw.region] ? raw.region : base.region;
+    out.people = clampInt(raw.people, 1, 20);
+    out.nights = clampInt(raw.nights, 0, 30);
+    out.rounds = clampInt(raw.rounds, 0, 20);
+    out.rate = Math.max(1, Math.min(5000, num(raw.rate, base.rate)));
+    out.cars = clampInt(raw.cars, 0, 10);
+    var curKeys = { airfare: 'airCur', hotel: 'hotelCur', green: 'greenCur', car: 'carCur', food: 'foodCur', etc: 'etcCur' };
+    ['airfare', 'hotel', 'green', 'car', 'food', 'etc'].forEach(function (k) {
+      out[k] = Math.max(0, num(raw[k], base[k]));
+      var ck = curKeys[k];
+      out[ck] = raw[ck] === 'JPY' ? 'JPY' : (raw[ck] === 'KRW' ? 'KRW' : base[ck]);
+    });
+    return out;
+  }
+
+  // ============================================================
+  //  browser only
+  // ============================================================
+  function boot() {
+    var root = document.getElementById('tripApp');
+    if (!root) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var el = {
+      regions: $('regions'), regionNote: $('regionNote'),
+      people: $('people'), nights: $('nights'), rounds: $('rounds'), rate: $('rate'), cars: $('cars'), daysNote: $('daysNote'),
+      ssPerPerson: $('ssPerPerson'), ssTotal: $('ssTotal'), ssGo: $('ssGo'),
+      resRegion: $('resRegion'), resPerKRW: $('resPerKRW'), resPerJPY: $('resPerJPY'),
+      resTotalKRW: $('resTotalKRW'), resTotalJPY: $('resTotalJPY'), resRateLine: $('resRateLine'), breakdown: $('breakdown'),
+      ckCount: $('ckCount'), ckPct: $('ckPct'), ckFill: $('ckFill'), ckMsg: $('ckMsg'), ckGroups: $('ckGroups'), ckBar: $('ckBar'), ckReset: $('ckReset'),
+      resultCard: $('resultCard'), toast: $('toast')
+    };
+    var costInputs = { airfare: $('airfare'), hotel: $('hotel'), green: $('green'), car: $('car'), food: $('food'), etc: $('etc') };
+    var notes = { airNote: $('airNote'), hotelNote: $('hotelNote'), greenNote: $('greenNote'), carNote: $('carNote'), foodNote: $('foodNote'), etcNote: $('etcNote') };
+    var curToggles = Array.prototype.slice.call(root.querySelectorAll('[data-cur-toggle]'));
+    var regionBtns = Array.prototype.slice.call(el.regions.querySelectorAll('.region-btn'));
+
+    var inputs, checked, toastTimer = null;
+
+    function saveInputs() { try { localStorage.setItem(EST_KEY, JSON.stringify(inputs)); } catch (e) {} }
+    function saveChecked() { try { localStorage.setItem(CK_KEY, JSON.stringify(Array.from(checked))); } catch (e) {} }
+    function loadInputs() {
+      var raw = null; try { raw = JSON.parse(localStorage.getItem(EST_KEY) || 'null'); } catch (e) {}
+      return sanitizeEstimate(raw);
+    }
+    function loadChecked() {
+      var arr = null; try { arr = JSON.parse(localStorage.getItem(CK_KEY) || 'null'); } catch (e) {}
+      var ids = {}; CHECKLIST.forEach(function (c) { ids[c.id] = true; });
+      var set = new Set();
+      if (Array.isArray(arr)) arr.forEach(function (id) { if (ids[id]) set.add(id); });
+      return set;
+    }
+    function showToast(msg) {
+      el.toast.textContent = msg; el.toast.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2200);
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function shortWon(n) {
+      var v = Math.round(num(n, 0));
+      if (v >= 100000000) return (Math.round(v / 1000000) / 100).toFixed(2).replace(/\.?0+$/, '') + '억원';
+      if (v >= 1000000) return (Math.round(v / 10000) / 100).toFixed(2).replace(/\.?0+$/, '') + '만원';
+      return v.toLocaleString('ko-KR') + '원';
+    }
+
+    function fillInputsToDom() {
+      el.people.value = inputs.people;
+      el.nights.value = inputs.nights;
+      el.rounds.value = inputs.rounds;
+      el.rate.value = inputs.rate;
+      el.cars.value = inputs.cars;
+      Object.keys(costInputs).forEach(function (k) { costInputs[k].value = inputs[k]; });
+      regionBtns.forEach(function (b) {
+        var on = b.getAttribute('data-region') === inputs.region;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      curToggles.forEach(function (t) {
+        var key = t.getAttribute('data-cur-toggle');
+        Array.prototype.slice.call(t.querySelectorAll('button')).forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-cur') === inputs[key]);
+        });
+      });
+    }
+
+    function renderResult() {
+      var res = computeEstimate(inputs);
+      var regionName = REGIONS[inputs.region] ? REGIONS[inputs.region].name : '';
+      el.ssPerPerson.textContent = fmtWon(res.perPersonKRW);
+      el.ssTotal.textContent = fmtWon(res.totalKRW);
+      el.daysNote.textContent = '여행 ' + res.days + '일 (' + res.nights + '박 + 1)';
+      el.resRegion.textContent = regionName + ' 기준 · ' + res.people + '명';
+      el.resPerKRW.textContent = fmtWon(res.perPersonKRW);
+      el.resPerJPY.textContent = '약 ' + fmtYen(res.perPersonJPY) + ' · ' + shortWon(res.perPersonKRW);
+      el.resTotalKRW.textContent = fmtWon(res.totalKRW);
+      el.resTotalJPY.textContent = '약 ' + fmtYen(res.totalJPY) + ' · ' + shortWon(res.totalKRW);
+      el.resRateLine.textContent = '100엔 = ' + Number(res.rate).toLocaleString('ko-KR') + '원 환율 적용 · 인원 ' + res.people + '명 · ' + res.nights + '박 ' + res.rounds + '라운드 · 여행 ' + res.days + '일 · 렌터카 ' + res.cars + '대';
+
+      var noteMap = {
+        airfare: '1인 왕복 × ' + res.people + '명',
+        hotel: '1박 ' + fmtCur(res.lines[1].inputValue, res.lines[1].cur) + ' × ' + res.nights + '박 × ' + res.people + '명',
+        green: '1라운드 ' + fmtCur(res.lines[2].inputValue, res.lines[2].cur) + ' × ' + res.rounds + '라운드 × ' + res.people + '명',
+        car: '1일 ' + fmtCur(res.lines[3].inputValue, res.lines[3].cur) + ' × ' + res.days + '일 × ' + res.cars + '대 (1인당 = 전체 ÷ ' + res.people + '명)',
+        food: '1일 ' + fmtCur(res.lines[4].inputValue, res.lines[4].cur) + ' × ' + res.days + '일 × ' + res.people + '명',
+        etc: '1인 ' + fmtCur(res.lines[5].inputValue, res.lines[5].cur) + ' × ' + res.people + '명'
+      };
+      notes.airNote.textContent = noteMap.airfare;
+      notes.hotelNote.textContent = noteMap.hotel;
+      notes.greenNote.textContent = noteMap.green;
+      notes.carNote.textContent = noteMap.car;
+      notes.foodNote.textContent = noteMap.food;
+      notes.etcNote.textContent = noteMap.etc;
+
+      el.breakdown.innerHTML = res.lines.map(function (l) {
+        return '<li><div class="bd-main"><span class="bd-name">' + esc(l.label) + ' <small style="font-weight:600;color:var(--muted)">' + esc(l.unit) + '</small></span><span class="bd-note">' + esc(noteMap[l.key]) + '</span></div>' +
+          '<div class="bd-amt"><strong>' + fmtWon(l.totalKRW) + '</strong><small>약 ' + fmtYen(l.totalJPY) + ' · 1인 ' + fmtWon(l.perPersonKRW) + '</small></div></li>';
+      }).join('');
+    }
+    function fmtCur(v, cur) { return cur === 'JPY' ? '¥' + Number(v).toLocaleString('ko-KR') : Number(v).toLocaleString('ko-KR') + '원'; }
+
+    function renderChecklist() {
+      var groups = [];
+      CHECKLIST.forEach(function (item) {
+        var g = groups.filter(function (x) { return x.cat === item.cat; })[0];
+        if (!g) { g = { cat: item.cat, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+      el.ckGroups.innerHTML = groups.map(function (g) {
+        return '<div class="ck-group"><div class="ck-group-title">' + esc(g.cat) + '</div><ul class="ck-list">' +
+          g.items.map(function (item) {
+            var on = checked.has(item.id);
+            return '<li><label class="ck-item' + (on ? ' on' : '') + '"><input type="checkbox" data-ck="' + esc(item.id) + '"' + (on ? ' checked' : '') + '><span class="ck-body"><span class="ck-title">' + esc(item.title) + '</span><span class="ck-desc">' + esc(item.desc) + '</span></span></label></li>';
+          }).join('') + '</ul></div>';
+      }).join('');
+      updateProgress();
+    }
+    function updateProgress() {
+      var total = CHECKLIST.length;
+      var done = CHECKLIST.filter(function (c) { return checked.has(c.id); }).length;
+      var pct = Math.round(done / total * 100);
+      el.ckCount.textContent = done + ' / ' + total + ' 완료';
+      el.ckPct.textContent = pct + '%';
+      el.ckFill.style.width = pct + '%';
+      el.ckBar.setAttribute('aria-valuenow', String(pct));
+      if (done === total) {
+        el.ckMsg.textContent = '🎉 모든 준비 완료! 즐거운 라운딩 되세요.';
+        el.ckMsg.classList.add('done');
+      } else if (done === 0) {
+        el.ckMsg.textContent = '출발 전에 하나씩 터치해서 체크해 보세요. 진행률이 자동 저장돼요.';
+        el.ckMsg.classList.remove('done');
+      } else {
+        el.ckMsg.textContent = '좋아요! ' + (total - done) + '개만 더 챙기면 돼요.';
+        el.ckMsg.classList.remove('done');
+      }
+    }
+
+    function applyRegion(key) {
+      var r = REGIONS[key];
+      if (!r) return;
+      inputs.region = key;
+      inputs.nights = r.nights; inputs.rounds = r.rounds;
+      inputs.airfare = r.airfare; inputs.airCur = 'KRW';
+      inputs.hotel = r.hotel; inputs.hotelCur = 'JPY';
+      inputs.green = r.green; inputs.greenCur = 'JPY';
+      inputs.car = r.car; inputs.carCur = 'JPY';
+      inputs.food = r.food; inputs.foodCur = 'JPY';
+      inputs.etc = r.etc; inputs.etcCur = 'JPY';
+      el.regionNote.textContent = r.note;
+      saveInputs();
+      fillInputsToDom();
+      renderResult();
+    }
+
+    // ---------- events ----------
+    regionBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        applyRegion(b.getAttribute('data-region'));
+        showToast(REGIONS[b.getAttribute('data-region')].name + ' 평균 단가로 채웠어요');
+      });
+    });
+    function bindNum(input, key, min, max, isFloat) {
+      input.addEventListener('input', function () {
+        var v = input.value === '' ? (min === 0 ? 0 : min) : num(input.value, 0);
+        if (isFloat) v = Math.max(min, Math.min(max, v));
+        inputs[key] = v; saveInputs(); renderResult();
+      });
+      input.addEventListener('blur', function () {
+        var v = isFloat ? Math.max(min, Math.min(max, num(input.value, min))) : clampInt(input.value, min, max);
+        inputs[key] = v; input.value = v; saveInputs(); renderResult();
+      });
+    }
+    bindNum(el.people, 'people', 1, 20, false);
+    bindNum(el.nights, 'nights', 0, 30, false);
+    bindNum(el.rounds, 'rounds', 0, 20, false);
+    bindNum(el.rate, 'rate', 1, 5000, true);
+    bindNum(el.cars, 'cars', 0, 10, false);
+    Object.keys(costInputs).forEach(function (k) { bindNum(costInputs[k], k, 0, 100000000, false); });
+
+    curToggles.forEach(function (t) {
+      var key = t.getAttribute('data-cur-toggle');
+      t.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('button[data-cur]') : null;
+        if (!btn) return;
+        inputs[key] = btn.getAttribute('data-cur') === 'JPY' ? 'JPY' : 'KRW';
+        Array.prototype.slice.call(t.querySelectorAll('button')).forEach(function (b) { b.classList.toggle('active', b === btn); });
+        saveInputs(); renderResult();
+      });
+    });
+
+    el.ckGroups.addEventListener('change', function (e) {
+      var cb = e.target;
+      if (!cb || cb.getAttribute('data-ck') === null) return;
+      var id = cb.getAttribute('data-ck');
+      if (cb.checked) checked.add(id); else checked.delete(id);
+      var label = cb.closest ? cb.closest('.ck-item') : null;
+      if (label) label.classList.toggle('on', cb.checked);
+      saveChecked(); updateProgress();
+    });
+    el.ckReset.addEventListener('click', function () {
+      checked.clear(); saveChecked(); renderChecklist(); showToast('체크리스트를 초기화했어요');
+    });
+    el.ssGo.addEventListener('click', function () {
+      if (el.resultCard.scrollIntoView) el.resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    root.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('[data-aff-placeholder]') : null;
+      if (a) { e.preventDefault(); showToast('제휴 링크를 연결하면 여기서 바로 이동해요 (README 참고)'); }
+    });
+
+    // ---------- init ----------
+    inputs = loadInputs();
+    checked = loadChecked();
+    fillInputsToDom();
+    el.regionNote.textContent = REGIONS[inputs.region].note;
+    renderResult();
+    renderChecklist();
+  }
+
+  var api = { REGIONS: REGIONS, CHECKLIST: CHECKLIST, defaultInputs: defaultInputs, computeEstimate: computeEstimate, sanitizeEstimate: sanitizeEstimate, fmtWon: fmtWon, fmtYen: fmtYen };
+  if (typeof window !== 'undefined') window.__trip = api;
+  if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})();
+</script>
+</body>
+</html>
