@@ -240,6 +240,29 @@
     .em .sheet .q-foot{margin-top:16px}
   }
 </style>
+
+<!-- ▼ GA4 연결 지점 (측정 ID 한 줄 입력) ▼
+     행선 님이 GA4 관리자에서 발급받은 측정 ID(G-XXXXXXXXXX)를 아래 한 줄의 빈 따옴표 안에 넣으면
+     pro_button_click / pro_modal_open / pro_checkout_attempt / free_pdf_print 4개 이벤트만 GA4로 전송됩니다.
+     빈 값이면 gtag.js를 불러오지 않고 아무것도 전송하지 않습니다. 견적서 입력 내용·개인정보는 전송하지 않음. -->
+<script>
+  window.ESTIMATE_MAKER_GA4_ID = ''; // ← 이 한 줄에 'G-XXXXXXXXXX' 입력 (비워두면 GA4 미연결·미전송)
+</script>
+<script>
+(function () {
+  var id = String(window.ESTIMATE_MAKER_GA4_ID || '').trim();
+  if (!/^G-[A-Z0-9]{6,}$/.test(id)) return; // 측정 ID 미입력 시 GA4 로드·전송 없음
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  // send_page_view: false → 요청된 4개 이벤트만 전송 (자동 page_view 제외)
+  window.gtag('config', id, { send_page_view: false });
+})();
+</script>
 </head>
 <body class="em-page">
 <div class="em" id="estimateApp">
@@ -257,8 +280,9 @@
   </header>
 
   <!-- ▼▼▼ 수익 슬롯: 상단 광고 자리 (B2B·프리랜서 키워드) ▼▼▼
-    애드센스 승인 후 <section class="ad-slot top no-print"> 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
-  <section class="ad-slot top no-print" aria-label="상단 광고 영역">
+    실제 광고 코드가 붙기 전까지 hidden으로 화면에서 완전히 숨김.
+    애드센스 승인 후: <section>의 hidden 속성을 지우고 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
+  <section class="ad-slot top no-print" aria-label="상단 광고 영역" hidden>
     <span class="ad-label">AD</span>
     <span class="ad-text">상단 광고 영역 — 프리랜서·소상공인·세무·디자인 고단가 애드센스 광고 코드를 이 자리에 붙여넣으세요</span>
   </section>
@@ -374,8 +398,9 @@
       </details>
 
       <!-- ▼▼▼ 수익 슬롯: 하단 광고 자리 ▼▼▼
-        애드센스 승인 후 <section class="ad-slot no-print"> 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
-      <section class="ad-slot no-print" aria-label="하단 광고 영역">
+        실제 광고 코드가 붙기 전까지 hidden으로 화면에서 완전히 숨김.
+        애드센스 승인 후: <section>의 hidden 속성을 지우고 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
+      <section class="ad-slot no-print" aria-label="하단 광고 영역" hidden>
         <span class="ad-label">AD</span>
         <span class="ad-text">하단 광고 영역 — 애드센스 / B2B 제휴 배너 코드를 이 자리에 붙여넣으세요</span>
       </section>
@@ -464,8 +489,9 @@
   </footer>
 
   <!-- 이벤트 카운터 (우측 하단 · ?stats=1 디버그 패널)
-       GA/Plausible 미연결 상태: localStorage + 커스텀 이벤트(estimate-maker:event) + window.estimateMakerTrack 훅으로 기록 -->
-  <div class="stats-widget no-print" id="statsWidget">
+       일반 방문자에게는 숨김(hidden). URL에 ?stats=1이 있을 때만 JS가 표시한다.
+       GA4 미연결(측정 ID 미입력) 상태: localStorage + 커스텀 이벤트(estimate-maker:event) + window.estimateMakerTrack 훅으로 기록 -->
+  <div class="stats-widget no-print" id="statsWidget" hidden>
     <button type="button" class="stats-toggle" id="statsToggle" aria-expanded="false" aria-controls="statsPanel">📊 이벤트 카운터</button>
     <div class="stats-panel" id="statsPanel" role="region" aria-label="이벤트 카운터" hidden>
       <h3><span>📊 Pro 패스 수요 카운터</span><button type="button" class="stats-x" id="statsClose" aria-label="카운터 닫기">✕</button></h3>
@@ -475,7 +501,7 @@
         <li><code>pro_checkout_attempt</code><b id="statProCheckoutAttempt">0</b></li>
         <li><code>free_pdf_print</code><b id="statFreePdfPrint">0</b></li>
       </ul>
-      <p class="stats-note">이 브라우저(localStorage)에만 누적 저장돼요. GA·Plausible 미연결 상태라 화면 이벤트 훅(<code>estimate-maker:event</code>)으로만 기록합니다.</p>
+      <p class="stats-note">이 브라우저(localStorage)에만 누적 저장돼요. GA4 미연결(측정 ID 미입력) 상태라 화면 이벤트 훅(<code>estimate-maker:event</code>)으로만 기록합니다. 측정 ID를 넣으면 이 4개 이벤트만 GA4로도 전송돼요.</p>
       <p class="stats-note debug-only">최근 이벤트: <span id="statLastEvent">–</span><br>저장 키: <code>sb-estimate-maker-events-v1</code></p>
       <button type="button" class="stats-reset debug-only" id="statsReset">디버그: 카운터 초기화</button>
     </div>
@@ -608,7 +634,8 @@
   //  - pro_modal_open        : 모달 도달
   //  - pro_checkout_attempt  : 모달 내 구매 시도 클릭
   //  - free_pdf_print        : 무료 PDF 인쇄/저장 클릭
-  //  GA/Plausible 미연결 상태 — 연결 시 아래 trackEvent 안에 전송 코드를 추가하면 된다.
+  //  GA4: head의 ESTIMATE_MAKER_GA4_ID 한 줄에 측정 ID를 넣으면 이 4개 이벤트만 전송한다(미입력 시 미전송).
+  //  전송하는 것은 이벤트 이름뿐 — props·견적서 입력 내용·개인정보는 절대 전송하지 않는다.
   // ============================================================
   function emptyStats() { var o = {}; EVENT_NAMES.forEach(function (n) { o[n] = 0; }); return o; }
   function loadStats() {
@@ -644,9 +671,10 @@
     if (typeof window.estimateMakerTrack === 'function') {
       try { window.estimateMakerTrack(name, detail); } catch (e) {}
     }
-    // ▼ GA4 / Plausible 연결 지점 (현재 미연결)
-    // if (typeof window.gtag === 'function') window.gtag('event', name, props || {});
-    // if (typeof window.plausible === 'function') window.plausible(name, { props: props || {} });
+    // ▼ GA4 전송: 측정 ID가 입력된 경우에만 이벤트 이름(name)만 전송 (props·견적 입력값·개인정보 미전송)
+    if (typeof window.gtag === 'function') {
+      try { window.gtag('event', name); } catch (e) {}
+    }
     return stats[name];
   }
 
@@ -677,7 +705,7 @@
       pvNoteBlock: $('pvNoteBlock'), pvNote: $('pvNote'),
       pvAccountBlock: $('pvAccountBlock'), pvAccount: $('pvAccount'),
       // stats
-      statsToggle: $('statsToggle'), statsPanel: $('statsPanel'), statsClose: $('statsClose'),
+      statsWidget: $('statsWidget'), statsToggle: $('statsToggle'), statsPanel: $('statsPanel'), statsClose: $('statsClose'),
       statProButtonClick: $('statProButtonClick'), statProModalOpen: $('statProModalOpen'),
       statProCheckoutAttempt: $('statProCheckoutAttempt'), statFreePdfPrint: $('statFreePdfPrint'),
       statLastEvent: $('statLastEvent'), statsReset: $('statsReset'),
@@ -943,7 +971,10 @@
       if (el.statLastEvent) el.statLastEvent.textContent = lastEvent ? (lastEvent.name + ' · ' + lastEvent.at.slice(0, 19).replace('T', ' ') + ' UTC') : '–';
     };
     renderStats();
-    if (DEBUG) setStatsPanel(true);
+    if (DEBUG) {
+      if (el.statsWidget) el.statsWidget.hidden = false;
+      setStatsPanel(true);
+    }
 
     // ---------- toast helper ----------
     var toastTimer = null;
