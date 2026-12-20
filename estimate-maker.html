@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>견적뚝딱 — 무료 PDF 견적서 생성기 | 1인 프리랜서·소상공인 | 스텝바이스텝</title>
+<meta name="description" content="품목·수량·단가만 입력하면 공급가액·부가세 10%·합계가 자동 계산되는 무료 견적서 PDF 생성기. 공급자·받는 분·유효기간·비고·계좌 안내까지 넣어 A4 견적서로 바로 인쇄·PDF 저장하세요. 회원가입·설치 없이 브라우저에서 무료.">
+<meta name="theme-color" content="#0e7c5b">
+<link rel="canonical" href="https://stepbystep-sketch.github.io/estimate-maker.html">
+<meta property="og:title" content="견적뚝딱 — 무료 PDF 견적서 생성기 | 스텝바이스텝">
+<meta property="og:description" content="1인 프리랜서·소상공인을 위한 1분 무료 견적서 PDF 생성기. 품목·수량·단가 입력으로 공급가액·부가세·합계 자동 계산, A4 인쇄·PDF 저장까지.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stepbystep-sketch.github.io/estimate-maker.html">
+<meta property="og:locale" content="ko_KR">
+<style>
+  .em-page{margin:0;padding:0;background:
+    radial-gradient(900px 420px at 50% -120px, rgba(14,124,91,.16), transparent 70%),
+    var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;line-height:1.5;min-height:100vh}
+  .em{
+    --bg:#f2f5f7;--card:#ffffff;--card2:#f7f9fb;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+    --brand:#0e7c5b;--brand2:#0a5f45;--brand-soft:#e5f4ee;--accent:#d97706;--danger:#dc2626;
+    --shadow:0 10px 30px rgba(15,23,42,.07);
+    color-scheme:light dark;
+    color:var(--ink);font-family:inherit;-webkit-text-size-adjust:100%;
+    max-width:1180px;margin:0 auto;padding:12px 14px 92px;font-size:15px;line-height:1.5;
+  }
+  @media (prefers-color-scheme:dark){
+    .em{--bg:#0b1220;--card:#111b2e;--card2:#16233a;--ink:#e7eef8;--muted:#93a4bb;--line:#253650;
+      --brand:#25b585;--brand2:#1a946c;--brand-soft:#0f2f26;--accent:#fbbf24;--danger:#f87171;
+      --shadow:0 12px 32px rgba(0,0,0,.4)}
+    .em-page{background:radial-gradient(900px 420px at 50% -120px, rgba(37,181,133,.14), transparent 70%), #0b1220}
+  }
+  .em *{box-sizing:border-box}
+  .em button,.em input,.em textarea{font:inherit;color:inherit}
+  .em h1,.em h2,.em h3,.em p{margin:0}
+  .em [hidden]{display:none !important}
+
+  /* ---------- top / hero ---------- */
+  .em .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:4px 2px 10px}
+  .em .back-link{font-size:12.5px;font-weight:700;color:var(--brand);text-decoration:none;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);white-space:nowrap}
+  .em .back-link:hover{border-color:var(--brand)}
+  .em .hero{padding:4px 4px 12px}
+  .em .hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:5px 10px;margin-bottom:10px}
+  .em .hero h1{font-size:clamp(23px,4.6vw,30px);line-height:1.24;letter-spacing:-.02em;font-weight:800}
+  .em .hero-sub{margin-top:8px;color:var(--muted);font-size:14px;line-height:1.55;max-width:720px}
+  .em .hero-sub b{color:var(--brand);font-weight:700}
+
+  /* ---------- layout ---------- */
+  .em .layout{display:block}
+  @media (min-width:1000px){
+    .em .layout{display:grid;grid-template-columns:minmax(0,490px) minmax(0,1fr);gap:18px;align-items:start}
+    .em .preview-col{position:sticky;top:12px}
+  }
+  .em .form-col{min-width:0}
+  .em .preview-col{min-width:0;margin-top:18px}
+  @media (min-width:1000px){ .em .preview-col{margin-top:0} }
+
+  /* ---------- cards & fields ---------- */
+  .em .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .em .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .em .card-head h2{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.35;display:flex;align-items:center;gap:6px}
+  .em .card-head h2 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:800;flex:none}
+  .em .card-head small{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;flex:none;padding-top:3px}
+  .em .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;min-width:0}
+  .em .field:last-child{margin-bottom:0}
+  .em .field > span{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .em .field .hint{font-style:normal;font-weight:500;font-size:11.5px;color:var(--muted);opacity:.9}
+  .em .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:349px){ .em .field-row{grid-template-columns:1fr} }
+  .em input[type="text"],.em input[type="email"],.em input[type="tel"],.em input[type="date"],.em input[type="number"],.em textarea{
+    width:100%;min-height:46px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--card2);color:var(--ink);font-size:15px;font-weight:600;outline:none;
+    transition:border-color .15s, box-shadow .15s;-webkit-appearance:none;appearance:none;min-width:0;
+  }
+  .em textarea{min-height:66px;padding:10px 12px;resize:vertical;line-height:1.5;font-weight:500;font-size:14px}
+  .em input::placeholder,.em textarea::placeholder{color:var(--muted);opacity:.65;font-weight:500}
+  .em input:focus,.em textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,124,91,.16)}
+  .em input[type="number"]{font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+  .em input[type="number"]::-webkit-outer-spin-button,.em input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .em .input-wrap{position:relative;flex:1 1 auto;min-width:0}
+  .em .input-wrap input{padding-right:34px}
+  .em .input-wrap .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--muted);pointer-events:none}
+
+  /* ---------- item rows ---------- */
+  .em .item-row{border:1.5px solid var(--line);border-radius:14px;padding:9px 10px 10px;background:var(--card2);margin-bottom:9px}
+  .em .item-row-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .em .item-no{font-size:12px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:7px;padding:3px 8px;white-space:nowrap}
+  .em .item-amount{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .em .item-amount b{color:var(--ink);font-weight:800}
+  .em .item-del{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;font-weight:800;cursor:pointer;display:grid;place-items:center}
+  .em .item-del:hover{border-color:var(--danger);color:var(--danger)}
+  .em .item-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .em .item-fields .item-name,.em .item-fields .item-spec{grid-column:1/-1}
+  .em .item-fields input{min-height:42px;font-size:14px;background:var(--card)}
+  .em .btn-add{width:100%;min-height:46px;border:1.5px dashed var(--brand);border-radius:12px;background:var(--brand-soft);color:var(--brand);font-size:14px;font-weight:800;cursor:pointer;transition:filter .15s}
+  .em .btn-add:hover{filter:brightness(.97)}
+  .em .item-hint{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.55}
+
+  /* ---------- action bar / buttons ---------- */
+  .em .action-bar{background:var(--card);border:1.5px solid var(--brand);border-radius:18px;padding:13px;box-shadow:var(--shadow);margin-bottom:12px}
+  .em .btn-primary{width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(145deg,var(--brand),var(--brand2));color:#fff;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(14,124,91,.25);transition:filter .15s, transform .1s}
+  .em .btn-primary:hover{filter:brightness(1.05)}
+  .em .btn-primary:active{transform:translateY(1px)}
+  @media (prefers-color-scheme:dark){ .em .btn-primary{color:#04201a} }
+  .em .action-hint{margin-top:8px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.55}
+  /* Pro 패스 fake-door 버튼 (실제 결제 링크 미연결 — 수요 검증용) */
+  .em .pro-btn{width:100%;min-height:48px;margin-top:10px;border:1.5px solid var(--accent);border-radius:13px;background:rgba(217,119,6,.1);color:var(--accent);font-size:13px;font-weight:800;cursor:pointer;line-height:1.35;padding:8px 12px;transition:background .15s, transform .1s}
+  .em .pro-btn:hover{background:rgba(217,119,6,.18)}
+  .em .pro-btn:active{transform:translateY(1px)}
+  .em .pro-btn .lock{display:inline-block;margin-right:2px}
+  .em .topbar .pro-btn{width:auto;margin:0;min-height:40px;font-size:12px;padding:6px 11px;border-radius:11px;max-width:100%;text-align:left}
+
+  /* ---------- preview ---------- */
+  .em .preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;font-size:13.5px;font-weight:800;flex-wrap:wrap}
+  .em .preview-head small{font-size:11.5px;color:var(--muted);font-weight:600}
+  .em .zoom-btn{display:none;min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:11.5px;font-weight:800;cursor:pointer}
+  @media (max-width:699px){ .em .zoom-btn{display:inline-flex;align-items:center;gap:4px} }
+  .em .preview-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;border-radius:12px}
+  .em .preview-foot-hint{display:none;margin:6px 2px 0;font-size:11px;color:var(--muted)}
+  @media (max-width:699px){ .em .preview-foot-hint{display:block} }
+
+  /* ---------- A4 quote sheet (종이 문서 — 다크모드에서도 흰 종이 유지) ---------- */
+  .sheet{
+    position:relative;display:flex;flex-direction:column;width:100%;min-width:620px;max-width:840px;min-height:880px;
+    margin:0 auto;padding:30px 30px 20px;background:#fff;color:#111827;border:1px solid #e2e8f0;border-radius:10px;
+    box-shadow:0 12px 32px rgba(15,23,42,.12);overflow:hidden;font-size:12.5px;line-height:1.45;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .sheet .wm-layer{position:absolute;inset:-14%;display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:30px;pointer-events:none;z-index:0;opacity:.06;transform:rotate(-26deg);overflow:hidden}
+  .sheet .wm-layer span{font-size:30px;font-weight:800;letter-spacing:.16em;color:#0f172a;white-space:nowrap}
+  .sheet .sheet-inner{position:relative;z-index:1;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+  .sheet .q-head{text-align:center;padding-top:6px}
+  .sheet .q-title{margin:0;font-size:28px;font-weight:800;letter-spacing:.4em;text-indent:.4em;color:#0f172a;line-height:1.2}
+  .sheet .q-subtitle{margin:4px 0 0;font-size:9.5px;letter-spacing:.34em;color:#94a3b8;font-weight:700}
+  .sheet .q-meta-row{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:22px;padding-bottom:13px;border-bottom:1.5px solid #0f172a}
+  .sheet .q-label{display:block;font-size:9.5px;letter-spacing:.1em;font-weight:800;color:#0e7c5b;margin-bottom:2px}
+  .sheet .q-recipient{min-width:0}
+  .sheet .q-recipient-name{font-size:17px;font-weight:800;letter-spacing:-.01em;word-break:break-word}
+  .sheet .q-recipient-name .q-contact{font-size:12.5px;font-weight:700;color:#475569;margin-left:4px}
+  .sheet .q-meta{border-collapse:collapse;font-size:11.5px;white-space:nowrap;flex:none}
+  .sheet .q-meta th{text-align:left;color:#64748b;font-weight:600;padding:2px 12px 2px 0}
+  .sheet .q-meta td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .sheet .q-supplier{margin-top:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px 10px}
+  .sheet .q-supplier-name{font-size:13.5px;font-weight:800;margin:1px 0 3px;word-break:break-word}
+  .sheet .q-supplier-lines{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:11px;color:#475569}
+  .sheet .q-supplier-lines:empty{display:none}
+  .sheet .q-items{width:100%;border-collapse:collapse;margin-top:14px;font-size:11.5px;table-layout:fixed}
+  .sheet .q-items th{background:#f1f5f9;border-top:1.5px solid #0f172a;border-bottom:1px solid #cbd5e1;padding:7px 5px;font-size:10.5px;font-weight:700;color:#334155;text-align:center;white-space:nowrap}
+  .sheet .q-items td{border-bottom:1px solid #e2e8f0;padding:8px 5px;vertical-align:middle;word-break:break-word}
+  .sheet .q-items .col-no{width:32px;text-align:center;color:#64748b}
+  .sheet .q-items .col-spec{width:21%}
+  .sheet .q-items .col-qty{width:48px;text-align:right}
+  .sheet .q-items .col-price{width:88px;text-align:right}
+  .sheet .q-items .col-amount{width:96px;text-align:right;font-weight:700}
+  .sheet .q-items td.col-qty,.sheet .q-items td.col-price{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sheet .q-items td.col-amount{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sheet .q-items .empty-row td{text-align:center;color:#94a3b8;padding:18px 6px}
+  .sheet .q-totals{display:flex;flex-direction:column;align-items:flex-end;margin-top:8px}
+  .sheet .q-total-row{display:flex;justify-content:space-between;gap:18px;width:250px;max-width:100%;padding:4px 2px;font-size:11.5px;color:#334155}
+  .sheet .q-total-row b{font-weight:800;font-variant-numeric:tabular-nums;color:#111827;white-space:nowrap}
+  .sheet .q-total-row.grand{margin-top:4px;padding-top:8px;border-top:2px solid #0f172a;font-size:14px;font-weight:800;color:#0f172a}
+  .sheet .q-total-row.grand b{font-size:16px;color:#0a5f45}
+  .sheet .q-notes{display:grid;grid-template-columns:1fr;gap:7px;margin-top:12px}
+  .sheet .q-note-block{border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px 9px}
+  .sheet .q-note-block p{margin:0;white-space:pre-line;color:#334155;line-height:1.55;font-size:11px;word-break:break-word}
+  .sheet .q-foot{margin-top:auto;padding-top:10px;border-top:1px dashed #e2e8f0;text-align:center;font-size:10px;color:#94a3b8}
+  .sheet .q-foot b{color:#64748b;font-weight:700}
+  .sheet .ph{color:#94a3b8;font-weight:500}
+
+  /* ---------- stats widget (이벤트 카운터) ---------- */
+  .em .stats-widget{position:fixed;right:12px;bottom:12px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .em .stats-toggle{min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(15,23,42,.14);white-space:nowrap}
+  .em .stats-toggle:hover{border-color:var(--brand);color:var(--brand)}
+  .em .stats-panel{width:min(286px, calc(100vw - 24px));background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px rgba(15,23,42,.22);font-size:12.5px}
+  .em .stats-panel h3{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .em .stats-x{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;flex:none}
+  .em .stats-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .em .stats-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed var(--line)}
+  .em .stats-list li:first-child{border-top:0}
+  .em .stats-list code{font-size:11px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .em .stats-list b{font-variant-numeric:tabular-nums;color:var(--brand);font-size:14px}
+  .em .stats-note{margin-top:8px;font-size:10.5px;color:var(--muted);line-height:1.5}
+  .em .stats-note code{font-size:10px}
+  .em .stats-reset{margin-top:8px;width:100%;min-height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer}
+  .em .debug-only{display:none}
+  .em-debug .em .debug-only{display:block}
+
+  /* ---------- Pro modal (fake-door) ---------- */
+  .em .modal-backdrop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .em .modal{position:relative;width:min(430px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .em .modal-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:13px;font-weight:800;cursor:pointer}
+  .em .modal-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--accent);background:rgba(217,119,6,.12);border-radius:999px;padding:5px 10px;margin-bottom:9px}
+  .em .modal h2{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.3;padding-right:30px}
+  .em .modal-sub{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.55}
+  .em .pro-benefits{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .em .pro-benefits li{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:13px;padding:10px 11px;background:var(--card2);font-size:13px;line-height:1.5;color:var(--muted)}
+  .em .pro-benefits li .ico{flex:none;font-size:16px;line-height:1.3}
+  .em .pro-benefits li b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:1px}
+  .em .pro-buy{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:14px;background:linear-gradient(145deg,#d97706,#b45309);color:#fff;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(217,119,6,.28);transition:filter .15s, transform .1s}
+  .em .pro-buy:hover{filter:brightness(1.06)}
+  .em .pro-buy:active{transform:translateY(1px)}
+  .em .pro-notice{margin-top:11px;border:1.5px solid var(--accent);background:rgba(217,119,6,.1);color:var(--accent);border-radius:13px;padding:11px 12px;font-size:13px;font-weight:800;line-height:1.5;text-align:center;animation:emPop .22s ease}
+  .em .pro-notice small{display:block;margin-top:4px;font-size:11px;font-weight:600;color:var(--muted)}
+  @keyframes emPop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  .em .modal-fine{margin-top:10px;font-size:10.5px;color:var(--muted);line-height:1.5;text-align:center}
+  body.em-modal-open{overflow:hidden}
+
+  /* ---------- ad slot / footer / toast ---------- */
+  .em .ad-slot{margin:0 0 12px;min-height:80px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px;background:repeating-linear-gradient(45deg, transparent 0 12px, rgba(100,116,139,.05) 12px 24px);color:var(--muted)}
+  .em .ad-slot .ad-label{font-size:10px;font-weight:800;letter-spacing:.12em;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .em .ad-slot .ad-text{font-size:12px;line-height:1.5}
+  .em .disclaimer{margin:2px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .em .use-note{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:4px 14px}
+  .em .use-note summary{cursor:pointer;font-weight:800;font-size:13.5px;padding:11px 0;list-style:none}
+  .em .use-note summary::-webkit-details-marker{display:none}
+  .em .use-note summary::after{content:"＋";float:right;color:var(--muted)}
+  .em .use-note[open] summary::after{content:"－"}
+  .em .use-note .note-body{padding:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .em .use-note .note-body ul{margin:4px 0 0;padding-left:18px}
+  .em footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+  .em footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+  .em .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0f172a;color:#fff;font-size:13.5px;font-weight:700;padding:11px 17px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:120;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+  .em .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-color-scheme:dark){.em .toast{background:#e7eef8;color:#0b1220}}
+
+  /* ---------- PRINT: A4 견적서만 깔끔하게 ---------- */
+  @media print{
+    @page{size:A4;margin:12mm 11mm}
+    html,body{background:#fff !important;min-height:0 !important}
+    .em{max-width:none !important;margin:0 !important;padding:0 !important;font-size:12px}
+    .em .no-print,.em .stats-widget,.em .modal-backdrop,.em .toast,.em .ad-slot,.em > footer{display:none !important}
+    .em .layout{display:block !important}
+    .em .preview-col{position:static !important;margin:0 !important}
+    .em .preview-head,.em .preview-foot-hint{display:none !important}
+    .em .preview-scroll{overflow:visible !important;padding:0 !important;border-radius:0 !important;height:auto !important}
+    .em .sheet{width:auto !important;min-width:0 !important;max-width:none !important;min-height:0 !important;margin:0 !important;padding:0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;overflow:visible !important;background:#fff !important;color:#111827 !important;transform:none !important}
+    .em .sheet .wm-layer{position:fixed;inset:-18mm;opacity:.055;transform:rotate(-26deg)}
+    .em .sheet .q-items tr{break-inside:avoid}
+    .em .sheet .q-totals,.em .sheet .q-notes,.em .sheet .q-supplier,.em .sheet .q-meta-row{break-inside:avoid}
+    .em .sheet .q-foot{margin-top:16px}
+  }
+</style>
+</head>
+<body class="em-page">
+<div class="em" id="estimateApp">
+
+  <div class="topbar no-print">
+    <a class="back-link" href="./">← 스텝바이스텝 미니 도구</a>
+    <!-- Pro 패스 fake-door 진입점 ①: 상단 -->
+    <button type="button" class="pro-btn" id="proBtnTop" data-pro-trigger><span class="lock" aria-hidden="true">🔓</span> 워터마크 제거 + 회사 로고 삽입 Pro 패스 ($9)</button>
+  </div>
+
+  <header class="hero no-print">
+    <div class="hero-badge">🧾 STEP BY STEP · 미니 도구</div>
+    <h1>견적뚝딱 — 무료 PDF 견적서 생성기</h1>
+    <p class="hero-sub">1인 프리랜서·소상공인을 위한 <b>1분 무료 견적서</b> 만들기. 품목·수량·단가만 입력하면 공급가액·부가세 10%·합계가 자동 계산되고, <b>A4 견적서로 바로 인쇄·PDF 저장</b>할 수 있어요. 회원가입·설치 없이 브라우저에서 무료.</p>
+  </header>
+
+  <!-- ▼▼▼ 수익 슬롯: 상단 광고 자리 (B2B·프리랜서 키워드) ▼▼▼
+    애드센스 승인 후 <section class="ad-slot top no-print"> 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
+  <section class="ad-slot top no-print" aria-label="상단 광고 영역">
+    <span class="ad-label">AD</span>
+    <span class="ad-text">상단 광고 영역 — 프리랜서·소상공인·세무·디자인 고단가 애드센스 광고 코드를 이 자리에 붙여넣으세요</span>
+  </section>
+  <!-- ▲▲▲ 수익 슬롯 끝 ▲▲▲ -->
+
+  <div class="layout">
+    <main class="form-col no-print">
+
+      <!-- 1. 공급자 정보 -->
+      <section class="card" aria-labelledby="supplierTitle">
+        <div class="card-head"><h2 id="supplierTitle"><span class="num">1</span> 공급자 정보</h2><small>견적서에 표시돼요</small></div>
+        <div class="field">
+          <span>상호 / 성명</span>
+          <input id="supplierName" type="text" placeholder="예: 스텝바이스텝 디자인 / 홍길동" autocomplete="organization">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <span>사업자번호 <em class="hint">(선택)</em></span>
+            <input id="supplierBizNo" type="text" inputmode="numeric" placeholder="예: 123-45-67890" autocomplete="off">
+          </div>
+          <div class="field">
+            <span>연락처</span>
+            <input id="supplierPhone" type="tel" placeholder="예: 010-1234-5678" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <span>이메일</span>
+            <input id="supplierEmail" type="email" placeholder="예: hello@example.com" autocomplete="email">
+          </div>
+          <div class="field">
+            <span>주소 <em class="hint">(선택)</em></span>
+            <input id="supplierAddr" type="text" placeholder="예: 서울시 강남구 …" autocomplete="street-address">
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 받는 분 -->
+      <section class="card" aria-labelledby="clientTitle">
+        <div class="card-head"><h2 id="clientTitle"><span class="num">2</span> 받는 분 (고객사)</h2><small>수신처</small></div>
+        <div class="field-row">
+          <div class="field">
+            <span>고객사명</span>
+            <input id="clientCompany" type="text" placeholder="예: (주)고객사" autocomplete="organization">
+          </div>
+          <div class="field">
+            <span>담당자 <em class="hint">(선택)</em></span>
+            <input id="clientContact" type="text" placeholder="예: 김철수" autocomplete="name">
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 견적 정보 -->
+      <section class="card" aria-labelledby="metaTitle">
+        <div class="card-head"><h2 id="metaTitle"><span class="num">3</span> 견적 정보</h2><small>번호 · 견적일 · 유효기간</small></div>
+        <div class="field">
+          <span>견적번호</span>
+          <input id="quoteNo" type="text" placeholder="예: Q-20261220-01" autocomplete="off">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <span>견적일</span>
+            <input id="quoteDate" type="date">
+          </div>
+          <div class="field">
+            <span>유효기간 <em class="hint">(까지)</em></span>
+            <input id="validUntil" type="date">
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 품목 -->
+      <section class="card" aria-labelledby="itemsTitle">
+        <div class="card-head"><h2 id="itemsTitle"><span class="num">4</span> 품목</h2><small>자동 계산</small></div>
+        <div id="itemRows"></div>
+        <button type="button" class="btn-add" id="addItemBtn">＋ 품목 추가</button>
+        <p class="item-hint">공급가액 = 수량 × 단가 · 부가세 10% · 합계(부가세 포함)는 자동으로 다시 계산돼요.</p>
+      </section>
+
+      <!-- 5. 비고 / 계좌 -->
+      <section class="card" aria-labelledby="noteTitle">
+        <div class="card-head"><h2 id="noteTitle"><span class="num">5</span> 비고 · 입금 계좌</h2><small>선택 입력</small></div>
+        <div class="field">
+          <span>비고</span>
+          <textarea id="note" rows="2" placeholder="예: 부가세 포함 · 시안 수정 2회 포함 · 작업 기간 5영업일"></textarea>
+        </div>
+        <div class="field">
+          <span>입금 계좌 안내</span>
+          <textarea id="account" rows="2" placeholder="예: 카카오뱅크 3333-00-1234567 (예금주: 홍길동)"></textarea>
+        </div>
+      </section>
+
+      <!-- PDF 출력 영역: 인쇄/PDF 저장 + Pro 패스 fake-door 진입점 ② -->
+      <section class="action-bar" aria-label="PDF 다운로드 및 출력">
+        <button type="button" class="btn-primary" id="printBtn">🖨️ 인쇄 / PDF로 저장</button>
+        <p class="action-hint">버튼을 누르면 브라우저 인쇄 창이 열려요. 인쇄 대상을 <b>‘PDF로 저장’</b>으로 고르면 견적서 PDF 파일이 만들어집니다.</p>
+        <button type="button" class="pro-btn" id="proBtnAction" data-pro-trigger><span class="lock" aria-hidden="true">🔓</span> 워터마크 제거 + 회사 로고 삽입 Pro 패스 ($9)</button>
+      </section>
+
+      <p class="disclaimer">※ 입력한 내용은 이 브라우저(localStorage)에만 저장되며 어디에도 전송되지 않아요. 무료 버전 견적서에는 연한 ‘견적뚝딱 무료 버전’ 워터마크가 표시됩니다.</p>
+
+      <details class="use-note">
+        <summary>견적서 작성 팁 · 인쇄 설정 안내</summary>
+        <div class="note-body">
+          <ul>
+            <li><b>PDF 저장</b>: 인쇄 창에서 대상 ‘PDF로 저장’ → 용지 크기 A4 → 여백 ‘기본’ → 배경 그래픽 체크를 권장해요.</li>
+            <li><b>부가세</b>: 공급가액 합계의 10%를 자동 계산해 합계(부가세 포함)에 더합니다. 면세 사업자는 품목명에 ‘면세’를 적고 부가세란을 조정해 발급하세요.</li>
+            <li><b>유효기간</b>: 일반적으로 견적일로부터 14~30일을 적어 두면 좋아요. 견적일을 바꾸면 유효기간(14일 뒤)도 함께 바뀝니다.</li>
+            <li><b>품목은 구체적으로</b>: ‘디자인 작업’보다 ‘A5 양면 전단지 디자인 · 시안 2종’처럼 규격·수량·범위를 적으면 분쟁이 줄어요.</li>
+            <li>견적번호는 <code>Q-날짜-순번</code> 형식으로 자동 입력되며 자유롭게 고칠 수 있어요.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- ▼▼▼ 수익 슬롯: 하단 광고 자리 ▼▼▼
+        애드센스 승인 후 <section class="ad-slot no-print"> 안에 <ins class="adsbygoogle"> 코드를 붙여넣으세요. -->
+      <section class="ad-slot no-print" aria-label="하단 광고 영역">
+        <span class="ad-label">AD</span>
+        <span class="ad-text">하단 광고 영역 — 애드센스 / B2B 제휴 배너 코드를 이 자리에 붙여넣으세요</span>
+      </section>
+      <!-- ▲▲▲ 수익 슬롯 끝 ▲▲▲ -->
+    </main>
+
+    <aside class="preview-col" aria-label="견적서 미리보기">
+      <div class="preview-head no-print">
+        <span>📄 견적서 미리보기 (A4)</span>
+        <small>인쇄 창에서 PDF로 저장</small>
+        <button type="button" class="zoom-btn" id="previewZoomBtn" aria-pressed="false">100% 보기</button>
+      </div>
+      <div class="preview-scroll">
+        <article class="sheet" id="quoteSheet" aria-label="A4 견적서 미리보기">
+          <div class="wm-layer" aria-hidden="true">
+            <span>견적뚝딱 무료 버전 · 견적뚝딱 무료 버전 · 견적뚝딱 무료 버전</span>
+            <span>견적뚝딱 무료 버전 · 견적뚝딱 무료 버전 · 견적뚝딱 무료 버전</span>
+            <span>견적뚝딱 무료 버전 · 견적뚝딱 무료 버전 · 견적뚝딱 무료 버전</span>
+            <span>견적뚝딱 무료 버전 · 견적뚝딱 무료 버전 · 견적뚝딱 무료 버전</span>
+            <span>견적뚝딱 무료 버전 · 견적뚝딱 무료 버전 · 견적뚝딱 무료 버전</span>
+            <span>견적뚝딱 무료 버전 · 견적뚝딱 무료 버전 · 견적뚝딱 무료 버전</span>
+            <span>견적뚝딱 무료 버전 · 견적뚝딱 무료 버전 · 견적뚝딱 무료 버전</span>
+          </div>
+          <div class="sheet-inner">
+            <header class="q-head">
+              <h2 class="q-title">견적서</h2>
+              <p class="q-subtitle">QUOTATION</p>
+            </header>
+
+            <div class="q-meta-row">
+              <div class="q-recipient">
+                <span class="q-label">수신</span>
+                <div class="q-recipient-name"><span id="pvRecipientCompany">고객사명을 입력하세요</span><span class="q-contact" id="pvRecipientContact" hidden></span></div>
+              </div>
+              <table class="q-meta" aria-label="견적 정보">
+                <tr><th scope="row">견적번호</th><td id="pvQuoteNo">–</td></tr>
+                <tr><th scope="row">견적일</th><td id="pvQuoteDate">–</td></tr>
+                <tr><th scope="row">유효기간</th><td id="pvValidUntil">–</td></tr>
+              </table>
+            </div>
+
+            <section class="q-supplier" aria-label="공급자 정보">
+              <span class="q-label">공급자</span>
+              <div class="q-supplier-name" id="pvSupplierName">상호/성명을 입력하세요</div>
+              <div class="q-supplier-lines" id="pvSupplierLines"></div>
+            </section>
+
+            <table class="q-items" aria-label="품목 내역">
+              <thead>
+                <tr>
+                  <th class="col-no">No</th>
+                  <th class="col-name">품목명</th>
+                  <th class="col-spec">규격</th>
+                  <th class="col-qty">수량</th>
+                  <th class="col-price">단가</th>
+                  <th class="col-amount">공급가액</th>
+                </tr>
+              </thead>
+              <tbody id="pvItemsBody"></tbody>
+            </table>
+
+            <section class="q-totals" aria-label="합계">
+              <div class="q-total-row"><span>공급가액 합계</span><b id="pvSupplyTotal">0원</b></div>
+              <div class="q-total-row"><span>부가세 (10%)</span><b id="pvVat">0원</b></div>
+              <div class="q-total-row grand"><span>총 합계 (VAT 포함)</span><b id="pvGrandTotal">0원</b></div>
+            </section>
+
+            <section class="q-notes" aria-label="비고 및 계좌">
+              <div class="q-note-block" id="pvNoteBlock" hidden><span class="q-label">비고</span><p id="pvNote"></p></div>
+              <div class="q-note-block" id="pvAccountBlock" hidden><span class="q-label">입금 계좌</span><p id="pvAccount"></p></div>
+            </section>
+
+            <footer class="q-foot">
+              <p>이 견적서는 <b>견적뚝딱 무료 버전</b>으로 작성되었습니다.</p>
+            </footer>
+          </div>
+        </article>
+      </div>
+      <p class="preview-foot-hint">📱 기본은 화면에 맞춘 미리보기예요. ‘100% 보기’를 누르면 원래 크기로 좌우로 밀어 볼 수 있어요.</p>
+    </aside>
+  </div>
+
+  <footer class="no-print">
+    © 스텝바이스텝 · <a href="./">미니 도구 모음</a> · 견적뚝딱 — 무료 PDF 견적서 생성기<br>
+    입력값은 이 브라우저에만 저장됩니다. 세금·계약 관련 최종 판단은 본인 또는 전문가가 확인하세요.
+  </footer>
+
+  <!-- 이벤트 카운터 (우측 하단 · ?stats=1 디버그 패널)
+       GA/Plausible 미연결 상태: localStorage + 커스텀 이벤트(estimate-maker:event) + window.estimateMakerTrack 훅으로 기록 -->
+  <div class="stats-widget no-print" id="statsWidget">
+    <button type="button" class="stats-toggle" id="statsToggle" aria-expanded="false" aria-controls="statsPanel">📊 이벤트 카운터</button>
+    <div class="stats-panel" id="statsPanel" role="region" aria-label="이벤트 카운터" hidden>
+      <h3><span>📊 Pro 패스 수요 카운터</span><button type="button" class="stats-x" id="statsClose" aria-label="카운터 닫기">✕</button></h3>
+      <ul class="stats-list">
+        <li><code>pro_button_click</code><b id="statProButtonClick">0</b></li>
+        <li><code>pro_modal_open</code><b id="statProModalOpen">0</b></li>
+        <li><code>pro_checkout_attempt</code><b id="statProCheckoutAttempt">0</b></li>
+        <li><code>free_pdf_print</code><b id="statFreePdfPrint">0</b></li>
+      </ul>
+      <p class="stats-note">이 브라우저(localStorage)에만 누적 저장돼요. GA·Plausible 미연결 상태라 화면 이벤트 훅(<code>estimate-maker:event</code>)으로만 기록합니다.</p>
+      <p class="stats-note debug-only">최근 이벤트: <span id="statLastEvent">–</span><br>저장 키: <code>sb-estimate-maker-events-v1</code></p>
+      <button type="button" class="stats-reset debug-only" id="statsReset">디버그: 카운터 초기화</button>
+    </div>
+  </div>
+
+  <!-- Pro 패스 fake-door 모달 (실제 결제 링크 미연결) -->
+  <div class="modal-backdrop no-print" id="proModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle" aria-describedby="proModalDesc">
+      <button type="button" class="modal-x" id="proModalClose" aria-label="Pro 패스 안내 닫기">✕</button>
+      <div class="modal-badge">🔓 PRO PASS · $9</div>
+      <h2 id="proModalTitle">견적뚝딱 Pro 패스</h2>
+      <p class="modal-sub" id="proModalDesc">무료 견적서의 워터마크를 지우고, 내 회사 로고·직인까지 넣어 프로페셔널하게 발송하세요.</p>
+      <ul class="pro-benefits">
+        <li><span class="ico" aria-hidden="true">✨</span><div><b>워터마크 완전 제거</b>‘견적뚝딱 무료 버전’ 워터마크와 하단 문구가 견적서에서 사라져요.</div></li>
+        <li><span class="ico" aria-hidden="true">🏢</span><div><b>내 회사 로고 · 직인 삽입</b>상단 로고와 직인 이미지를 넣어 내 브랜드 견적서로 완성해요.</div></li>
+        <li><span class="ico" aria-hidden="true">🔑</span><div><b>영구 단건 언락 $9</b>구독 없이 1회 결제로 평생 내려받아 쓰는 단건 Pro 패스예요.</div></li>
+      </ul>
+      <button type="button" class="pro-buy" id="proBuyBtn">Pro 패스 구매하기 ($9)</button>
+      <div class="pro-notice" id="proNotice" role="status" aria-live="polite" hidden>
+        현재 사전 수요 조사 중입니다 · 곧 오픈 알림을 받으실 수 있어요
+        <small>실제 결제는 이루어지지 않습니다. 지금 클릭은 오픈 알림 대상 집계에만 반영돼요.</small>
+      </div>
+      <p class="modal-fine">현재는 사전 수요 조사 단계로 결제 링크가 연결되어 있지 않아요.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DRAFT_KEY = 'sb-estimate-maker-draft-v1';
+  var EVENTS_KEY = 'sb-estimate-maker-events-v1';
+  var VAT_RATE = 0.1;
+  var EVENT_NAMES = ['pro_button_click', 'pro_modal_open', 'pro_checkout_attempt', 'free_pdf_print'];
+  var DEBUG = false;
+  try { DEBUG = new URLSearchParams(location.search).get('stats') === '1'; } catch (e) {}
+
+  // ============================================================
+  //  pure helpers (계산 로직)
+  // ============================================================
+  function num(v, fb) { var n = Number(v); return Number.isFinite(n) ? n : (fb || 0); }
+  function roundWon(n) { return Math.round(num(n, 0)); }
+  function fmtWon(n) { return roundWon(n).toLocaleString('ko-KR') + '원'; }
+  function fmtQty(q) {
+    var n = Math.max(0, num(q, 0));
+    if (Math.floor(n) === n) return n.toLocaleString('ko-KR');
+    return n.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function isoToday() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function addDays(iso, days) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return '';
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function fmtDateKo(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return '';
+    return Number(m[1]) + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function computeItem(item) {
+    var qty = Math.max(0, num(item && item.qty, 0));
+    var price = Math.max(0, num(item && item.unitPrice, 0));
+    return Math.round(qty * price);
+  }
+  function computeTotals(items) {
+    var supply = 0;
+    (Array.isArray(items) ? items : []).forEach(function (it) { supply += computeItem(it); });
+    var vat = Math.round(supply * VAT_RATE);
+    return { supply: supply, vat: vat, grand: supply + vat };
+  }
+
+  // ============================================================
+  //  state (draft) — 브라우저 localStorage에만 저장
+  // ============================================================
+  var itemSeq = 1;
+  function newItemId() { return 'item-' + (itemSeq++) + '-' + Math.random().toString(36).slice(2, 7); }
+
+  function defaultState() {
+    var today = isoToday();
+    return {
+      supplierName: '', supplierBizNo: '', supplierPhone: '', supplierEmail: '', supplierAddr: '',
+      clientCompany: '', clientContact: '',
+      quoteNo: 'Q-' + today.replace(/-/g, '') + '-01',
+      quoteDate: today,
+      validUntil: addDays(today, 14),
+      note: '', account: '',
+      items: [
+        { id: newItemId(), name: '로고 디자인', spec: '시안 2종', qty: 1, unitPrice: 350000 },
+        { id: newItemId(), name: '명함 디자인', spec: '양면 · 100매', qty: 1, unitPrice: 120000 }
+      ]
+    };
+  }
+
+  function sanitizeState(raw) {
+    var base = defaultState();
+    if (!raw || typeof raw !== 'object') return base;
+    var s = {};
+    ['supplierName', 'supplierBizNo', 'supplierPhone', 'supplierEmail', 'supplierAddr', 'clientCompany', 'clientContact',
+      'quoteNo', 'quoteDate', 'validUntil', 'note', 'account'].forEach(function (k) {
+      s[k] = typeof raw[k] === 'string' ? raw[k] : base[k];
+    });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s.quoteDate)) s.quoteDate = base.quoteDate;
+    if (s.validUntil && !/^\d{4}-\d{2}-\d{2}$/.test(s.validUntil)) s.validUntil = '';
+    var items = Array.isArray(raw.items) ? raw.items.slice(0, 60) : base.items;
+    s.items = items.map(function (it) {
+      return {
+        id: (it && typeof it.id === 'string' && it.id) ? it.id : newItemId(),
+        name: (it && typeof it.name === 'string') ? it.name.slice(0, 120) : '',
+        spec: (it && typeof it.spec === 'string') ? it.spec.slice(0, 120) : '',
+        qty: Math.max(0, num(it && it.qty, 0)),
+        unitPrice: Math.max(0, num(it && it.unitPrice, 0))
+      };
+    });
+    return s;
+  }
+
+  // ============================================================
+  //  fake-door 이벤트 카운터 (localStorage + 이벤트 훅)
+  //  - pro_button_click      : Pro 패스 버튼 클릭
+  //  - pro_modal_open        : 모달 도달
+  //  - pro_checkout_attempt  : 모달 내 구매 시도 클릭
+  //  - free_pdf_print        : 무료 PDF 인쇄/저장 클릭
+  //  GA/Plausible 미연결 상태 — 연결 시 아래 trackEvent 안에 전송 코드를 추가하면 된다.
+  // ============================================================
+  function emptyStats() { var o = {}; EVENT_NAMES.forEach(function (n) { o[n] = 0; }); return o; }
+  function loadStats() {
+    var out = emptyStats();
+    try {
+      var raw = JSON.parse(localStorage.getItem(EVENTS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        EVENT_NAMES.forEach(function (n) {
+          var v = Math.floor(Number(raw[n]));
+          if (Number.isFinite(v) && v > 0) out[n] = v;
+        });
+      }
+    } catch (e) {}
+    return out;
+  }
+  var stats = loadStats();
+  var lastEvent = null;
+  var statsUI = null;
+
+  function saveStats() { try { localStorage.setItem(EVENTS_KEY, JSON.stringify(stats)); } catch (e) {} }
+  function renderStats() { if (typeof statsUI === 'function') statsUI(); }
+
+  function trackEvent(name, props) {
+    if (EVENT_NAMES.indexOf(name) < 0) return 0;
+    stats[name] = (stats[name] || 0) + 1;
+    saveStats();
+    lastEvent = { name: name, at: new Date().toISOString(), count: stats[name] };
+    renderStats();
+    var detail = { name: name, count: stats[name], props: props || {}, at: lastEvent.at };
+    // 브라우저 이벤트 훅 ①: document CustomEvent
+    try { document.dispatchEvent(new CustomEvent('estimate-maker:event', { detail: detail })); } catch (e) {}
+    // 브라우저 이벤트 훅 ②: window.estimateMakerTrack(name, detail)
+    if (typeof window.estimateMakerTrack === 'function') {
+      try { window.estimateMakerTrack(name, detail); } catch (e) {}
+    }
+    // ▼ GA4 / Plausible 연결 지점 (현재 미연결)
+    // if (typeof window.gtag === 'function') window.gtag('event', name, props || {});
+    // if (typeof window.plausible === 'function') window.plausible(name, { props: props || {} });
+    return stats[name];
+  }
+
+  // ============================================================
+  //  browser only
+  // ============================================================
+  var stateRef = null;
+  function boot() {
+    var root = document.getElementById('estimateApp');
+    if (!root) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var el = {
+      // form
+      supplierName: $('supplierName'), supplierBizNo: $('supplierBizNo'), supplierPhone: $('supplierPhone'),
+      supplierEmail: $('supplierEmail'), supplierAddr: $('supplierAddr'),
+      clientCompany: $('clientCompany'), clientContact: $('clientContact'),
+      quoteNo: $('quoteNo'), quoteDate: $('quoteDate'), validUntil: $('validUntil'),
+      note: $('note'), account: $('account'),
+      itemRows: $('itemRows'), addItemBtn: $('addItemBtn'),
+      printBtn: $('printBtn'),
+      proBtns: Array.prototype.slice.call(root.querySelectorAll('[data-pro-trigger]')),
+      // preview
+      pvSupplierName: $('pvSupplierName'), pvSupplierLines: $('pvSupplierLines'),
+      pvRecipientCompany: $('pvRecipientCompany'), pvRecipientContact: $('pvRecipientContact'),
+      pvQuoteNo: $('pvQuoteNo'), pvQuoteDate: $('pvQuoteDate'), pvValidUntil: $('pvValidUntil'),
+      pvItemsBody: $('pvItemsBody'),
+      pvSupplyTotal: $('pvSupplyTotal'), pvVat: $('pvVat'), pvGrandTotal: $('pvGrandTotal'),
+      pvNoteBlock: $('pvNoteBlock'), pvNote: $('pvNote'),
+      pvAccountBlock: $('pvAccountBlock'), pvAccount: $('pvAccount'),
+      // stats
+      statsToggle: $('statsToggle'), statsPanel: $('statsPanel'), statsClose: $('statsClose'),
+      statProButtonClick: $('statProButtonClick'), statProModalOpen: $('statProModalOpen'),
+      statProCheckoutAttempt: $('statProCheckoutAttempt'), statFreePdfPrint: $('statFreePdfPrint'),
+      statLastEvent: $('statLastEvent'), statsReset: $('statsReset'),
+      // modal
+      proModal: $('proModal'), proModalClose: $('proModalClose'), proBuyBtn: $('proBuyBtn'), proNotice: $('proNotice'),
+      toast: $('toast'),
+      previewScroll: root.querySelector('.preview-scroll'), previewSheet: $('quoteSheet'), previewZoomBtn: $('previewZoomBtn')
+    };
+
+    if (DEBUG) document.body.classList.add('em-debug');
+
+    // ---------- state load ----------
+    function loadState() {
+      try { return sanitizeState(JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')); }
+      catch (e) { return defaultState(); }
+    }
+    function saveState() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch (e) {} }
+    var state = loadState();
+    stateRef = state;
+    var dateAutoLinked = (state.validUntil === addDays(state.quoteDate, 14));
+
+    // ---------- text fields ----------
+    var textFields = {
+      supplierName: el.supplierName, supplierBizNo: el.supplierBizNo, supplierPhone: el.supplierPhone,
+      supplierEmail: el.supplierEmail, supplierAddr: el.supplierAddr,
+      clientCompany: el.clientCompany, clientContact: el.clientContact,
+      quoteNo: el.quoteNo, note: el.note, account: el.account
+    };
+    Object.keys(textFields).forEach(function (k) {
+      var node = textFields[k];
+      if (!node) return;
+      node.value = state[k] || '';
+      node.addEventListener('input', function () {
+        state[k] = node.value;
+        saveState();
+        renderPreview();
+      });
+    });
+
+    // ---------- dates ----------
+    el.quoteDate.value = state.quoteDate || '';
+    el.validUntil.value = state.validUntil || '';
+    el.quoteDate.addEventListener('change', function () {
+      var v = el.quoteDate.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      state.quoteDate = v;
+      if (dateAutoLinked) {
+        state.validUntil = addDays(v, 14);
+        el.validUntil.value = state.validUntil;
+      }
+      saveState();
+      renderPreview();
+    });
+    el.validUntil.addEventListener('change', function () {
+      var v = el.validUntil.value;
+      state.validUntil = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+      dateAutoLinked = (state.validUntil === addDays(state.quoteDate, 14));
+      saveState();
+      renderPreview();
+    });
+
+    // ---------- items: render & events ----------
+    function fieldOf(t) {
+      if (!t || !t.classList) return '';
+      if (t.classList.contains('item-name')) return 'name';
+      if (t.classList.contains('item-spec')) return 'spec';
+      if (t.classList.contains('item-qty')) return 'qty';
+      if (t.classList.contains('item-price')) return 'unitPrice';
+      return '';
+    }
+    function renderItems() {
+      el.itemRows.innerHTML = state.items.map(function (it, i) {
+        return '<div class="item-row" data-idx="' + i + '" data-id="' + esc(it.id) + '">' +
+          '<div class="item-row-head">' +
+            '<span class="item-no">품목 ' + (i + 1) + '</span>' +
+            '<span class="item-amount">공급가액 <b>' + fmtWon(computeItem(it)) + '</b></span>' +
+            '<button type="button" class="item-del" data-del="' + i + '" aria-label="품목 ' + (i + 1) + ' 삭제">✕</button>' +
+          '</div>' +
+          '<div class="item-fields">' +
+            '<input class="item-name" type="text" autocomplete="off" placeholder="품목명 (예: 로고 디자인)" aria-label="품목 ' + (i + 1) + ' 품목명" value="' + esc(it.name) + '">' +
+            '<input class="item-spec" type="text" autocomplete="off" placeholder="규격 (예: A5 양면 · 1식)" aria-label="품목 ' + (i + 1) + ' 규격" value="' + esc(it.spec) + '">' +
+            '<div class="input-wrap"><input class="item-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="수량" aria-label="품목 ' + (i + 1) + ' 수량" value="' + num(it.qty, 0) + '"></div>' +
+            '<div class="input-wrap"><input class="item-price" type="number" inputmode="numeric" min="0" step="100" placeholder="단가" aria-label="품목 ' + (i + 1) + ' 단가" value="' + num(it.unitPrice, 0) + '"><span class="unit">원</span></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+    el.itemRows.addEventListener('input', function (e) {
+      var t = e.target;
+      var rowEl = t && t.closest ? t.closest('.item-row') : null;
+      if (!rowEl) return;
+      var field = fieldOf(t);
+      if (!field) return;
+      var idx = Number(rowEl.getAttribute('data-idx'));
+      var it = state.items[idx];
+      if (!it) return;
+      if (field === 'qty' || field === 'unitPrice') {
+        var v = Number(t.value);
+        it[field] = (Number.isFinite(v) && v > 0) ? v : 0;
+      } else {
+        it[field] = t.value;
+      }
+      var amtEl = rowEl.querySelector('.item-amount b');
+      if (amtEl) amtEl.textContent = fmtWon(computeItem(it));
+      saveState();
+      renderPreview();
+    });
+    el.itemRows.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.item-del') : null;
+      if (!btn) return;
+      var idx = Number(btn.getAttribute('data-del'));
+      if (!(idx >= 0 && idx < state.items.length)) return;
+      state.items.splice(idx, 1);
+      saveState();
+      renderItems();
+      renderPreview();
+      el.addItemBtn.focus();
+    });
+    el.addItemBtn.addEventListener('click', function () {
+      state.items.push({ id: newItemId(), name: '', spec: '', qty: 1, unitPrice: 0 });
+      saveState();
+      renderItems();
+      renderPreview();
+      var rows = el.itemRows.querySelectorAll('.item-row');
+      var last = rows[rows.length - 1];
+      if (last) {
+        var inp = last.querySelector('.item-name');
+        if (inp) inp.focus();
+      }
+    });
+
+    // ---------- preview ----------
+    function setText(node, txt, isPlaceholder) {
+      if (!node) return;
+      node.textContent = txt;
+      if (node.classList) node.classList.toggle('ph', !!isPlaceholder);
+    }
+    function renderPreview() {
+      // 공급자
+      var sname = (state.supplierName || '').trim();
+      setText(el.pvSupplierName, sname || '상호/성명을 입력하세요', !sname);
+      var parts = [];
+      if ((state.supplierBizNo || '').trim()) parts.push('사업자번호 ' + state.supplierBizNo.trim());
+      if ((state.supplierPhone || '').trim()) parts.push('연락처 ' + state.supplierPhone.trim());
+      if ((state.supplierEmail || '').trim()) parts.push('이메일 ' + state.supplierEmail.trim());
+      if ((state.supplierAddr || '').trim()) parts.push('주소 ' + state.supplierAddr.trim());
+      el.pvSupplierLines.innerHTML = parts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('');
+
+      // 받는 분
+      var cc = (state.clientCompany || '').trim();
+      setText(el.pvRecipientCompany, cc || '고객사명을 입력하세요', !cc);
+      var ct = (state.clientContact || '').trim();
+      el.pvRecipientContact.textContent = ct ? ct + ' 담당자님' : '';
+      el.pvRecipientContact.hidden = !ct;
+
+      // 견적 정보
+      var qn = (state.quoteNo || '').trim();
+      setText(el.pvQuoteNo, qn || '–', !qn);
+      setText(el.pvQuoteDate, fmtDateKo(state.quoteDate) || '–', !state.quoteDate);
+      if (state.validUntil) setText(el.pvValidUntil, fmtDateKo(state.validUntil), false);
+      else setText(el.pvValidUntil, '–', true);
+
+      // 품목
+      if (!state.items.length) {
+        el.pvItemsBody.innerHTML = '<tr class="empty-row"><td colspan="6">품목을 추가해 주세요</td></tr>';
+      } else {
+        el.pvItemsBody.innerHTML = state.items.map(function (it, i) {
+          var nm = (it.name || '').trim();
+          var sp = (it.spec || '').trim();
+          return '<tr>' +
+            '<td class="col-no">' + (i + 1) + '</td>' +
+            '<td class="col-name' + (nm ? '' : ' ph') + '">' + esc(nm || '품목명') + '</td>' +
+            '<td class="col-spec' + (sp ? '' : ' ph') + '">' + esc(sp || '–') + '</td>' +
+            '<td class="col-qty">' + esc(fmtQty(it.qty)) + '</td>' +
+            '<td class="col-price">' + fmtWon(it.unitPrice) + '</td>' +
+            '<td class="col-amount">' + fmtWon(computeItem(it)) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+      var t = computeTotals(state.items);
+      el.pvSupplyTotal.textContent = fmtWon(t.supply);
+      el.pvVat.textContent = fmtWon(t.vat);
+      el.pvGrandTotal.textContent = fmtWon(t.grand);
+
+      // 비고 / 계좌
+      var note = (state.note || '').trim();
+      el.pvNoteBlock.hidden = !note;
+      el.pvNote.textContent = note;
+      var acc = (state.account || '').trim();
+      el.pvAccountBlock.hidden = !acc;
+      el.pvAccount.textContent = acc;
+      if (typeof fitSheet === 'function') fitSheet();
+    }
+
+    // ---------- print / PDF ----------
+    var prevTitle = null;
+    window.addEventListener('beforeprint', function () {
+      prevTitle = document.title;
+      var who = (state.clientCompany || '').trim() || (state.supplierName || '').trim() || '견적서';
+      document.title = '견적서_' + who.replace(/[\\/:*?"<>|]/g, '').slice(0, 24) + (state.quoteDate ? '_' + state.quoteDate : '');
+    });
+    window.addEventListener('afterprint', function () {
+      if (prevTitle !== null) { document.title = prevTitle; prevTitle = null; }
+    });
+    el.printBtn.addEventListener('click', function () {
+      var t = computeTotals(state.items);
+      trackEvent('free_pdf_print', { itemCount: state.items.length, grandTotal: t.grand, vatTotal: t.vat });
+      // 카운터 저장이 끝난 뒤 인쇄 창을 연다
+      setTimeout(function () { window.print(); }, 30);
+    });
+
+    // ---------- Pro pass fake-door modal ----------
+    var lastProTrigger = null;
+    function openProModal(trigger) {
+      lastProTrigger = trigger || null;
+      el.proNotice.hidden = true;
+      el.proModal.hidden = false;
+      document.body.classList.add('em-modal-open');
+      trackEvent('pro_modal_open', { trigger: trigger && trigger.id ? trigger.id : 'unknown' });
+      setTimeout(function () { try { el.proBuyBtn.focus(); } catch (e) {} }, 20);
+    }
+    function closeProModal() {
+      if (el.proModal.hidden) return;
+      el.proModal.hidden = true;
+      document.body.classList.remove('em-modal-open');
+      if (lastProTrigger && lastProTrigger.focus) { try { lastProTrigger.focus(); } catch (e) {} }
+    }
+    el.proBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        trackEvent('pro_button_click', { source: btn.id || 'pro_btn' });
+        openProModal(btn);
+      });
+    });
+    el.proBuyBtn.addEventListener('click', function () {
+      trackEvent('pro_checkout_attempt', { priceUsd: 9 });
+      el.proNotice.hidden = false;
+    });
+    el.proModalClose.addEventListener('click', closeProModal);
+    el.proModal.addEventListener('click', function (e) { if (e.target === el.proModal) closeProModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !el.proModal.hidden) closeProModal();
+    });
+
+    // ---------- stats widget ----------
+    function setStatsPanel(open) {
+      el.statsPanel.hidden = !open;
+      el.statsToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    el.statsToggle.addEventListener('click', function () { setStatsPanel(el.statsPanel.hidden); });
+    el.statsClose.addEventListener('click', function () { setStatsPanel(false); });
+    el.statsReset.addEventListener('click', function () {
+      if (!DEBUG) return;
+      stats = emptyStats();
+      lastEvent = null;
+      saveStats();
+      renderStats();
+    });
+    statsUI = function () {
+      el.statProButtonClick.textContent = String(stats.pro_button_click || 0);
+      el.statProModalOpen.textContent = String(stats.pro_modal_open || 0);
+      el.statProCheckoutAttempt.textContent = String(stats.pro_checkout_attempt || 0);
+      el.statFreePdfPrint.textContent = String(stats.free_pdf_print || 0);
+      if (el.statLastEvent) el.statLastEvent.textContent = lastEvent ? (lastEvent.name + ' · ' + lastEvent.at.slice(0, 19).replace('T', ' ') + ' UTC') : '–';
+    };
+    renderStats();
+    if (DEBUG) setStatsPanel(true);
+
+    // ---------- toast helper ----------
+    var toastTimer = null;
+    function toast(msg) {
+      if (!el.toast) return;
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2200);
+    }
+
+    // ---------- 모바일: A4 미리보기 화면에 맞추기 (기본) ↔ 100% 보기 ----------
+    var previewActualSize = false;
+    function fitSheet() {
+      var scroll = el.previewScroll, sheet = el.previewSheet, btn = el.previewZoomBtn;
+      if (!scroll || !sheet) return;
+      var small = window.innerWidth < 700;
+      if (small) {
+        var baseW = 620;
+        var avail = scroll.clientWidth || Math.max(200, window.innerWidth - 28);
+        sheet.style.width = baseW + 'px';
+        sheet.style.minWidth = baseW + 'px';
+        if (previewActualSize) {
+          sheet.style.transform = 'none';
+          sheet.style.transformOrigin = '';
+          scroll.style.overflowX = 'auto';
+          scroll.style.height = '';
+          if (btn) { btn.textContent = '화면에 맞추기'; btn.setAttribute('aria-pressed', 'true'); }
+        } else {
+          var scale = Math.max(0.3, Math.min(1, avail / baseW));
+          sheet.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          sheet.style.transformOrigin = 'top left';
+          scroll.style.overflowX = 'hidden';
+          scroll.style.height = Math.ceil(sheet.offsetHeight * scale) + 'px';
+          if (btn) { btn.textContent = '100% 보기'; btn.setAttribute('aria-pressed', 'false'); }
+        }
+      } else {
+        sheet.style.width = ''; sheet.style.minWidth = '';
+        sheet.style.transform = ''; sheet.style.transformOrigin = '';
+        scroll.style.overflowX = ''; scroll.style.height = '';
+      }
+    }
+    if (el.previewZoomBtn) {
+      el.previewZoomBtn.addEventListener('click', function () {
+        previewActualSize = !previewActualSize;
+        fitSheet();
+      });
+    }
+    window.addEventListener('resize', fitSheet);
+
+    // ---------- initial paint ----------
+    renderItems();
+    renderPreview();
+    fitSheet();
+
+    // 테스트/개발 편의용 핸들 (UI에 노출되지 않음)
+    window.__estimateMaker.booted = true;
+    window.__estimateMaker.toast = toast;
+  }
+
+  var api = {
+    EVENT_NAMES: EVENT_NAMES.slice(),
+    VAT_RATE: VAT_RATE,
+    computeItem: computeItem,
+    computeTotals: computeTotals,
+    fmtWon: fmtWon,
+    fmtQty: fmtQty,
+    addDays: addDays,
+    fmtDateKo: fmtDateKo,
+    getStats: function () { return JSON.parse(JSON.stringify(stats)); },
+    trackEvent: trackEvent,
+    resetStats: function () { stats = emptyStats(); lastEvent = null; saveStats(); renderStats(); },
+    getState: function () { return stateRef ? JSON.parse(JSON.stringify(stateRef)) : null; },
+    isDebug: DEBUG
+  };
+  if (typeof window !== 'undefined') window.__estimateMaker = api;
+  if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})();
+</script>
+</body>
+</html>
