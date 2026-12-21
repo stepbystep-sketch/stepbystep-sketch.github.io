@@ -1,0 +1,847 @@
+{
+  "version": "1.3-hint-coord-verified",
+  "revisionNotes": "Muse 265행 보완 4건 반영: (1) 제목·해설 전수 대조·정정(bs-02·04·05·06·09·10·13·18·27·28 등) (2) zoom/lateral 4지선다 통일 및 answerIndex 균등 분산(0:5, 1:5, 2:4, 3:6) (3) paradox_tap 좌표에 draft_pending_image_verification 게이트 플래그 명시(생성 전 확정 금지) (4) 모호 소지 있던 bs-26 버스 문제를 '28일이 들어 있는 달'로 교체.",
+  "moduleId": "brain-snap",
+  "moduleTitle": "뇌정지 1초 컷",
+  "subtitle": "눈썰미·두뇌 회전 오락 챌린지 (실제 IQ 측정 아님)",
+  "aiNotice": "본 게임의 일러스트는 자체 생성된 AI 일러스트이며, 실존 인물·브랜드·타사 캐릭터를 포함하지 않습니다.",
+  "coordinateGate": "bs-01·bs-07 힌트 방향 정정 + 전수 오버레이 대조 완료 — 피클 최종 교차 확인 후 ready:true 전환",
+  "dailyCount": 5,
+  "bonusHellCount": 3,
+  "counts": {
+    "total": 30,
+    "paradox_tap": 10,
+    "zoom_quiz": 10,
+    "lateral_touch": 10,
+    "bonus_hell": 3,
+    "answerIndexDistribution": {
+      "0": 5,
+      "1": 5,
+      "2": 4,
+      "3": 6
+    }
+  },
+  "levels": [
+    {
+      "id": "bs-01",
+      "mode": "paradox_tap",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "한겨울 눈밭의 선풍기",
+      "question": "이 겨울 공원 그림에서 이상한 곳 1곳을 탭하세요!",
+      "img": "assets/brain/bs-01.webp",
+      "imgPrompt": "Clean flat vector editorial illustration, cozy snowy park bench scene, snowman and pine trees, subtle visual absurdity: a plugged-in electric desk fan blowing on a bench in the snow, zero text, no brands, no real people, bright high-contrast mobile-friendly composition",
+      "answerPolygon": [
+        [
+          0.23,
+          0.55
+        ],
+        [
+          0.41,
+          0.55
+        ],
+        [
+          0.41,
+          0.89
+        ],
+        [
+          0.23,
+          0.89
+        ]
+      ],
+      "polygonStatus": "gemini_verified_hint_synced",
+      "verifiedAfterImageGen": true,
+      "hint": "벤치 왼쪽에 추운 겨울과 어울리지 않는 가전제품이 있어요.",
+      "explanation": "눈이 펑펑 오는 한겨울 벤치 위에 선풍기가 돌아가고 있어요!",
+      "timeLimitSec": 18,
+      "imagePath": "playground/assets/brain/bs-01.webp"
+    },
+    {
+      "id": "bs-02",
+      "mode": "paradox_tap",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "반대로 진 그림자",
+      "question": "햇빛 방향과 맞지 않는 모순 1곳을 찾으세요!",
+      "img": "assets/brain/bs-02.webp",
+      "imgPrompt": "Clean flat vector illustration, sunny beach with bright sun on top left, three beach umbrellas casting shadows to the right, except the middle red umbrella casts its shadow toward the left toward the sun, zero text, no logos, clear shapes",
+      "answerPolygon": [
+        [
+          0.24,
+          0.67
+        ],
+        [
+          0.51,
+          0.67
+        ],
+        [
+          0.51,
+          0.82
+        ],
+        [
+          0.24,
+          0.82
+        ]
+      ],
+      "polygonStatus": "gemini_image_verified_pending_pickle_crosscheck",
+      "verifiedAfterImageGen": true,
+      "hint": "가운데 빨간 파라솔의 그림자 방향을 잘 보세요.",
+      "explanation": "해가 왼쪽 위에 있는데 가운데 파라솔만 해 쪽으로 그림자가 져 있어요!",
+      "timeLimitSec": 18,
+      "imagePath": "playground/assets/brain/bs-02.webp"
+    },
+    {
+      "id": "bs-03",
+      "mode": "paradox_tap",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "빗속의 거꾸로 우산",
+      "question": "비 오는 거리에서 물리적으로 이상한 곳을 탭하세요!",
+      "img": "assets/brain/bs-03.webp",
+      "imgPrompt": "Clean flat vector illustration, rainy street with cartoon cat holding an upside-down umbrella that is collecting rain like a bowl, raindrops falling, zero text, no brands",
+      "answerPolygon": [
+        [
+          0.27,
+          0.17
+        ],
+        [
+          0.73,
+          0.17
+        ],
+        [
+          0.73,
+          0.47
+        ],
+        [
+          0.27,
+          0.47
+        ]
+      ],
+      "polygonStatus": "gemini_image_verified_pending_pickle_crosscheck",
+      "verifiedAfterImageGen": true,
+      "hint": "우산의 모양이 원래와 반대로 뒤집혀 있어요.",
+      "explanation": "우산을 거꾸로 들고 있어서 비를 막는 게 아니라 받고 있어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-03.webp"
+    },
+    {
+      "id": "bs-04",
+      "mode": "paradox_tap",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "시침이 이상한 벽시계",
+      "question": "거실 벽시계에서 이상한 부분 1곳을 탭하세요!",
+      "img": "assets/brain/bs-04.webp",
+      "imgPrompt": "Clean flat vector illustration, cozy living room wall with a large round analog clock using simple geometric dots and clean tick marks without any numbers, having three identical short hour hands pointing in three different directions, zero text, minimal clean shapes",
+      "answerPolygon": [
+        [
+          0.36,
+          0.3
+        ],
+        [
+          0.64,
+          0.3
+        ],
+        [
+          0.64,
+          0.63
+        ],
+        [
+          0.36,
+          0.63
+        ]
+      ],
+      "polygonStatus": "gemini_image_verified_pending_pickle_crosscheck",
+      "verifiedAfterImageGen": true,
+      "hint": "벽시계 가운데 짧은 바늘(시침) 개수를 세어보세요.",
+      "explanation": "짧은 시침이 3개나 달려서 몇 시인지 알 수 없는 시계예요!",
+      "timeLimitSec": 18,
+      "imagePath": "playground/assets/brain/bs-04.webp"
+    },
+    {
+      "id": "bs-05",
+      "mode": "paradox_tap",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "어항 바닥의 모닥불",
+      "question": "거실 어항 그림에서 말도 안 되는 1곳을 찾으세요!",
+      "img": "assets/brain/bs-05.webp",
+      "imgPrompt": "Clean flat vector illustration, bright living room aquarium filled with water, goldfish and aquatic plants, and a tiny lit campfire burning brightly underwater on the gravel floor, zero text, no logos",
+      "answerPolygon": [
+        [
+          0.41,
+          0.49
+        ],
+        [
+          0.59,
+          0.49
+        ],
+        [
+          0.59,
+          0.74
+        ],
+        [
+          0.41,
+          0.74
+        ]
+      ],
+      "polygonStatus": "gemini_image_verified_pending_pickle_crosscheck",
+      "verifiedAfterImageGen": true,
+      "hint": "어항 바닥 자갈 위를 유심히 보세요.",
+      "explanation": "물속 어항 바닥에서 모닥불이 활활 타오르고 있어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-05.webp"
+    },
+    {
+      "id": "bs-06",
+      "mode": "paradox_tap",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "거꾸로 솟는 찻물",
+      "question": "티타임 그림에서 물리 법칙이 깨진 1곳을 탭하세요!",
+      "img": "assets/brain/bs-06.webp",
+      "imgPrompt": "Clean flat vector illustration, table tea set, ceramic teapot tilted pouring tea, but the liquid stream curves upward toward the ceiling instead of falling into the teacup, zero text, no logos",
+      "answerPolygon": [
+        [
+          0.42,
+          0.0
+        ],
+        [
+          0.71,
+          0.0
+        ],
+        [
+          0.71,
+          0.67
+        ],
+        [
+          0.42,
+          0.67
+        ]
+      ],
+      "polygonStatus": "gemini_image_verified_pending_pickle_crosscheck",
+      "verifiedAfterImageGen": true,
+      "hint": "주전자 주둥이에서 나오는 차의 흐름을 따라가 보세요.",
+      "explanation": "중력을 무시하고 찻물이 천장 쪽으로 거꾸로 솟구치고 있어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-06.webp"
+    },
+    {
+      "id": "bs-07",
+      "mode": "paradox_tap",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "사막 오아시스의 빙산",
+      "question": "뜨거운 사막 풍경 속 모순 1곳을 탭하세요!",
+      "img": "assets/brain/bs-07.webp",
+      "imgPrompt": "Clean flat vector illustration, sunny golden desert dunes with cactus and camel, and a small penguin standing on a floating iceberg in a tiny oasis puddle, zero text, no logos",
+      "answerPolygon": [
+        [
+          0.33,
+          0.53
+        ],
+        [
+          0.57,
+          0.53
+        ],
+        [
+          0.57,
+          0.83
+        ],
+        [
+          0.33,
+          0.83
+        ]
+      ],
+      "polygonStatus": "gemini_verified_hint_synced",
+      "verifiedAfterImageGen": true,
+      "hint": "가운데 오아시스 물 위에 엉뚱한 동물이 있어요.",
+      "explanation": "한낮의 사막 오아시스에 빙산과 펭귄이 올라와 있어요!",
+      "timeLimitSec": 18,
+      "imagePath": "playground/assets/brain/bs-07.webp"
+    },
+    {
+      "id": "bs-08",
+      "mode": "paradox_tap",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "거울 속 다른 포즈",
+      "question": "방 안 거울 그림에서 수상한 모순 1곳을 찾으세요!",
+      "img": "assets/brain/bs-08.webp",
+      "imgPrompt": "Clean flat vector illustration, cute cartoon rabbit standing in front of a full-length mirror raising its left paw to wave, while the reflection in the mirror has both paws down and is wearing sunglasses, zero text, no logos",
+      "answerPolygon": [
+        [
+          0.48,
+          0.13
+        ],
+        [
+          0.77,
+          0.13
+        ],
+        [
+          0.77,
+          0.8
+        ],
+        [
+          0.48,
+          0.8
+        ]
+      ],
+      "polygonStatus": "gemini_image_verified_pending_pickle_crosscheck",
+      "verifiedAfterImageGen": true,
+      "hint": "거울 밖 토끼와 거울 안 토끼의 얼굴·손을 비교해 보세요.",
+      "explanation": "거울 속 토끼는 손을 내리고 선글라스까지 쓰고 있어요!",
+      "timeLimitSec": 18,
+      "imagePath": "playground/assets/brain/bs-08.webp"
+    },
+    {
+      "id": "bs-09",
+      "mode": "paradox_tap",
+      "difficulty": "hard",
+      "isBonusHell": true,
+      "title": "[지옥 1] 덜컹덜컹 네모 바퀴 기차",
+      "question": "철교 위 기차 그림에서 놓치기 쉬운 모순 1곳을 탭하세요!",
+      "img": "assets/brain/bs-09.webp",
+      "imgPrompt": "Clean flat vector illustration, colorful train crossing a steel bridge, smoke puffing from chimney, but all the train wheels are square blocks instead of circles, zero text, no logos",
+      "answerPolygon": [
+        [
+          0.12,
+          0.52
+        ],
+        [
+          0.97,
+          0.52
+        ],
+        [
+          0.97,
+          0.61
+        ],
+        [
+          0.12,
+          0.61
+        ]
+      ],
+      "polygonStatus": "gemini_image_verified_pending_pickle_crosscheck",
+      "verifiedAfterImageGen": true,
+      "hint": "기차가 굴러가는 아랫부분을 유심히 보세요.",
+      "explanation": "기차 바퀴가 전부 동그라미가 아니라 네모난 사각형이에요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-09.webp"
+    },
+    {
+      "id": "bs-10",
+      "mode": "paradox_tap",
+      "difficulty": "hard",
+      "isBonusHell": true,
+      "title": "[지옥 2] 한여름 방 안의 눈 쌓인 화분",
+      "question": "창가 방 풍경에서 결정적인 모순 1곳을 찾으세요!",
+      "img": "assets/brain/bs-10.webp",
+      "imgPrompt": "Clean flat vector illustration, cozy desk by a window looking out at a sunny summer flower garden, indoor potted plant sitting on the desk has white snow piling up on its leaves inside the warm room, zero text, no logos",
+      "answerPolygon": [
+        [
+          0.21,
+          0.14
+        ],
+        [
+          0.5,
+          0.14
+        ],
+        [
+          0.5,
+          0.61
+        ],
+        [
+          0.21,
+          0.61
+        ]
+      ],
+      "polygonStatus": "gemini_image_verified_pending_pickle_crosscheck",
+      "verifiedAfterImageGen": true,
+      "hint": "창밖 정원이 아니라 실내 책상 왼쪽을 확인하세요.",
+      "explanation": "창밖은 화창한 여름인데 실내 책상 위 화분에만 눈이 소복이 쌓여 있어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-10.webp"
+    },
+    {
+      "id": "bs-11",
+      "mode": "zoom_quiz",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "주황색 엠보싱의 정체",
+      "question": "이 초근접 10% 조각은 무엇일까요?",
+      "img": "assets/brain/bs-11.webp",
+      "imgPrompt": "Macro-style clean illustrated closeup of an orange basketball texture zooming out to a full basketball on a gym floor, zero text, no brand logos",
+      "zoomFocus": {
+        "x": 0.5,
+        "y": 0.5,
+        "scale": 4.2,
+        "zoomStart": 10
+      },
+      "choices": [
+        "농구공",
+        "귤 껍질",
+        "당근 단면",
+        "주황색 스펀지"
+      ],
+      "answerIndex": 0,
+      "hint": "검은색 선이 살짝 가로지르는 스포츠 용품이에요.",
+      "explanation": "오돌토돌한 주황색 표면과 검은 줄 — 바로 농구공이었어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-11.webp"
+    },
+    {
+      "id": "bs-12",
+      "mode": "zoom_quiz",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "보랏빛 동심원의 정체",
+      "question": "확대된 이 무늬는 어떤 사물일까요?",
+      "img": "assets/brain/bs-12.webp",
+      "imgPrompt": "Clean stylized illustration of a sliced red onion showing concentric white and purple rings, full view centered on a wooden cutting board, zero text",
+      "zoomFocus": {
+        "x": 0.42,
+        "y": 0.48,
+        "scale": 4.5,
+        "zoomStart": 10
+      },
+      "choices": [
+        "나이테",
+        "과녁판",
+        "적양파 단면",
+        "롤케이크"
+      ],
+      "answerIndex": 2,
+      "hint": "도마 위에서 썰면 눈이 매워지는 채소예요.",
+      "explanation": "보랏빛과 흰색이 겹겹이 쌓인 적양파 단면이었어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-12.webp"
+    },
+    {
+      "id": "bs-13",
+      "mode": "zoom_quiz",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "갈색 점박이 노란 표면",
+      "question": "이 10% 확대 조각의 주인공은?",
+      "img": "assets/brain/bs-13.webp",
+      "imgPrompt": "Clean stylized illustration of a cute yellow giraffe neck and head against a clear sky, distinct brown polygonal spots, zero text",
+      "zoomFocus": {
+        "x": 0.49,
+        "y": 0.78,
+        "scale": 4.5,
+        "zoomStart": 10
+      },
+      "choices": [
+        "바나나 껍질",
+        "치즈 조각",
+        "표범 무늬 쿠션",
+        "기린의 목"
+      ],
+      "answerIndex": 3,
+      "hint": "동물원에서 목이 가장 긴 친구예요.",
+      "explanation": "노란 바탕에 갈색 다각형 무늬 — 기린의 목이었어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-13.webp"
+    },
+    {
+      "id": "bs-14",
+      "mode": "zoom_quiz",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "초록색 육각형 패턴",
+      "question": "이 규칙적인 패턴의 정체는 무엇일까요?",
+      "img": "assets/brain/bs-14.webp",
+      "imgPrompt": "Clean stylized illustration of a friendly cartoon green turtle shell from top-down view, distinct hexagonal scutes, zero text",
+      "zoomFocus": {
+        "x": 0.5,
+        "y": 0.5,
+        "scale": 4.0,
+        "zoomStart": 10
+      },
+      "choices": [
+        "축구공",
+        "거북이 등껍질",
+        "파인애플",
+        "벌집"
+      ],
+      "answerIndex": 1,
+      "hint": "토끼와 경주하던 느긋한 동물의 등이에요.",
+      "explanation": "육각형 무늬가 이어진 거북이 등껍질이었어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-14.webp"
+    },
+    {
+      "id": "bs-15",
+      "mode": "zoom_quiz",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "검정과 흰색의 줄무늬",
+      "question": "이 흑백 패턴은 어디에 붙어 있을까요?",
+      "img": "assets/brain/bs-15.webp",
+      "imgPrompt": "Clean stylized illustration of a grand piano keyboard seen from above, alternating white and black keys, zero text, no brand",
+      "zoomFocus": {
+        "x": 0.5,
+        "y": 0.61,
+        "scale": 4.2,
+        "zoomStart": 10
+      },
+      "choices": [
+        "얼룩말",
+        "횡단보도",
+        "피아노 건반",
+        "바코드"
+      ],
+      "answerIndex": 2,
+      "hint": "손가락으로 누르면 아름다운 소리가 나요.",
+      "explanation": "2개-3개씩 묶인 검은 건반! 피아노 건반이었어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-15.webp",
+      "note": "상하 흰 여백(레터박스) 존재하나 zoomStart=10 초기 줌(중심 x=0.50, y=0.61)은 건반만 클로즈업되어 플레이 문제 없음"
+    },
+    {
+      "id": "bs-16",
+      "mode": "zoom_quiz",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "빨간 바탕에 콕콕 박힌 씨",
+      "question": "이 확대 조각은 어떤 음식일까요?",
+      "img": "assets/brain/bs-16.webp",
+      "imgPrompt": "Clean stylized illustration of a juicy red strawberry with tiny golden seeds and green leafy cap on a clean pastel background, zero text",
+      "zoomFocus": {
+        "x": 0.48,
+        "y": 0.54,
+        "scale": 4.6,
+        "zoomStart": 10
+      },
+      "choices": [
+        "수박 속살",
+        "무당벌레 등",
+        "용과",
+        "딸기 겉면"
+      ],
+      "answerIndex": 3,
+      "hint": "겨울~봄에 가장 달콤한 빨간 과일이에요.",
+      "explanation": "노란 씨가 겉면에 콕콕 박힌 딸기였어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-16.webp"
+    },
+    {
+      "id": "bs-17",
+      "mode": "zoom_quiz",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "은빛 금속 톱니",
+      "question": "일상에서 매일 쓰는 이 물건은?",
+      "img": "assets/brain/bs-17.webp",
+      "imgPrompt": "Clean stylized illustration of a metal zipper on a navy jacket, interlocking silver teeth, zero text, no brand",
+      "zoomFocus": {
+        "x": 0.5,
+        "y": 0.65,
+        "scale": 4.8,
+        "zoomStart": 10
+      },
+      "choices": [
+        "옷 지퍼",
+        "기차 선로",
+        "머리빗",
+        "톱날"
+      ],
+      "answerIndex": 0,
+      "hint": "외투나 가방을 여닫을 때 '지익' 소리가 나요.",
+      "explanation": "양쪽 금속 이빨이 맞물리는 옷 지퍼였어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-17.webp"
+    },
+    {
+      "id": "bs-18",
+      "mode": "zoom_quiz",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "초록 물결 줄무늬",
+      "question": "이 짙은 초록 물결 무늬의 정체는?",
+      "img": "assets/brain/bs-18.webp",
+      "imgPrompt": "Clean stylized illustration of a whole round watermelon with dark green wavy stripes on a summer picnic mat, zero text",
+      "zoomFocus": {
+        "x": 0.5,
+        "y": 0.5,
+        "scale": 4.5,
+        "zoomStart": 10
+      },
+      "choices": [
+        "호박",
+        "수박",
+        "선인장",
+        "멜론"
+      ],
+      "answerIndex": 1,
+      "hint": "여름에 톡톡 두드려 보고 고르는 큰 과일이에요.",
+      "explanation": "짙은 초록 물결 줄무늬 — 시원한 수박이었어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-18.webp"
+    },
+    {
+      "id": "bs-19",
+      "mode": "zoom_quiz",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "동그란 구멍 송송",
+      "question": "이 구멍 뚫린 금속 판의 정체는?",
+      "img": "assets/brain/bs-19.webp",
+      "imgPrompt": "Clean stylized illustration of a stainless steel kitchen colander / strainer bowl on a kitchen counter, regular round holes, zero text",
+      "zoomFocus": {
+        "x": 0.5,
+        "y": 0.4,
+        "scale": 4.5,
+        "zoomStart": 10
+      },
+      "choices": [
+        "스피커 그릴",
+        "샤워기 헤드",
+        "연탄",
+        "주방 채반(볼)"
+      ],
+      "answerIndex": 3,
+      "hint": "국수나 채소의 물기를 뺄 때 써요.",
+      "explanation": "물기를 쏙 빼주는 스테인리스 주방 채반이었어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-19.webp"
+    },
+    {
+      "id": "bs-20",
+      "mode": "zoom_quiz",
+      "difficulty": "hard",
+      "isBonusHell": true,
+      "title": "[지옥 3] 알록달록 부채꼴 격자",
+      "question": "고난도! 이 초근접 기하학 조각의 정체는?",
+      "img": "assets/brain/bs-20.webp",
+      "imgPrompt": "Clean stylized illustration of a colorful hot air balloon floating in blue sky with vertical stitched fabric panels, zero text",
+      "zoomFocus": {
+        "x": 0.5,
+        "y": 0.36,
+        "scale": 5.0,
+        "zoomStart": 10
+      },
+      "choices": [
+        "열기구 풍선",
+        "비치볼",
+        "무지개 우산",
+        "서커스 천막"
+      ],
+      "answerIndex": 0,
+      "hint": "바구니를 매달고 하늘 높이 떠오르는 탈것이에요.",
+      "explanation": "알록달록한 천 조각을 이어 붙인 열기구였어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-20.webp"
+    },
+    {
+      "id": "bs-21",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "실제로 가장 큰 과일",
+      "question": "화면에서 '실제로' 가장 큰 과일을 고르세요!",
+      "img": "assets/brain/bs-21.webp",
+      "imgPrompt": "Clean flat vector illustration showing a huge strawberry drawn very big, a medium apple, a medium peach, and a tiny watermelon drawn very small in the corner, zero text",
+      "choices": [
+        "거대한 딸기 그림",
+        "보통 사과 그림",
+        "아주 작은 수박 그림",
+        "커다란 복숭아 그림"
+      ],
+      "answerIndex": 2,
+      "hint": "그림 크기에 속지 말고 현실 크기를 떠올려 보세요!",
+      "explanation": "그림은 작게 그려졌지만 실제로 가장 큰 과일은 수박이에요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-21.webp"
+    },
+    {
+      "id": "bs-22",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "2등을 제치면 몇 등?",
+      "question": "달리기 경주에서 당신이 2등을 추월했습니다. 지금 몇 등일까요?",
+      "img": "assets/brain/bs-22.webp",
+      "imgPrompt": "Clean flat vector illustration of cute cartoon animal runners on a track, vibrant colors, zero text",
+      "choices": [
+        "1등",
+        "2등",
+        "3등",
+        "공동 1등"
+      ],
+      "answerIndex": 1,
+      "hint": "2등의 자리를 내가 차지한 거예요!",
+      "explanation": "2등을 제쳤으니 1등이 아니라 바로 2등 자리에 들어선 거예요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-22.webp"
+    },
+    {
+      "id": "bs-23",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "어두운 방의 성냥 1개",
+      "question": "성냥 1개로 촛불·난로·호롱불 중 무엇을 '제일 먼저' 켜야 할까요?",
+      "img": "assets/brain/bs-23.webp",
+      "imgPrompt": "Clean flat vector illustration of a cozy dark cabin table with a candle, oil lamp, wood stove, and a matchstick, zero text",
+      "choices": [
+        "촛불",
+        "난로",
+        "호롱불",
+        "성냥"
+      ],
+      "answerIndex": 3,
+      "hint": "불을 붙이려면 먼저 불씨가 필요하죠!",
+      "explanation": "다른 것에 불을 붙이려면 제일 먼저 '성냥'을 켜야 해요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-23.webp"
+    },
+    {
+      "id": "bs-24",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "비가 와도 안 젖는 머리카락",
+      "question": "우산도 모자도 없이 빗속을 10분 걸었는데 머리카락이 하나도 안 젖은 이유는?",
+      "img": "assets/brain/bs-24.webp",
+      "imgPrompt": "Clean flat vector illustration of a cheerful round-headed bald cartoon character walking calmly in rain without an umbrella, zero text",
+      "choices": [
+        "방수 스프레이를 뿌려서",
+        "아주 빨리 뛰어서",
+        "머리카락이 없어서",
+        "비닐 우비를 입어서"
+      ],
+      "answerIndex": 2,
+      "hint": "젖을 대상 자체가 없다면 어떻게 될까요?",
+      "explanation": "머리카락이 아예 없는 민머리라서 젖을 머리카락이 없었어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-24.webp"
+    },
+    {
+      "id": "bs-25",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "5층에서 떨어진 달걀",
+      "question": "5층에서 달걀을 떨어뜨렸는데 3m를 내려올 때까지 안 깨진 이유는?",
+      "img": "assets/brain/bs-25.webp",
+      "imgPrompt": "Clean flat vector illustration of a cute egg falling mid-air beside a 5-story pastel building, zero text",
+      "choices": [
+        "아직 바닥에 안 닿아서",
+        "삶은 달걀이라서",
+        "낙하산이 있어서",
+        "타조알이라서"
+      ],
+      "answerIndex": 0,
+      "hint": "5층 높이는 3m보다 훨씬 높아요!",
+      "explanation": "3m 지점은 아직 공중이라 바닥에 닿지 않았으니 당연히 안 깨졌어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-25.webp"
+    },
+    {
+      "id": "bs-26",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "28일이 들어 있는 달",
+      "question": "1년 12개월 중 '28일'이 들어 있는 달은 모두 몇 달일까요?",
+      "img": "assets/brain/bs-26.webp",
+      "imgPrompt": "Clean flat vector illustration of a colorful pastel desk calendar with blank grid squares and a cute pencil beside it, zero text, no numbers",
+      "choices": [
+        "1달 (2월만)",
+        "4달",
+        "7달",
+        "12달 전부"
+      ],
+      "answerIndex": 3,
+      "hint": "딱 28일까지만 있는 달이 아니라, 28일이 '들어 있는' 달을 물었어요!",
+      "explanation": "1월부터 12월까지 모든 달에는 28일이 들어 있어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-26.webp"
+    },
+    {
+      "id": "bs-27",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "동전 2개로 110원",
+      "question": "동전 2개로 110원을 만들었는데, 그중 하나는 100원짜리가 아닙니다. 어떤 동전일까요?",
+      "img": "assets/brain/bs-27.webp",
+      "imgPrompt": "Clean flat vector illustration of two shiny golden and silver cartoon coins next to a piggy bank, zero text, no numbers",
+      "choices": [
+        "50원 + 60원",
+        "100원 + 10원 (10원짜리가 100원이 아님)",
+        "55원 + 55원",
+        "불가능하다"
+      ],
+      "answerIndex": 1,
+      "hint": "'그중 하나'만 100원이 아니라고 했지, 둘 다 아니라고는 안 했어요!",
+      "explanation": "하나가 10원짜리이고, 다른 하나가 100원짜리예요!",
+      "timeLimitSec": 18,
+      "imagePath": "playground/assets/brain/bs-27.webp"
+    },
+    {
+      "id": "bs-28",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "어둡지 않은 침실",
+      "question": "방 불을 끄고 침대까지 3m를 걸어갔는데 어둡기 전에 침대에 누웠습니다. 어떻게?",
+      "img": "assets/brain/bs-28.webp",
+      "imgPrompt": "Clean flat vector illustration of a sunny bright bedroom with a light switch near the door and a cozy bed, zero text",
+      "choices": [
+        "빛보다 빠르게 뛰어서",
+        "야광 시계를 봐서",
+        "커튼을 열어서",
+        "낮 시간이라서"
+      ],
+      "answerIndex": 3,
+      "hint": "창밖 시간을 아무도 '밤'이라고 하지 않았어요!",
+      "explanation": "환한 대낮이었기 때문에 불을 꺼도 어둡지 않았어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-28.webp"
+    },
+    {
+      "id": "bs-29",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "사과 3개 중 2개를 가져가면",
+      "question": "바구니에 사과 3개가 있었는데 당신이 2개를 가져갔습니다. 지금 당신 손에는 몇 개?",
+      "img": "assets/brain/bs-29.webp",
+      "imgPrompt": "Clean flat vector illustration of a woven basket with three shiny red apples on a wooden table, zero text",
+      "choices": [
+        "1개",
+        "2개",
+        "3개",
+        "0개"
+      ],
+      "answerIndex": 1,
+      "hint": "바구니에 남은 개수가 아니라 '당신 손에 있는' 개수를 물었어요!",
+      "explanation": "당신이 2개를 가져갔으니 당신 손에는 당연히 2개가 있어요!",
+      "timeLimitSec": 15,
+      "imagePath": "playground/assets/brain/bs-29.webp"
+    },
+    {
+      "id": "bs-30",
+      "mode": "lateral_touch",
+      "difficulty": "normal",
+      "isBonusHell": false,
+      "title": "물컵 1개만 움직이기",
+      "question": "물컵 6개가 [물, 물, 물, 빈, 빈, 빈] 순서로 놓여 있습니다. 컵 '딱 1개'만 움직여 번갈아 놓으려면?",
+      "img": "assets/brain/bs-30.webp",
+      "imgPrompt": "Clean flat vector illustration of six clear glass cups in a row: first three filled with blue water, last three empty, zero text",
+      "choices": [
+        "2번 컵의 물을 5번 컵에 붓고 제자리에 둔다",
+        "1번과 6번을 바꾼다",
+        "3번과 4번을 바꾼다",
+        "불가능하다"
+      ],
+      "answerIndex": 0,
+      "hint": "컵을 옮겨 놓는 대신 '물'만 옮길 수도 있어요!",
+      "explanation": "2번 컵을 들어 5번 빈 컵에 물을 붓고 2번 자리에 다시 두면 [물, 빈, 물, 빈, 물, 빈] 완성!",
+      "timeLimitSec": 20,
+      "imagePath": "playground/assets/brain/bs-30.webp"
+    }
+  ]
+}

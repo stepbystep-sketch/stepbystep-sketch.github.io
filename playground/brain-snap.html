@@ -484,8 +484,22 @@
     return PG.shuffleWithSeed(picked, seed + ':order');
   }
   function pickHell() {
+    /* 지옥도 모순·줌아웃·발상 전환 3모드를 각 1문제씩 보장한다(제미나이 v1.3 지옥 3문제 합류 후에도 안내 문구와 일치). */
     var pool = LEVELS.filter(function (l) { return l.set === 'hell' && isPlayable(l); });
-    return PG.shuffleWithSeed(pool, PG.todayKey() + ':hell').slice(0, 3);
+    var seed = PG.todayKey() + ':hell';
+    var byMode = {};
+    pool.forEach(function (l) { (byMode[l.mode] = byMode[l.mode] || []).push(l); });
+    var picked = [];
+    Object.keys(byMode).forEach(function (m) {
+      var arr = PG.shuffleWithSeed(byMode[m], seed + ':' + m);
+      if (arr.length) picked.push(arr.shift());
+      byMode[m] = arr;
+    });
+    var rest = [];
+    Object.keys(byMode).forEach(function (m) { rest = rest.concat(byMode[m]); });
+    rest = PG.shuffleWithSeed(rest, seed + ':rest');
+    while (picked.length < 3 && rest.length) picked.push(rest.shift());
+    return PG.shuffleWithSeed(picked, seed + ':order');
   }
 
   /* ───────────── 게임 상태 ───────────── */
