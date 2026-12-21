@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>놀이터 — 6대 카테고리 미니게임 · 뇌정지 1초 컷 · 네온 비트 사다리 러시 | 스텝바이스텝</title>
-<meta name="description" content="놀이터 6대 카테고리(두뇌·이미지 / 내기·뽑기 / 아케이드 / 2인 대결 / 캐릭터·변환 놀이 / 박자·반응)에서 골라 노는 무료 미니게임 허브. 지금 바로 노는 LIVE 2종 — 뇌정지 1초 컷(그림 속 모순 직접 탭·38문제 랜덤), 네온 비트 사다리 러시(점심·커피 내기 공정 뽑기). 설치·가입·결제 없이 무료, 기록은 내 기기에만 저장돼요.">
+<title>놀이터 — 6대 카테고리 미니게임 · 뇌정지 1초 컷 · 네온 비트 사다리 러시 · 꼬리 절단 스네이크 | 스텝바이스텝</title>
+<meta name="description" content="놀이터 6대 카테고리(두뇌·이미지 / 내기·뽑기 / 아케이드 / 2인 대결 / 캐릭터·변환 놀이 / 박자·반응)에서 골라 노는 무료 미니게임 허브. 지금 바로 노는 LIVE 3종 — 뇌정지 1초 컷(그림 속 모순 직접 탭·38문제 랜덤), 네온 비트 사다리 러시(점심·커피 내기 공정 뽑기), 꼬리 절단 스네이크(꼬리 폭탄으로 1등 역전 아케이드). 설치·가입·결제 없이 무료, 기록은 내 기기에만 저장돼요.">
 <meta name="theme-color" content="#190f3d">
-<meta property="og:title" content="놀이터 — 6대 카테고리 미니게임 (뇌정지 1초 컷 · 네온 비트 사다리 러시)">
-<meta property="og:description" content="두뇌·이미지부터 2인 대결·캐릭터·박자까지 6대 카테고리로 골라 노는 무료 미니게임 허브. LIVE 2종 지금 바로 시작!">
+<meta property="og:title" content="놀이터 — 6대 카테고리 미니게임 (뇌정지 1초 컷 · 네온 비트 사다리 러시 · 꼬리 절단 스네이크)">
+<meta property="og:description" content="두뇌·이미지부터 2인 대결·캐릭터·박자까지 6대 카테고리로 골라 노는 무료 미니게임 허브. LIVE 3종 지금 바로 시작!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stepbystep-sketch.github.io/playground/">
 <meta property="og:locale" content="ko_KR">
@@ -236,7 +236,8 @@
         </div>
         <p class="w-note" id="walletNote">
           광고 없이도 플레이로 적립: 코너1 정답 <b>+1</b> · 데일리 5문제 완주 <b>+2</b> · 지옥 3문제 완주 <b>+2</b> · 힌트/시간 연장 <b>−1</b> · 지옥 3문제 해금 <b>−2</b><br>
-          코너2 사다리 완주 <b>+1</b>(하루 3판) · 황금 카드 <b>+1</b>(하루 1회) · 한 번 더 뽑기 <b>−1</b> · 스킨 해금 <b>−1</b>
+          코너2 사다리 완주 <b>+1</b>(하루 3판) · 황금 카드 <b>+1</b>(하루 1회) · 한 번 더 뽑기 <b>−1</b> · 스킨 해금 <b>−1</b><br>
+          아케이드 꼬리 절단 완주 <b>+1</b>(하루 3판) · 역전 성공 <b>+1</b>(하루 1회) · 부활 <b>−1</b> · 스킨 해금 <b>−1</b>
         </p>
       </div>
     </section>
@@ -244,7 +245,7 @@
     <section class="cat-nav" id="catNav" aria-labelledby="catNavTitle">
       <div class="cat-nav-head">
         <h2 id="catNavTitle">6대 카테고리</h2>
-        <span id="homeSummary">6개 카테고리 · LIVE 2 · 준비중 22</span>
+        <span id="homeSummary">6개 카테고리 · LIVE 3 · 준비중 21</span>
       </div>
       <div class="cat-chips" id="catChips" role="group" aria-label="카테고리 선택"></div>
       <p class="cat-hint" id="catHint">카테고리를 누르면 그 놀이만 모아서 보여줘요.</p>
@@ -493,7 +494,7 @@
       if (m.moduleKey === 'brain_snap') a.id = 'heroBrain';
       else if (m.moduleKey === 'neon_ladder') a.id = 'heroLadder';
       else a.id = 'hero-' + m.id;
-      var icon = m.category === 'brain' ? '🧠' : (m.category === 'bet' ? '🎲' : '✨');
+      var icon = m.category === 'brain' ? '🧠' : (m.category === 'bet' ? '🎲' : (m.category === 'arcade' ? '🕹️' : '✨'));
       a.appendChild(el('span', null, icon + ' ' + m.title + ' 바로 가기'));
       a.addEventListener('click', function () { markModuleEnter(m.moduleKey, 'hub'); });
       wrap.appendChild(a);

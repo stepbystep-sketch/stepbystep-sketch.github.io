@@ -20,6 +20,7 @@
 window.PLAYGROUND_HOME = {
   version: '1.0',
   updated: '2026-12-22',
+  // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
   categories: [
     {
       id: 'brain', icon: '🧠', name: '두뇌·이미지',
@@ -113,10 +114,12 @@ window.PLAYGROUND_HOME = {
 
     /* ───── 아케이드 ───── */
     {
-      id: 'tail-snake', category: 'arcade', status: 'soon', title: '꼬리 절단 스네이크',
-      hook: '1등 거대 지렁이를 내 꼬리 폭탄 1방에 역전!',
-      chips: ['꼬리 절단', '봇 15마리'], badge: '다음 공개 1순위',
-      img: 'assets/home/thumb-tail-snake.webp', alt: '꼬리를 잘라 폭탄으로 던지는 꼬리 절단 스네이크 미리보기'
+      id: 'tail-snake', category: 'arcade', status: 'live', title: '꼬리 절단 스네이크',
+      hook: '길어질수록 위험하지만, 꼬리를 자르면 역전된다! 꼬리 절단 폭탄으로 1등 거대 지렁이를 한 방에 역전 — 봇 15마리 60초 배틀, 30초 스프린트까지.',
+      chips: ['꼬리 절단', '봇 15마리', '60초 역전 배틀', '결과 카드 PNG'],
+      img: 'assets/home/thumb-tail-snake.webp', alt: '꼬리를 잘라 폭탄으로 던지는 꼬리 절단 스네이크 대표 이미지',
+      href: 'tail-cut-snake.html', moduleKey: 'tail_cut_snake',
+      cta: '지금 역전하러 가기 →'
     },
     {
       id: 'shadow-worm', category: 'arcade', status: 'soon', title: '그림자 지렁이',

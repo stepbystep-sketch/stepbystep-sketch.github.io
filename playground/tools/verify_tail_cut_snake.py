@@ -1,0 +1,876 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""놀이터 허브(아케이드 '꼬리 절단 스네이크' LIVE 전환) + 코너 「꼬리 절단 스네이크」(tail-cut-snake.html) 로컬·라이브 전수 검증 (Playwright, 2026-12-22)
+
+검증 항목
+  · JS 콘솔·페이지 에러 0 / 데스크톱 1280 · 모바일 375 가로 스크롤 0 / 같은 출처 4xx 0
+  · 허브: 아케이드 '꼬리 절단 스네이크' 카드 COMING SOON→LIVE(0번 아케이드 카드)·href tail-cut-snake.html·#hero-tail-snake,
+    LIVE 3 · 준비중 21 · 모듈 24, 기존 모듈1(뇌정지)·모듈2(사다리) 카드 무손상, 지갑 규칙에 꼬리 절단 1줄 추가
+  · 동결: brain-snap.html·brain-levels.js·neon-ladder.html·playground-shared.js·playground-shared.css = git HEAD와 바이트 동일
+  · 모듈 홈: 모드 2종(역전 배틀 60초·봇 15 / 30초 스프린트·봇 8), 스킨 3종(네온 기본·선셋/골드 티켓 1장 해금), 음소거,
+    문구 정책(무료 오락용·유료 결제 없음·현금/상품/경품 없음·개인정보 수집·외부 전송 없음 / 잭팟·꽝·x5 등 사행성 0)
+  · 플레이: 3·2·1 카운트인 → 실시간 루프 진행 → 키보드(방향·Space)·D-pad·스와이프·✂️ 버튼
+  · 꼬리 절단: 길이 4↑ 가능, 꼬리 절단 → 1.1초 퓨즈 폭탄 → 1등 거대 지렁이 절단 시 역전 보너스 +150·역전 배율,
+    연속 명중 배율 ×2, 먹이(+10·+1)·황금(+30·+2)·파편(+15), 가두기(+30)
+  · 충돌 → 티켓 1장 부활(무적 2.2초·가속 4초) → 재충돌 시 게임오버 결과, 시간 종료 완주 결과 + 티켓 적립(완주 +1·역전 +1)
+  · 결과 카드 PNG 1080×1350 저장(다운로드)·공유(share) · TOP 5 순위표 · 스킨 해금(티켓 −1) · 보상형 의향(reward_ad_intent purpose=snake)
+  · 모바일 375px: body.touch · D-pad 표시·44px+ · ✂️ 엄지 버튼 90px+ · touch-action manipulation · 300ms 리플 ·
+    하단 배너 16px+구분선 · 가로 스크롤 0
+  · GA4(G-958D5B9T8Y): hub_view/module_enter/snake_start/snake_eat/snake_tail_cut/snake_cut_hit/snake_crash/snake_revive/
+    snake_complete/ticket_earn/ticket_spend/reward_ad_intent/share/snake_skin_unlock → collect HTTP 204
+
+실행 예
+  LD_LIBRARY_PATH=/workspace/tmp/apt/root/usr/lib/x86_64-linux-gnu python3 verify_tail_cut_snake.py
+  PG_BASE_URL=https://stepbystep-sketch.github.io/playground/ PG_TAG=live python3 verify_tail_cut_snake.py
+"""
+import base64
+import functools
+import http.server
+import io
+import json
+import os
+import re
+import socketserver
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+TAG = os.environ.get("PG_TAG") or "local"
+SHOT_DIR = os.environ.get("PG_SHOT_DIR") or os.path.join(REPO_ROOT, "screenshots", f"playground-snake-{TAG}")
+OUT = os.environ.get("PG_VERIFY_OUT") or os.path.join(HERE, f"verify-snake-{TAG}.json")
+os.makedirs(SHOT_DIR, exist_ok=True)
+PORT = int(os.environ.get("PG_PORT") or 8788)
+BASE_URL = os.environ.get("PG_BASE_URL")
+EV_WAIT = 7000
+
+BAD_COPY = ["잭팟", "꽝", "x5", "X5", "현금 보상", "환전", "도박"]
+REQ_COPY = ["무료 오락용", "유료 결제 없음", "현금/상품/경품 없음", "개인정보 수집·외부 전송 없음"]
+FROZEN_FILES = [
+    "playground/brain-snap.html",
+    "playground/brain-levels.js",
+    "playground/neon-ladder.html",
+    "playground/assets/playground-shared.js",
+    "playground/assets/playground-shared.css",
+]
+SEED_RE = re.compile(r"^[A-HJ-NP-Z2-9]{6}$")
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def serve():
+    handler = functools.partial(Quiet, directory=REPO_ROOT)
+    socketserver.TCPServer.allow_reuse_address = True
+    srv = socketserver.ThreadingTCPServer(("127.0.0.1", PORT), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+def parse_collect_body(req):
+    records = []
+    ts = round(time.time(), 2)
+    body = req.post_data or ""
+    url_q = urllib.parse.urlparse(req.url).query
+    base_q = dict(urllib.parse.parse_qsl(url_q))
+    lines = [ln for ln in re.split(r"\r?\n", body) if ln.strip()]
+    if not lines:
+        lines = [url_q]
+    for ln in lines:
+        q = dict(base_q) if ln == url_q else {}
+        q.update(dict(urllib.parse.parse_qsl(ln)))
+        props = {}
+        for k, v in q.items():
+            if k.startswith("epn."):
+                props[k[4:]] = v
+            elif k.startswith("ep."):
+                props[k[3:]] = v
+        records.append({"t": ts, "en": q.get("en"), "params": q, "props": props})
+    return records
+
+
+class Bag:
+    def __init__(self):
+        self.console_errors = []
+        self.page_errors = []
+        self.batches = []
+        self.collect_bodies = []
+        self.downloads = []
+        self.screenshots = []
+        self.bad_responses = []
+
+    def attach(self, page):
+        page.on("console", lambda m: self.console_errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: self.page_errors.append(str(e) + " | " + (getattr(e, "stack", "") or "")))
+        page.on("request", self._on_request)
+        page.on("response", self._on_response)
+        page.on("download", self._on_download)
+
+    def _on_request(self, req):
+        url = req.url
+        if "/g/collect" in url or ("google-analytics.com" in url and "/collect" in url):
+            try:
+                self.collect_bodies.append(req.post_data or url)
+            except Exception:
+                pass
+            entries = parse_collect_body(req)
+            if entries:
+                self.batches.append({"entries": entries, "status": None})
+
+    def _on_response(self, resp):
+        url = resp.url
+        try:
+            status = resp.status
+        except Exception:
+            return
+        if "/g/collect" in url or ("google-analytics.com" in url and "/collect" in url):
+            for b in self.batches:
+                if b["status"] is None:
+                    b["status"] = status
+                    break
+        if status >= 400 and url.startswith("http") and ("stepbystep-sketch.github.io" in url or "127.0.0.1" in url):
+            self.bad_responses.append({"url": url, "status": status})
+
+    def _on_download(self, dl):
+        try:
+            path = os.path.join(SHOT_DIR, f"download_{TAG}_{len(self.downloads)}_{dl.suggested_filename}")
+            dl.save_as(path)
+            self.downloads.append({"filename": dl.suggested_filename, "path": path, "size": os.path.getsize(path)})
+        except Exception as e:
+            self.downloads.append({"filename": dl.suggested_filename, "error": str(e)})
+
+    def all_entries(self):
+        out = []
+        for b in self.batches:
+            for e in b["entries"]:
+                e2 = dict(e)
+                e2["status"] = b["status"]
+                out.append(e2)
+        return out
+
+    def events(self, name=None, pred=None):
+        ev = self.all_entries()
+        if name is not None:
+            ev = [e for e in ev if e.get("en") == name]
+        if pred is not None:
+            ev = [e for e in ev if pred(e.get("props", {}))]
+        return ev
+
+
+def wait_event(page, bag, name, min_count=1, timeout_ms=EV_WAIT, pred=None):
+    deadline = time.time() + timeout_ms / 1000.0
+    while time.time() < deadline:
+        if len(bag.events(name, pred)) >= min_count:
+            return True
+        page.wait_for_timeout(150)
+    return len(bag.events(name, pred)) >= min_count
+
+
+def no_overflow(page):
+    o = page.evaluate("() => ({sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, iw: window.innerWidth})")
+    return o["sw"] <= o["iw"] + 1 and o["bw"] <= o["iw"] + 1, o
+
+
+def policy_issues(text):
+    return [w for w in BAD_COPY if w in text]
+
+
+def shot(page, bag, name, full_page=True):
+    path = os.path.join(SHOT_DIR, name)
+    page.screenshot(path=path, full_page=full_page)
+    bag.screenshots.append(name)
+    return path
+
+
+def snap(page):
+    return page.evaluate("() => window.__tailSnakeDebug.snapshot()")
+
+
+def card_png(page, element_id="resultCanvas"):
+    data_url = page.evaluate("(id) => document.getElementById(id).toDataURL('image/png')", element_id)
+    return base64.b64decode(data_url.split(",", 1)[1])
+
+
+def save_card(page, bag, filename):
+    png = card_png(page)
+    im = Image.open(io.BytesIO(png))
+    path = os.path.join(SHOT_DIR, filename)
+    with open(path, "wb") as f:
+        f.write(png)
+    bag.screenshots.append(filename)
+    return im.size, len(png)
+
+
+def play_banner_gap(page):
+    return page.evaluate("""() => {
+      const st = document.getElementById('stageWrap').getBoundingClientRect();
+      const slot = document.getElementById('bannerSlotPlay');
+      const r = slot.getBoundingClientRect();
+      const cs = getComputedStyle(slot);
+      const hint = document.querySelector('.controls').getBoundingClientRect();
+      return {gapStageBanner: r.top - st.bottom, gapHintBanner: r.top - hint.bottom,
+              borderTop: parseFloat(cs.borderTopWidth) || 0, borderStyle: cs.borderTopStyle,
+              bannerH: r.height, bannerVisible: r.height > 0 && cs.display !== 'none'};
+    }""")
+
+
+def frozen_check():
+    res = {}
+    for f in FROZEN_FILES:
+        try:
+            head = subprocess.run(["git", "-C", REPO_ROOT, "show", f"HEAD:{f}"], capture_output=True, check=True).stdout
+            cur = open(os.path.join(REPO_ROOT, f), "rb").read()
+            res[f] = (head == cur)
+        except Exception:
+            res[f] = False
+    return res
+
+
+def desktop_flow(browser, base, bag):
+    checks = {}
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
+    page = ctx.new_page()
+    bag.attach(page)
+
+    # ── 1. 허브 ──
+    page.goto(base, wait_until="load")
+    page.wait_for_timeout(900)
+    checks["hub_title"] = "놀이터" in page.title()
+    ok, o = no_overflow(page)
+    checks["hub_desktop_no_overflow"] = ok
+    hub_text = page.inner_text("body")
+    checks["hub_policy_text_clean"] = (len(policy_issues(hub_text)) == 0)
+    checks["hub_view_event"] = wait_event(page, bag, "hub_view", 1)
+
+    cards = page.locator(".mcard")
+    checks["hub_cards_24"] = cards.count() == 24
+    checks["hub_live_3"] = page.locator(".mcard.live").count() == 3
+    checks["hub_soon_21"] = page.locator(".mcard.soon").count() == 21
+    checks["hub_summary_live3"] = ("LIVE 3" in page.inner_text("#homeSummary") and "준비중 21" in page.inner_text("#homeSummary"))
+    checks["hub_arcade_count_live1"] = page.inner_text("#cat-arcade .cat-counts .lc").strip() == "LIVE 1"
+
+    snake = page.locator("#enter-tail-snake")
+    checks["hub_tail_snake_live_anchor"] = (snake.count() == 1 and snake.evaluate("e => e.tagName") == "A" and
+                                            page.get_attribute("#enter-tail-snake", "href") == "tail-cut-snake.html")
+    checks["hub_tail_snake_badge_live"] = (page.locator("#enter-tail-snake .badge.live").count() == 1 and
+                                           page.locator("#enter-tail-snake .badge.soon").count() == 0 and
+                                           page.inner_text("#enter-tail-snake .badge").strip().upper() == "LIVE")
+    snake_text = page.inner_text("#enter-tail-snake")
+    checks["hub_tail_snake_live_copy"] = ("꼬리 절단 스네이크" in snake_text and "지금 역전하러 가기" in snake_text and
+                                          "COMING SOON" not in snake_text.upper() and "준비 중" not in snake_text)
+    checks["hub_tail_snake_hook_variant"] = ("꼬리를 자르면 역전" in snake_text and "꼬리 절단" in snake_text)
+    checks["hub_tail_snake_first_in_arcade"] = page.evaluate("() => document.querySelector('#cat-arcade .mcard').id") == "enter-tail-snake"
+    checks["hub_hero_tail_snake"] = (page.locator("#hero-tail-snake").count() == 1 and
+                                     page.get_attribute("#hero-tail-snake", "href") == "tail-cut-snake.html")
+    checks["hub_enter_brain_unchanged"] = (page.get_attribute("#enterBrain", "href") == "brain-snap.html" and
+                                           page.locator("#enterBrain .badge.live").count() == 1)
+    checks["hub_enter_ladder_unchanged"] = (page.get_attribute("#enterLadder", "href") == "neon-ladder.html" and
+                                            page.locator("#enterLadder .badge.live").count() == 1)
+    checks["hub_wallet_note_has_snake_rule"] = ("아케이드 꼬리 절단 완주" in page.inner_text("#walletNote") and
+                                                "역전 성공" in page.inner_text("#walletNote") and "부활" in page.inner_text("#walletNote"))
+    checks["hub_wallet_note_keeps_ladder_rule"] = "코너2 사다리 완주" in page.inner_text("#walletNote")
+    checks["hub_coming_soon_still_clickable_toast"] = page.locator(".mcard.soon").count() == 21
+    checks["hub_ad_mode_own"] = page.evaluate("() => window.Playground.config.adMode") == "own"
+    checks["hub_ticket_initial_zero"] = page.inner_text("#ticketBalance").strip() == "0"
+    shot(page, bag, "pg3_desktop_01_hub.png")
+
+    # 아케이드 필터 화면 스크린샷
+    page.click(".cat-chip[data-category='arcade']")
+    page.wait_for_timeout(350)
+    checks["hub_arcade_filter_only_arcade"] = page.evaluate("() => Array.from(document.querySelectorAll('.cat-block')).filter(s => !s.classList.contains('hidden')).map(s => s.id)") == ["cat-arcade"]
+    checks["hub_arcade_filter_hint_live"] = "지금 바로 1종" in page.inner_text("#catHint")
+    shot(page, bag, "pg3_desktop_02_hub_arcade.png")
+    page.click(".cat-chip[data-category='all']")
+    page.wait_for_timeout(250)
+
+    # 보상형 광고 의향(허브, own) + 무료 티켓
+    page.click("#rewardAdBtn")
+    page.wait_for_timeout(300)
+    checks["hub_reward_ad_intent"] = wait_event(page, bag, "reward_ad_intent", 1,
+                                                pred=lambda p: p.get("ad_mode") == "own" and p.get("purpose") == "hub")
+    checks["hub_reward_ad_no_grant_own"] = page.inner_text("#ticketBalance").strip() == "0"
+    page.click("#infoModalOk")
+    page.click("#freeAltBtn")
+    page.wait_for_timeout(300)
+    checks["hub_free_alt_granted"] = page.inner_text("#ticketBalance").strip() == "1"
+    checks["hub_free_alt_event"] = wait_event(page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "free_alt")
+
+    # ── 2. 아케이드 꼬리 절단 스네이크 진입 ──
+    page.click("#enter-tail-snake")
+    page.wait_for_url("**/tail-cut-snake.html", timeout=8000)
+    page.wait_for_timeout(900)
+    checks["module_enter_snake_event"] = wait_event(page, bag, "module_enter", 1,
+                                                    pred=lambda p: p.get("module") == "tail_cut_snake" and p.get("source") == "hub")
+    checks["snake_title"] = "꼬리 절단 스네이크" in page.title()
+    ok, o = no_overflow(page)
+    checks["snake_home_desktop_no_overflow"] = ok
+    checks["snake_ad_mode_own"] = page.evaluate("() => window.Playground.config.adMode") == "own"
+    checks["snake_wallet_persisted_from_hub"] = page.inner_text("#ticketChip").strip() == "1"
+    home_text = page.inner_text("body")
+    checks["snake_policy_bad_copy_absent"] = (len(policy_issues(home_text)) == 0)
+    checks["snake_policy_required_copy"] = all(r in home_text for r in REQ_COPY)
+    checks["snake_key_mechanic_copy"] = ("꼬리 폭탄" in home_text and "역전" in home_text and "길어질수록" in home_text and
+                                         "1등 거대 지렁이" in home_text and "가두기" in home_text)
+    checks["snake_footer_disclaimer"] = all(r in page.inner_text("footer") for r in REQ_COPY)
+
+    checks["snake_modes_2"] = page.locator(".mode-btn").count() == 2
+    checks["snake_default_mode_battle"] = (page.get_attribute(".mode-btn[data-mode='battle']", "aria-checked") == "true" and
+                                           page.get_attribute(".mode-btn[data-mode='sprint']", "aria-checked") == "false")
+    checks["snake_mode_texts"] = ("역전 배틀" in page.inner_text(".mode-btn[data-mode='battle']") and "봇 15마리" in page.inner_text(".mode-btn[data-mode='battle']") and
+                                  "30초 스프린트" in page.inner_text(".mode-btn[data-mode='sprint']") and "봇 8마리" in page.inner_text(".mode-btn[data-mode='sprint']"))
+    checks["snake_start_btn_battle"] = page.locator("#startBtn").is_visible() and "역전 배틀 시작" in page.inner_text("#startBtn")
+    checks["snake_skins_3"] = page.locator(".skin-btn").count() == 3
+    checks["snake_skin_default_neon"] = (page.get_attribute(".skin-btn[data-skin='neon']", "aria-pressed") == "true" and
+                                         page.locator(".skin-btn[data-skin='neon'].locked").count() == 0)
+    checks["snake_skin_sunset_gold_locked"] = (page.locator(".skin-btn[data-skin='sunset'].locked").count() == 1 and
+                                               page.locator(".skin-btn[data-skin='gold'].locked").count() == 1)
+    checks["snake_mute_default_off"] = page.get_attribute("#muteBtn", "aria-pressed") == "false"
+    checks["snake_rules_list"] = page.locator(".rules li").count() >= 5
+    shot(page, bag, "pg3_desktop_03_home.png")
+
+    # 모드 전환 UI
+    page.click(".mode-btn[data-mode='sprint']")
+    page.wait_for_timeout(150)
+    checks["snake_mode_switch_sprint"] = ("30초 스프린트" in page.inner_text("#startBtn") and
+                                          page.get_attribute(".mode-btn[data-mode='sprint']", "aria-checked") == "true")
+    page.click(".mode-btn[data-mode='battle']")
+    page.wait_for_timeout(150)
+    checks["snake_mode_switch_back_battle"] = "역전 배틀" in page.inner_text("#startBtn")
+
+    # ── 3. 역전 배틀 시작: 카운트인 + 실시간 루프 ──
+    page.click("#startBtn")
+    page.wait_for_timeout(120)
+    s0 = snap(page)
+    checks["play_started_screen"] = s0["screen"] == "play" and s0["phase"] == "countin" and s0["mode"] == "battle"
+    checks["play_total_16"] = s0["total"] == 16 and s0["len"] == 4
+    checks["play_seed_6char"] = bool(SEED_RE.match(s0["seed"] or ""))
+    checks["countin_cut_btn_disabled"] = page.locator("#cutBtn").is_disabled()
+    checks["canvas_touch_action_manipulation"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction") == "manipulation"
+    shot(page, bag, "pg3_desktop_04_countin.png")
+
+    # 실시간 루프 검증 중 봇·먹이 간섭을 제거하고 왼쪽 끝에서 긴 주행로 확보(충돌 없이 시계·이동만 확인)
+    page.evaluate("""() => { const D = window.__tailSnakeDebug; D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.teleportPlayer([{x:3,y:11},{x:2,y:11},{x:1,y:11},{x:0,y:11}], {x:1,y:0}); }""")
+
+    # 실시간 루프(manual 아님): 카운트인 종료 후 t가 실제 시간으로 증가해야 함
+    s_rt = snap(page)
+    deadline = time.time() + 8
+    while time.time() < deadline and s_rt["phase"] != "play":
+        page.wait_for_timeout(100)
+        s_rt = snap(page)
+    checks["realtime_phase_play"] = s_rt["phase"] == "play"
+    t_a = s_rt["t"]
+    page.wait_for_timeout(350)
+    s_rt2 = snap(page)
+    checks["realtime_clock_advances"] = s_rt2["t"] > t_a + 120
+    checks["realtime_player_moves"] = s_rt2["playerCells"][0]["x"] > 3
+
+    # 이후 결정적 시나리오 검증을 위해 수동 스텝 고정(이후 실시간 대기는 게임에 영향 없음)
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    checks["event_snake_start"] = wait_event(page, bag, "snake_start", 1,
+                                             pred=lambda p: p.get("mode") == "battle" and p.get("seed") == s0["seed"])
+
+    # ── 4. 키보드 방향 + Space 꼬리 절단 → 1등 거대 지렁이 역전 ──
+    st = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.teleportPlayer([{x:5,y:10},{x:4,y:10},{x:3,y:10},{x:2,y:10}], {x:1,y:0});
+      D.setBotScore(0, 500);
+      return D.advance(1); }""")
+    checks["scenario_leader_is_giant_bot"] = st["leader"]["id"] == "bot0" and st["leader"]["score"] == 500 and st["rank"] == 2
+    checks["scenario_bomb_ready_len4"] = st["len"] == 4 and st["cutReady"] is True and not page.locator("#cutBtn").is_disabled()
+    # 키보드 방향 전환: nextDir만 먼저 확인(우→하→우)
+    page.keyboard.press("ArrowDown")
+    s_dir = snap(page)
+    checks["keyboard_arrowdown_nextdir"] = s_dir["playerNextDir"] == {"x": 0, "y": 1}
+    page.keyboard.press("ArrowRight")
+    s_dir2 = snap(page)
+    checks["keyboard_arrowright_nextdir"] = s_dir2["playerNextDir"] == {"x": 1, "y": 0}
+
+    n_cut_before = len(bag.events("snake_tail_cut"))
+    page.keyboard.press("Space")
+    s1 = snap(page)
+    checks["cut_space_triggers_bomb"] = (s1["cuts"] == 1 and s1["len"] == 3 and len(s1["bombs"]) == 1)
+    checks["cut_bomb_geometry"] = (s1["bombs"][0]["x"] == 2 and s1["bombs"][0]["y"] == 10 and s1["bombs"][0]["r"] == 1 and
+                                  900 <= s1["bombs"][0]["fuseLeft"] <= 1100)
+    checks["cut_speed_boost_active"] = s1["boost"] is True
+    checks["cut_btn_disabled_after_cut"] = page.locator("#cutBtn").is_disabled()
+    checks["event_snake_tail_cut"] = wait_event(page, bag, "snake_tail_cut", n_cut_before + 1,
+                                                pred=lambda p: p.get("len_before") == "4" and p.get("cut_cells") == "1" and p.get("radius") == "1")
+    shot(page, bag, "pg3_desktop_05_cut_bomb.png")
+
+    # 퓨즈 950ms 시점: 아직 폭발 전 → 1등 거대 봇(번개)을 폭발 반경 안에 고정 배치(다음 이동 지연)
+    s_mid = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.advance(950);
+      D.teleportBot(0, [{x:2,y:11},{x:2,y:12},{x:1,y:12},{x:0,y:12},{x:0,y:13},{x:0,y:14}], {x:1,y:0}, 900);
+      D.setBotScore(0, 500);
+      return D.snapshot(); }""")
+    checks["bomb_still_fusing_at_950ms"] = len(s_mid["bombs"]) == 1 and s_mid["bombs"][0]["fuseLeft"] <= 200
+    s2 = page.evaluate("() => window.__tailSnakeDebug.advance(250)")
+    checks["bomb_exploded_after_fuse"] = len(s2["bombs"]) == 0
+    checks["reversal_score_174"] = s2["score"] == 174 and s2["hits"] == 1 and s2["severed"] == 3
+    checks["reversal_flag_true"] = s2["reversal"] is True and s2["ko"] == 0
+    checks["combo_chain_1"] = s2["comboHits"] == 1 and s2["maxCombo"] == 1
+    checks["giant_bot_cut_6to3"] = s2["bots"][0]["len"] == 3 and s2["bots"][0]["score"] == 476
+    checks["shard_dropped"] = len(s2["shards"]) >= 1
+    checks["event_snake_cut_hit_reversal"] = wait_event(page, bag, "snake_cut_hit", 1,
+                                                        pred=lambda p: p.get("bots_hit") == "1" and p.get("cells_cut") == "3" and
+                                                        p.get("leader_hit") == "1" and p.get("reversal") == "1" and
+                                                        p.get("mult") == "1" and p.get("score") == "174")
+    checks["event_snake_tail_cut_count"] = len(bag.events("snake_tail_cut")) == n_cut_before + 1
+
+    # ── 5. 먹이(+10·+1)·황금(+30·+2)·연속 명중 배율 ×2 ──
+    page.evaluate("() => window.__tailSnakeDebug.advance(300)")   # 쿨다운 해제 대기
+    s_food = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.setFoods([{x:9,y:5,kind:'orb'},{x:12,y:5,kind:'gold'}]);
+      D.teleportPlayer([{x:8,y:5},{x:7,y:5},{x:6,y:5},{x:5,y:5},{x:4,y:5},{x:3,y:5}], {x:1,y:0});
+      return D.advance(330); }""")
+    checks["eat_orb_plus10_grow"] = s_food["score"] == 184 and s_food["len"] == 7
+    checks["event_snake_eat_orb"] = wait_event(page, bag, "snake_eat", 1, pred=lambda p: p.get("kind") == "orb" and p.get("score") == "10")
+    s_gold = page.evaluate("() => window.__tailSnakeDebug.advance(420)")
+    checks["eat_gold_plus30_grow2"] = s_gold["score"] == 214 and s_gold["len"] == 9
+    checks["event_snake_eat_gold"] = wait_event(page, bag, "snake_eat", 1, pred=lambda p: p.get("kind") == "gold" and p.get("score") == "30")
+
+    # 연속 명중: 쿨다운 후 재절단(len 9 → keep 4, cut 5, radius 2, 중심 (8,5))
+    s_pre = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.teleportPlayer([{x:14,y:5},{x:13,y:5},{x:12,y:5},{x:11,y:5},{x:10,y:5},{x:9,y:5},{x:8,y:5},{x:7,y:5},{x:6,y:5}], {x:1,y:0});
+      D.teleportBot(1, [{x:8,y:7},{x:8,y:8},{x:8,y:9},{x:8,y:10},{x:9,y:10},{x:10,y:10},{x:10,y:11},{x:10,y:12}], {x:0,y:-1}, 100);
+      D.setBotScore(1, 100);
+      D.teleportBot(0, [{x:18,y:20},{x:19,y:20},{x:20,y:20}], {x:0,y:-1}, 2000);
+      return D.advance(1); }""")
+    checks["second_cut_ready"] = s_pre["cutReady"] is True and s_pre["len"] == 9
+    page.keyboard.press("Space")
+    s_c2 = snap(page)
+    checks["cut2_geometry"] = (s_c2["cuts"] == 2 and s_c2["len"] == 4 and len(s_c2["bombs"]) == 1 and
+                               s_c2["bombs"][0]["r"] == 2 and s_c2["bombs"][0]["x"] == 8 and s_c2["bombs"][0]["y"] == 5)
+    # 절단 후 플레이어를 하단 긑 주행로로 옮겨 벽 추돌 방지 → 퓨즈 950ms 시점에 봇1을 반경 안에 지연 배치 → 폭발
+    page.evaluate("""() => { const D = window.__tailSnakeDebug; D.teleportPlayer([{x:3,y:20},{x:2,y:20},{x:1,y:20},{x:0,y:20}], {x:1,y:0}); D.advance(950);
+      D.teleportBot(1, [{x:8,y:7},{x:8,y:8},{x:8,y:9},{x:8,y:10},{x:9,y:10},{x:10,y:10},{x:10,y:11},{x:10,y:12}], {x:0,y:-1}, 900);
+      D.setBotScore(1, 100); return D.snapshot(); }""")
+    s_c2b = page.evaluate("() => window.__tailSnakeDebug.advance(250)")
+    checks["combo_mult_x2_applied"] = (s_c2b["comboHits"] == 2 and s_c2b["maxCombo"] == 2 and s_c2b["hits"] == 2)
+    checks["second_hit_not_leader"] = s_c2b["bots"][1]["len"] == 4 and s_c2b["score"] == 278
+    checks["event_snake_cut_hit_mult2"] = wait_event(page, bag, "snake_cut_hit", 1,
+                                                      pred=lambda p: p.get("mult") == "2" and p.get("bots_hit") == "1" and p.get("score") == "64")
+    shot(page, bag, "pg3_desktop_06_combo_hit.png")
+
+    # ── 6. 충돌 → 티켓 1장 부활 → 재충돌 게임오버 ──
+    s_crash = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.teleportPlayer([{x:0,y:15},{x:1,y:15},{x:2,y:15},{x:3,y:15}], {x:-1,y:0});
+      return D.advance(400); }""")
+    checks["wall_crash_pauses"] = s_crash["phase"] == "crashed" and s_crash["crashCause"] == "wall"
+    checks["revive_modal_open"] = page.locator("#reviveModal.open").count() == 1
+    checks["event_snake_crash_wall"] = wait_event(page, bag, "snake_crash", 1, pred=lambda p: p.get("cause") == "wall")
+    shot(page, bag, "pg3_desktop_07_crash_revive_modal.png")
+    page.click("#reviveBtn")
+    page.wait_for_timeout(300)
+    s_rev = snap(page)
+    checks["revive_ticket_spend_event"] = wait_event(page, bag, "ticket_spend", 1,
+                                                     pred=lambda p: p.get("reason") == "snake_revive" and p.get("amount") == "1")
+    checks["revive_state"] = (s_rev["phase"] == "play" and s_rev["len"] == 3 and s_rev["balance"] == 0 and
+                              s_rev["revivesLeft"] == 0 and s_rev["invuln"] is True and s_rev["boost"] is True)
+    checks["event_snake_revive"] = wait_event(page, bag, "snake_revive", 1)
+    checks["revive_modal_closed"] = page.locator("#reviveModal.open").count() == 0
+
+    # 재충돌(부활 소진): 무적 2.2초 경과 후 벽 충돌 → 게임오버 결과
+    n_complete = len(bag.events("snake_complete"))
+    s_crash2 = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.teleportPlayer([{x:0,y:18},{x:1,y:18},{x:2,y:18},{x:3,y:18}], {x:-1,y:0});
+      return D.advance(2600); }""")
+    page.wait_for_timeout(300)
+    s_res1 = snap(page)
+    checks["second_crash_ends_round"] = s_crash2["phase"] == "done" and s_res1["screen"] == "result"
+    checks["result_crash_view"] = s_res1["result"]["result"] == "crash" and s_res1["result"]["rank"] == 2 and s_res1["result"]["score"] == 278
+    checks["event_snake_complete_crash"] = wait_event(page, bag, "snake_complete", n_complete + 1,
+                                                      pred=lambda p: p.get("result") == "crash")
+    checks["crash_result_kicker"] = "게임오버" in page.inner_text("#resultKicker")
+    checks["crash_result_no_completion_ticket"] = len(bag.events("ticket_earn", pred=lambda p: p.get("reason") == "snake_complete")) == 0
+    checks["result_crash_no_overflow"] = no_overflow(page)[0]
+    checks["result_list_rows"] = page.locator("#resultList .result-item").count() == 5
+    checks["result_list_has_me"] = page.locator("#resultList .result-item.me").count() == 1 and "나" in page.inner_text("#resultList .result-item.me")
+    shot(page, bag, "pg3_desktop_08_result_crash.png")
+
+    # 결과 카드 저장(다운로드) + share 이벤트
+    sz, nb = save_card(page, bag, "pg3_desktop_result_card_crash.png")
+    checks["result_card_1080x1350"] = sz == (1080, 1350) and nb > 20000
+    n_dl = len(bag.downloads)
+    page.click("#saveCardBtn")
+    page.wait_for_timeout(800)
+    checks["save_card_downloaded"] = len(bag.downloads) > n_dl
+    if len(bag.downloads) > n_dl:
+        dl = bag.downloads[-1]
+        checks["save_card_filename"] = dl["filename"].startswith("tail-cut-snake-result-") and dl["filename"].endswith(".png")
+        try:
+            im = Image.open(dl["path"])
+            checks["save_card_png_1080x1350"] = im.size == (1080, 1350) and dl["size"] > 20000
+        except Exception:
+            checks["save_card_png_1080x1350"] = False
+    checks["event_share_download"] = wait_event(page, bag, "share", 1, pred=lambda p: p.get("content") == "result_card" and p.get("method") == "download")
+
+    # ── 7. 다시 도전 → 역전 성공 후 시간 종료 완주: 완주 +1 · 역전 +1 티켓 ──
+    n_start = len(bag.events("snake_start"))
+    page.click("#playAgainBtn")
+    page.wait_for_timeout(150)
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    s_re = snap(page)
+    checks["play_again_new_seed"] = (s_re["screen"] == "play" and s_re["phase"] == "countin" and s_re["mode"] == "battle" and
+                                     s_re["score"] == 0 and s_re["len"] == 4 and s_re["seed"] != s0["seed"])
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    checks["event_snake_start_second"] = wait_event(page, bag, "snake_start", n_start + 1)
+    page.evaluate("() => window.__tailSnakeDebug.advance(1900)")
+    st2 = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.teleportPlayer([{x:5,y:10},{x:4,y:10},{x:3,y:10},{x:2,y:10}], {x:1,y:0});
+      D.setBotScore(0, 500);
+      return D.advance(1); }""")
+    page.keyboard.press("Space")
+    page.evaluate("""() => { const D = window.__tailSnakeDebug; D.advance(950);
+      D.teleportBot(0, [{x:2,y:11},{x:2,y:12},{x:1,y:12},{x:0,y:12},{x:0,y:13},{x:0,y:14}], {x:1,y:0}, 900);
+      D.setBotScore(0, 500); return D.advance(250); }""")
+    s_before_end = snap(page)
+    checks["run2_reversal_done"] = s_before_end["reversal"] is True and s_before_end["score"] == 174
+    checks["run2_not_ended_yet"] = s_before_end["phase"] == "play"
+    page.evaluate("() => window.__tailSnakeDebug.finishTime()")
+    page.wait_for_timeout(350)
+    s_res2 = snap(page)
+    checks["timeup_ends_round"] = s_res2["screen"] == "result" and s_res2["result"]["result"] == "timeup"
+    checks["timeup_rank2_of_16"] = s_res2["result"]["rank"] == 2 and s_res2["result"]["total"] == 16
+    checks["timeup_tickets_earned_1_plus_bonus_1"] = s_res2["result"]["earned"] == 1 and s_res2["result"]["bonus"] == 1 and s_res2["balance"] == 2
+    checks["event_snake_complete_timeup"] = wait_event(page, bag, "snake_complete", 1,
+                                                       pred=lambda p: p.get("result") == "timeup" and p.get("reversal") == "1" and p.get("score") == "174" and p.get("tickets") == "2")
+    checks["event_ticket_earn_snake_complete"] = wait_event(page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "snake_complete" and p.get("amount") == "1")
+    checks["event_ticket_earn_snake_reversal"] = wait_event(page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "snake_reversal" and p.get("amount") == "1")
+    checks["timeup_result_kicker_won_or_done"] = "완주" in page.inner_text("#resultKicker")
+    checks["timeup_result_stats"] = (page.inner_text("#resScore").strip() == "174" and page.inner_text("#resRank").strip() == "2/16" and
+                                     page.inner_text("#resCuts").strip() == "1" and page.inner_text("#resHits").strip() == "1")
+    checks["timeup_result_ticket_note"] = "완주 +1" in page.inner_text("#resTicketNote") and "역전 +1" in page.inner_text("#resTicketNote")
+    checks["timeup_result_top_row_is_leader_bot"] = (page.locator("#resultList .result-item").first.get_attribute("class").find("top") >= 0 and
+                                                     page.locator("#resultList .result-item").nth(1).get_attribute("class").find("me") >= 0)
+    checks["timeup_result_no_overflow"] = no_overflow(page)[0]
+    shot(page, bag, "pg3_desktop_09_result_timeup.png")
+    sz2, nb2 = save_card(page, bag, "pg3_desktop_result_card_timeup.png")
+    checks["timeup_result_card_1080x1350"] = sz2 == (1080, 1350) and nb2 > 20000
+    n_share = len(bag.events("share", pred=lambda p: p.get("content") == "result_card"))
+    page.click("#shareBtn")
+    page.wait_for_timeout(900)
+    checks["event_share_btn"] = wait_event(page, bag, "share", n_share + 1, pred=lambda p: p.get("content") == "result_card")
+
+    # ── 8. 홈: 스킨 해금(티켓 −1) · 지갑 모달(보상형 의향 purpose=snake) · 음소거 ──
+    page.click("#resultHomeBtn")
+    page.wait_for_timeout(300)
+    checks["home_after_result_screen"] = snap(page)["screen"] == "home"
+    checks["home_ticket_chip_2"] = page.inner_text("#ticketChip").strip() == "2"
+    checks["home_stats_updated"] = (page.inner_text("#statBestScore").strip() == "278" and page.inner_text("#statBestRank").strip() == "2위" and
+                                    page.inner_text("#statCuts").strip() == "3" and page.inner_text("#statToday").strip() == "1/3")
+    page.click(".skin-btn[data-skin='sunset']")
+    page.wait_for_timeout(200)
+    checks["skin_modal_open"] = page.locator("#skinModal.open").count() == 1
+    page.click("#skinConfirmBtn")
+    page.wait_for_timeout(350)
+    checks["skin_unlock_ticket_spend_event"] = wait_event(page, bag, "ticket_spend", 1,
+                                                          pred=lambda p: p.get("reason") == "snake_skin_sunset" and p.get("amount") == "1")
+    s_sk = snap(page)
+    checks["skin_sunset_unlocked_selected"] = (s_sk["skin"] == "sunset" and "sunset" in s_sk["skins"] and s_sk["balance"] == 1 and
+                                               page.evaluate("() => document.body.getAttribute('data-skin')") == "sunset" and
+                                               page.locator(".skin-btn[data-skin='sunset'].locked").count() == 0 and
+                                               page.get_attribute(".skin-btn[data-skin='sunset']", "aria-pressed") == "true")
+    checks["event_snake_skin_unlock"] = wait_event(page, bag, "snake_skin_unlock", 1, pred=lambda p: p.get("skin") == "sunset")
+    shot(page, bag, "pg3_desktop_10_home_sunset_skin.png")
+
+    page.click("#walletAddBtn")
+    page.wait_for_timeout(200)
+    checks["ticket_modal_open"] = page.locator("#ticketModal.open").count() == 1
+    page.click("#tmAdBtn")
+    page.wait_for_timeout(350)
+    checks["module_reward_ad_intent_snake"] = wait_event(page, bag, "reward_ad_intent", 1,
+                                                         pred=lambda p: p.get("purpose") == "snake" and p.get("ad_mode") == "own")
+    checks["module_reward_ad_msg_ko"] = "준비 중" in page.inner_text("#ticketModalMsg")
+    checks["module_reward_ad_no_grant"] = snap(page)["balance"] == 1
+    page.click("#tmFreeBtn")
+    page.wait_for_timeout(250)
+    checks["module_free_alt_already_claimed"] = "이미" in page.inner_text("#ticketModalMsg") and snap(page)["balance"] == 1
+    page.click("#tmCloseBtn")
+
+    page.click("#muteBtn")
+    page.wait_for_timeout(120)
+    checks["mute_toggle_on"] = page.get_attribute("#muteBtn", "aria-pressed") == "true" and page.inner_text("#muteBtn").strip() == "🔇"
+    page.click("#muteBtn")
+    page.wait_for_timeout(120)
+    checks["mute_toggle_off"] = page.get_attribute("#muteBtn", "aria-pressed") == "false" and page.inner_text("#muteBtn").strip() == "🔊"
+
+    # ── 8-b. 실제 봇·먹이가 있는 플레이 쇼케이스(자동 조종 3.5초) ──
+    page.evaluate("() => window.__tailSnakeDebug.start('battle', 'SNAKE2')")
+    page.wait_for_timeout(120)
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    page.evaluate("() => window.__tailSnakeDebug.advance(1850)")
+    s_show = page.evaluate("() => { const D = window.__tailSnakeDebug; D.autoSteer(true); return D.advance(3500); }")
+    checks["showcase_autosteer_survives"] = s_show["phase"] == "play" and s_show["t"] >= 3400 and s_show["len"] >= 4
+    checks["showcase_bots_and_foods"] = sum(1 for b in s_show["bots"] if b["alive"]) >= 10 and len(s_show["foods"]) >= 5
+    shot(page, bag, "pg3_desktop_11_play_bots.png")
+    page.evaluate("() => window.__tailSnakeDebug.autoSteer(false)")
+    page.click("#quitBtn")
+    page.wait_for_timeout(200)
+    page.click("#quitConfirmBtn")
+    page.wait_for_timeout(250)
+
+    # ── 9. 그만두기: 완주/적립 없이 홈 복귀 ──
+    n_complete2 = len(bag.events("snake_complete"))
+    n_ticket_earn2 = len(bag.events("ticket_earn"))
+    page.click("#startBtn")
+    page.wait_for_timeout(200)
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    page.evaluate("() => window.__tailSnakeDebug.advance(1900)")
+    page.click("#quitBtn")
+    page.wait_for_timeout(200)
+    checks["quit_modal_open"] = page.locator("#quitModal.open").count() == 1
+    page.click("#quitConfirmBtn")
+    page.wait_for_timeout(250)
+    checks["quit_returns_home"] = snap(page)["screen"] == "home"
+    checks["quit_no_complete_no_ticket"] = (len(bag.events("snake_complete")) == n_complete2 and
+                                            len(bag.events("ticket_earn")) == n_ticket_earn2)
+
+    checks["desktop_no_console_errors"] = len(bag.console_errors) == 0
+    checks["desktop_no_page_errors"] = len(bag.page_errors) == 0
+    checks["desktop_no_bad_responses"] = len(bag.bad_responses) == 0
+    ctx.close()
+    return checks
+
+
+def mobile_flow(browser, base, bag):
+    checks = {}
+    ctx = browser.new_context(viewport={"width": 375, "height": 812}, device_scale_factor=2,
+                              is_mobile=True, has_touch=True, accept_downloads=True)
+    page = ctx.new_page()
+    bag.attach(page)
+
+    page.goto(base, wait_until="load")
+    page.wait_for_timeout(900)
+    ok, o = no_overflow(page)
+    checks["mobile_hub_no_overflow"] = ok
+    checks["mobile_hub_tail_snake_live"] = (page.locator("#enter-tail-snake .badge.live").is_visible() and
+                                            page.get_attribute("#enter-tail-snake", "href") == "tail-cut-snake.html")
+    shot(page, bag, "pg3_mobile_01_hub.png")
+
+    page.tap("#enter-tail-snake")
+    page.wait_for_url("**/tail-cut-snake.html", timeout=8000)
+    page.wait_for_timeout(900)
+    ok, o = no_overflow(page)
+    checks["mobile_home_no_overflow"] = ok
+    checks["mobile_module_enter"] = wait_event(page, bag, "module_enter", 1, pred=lambda p: p.get("module") == "tail_cut_snake")
+    checks["mobile_home_policy_copy"] = all(r in page.inner_text("body") for r in REQ_COPY)
+    checks["mobile_touch_class"] = page.evaluate("() => document.body.classList.contains('touch')")
+    shot(page, bag, "pg3_mobile_02_home.png")
+
+    # 30초 스프린트 모드 선택 → 시작
+    page.tap(".mode-btn[data-mode='sprint']")
+    page.wait_for_timeout(200)
+    page.tap("#startBtn")
+    page.wait_for_timeout(200)
+    s0 = snap(page)
+    checks["mobile_sprint_started"] = s0["screen"] == "play" and s0["mode"] == "sprint" and s0["total"] == 9 and s0["phase"] == "countin"
+    ok, o = no_overflow(page)
+    checks["mobile_play_no_overflow"] = ok
+    checks["mobile_dpad_visible"] = page.locator(".dpad").is_visible() and page.locator(".dpad-btn").count() == 4
+    dpad_box = page.locator(".dpad-btn").first.bounding_box()
+    checks["mobile_dpad_target_44"] = dpad_box["width"] >= 44 and dpad_box["height"] >= 44
+    cut_box = page.locator("#cutBtn").bounding_box()
+    checks["mobile_cut_btn_big_thumb"] = cut_box["height"] >= 90 and cut_box["width"] >= 120
+    checks["mobile_cut_btn_visible"] = page.locator("#cutBtn").is_visible()
+    checks["mobile_touch_action_manipulation"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction === 'manipulation' && getComputedStyle(document.getElementById('cutBtn')).touchAction === 'manipulation'")
+    bg = play_banner_gap(page)
+    checks["mobile_banner_gap_ge_16_divider"] = (bg["gapStageBanner"] >= 16 and bg["borderTop"] >= 1 and
+                                                 bg["borderStyle"] not in ("none", "") and bg["bannerVisible"])
+    shot(page, bag, "pg3_mobile_03_countin.png")
+
+    page.evaluate("() => { const D = window.__tailSnakeDebug; D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]); }")
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    checks["mobile_event_snake_start_sprint"] = wait_event(page, bag, "snake_start", 1, pred=lambda p: p.get("mode") == "sprint")
+    page.evaluate("() => window.__tailSnakeDebug.advance(1900)")
+    s_play = snap(page)
+    checks["mobile_phase_play"] = s_play["phase"] == "play"
+
+    # D-pad 터치: 위 → 실제 이동 방향 반영
+    page.tap(".dpad-btn[data-dir='up']")
+    page.wait_for_timeout(60)
+    s_dp = snap(page)
+    checks["mobile_dpad_sets_nextdir"] = s_dp["playerNextDir"] == {"x": 0, "y": -1}
+    page.evaluate("() => window.__tailSnakeDebug.advance(260)")
+    s_dp2 = snap(page)
+    checks["mobile_dpad_dir_applied"] = s_dp2["playerDir"] == {"x": 0, "y": -1}
+
+    # 스와이프(왼쪽) → 리플 300ms + 방향 전환
+    box = page.locator("#gameCanvas").bounding_box()
+    cx, cy = box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5
+    page.evaluate("""([x1, y1, x2, y2]) => {
+      const c = document.getElementById('gameCanvas');
+      c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 31, isPrimary: true, clientX: x1, clientY: y1 }));
+      c.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 31, isPrimary: true, clientX: x2, clientY: y2 }));
+    }""", [cx + 60, cy, cx - 60, cy])
+    ripple = page.evaluate("""() => { const r = document.querySelector('.tap-ripple'); if (!r) return null; const cs = getComputedStyle(r); return {dur: cs.animationDuration}; }""")
+    checks["mobile_ripple_300ms"] = ripple is not None and ripple["dur"] == "0.3s"
+    s_sw = snap(page)
+    checks["mobile_swipe_sets_nextdir_left"] = s_sw["playerNextDir"] == {"x": -1, "y": 0}
+    page.evaluate("() => window.__tailSnakeDebug.advance(260)")
+    checks["mobile_swipe_dir_applied"] = snap(page)["playerDir"] == {"x": -1, "y": 0}
+
+    # 작은 드래그(9px)는 무시
+    s_before = snap(page)["playerNextDir"]
+    page.evaluate("""([x1, y1, x2, y2]) => {
+      const c = document.getElementById('gameCanvas');
+      c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 32, isPrimary: true, clientX: x1, clientY: y1 }));
+      c.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 32, isPrimary: true, clientX: x2, clientY: y2 }));
+    }""", [cx, cy, cx, cy + 9])
+    s_after = snap(page)["playerNextDir"]
+    checks["mobile_small_drag_ignored"] = s_before == s_after
+
+    # ✂️ 엄지 버튼 터치 → 꼬리 절단(길이 4)
+    s_precut = snap(page)
+    checks["mobile_precut_len4"] = s_precut["len"] == 4 and not page.locator("#cutBtn").is_disabled()
+    n_cut = len(bag.events("snake_tail_cut"))
+    page.tap("#cutBtn")
+    page.wait_for_timeout(120)
+    s_cut = snap(page)
+    checks["mobile_cut_btn_triggers_cut"] = s_cut["cuts"] == 1 and s_cut["len"] < s_precut["len"] and len(s_cut["bombs"]) == 1
+    checks["mobile_event_snake_tail_cut"] = wait_event(page, bag, "snake_tail_cut", n_cut + 1)
+    shot(page, bag, "pg3_mobile_04_cut.png")
+
+    # 폭발 후 시간 종료 → 완주 결과(벽 충돌 방지를 위해 D-pad 아래로 주행 방향 전환)
+    page.tap(".dpad-btn[data-dir='down']")
+    page.wait_for_timeout(60)
+    page.evaluate("() => window.__tailSnakeDebug.advance(1200)")
+    page.evaluate("() => window.__tailSnakeDebug.finishTime()")
+    page.wait_for_timeout(350)
+    s_res = snap(page)
+    checks["mobile_timeup_result"] = s_res["screen"] == "result" and s_res["result"]["result"] == "timeup" and s_res["result"]["mode"] == "sprint"
+    checks["mobile_completion_ticket_earned"] = s_res["result"]["earned"] == 1 and s_res["balance"] == 1 + s_res["result"]["bonus"]
+    checks["mobile_event_snake_complete"] = wait_event(page, bag, "snake_complete", 1, pred=lambda p: p.get("mode") == "sprint" and p.get("result") == "timeup")
+    checks["mobile_event_ticket_earn"] = wait_event(page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "snake_complete")
+    ok, o = no_overflow(page)
+    checks["mobile_result_no_overflow"] = ok
+    checks["mobile_result_list_5"] = page.locator("#resultList .result-item").count() == 5
+    shot(page, bag, "pg3_mobile_05_result.png")
+    sz, nb = save_card(page, bag, "pg3_mobile_result_card.png")
+    checks["mobile_result_card_1080x1350"] = sz == (1080, 1350) and nb > 20000
+
+    n_dl = len(bag.downloads)
+    page.tap("#shareBtn")
+    page.wait_for_timeout(900)
+    checks["mobile_share_event"] = wait_event(page, bag, "share", 1, pred=lambda p: p.get("content") == "result_card")
+    checks["mobile_share_download_fallback"] = len(bag.downloads) > n_dl
+
+    checks["mobile_no_console_errors"] = len(bag.console_errors) == 0
+    checks["mobile_no_page_errors"] = len(bag.page_errors) == 0
+    checks["mobile_no_bad_responses"] = len(bag.bad_responses) == 0
+    ctx.close()
+    return checks
+
+
+def summarize_events(bag):
+    entries = bag.all_entries()
+    names = {}
+    for e in entries:
+        n = e.get("en") or "(none)"
+        names[n] = names.get(n, 0) + 1
+    statuses = {}
+    for b in bag.batches:
+        s = str(b["status"]) if b["status"] is not None else "none"
+        statuses[s] = statuses.get(s, 0) + 1
+    return {
+        "event_counts": names,
+        "collect_http_statuses": statuses,
+        "total_events": len(entries),
+        "total_collect_requests": len(bag.batches),
+        "snake_start_params": [{"mode": e["props"].get("mode"), "seed": e["props"].get("seed"), "skin": e["props"].get("skin")} for e in entries if e.get("en") == "snake_start"],
+        "snake_tail_cut_params": [{"len_before": e["props"].get("len_before"), "cut_cells": e["props"].get("cut_cells"), "radius": e["props"].get("radius"), "combo": e["props"].get("combo")} for e in entries if e.get("en") == "snake_tail_cut"],
+        "snake_cut_hit_params": [{"bots_hit": e["props"].get("bots_hit"), "cells_cut": e["props"].get("cells_cut"), "ko": e["props"].get("ko"), "leader_hit": e["props"].get("leader_hit"), "reversal": e["props"].get("reversal"), "mult": e["props"].get("mult"), "score": e["props"].get("score")} for e in entries if e.get("en") == "snake_cut_hit"],
+        "snake_complete_params": [{"mode": e["props"].get("mode"), "result": e["props"].get("result"), "score": e["props"].get("score"), "rank": e["props"].get("rank"), "cuts": e["props"].get("cuts"), "reversal": e["props"].get("reversal"), "tickets": e["props"].get("tickets")} for e in entries if e.get("en") == "snake_complete"],
+        "snake_crash_params": [{"cause": e["props"].get("cause")} for e in entries if e.get("en") == "snake_crash"],
+        "module_enter_params": [{"module": e["props"].get("module"), "source": e["props"].get("source")} for e in entries if e.get("en") == "module_enter"],
+        "ticket_earn_reasons": [e["props"].get("reason") for e in entries if e.get("en") == "ticket_earn"],
+        "ticket_spend_reasons": [e["props"].get("reason") for e in entries if e.get("en") == "ticket_spend"],
+        "reward_ad_intent_params": [{"ad_mode": e["props"].get("ad_mode"), "purpose": e["props"].get("purpose")} for e in entries if e.get("en") == "reward_ad_intent"],
+        "share_params": [{"method": e["props"].get("method"), "content": e["props"].get("content")} for e in entries if e.get("en") == "share"],
+        "collect_204": statuses.get("204", 0) > 0 and all(k in ("200", "204") for k in statuses.keys()),
+    }
+
+
+def main():
+    srv = None
+    base = BASE_URL or f"http://127.0.0.1:{PORT}/playground/"
+    if not BASE_URL:
+        srv = serve()
+    result = {"tag": TAG, "base_url": base, "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+              "checks": {}, "events": {}, "screenshots": [], "downloads": [], "console_errors": [], "page_errors": []}
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        dbag = Bag()
+        dchecks = desktop_flow(browser, base, dbag)
+        mbag = Bag()
+        mchecks = mobile_flow(browser, base, mbag)
+        browser.close()
+
+    frozen = frozen_check()
+    for f, ok in frozen.items():
+        dchecks["frozen_" + os.path.basename(f).replace(".", "_") + "_unchanged"] = ok
+
+    all_checks = {}
+    all_checks.update(dchecks)
+    all_checks.update(mchecks)
+    failed = [k for k, v in all_checks.items() if not k.startswith("_") and v is False]
+    result["checks"] = all_checks
+    result["failed_checks"] = failed
+    result["all_passed"] = len(failed) == 0
+    ev_all = []
+    combined_counts = {}
+    for src_bag in (dbag, mbag):
+        ev = summarize_events(src_bag)
+        ev_all.append(ev)
+        for k, v in ev["event_counts"].items():
+            combined_counts[k] = combined_counts.get(k, 0) + v
+    required = ["hub_view", "module_enter", "snake_start", "snake_eat", "snake_tail_cut", "snake_cut_hit",
+                "snake_crash", "snake_revive", "snake_complete", "ticket_earn", "ticket_spend",
+                "reward_ad_intent", "share", "snake_skin_unlock"]
+    result["events"] = {
+        "desktop": ev_all[0],
+        "mobile": ev_all[1],
+        "combined_event_counts": combined_counts,
+        "required_events_present": {n: combined_counts.get(n, 0) > 0 for n in required},
+        "collect_204_all": all(e["collect_204"] for e in ev_all),
+        "reward_ad_purpose_snake": any(x.get("purpose") == "snake" for x in ev_all[0]["reward_ad_intent_params"]),
+    }
+    result["screenshots"] = sorted(set(dbag.screenshots + mbag.screenshots))
+    result["downloads"] = dbag.downloads + mbag.downloads
+    result["console_errors"] = dbag.console_errors + mbag.console_errors
+    result["page_errors"] = dbag.page_errors + mbag.page_errors
+    result["bad_responses"] = dbag.bad_responses + mbag.bad_responses
+    result["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=2)
+    print(json.dumps({
+        "tag": TAG, "base_url": base, "all_passed": result["all_passed"], "failed_checks": failed,
+        "total_checks": len([k for k in all_checks if not k.startswith("_")]),
+        "event_counts": combined_counts,
+        "collect_204": result["events"]["collect_204_all"],
+        "required_events_present": result["events"]["required_events_present"],
+        "reward_ad_purpose_snake": result["events"]["reward_ad_purpose_snake"],
+        "screenshots": result["screenshots"], "downloads": [d.get("filename") for d in result["downloads"]],
+        "console_errors": result["console_errors"], "page_errors": result["page_errors"],
+        "bad_responses": result["bad_responses"],
+        "out": OUT,
+    }, ensure_ascii=False, indent=2))
+    if srv:
+        srv.shutdown()
+    return 0 if result["all_passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
