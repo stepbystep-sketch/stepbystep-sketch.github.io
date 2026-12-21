@@ -1,0 +1,229 @@
+/*!
+ * 놀이터 6대 카테고리형 홈 데이터 (playground-home-data.js) — 2026-12-22
+ * ------------------------------------------------------------------
+ * 홈(playground/index.html)은 이 메타데이터 배열만 읽어 카테고리 칩·카드 그리드를 그린다.
+ * 모듈이 늘면 modules 배열에 항목 1개만 추가하면 된다(카드 추가 구조).
+ *
+ * categories: 6대 카테고리 (AI 팀 게시판 256·262행 합의)
+ *   brain     두뇌·이미지
+ *   bet       내기·뽑기
+ *   arcade    아케이드
+ *   duel      2인 대결
+ *   character 캐릭터·변환 놀이 (무사진 1단계)
+ *   beat      박자·반응
+ *
+ * modules: status 'live' = 지금 바로 진입(href 필수) / 'soon' = COMING SOON(클릭 시 안내 토스트)
+ *   img: 4:3 640×480 WebP (playground/ 기준 상대 경로)
+ *   moduleKey: 모듈 페이지가 sessionStorage 표식(pg_pending_module_enter)으로 module_enter를 보낼 때 쓰는 키
+ * ------------------------------------------------------------------
+ */
+window.PLAYGROUND_HOME = {
+  version: '1.0',
+  updated: '2026-12-22',
+  categories: [
+    {
+      id: 'brain', icon: '🧠', name: '두뇌·이미지',
+      tagline: '그림 속 모순·착시·퍼즐을 보고 찾는 눈썰미 놀이',
+      short: '그림·착시·퍼즐'
+    },
+    {
+      id: 'bet', icon: '🎲', name: '내기·뽑기',
+      tagline: '점심·커피·당번을 공정하게 정하는 내기와 뽑기',
+      short: '사다리·추첨'
+    },
+    {
+      id: 'arcade', icon: '🕹️', name: '아케이드',
+      tagline: '한 손으로 즐기는 15초~3분 아케이드 액션',
+      short: '스네이크·러너'
+    },
+    {
+      id: 'duel', icon: '⚔️', name: '2인 대결',
+      tagline: '폰 하나로 마주 보고 붙는 한 기기 2인 대결',
+      short: '같은 기기 2인'
+    },
+    {
+      id: 'character', icon: '🎭', name: '캐릭터·변환 놀이',
+      tagline: '사진 없이 3초 선택으로 뽑는 나만의 캐릭터 카드',
+      short: '무사진 캐릭터'
+    },
+    {
+      id: 'beat', icon: '🥁', name: '박자·반응',
+      tagline: '비트에 맞춰 탭! 반사신경과 박자 감각 챌린지',
+      short: '박자·반사신경'
+    }
+  ],
+  modules: [
+    /* ───── 두뇌·이미지 ───── */
+    {
+      id: 'brain-snap', category: 'brain', status: 'live', title: '뇌정지 1초 컷',
+      hook: '그림 속 모순 1곳을 직접 탭! 10% 초근접 조각이 줌아웃되는 정체는 이미지 위 글래스 칩으로 바로 탭, 고정관념을 깨는 발상 전환 퍼즐까지 — 매 판 38문제에서 랜덤 5문제 + 보너스 지옥 3문제.',
+      chips: ['모순 직접 탭', '줌아웃 칩 탭', '발상 전환', '매 판 랜덤 38문제', '결과 카드 PNG'],
+      img: 'assets/brain-snap/thumb-corner1.webp',
+      alt: '그림 속 오리와 공룡 모양 그림자를 돋보기로 살펴보는 뇌정지 1초 컷 대표 이미지',
+      href: 'brain-snap.html', moduleKey: 'brain_snap',
+      cta: '오늘의 5문제 도전하기 →'
+    },
+    {
+      id: 'pixel-pic', category: 'brain', status: 'soon', title: '1픽셀 그림 맞추기',
+      hook: '모자이크가 풀리기 전 3초 안에 맞히면 인정!',
+      chips: ['이미지 추리', '3초 도전'],
+      img: 'assets/home/thumb-pixel-pic.webp', alt: '모자이크 조각 너머로 그림을 맞혀 보는 1픽셀 그림 맞추기 미리보기'
+    },
+    {
+      id: 'illusion-test', category: 'brain', status: 'soon', title: '1초 착시 감각 테스트',
+      hook: '두 선 중 어느 쪽이 길까? 눈이 속는 착시 챌린지',
+      chips: ['착시', '눈썰미'],
+      img: 'assets/home/thumb-illusion-test.webp', alt: '길이가 같아 보이지 않는 두 선을 비교하는 착시 테스트 미리보기'
+    },
+    {
+      id: 'common-word', category: 'brain', status: 'soon', title: '3그림 공통 단어',
+      hook: '그림 3장의 공통 키워드, 5초 안에 떠오르나요?',
+      chips: ['그림 퀴즈', '5초'],
+      img: 'assets/home/thumb-common-word.webp', alt: '그림 세 장을 놓고 공통 단어를 맞히는 퀴즈 미리보기'
+    },
+
+    /* ───── 내기·뽑기 ───── */
+    {
+      id: 'neon-ladder', category: 'bet', status: 'live', title: '네온 비트 사다리 러시',
+      hook: '이름 2~6명을 넣고 떨어지는 네온 비트 링에 맞춰 탭! 128BPM 사다리 뽑기로 오늘의 점심 메뉴·커피 쏠 사람·행운이 정해져요. 결과는 순수 랜덤 시드로 공정하게, 같은 시드=같은 결과.',
+      chips: ['박자 탭', '사다리 뽑기', '점심·커피·행운 프리셋', '결과 카드 PNG', '시드 공유'],
+      img: 'assets/brain-snap/thumb-corner2.webp',
+      alt: '네온빛 사다리와 비트 링이 반짝이는 네온 비트 사다리 러시 대표 이미지',
+      href: 'neon-ladder.html', moduleKey: 'neon_ladder',
+      cta: '지금 뽑기 시작 →'
+    },
+    {
+      id: 'bomb-timer', category: 'bet', status: 'soon', title: '폭탄 돌리기 타이머',
+      hook: '째깍째깍… 누구 손에서 터질까? 한 기기 점심 내기',
+      chips: ['타이머 내기', '파티'],
+      img: 'assets/home/thumb-bomb-timer.webp', alt: '폭탄 타이머를 돌리는 폭탄 돌리기 내기 미리보기'
+    },
+    {
+      id: 'cup-shuffle', category: 'bet', status: 'soon', title: '운명의 컵 셔플',
+      hook: '3개 컵 속 황금 코인, 시드 공개 공정 추첨',
+      chips: ['공정 추첨', '컵 셔플'],
+      img: 'assets/home/thumb-cup-shuffle.webp', alt: '컵 세 개를 섞어 황금 코인을 찾는 컵 셔플 추첨 미리보기'
+    },
+    {
+      id: 'lucky-mission', category: 'bet', status: 'soon', title: '오늘의 행운 미션 뽑기',
+      hook: '소소한 오늘의 미션 1장 뽑고 단톡방 공유',
+      chips: ['미션 뽑기', '공유'],
+      img: 'assets/home/thumb-lucky-mission.webp', alt: '행운 미션 카드를 한 장 뽑는 뽑기 미리보기'
+    },
+
+    /* ───── 아케이드 ───── */
+    {
+      id: 'tail-snake', category: 'arcade', status: 'soon', title: '꼬리 절단 스네이크',
+      hook: '1등 거대 지렁이를 내 꼬리 폭탄 1방에 역전!',
+      chips: ['꼬리 절단', '봇 15마리'], badge: '다음 공개 1순위',
+      img: 'assets/home/thumb-tail-snake.webp', alt: '꼬리를 잘라 폭탄으로 던지는 꼬리 절단 스네이크 미리보기'
+    },
+    {
+      id: 'shadow-worm', category: 'arcade', status: 'soon', title: '그림자 지렁이',
+      hook: '지렁이를 꼬았더니 그림자가 고양이가 된다?',
+      chips: ['지렁이 변형', '그림자'],
+      img: 'assets/home/thumb-shadow-worm.webp', alt: '구불구불한 지렁이와 고양이 그림자가 겹쳐 보이는 미리보기'
+    },
+    {
+      id: 'gravity-runner', category: 'arcade', status: 'soon', title: '원탭 중력 반전 러너',
+      hook: '터치 한 번으로 천장·바닥 뒤집는 15초 생존',
+      chips: ['원탭', '15초 생존'],
+      img: 'assets/home/thumb-gravity-runner.webp', alt: '천장과 바닥을 오가며 달리는 원탭 중력 반전 러너 미리보기'
+    },
+    {
+      id: 'brick-breaker', category: 'arcade', status: 'soon', title: '네온 벽돌 콤보 브레이커',
+      hook: '한 방에 공 50개 쏟아지는 무념 도파민 벽돌깨기',
+      chips: ['벽돌깨기', '콤보'],
+      img: 'assets/home/thumb-brick-breaker.webp', alt: '네온 벽돌과 공이 튀는 벽돌깨기 미리보기'
+    },
+
+    /* ───── 2인 대결 ───── */
+    {
+      id: 'sweetpotato-volley', category: 'duel', status: 'soon', title: '군고구마 vs 찐감자 1:1 배구',
+      hook: '폰 하나로 둘이 붙는 4:4 매치포인트 불꽃 스파이크!',
+      chips: ['한 기기 2인', '배구'], badge: '신규 카테고리',
+      img: 'assets/home/thumb-sweetpotato-volley.webp', alt: '군고구마와 찐감자 캐릭터가 네트를 사이에 두고 배구를 하는 미리보기'
+    },
+    {
+      id: 'reflex-button', category: 'duel', status: 'soon', title: '0.01초 눈치 버튼',
+      hook: '초록 불 켜지자마자 먼저 누르는 쪽이 승!',
+      chips: ['반사신경', '1:1'],
+      img: 'assets/home/thumb-reflex-button.webp', alt: '초록 불이 켜지는 순간 버튼을 누르는 0.01초 눈치 버튼 미리보기'
+    },
+    {
+      id: 'air-hockey', category: 'duel', status: 'soon', title: '네온 에어하키 1:1',
+      hook: '폰 하나 마주 보고 손가락으로 치는 30초 에어하키',
+      chips: ['에어하키', '30초'],
+      img: 'assets/home/thumb-air-hockey.webp', alt: '네온 원형 테이블 위 퍽을 주고받는 에어하키 미리보기'
+    },
+    {
+      id: 'tug-of-war', category: 'duel', status: 'soon', title: '5초 줄다리기 연타 배틀',
+      hook: '점심값 걸고 5초 광클 1:1 줄다리기',
+      chips: ['연타 배틀', '5초'],
+      img: 'assets/home/thumb-tug-of-war.webp', alt: '양쪽으로 팽팽하게 당기는 줄다리기 연타 배틀 미리보기'
+    },
+
+    /* ───── 캐릭터·변환 놀이 (무사진 1단계) ───── */
+    {
+      id: 'character-play', category: 'character', status: 'soon', title: '캐릭터·별명·관상 놀이터',
+      hook: '사진 없이 3초 선택만으로 뽑는 별명·전생·관상 캐릭터 카드. 실사진 수집 없이 안전하게 즐기는 오락용 캐릭터 놀이 (AI 생성 일러스트).',
+      chips: ['무사진', '캐릭터 카드', '오락용'], badge: '코너3',
+      img: 'assets/brain-snap/thumb-corner3.webp',
+      alt: '고양이·여우·감자 캐릭터 카드가 놓인 캐릭터·별명·관상 놀이터 미리보기'
+    },
+    {
+      id: 'past-life', category: 'character', status: 'soon', title: '전생 동물·사물 변환',
+      hook: '부위 5번 고르면 내 전생이 군고구마·여우로 변신!',
+      chips: ['전생 변환', '무사진'],
+      img: 'assets/home/thumb-past-life.webp', alt: '여우와 군고구마로 변신한 전생 캐릭터 미리보기'
+    },
+    {
+      id: 'match-character', category: 'character', status: 'soon', title: '3초 찰떡 궁합 캐릭터',
+      hook: '실사진 0! 3문항으로 뽑는 오늘의 찰떡 궁합 캐릭터',
+      chips: ['궁합 캐릭터', '3문항'],
+      img: 'assets/home/thumb-match-character.webp', alt: '두 캐릭터가 하트와 함께 어울리는 찰떡 궁합 캐릭터 미리보기'
+    },
+    {
+      id: 'mood-monster', category: 'character', status: 'soon', title: '오늘의 기분 몬스터',
+      hook: '지금 기분 3개 고르면 나만의 네온 몬스터 완성',
+      chips: ['기분 몬스터', '3탭'],
+      img: 'assets/home/thumb-mood-monster.webp', alt: '지금 기분을 고르면 나타나는 네온 몬스터 미리보기'
+    },
+
+    /* ───── 박자·반응 ───── */
+    {
+      id: 'beat-timing', category: 'beat', status: 'soon', title: '네온 비트 타이밍 컷',
+      hook: '128BPM 비트 정중앙에 칼타이밍 원탭!',
+      chips: ['박자', '원탭'],
+      img: 'assets/home/thumb-beat-timing.webp', alt: '비트 정중앙에 원을 맞추는 네온 비트 타이밍 컷 미리보기'
+    },
+    {
+      id: 'stroop-15', category: 'beat', status: 'soon', title: '색깔-글자 스트룹 15초',
+      hook: '글자 말고 색깔을 눌러라! 10초면 뇌정지 오는 테스트',
+      chips: ['스트룹', '15초'],
+      img: 'assets/home/thumb-stroop-15.webp', alt: '글자와 다른 색깔을 구분해 누르는 스트룹 테스트 미리보기'
+    },
+    {
+      id: 'ten-seconds', category: 'beat', status: 'soon', title: '눈감고 10.00초 멈추기',
+      hook: '눈 감고 딱 10.00초에 멈추면 신의 감각',
+      chips: ['시간 감각', '10.00초'],
+      img: 'assets/home/thumb-ten-seconds.webp', alt: '눈을 감고 10.00초를 재는 스톱워치 미리보기'
+    },
+    {
+      id: 'reverse-arrow', category: 'beat', status: 'soon', title: '반대 화살표 탭',
+      hook: '왼쪽 화살표엔 오른쪽 탭! 1초 만에 헷갈리는 반사신경',
+      chips: ['반대 탭', '반사신경'],
+      img: 'assets/home/thumb-reverse-arrow.webp', alt: '왼쪽 화살표와 오른쪽 화살표가 엇갈리는 반대 화살표 탭 미리보기'
+    }
+  ],
+  /* 스텝바이스텝의 다른 미니 도구·골프 도구 (놀이터 밖 같은 사이트 페이지) */
+  tools: [
+    { id: 'estimate-maker', icon: '🧾', name: '견적뚝딱', desc: '무료 PDF 견적서 생성기', href: '../estimate-maker.html' },
+    { id: 'bogeyking-settlement', icon: '⛳', name: '보기왕 골프 정산기', desc: '타당·실비 N빵 합산, 정산 카드·레벨 성장', href: '../bogeyking-golf-settlement.html' },
+    { id: 'golf-nbbang', icon: '🧮', name: '골프·모임 N빵 정산기', desc: '항목별 인원까지 나눠 1인당 금액 계산', href: '../1-golf-nbbang-calculator.html' },
+    { id: 'japan-golf-estimate', icon: '✈️', name: '일본 골프·여행 견적', desc: '항공·숙박·그린피 엔화·원화 1분 계산', href: '../2-japan-golf-trip-estimator.html' },
+    { id: 'one-touch-putting', icon: '⛳', name: '1분 원터치 퍼팅', desc: '바람·경사 읽는 5홀 미니 퍼팅 게임', href: '../3-one-touch-putting-game.html' },
+    { id: 'dividend-tax', icon: '💰', name: '배당·세금 10초 계산기', desc: '목표 월배당·양도세·종합과세 확인', href: '../4-dividend-tax-calculator.html' },
+    { id: 'zombie-defense', icon: '🧟', name: '데드라인 디펜스: DAY 0', desc: '좀비 로그라이크 타워 디펜스', href: '../zombie-defense.html' }
+  ]
+};
