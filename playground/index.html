@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>놀이터 — 뇌정지 1초 컷 · 3초 안에 찾기 도전 | 스텝바이스텝</title>
+<meta name="description" content="그림 속 모순 찾기, 10% 초근접 줌아웃 4지선다, 발상 전환 터치 퍼즐까지 — 눈썰미·두뇌 회전 오락 챌린지 ‘놀이터’. 설치·가입·결제 없이 무료, 기록은 내 기기에만 저장돼요.">
+<meta name="theme-color" content="#190f3d">
+<meta property="og:title" content="놀이터 — 뇌정지 1초 컷 · 3초 안에 찾기 도전">
+<meta property="og:description" content="그림 속 모순 찾기 · 10% 초근접 줌아웃 · 발상 전환 터치 퍼즐. 눈썰미·두뇌 회전 오락 챌린지, 무료로 바로 시작!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stepbystep-sketch.github.io/playground/">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://stepbystep-sketch.github.io/playground/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/playground-shared.css">
+<style>
+  .hero{padding:22px 2px 6px;text-align:center}
+  .hero h1{margin:14px 0 10px;font-size:clamp(28px,6.2vw,46px);line-height:1.16;letter-spacing:-.03em;font-weight:900}
+  .hero h1 .grad{background:linear-gradient(120deg,#67e8f9,#c084fc 48%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:0 auto;max-width:660px;color:var(--muted);font-size:clamp(14px,2.7vw,16.5px);line-height:1.65}
+  .hero p strong{color:var(--ink)}
+
+  .wallet-wrap{margin-top:18px}
+
+  .section-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:30px 2px 12px}
+  .section-head h2{margin:0;font-size:clamp(20px,4vw,26px);letter-spacing:-.02em;font-weight:900}
+  .section-head span{font-size:12.5px;color:var(--muted);font-weight:700}
+
+  .corners{display:grid;grid-template-columns:1fr;gap:16px}
+  @media (min-width:860px){ .corners{grid-template-columns:1.15fr .925fr .925fr;gap:16px} }
+  .corner{
+    display:flex;flex-direction:column;background:linear-gradient(170deg,rgba(36,22,89,.95),rgba(17,11,46,.96));
+    border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);
+    text-decoration:none;position:relative;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+  }
+  .corner.live:hover,.corner.live:focus-visible{transform:translateY(-4px);border-color:rgba(103,232,249,.75);box-shadow:0 22px 54px rgba(34,211,238,.2)}
+  .corner.live:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .corner .media{position:relative;aspect-ratio:4/3;overflow:hidden;background:#120a30}
+  .corner .media img{width:100%;height:100%;object-fit:cover}
+  .corner.live .media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(13,7,36,.55));pointer-events:none}
+  .corner .badge{
+    position:absolute;top:12px;left:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;
+    padding:5px 11px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.04em;
+  }
+  .corner .badge.live{background:linear-gradient(135deg,#22d3ee,#34d399);color:#06221f;box-shadow:0 6px 18px rgba(34,211,238,.45)}
+  .corner .badge.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#06221f;animation:blink 1.3s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .corner .badge.soon{background:rgba(12,8,34,.82);color:#cbd5e1;border:1px solid var(--line)}
+  .corner .num{
+    position:absolute;top:12px;right:12px;z-index:2;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    font-weight:900;font-size:15px;background:rgba(12,8,34,.8);border:1px solid var(--line);color:var(--cyan-soft);
+  }
+  .corner .body{display:flex;flex-direction:column;flex:1;padding:16px 16px 16px}
+  .corner h3{margin:0 0 6px;font-size:clamp(19px,3.4vw,22px);line-height:1.28;letter-spacing:-.02em;font-weight:900}
+  .corner p{margin:0 0 12px;font-size:13.5px;color:var(--muted);line-height:1.6;flex:1}
+  .corner .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+  .corner .chips li{font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .corner .cta{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:11px 14px;border-radius:14px;
+    font-weight:900;font-size:15px;color:#0c0722;background:linear-gradient(135deg,#67e8f9,#a78bfa 52%,#f9a8d4);
+    box-shadow:0 10px 24px rgba(168,85,247,.32);
+  }
+  .corner.live:hover .cta{filter:brightness(1.07)}
+  .corner.soon{opacity:.92}
+  .corner.soon .media img{filter:saturate(.82)}
+  .corner.soon .cta{background:rgba(255,255,255,.08);color:var(--muted);box-shadow:none;border:1px dashed var(--line);font-size:14px}
+
+  /* 오늘의 현황 */
+  .today{
+    margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+    background:linear-gradient(160deg,rgba(34,211,238,.12),rgba(168,85,247,.12));
+    border:1px solid rgba(103,232,249,.32);border-radius:24px;padding:16px 18px;
+  }
+  .today .t-txt{min-width:200px;flex:1 1 260px}
+  .today h3{margin:0 0 4px;font-size:18px;letter-spacing:-.02em}
+  .today p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+  .today p b{color:var(--ink)}
+  .today .stats{display:flex;gap:8px;flex-wrap:wrap}
+  .today .stat{background:rgba(12,8,34,.55);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-width:88px;text-align:center}
+  .today .stat b{display:block;font-size:19px;font-weight:900;color:var(--yellow);line-height:1.2}
+  .today .stat span{font-size:11.5px;color:var(--muted);font-weight:700}
+
+  /* 이용 안내 */
+  .info{margin-top:22px;display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:720px){ .info{grid-template-columns:repeat(3,1fr)} }
+  .info .item{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .info .item b{display:block;font-size:14px;margin-bottom:3px}
+  .info .item span{font-size:12.5px;color:var(--muted);line-height:1.55}
+
+  .other-games{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .other-games a{display:inline-flex;align-items:center;min-height:38px;padding:7px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);text-decoration:none;font-weight:700;color:var(--ink)}
+  .other-games a:hover{border-color:var(--cyan)}
+
+  .reward-sub{display:block;font-size:11px;font-weight:700;opacity:.85}
+  #bannerSlot{margin-top:28px}
+</style>
+</head>
+<body>
+<div class="pg-wrap">
+
+  <header class="pg-top">
+    <a class="pg-brand" href="./" aria-label="놀이터 홈">
+      <span class="mark" aria-hidden="true">🎪</span>
+      <span>놀이터</span>
+    </a>
+    <a class="nav-link" href="../index.html">← 스텝바이스텝 미니 도구 홈</a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitle">
+      <span class="pg-kicker">무료 · 설치 없음 · 기록은 내 기기에만</span>
+      <h1 id="heroTitle">3초 안에 찾는<br><span class="grad">두뇌 오락 놀이터</span></h1>
+      <p>그림 속 모순 찾기, 10% 초근접 줌아웃, 발상 전환 터치 퍼즐까지.
+        <strong>눈썰미·두뇌 회전 오락 챌린지</strong>로 한 판 가볍게 즐겨요.
+        로그인·결제 없이 바로 시작!</p>
+    </section>
+
+    <section class="wallet-wrap" aria-label="놀이터 티켓 지갑">
+      <div class="pg-wallet">
+        <div class="w-main">
+          <span class="w-icon" aria-hidden="true">🎟</span>
+          <div>
+            <div class="w-label">놀이터 티켓</div>
+            <div class="w-balance"><span id="ticketBalance">0</span><small>장</small></div>
+          </div>
+        </div>
+        <div class="w-actions">
+          <button type="button" class="pg-btn warm" id="rewardAdBtn">
+            <span>📺 광고 보고 티켓 3장</span>
+            <span class="reward-sub" id="rewardAdSub">광고 준비 중 · 의향만 기록돼요</span>
+          </button>
+          <button type="button" class="pg-btn ghost" id="freeAltBtn">🎁 오늘의 무료 티켓 1장</button>
+        </div>
+        <p class="w-note" id="walletNote">
+          광고 없이도 플레이로 적립: 정답 <b>+1</b> · 데일리 5문제 완주 <b>+2</b> · 지옥 3문제 완주 <b>+2</b> ·
+          힌트/시간 연장 <b>−1</b> · 지옥 3문제 해금 <b>−2</b>
+        </p>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>놀이터 코너</h2>
+      <span>3개 코너 · 1호 오픈!</span>
+    </div>
+
+    <nav class="corners" aria-label="놀이터 코너 목록">
+      <a class="corner live" id="enterBrain" href="brain-snap.html">
+        <div class="media">
+          <img src="assets/brain-snap/thumb-corner1.webp" alt="그림 속 오리와 공룡 모양 그림자를 돋보기로 살펴보는 뇌정지 1초 컷 대표 이미지" width="640" height="480">
+          <span class="badge live">LIVE</span>
+          <span class="num" aria-hidden="true">1</span>
+        </div>
+        <div class="body">
+          <h3>뇌정지 1초 컷</h3>
+          <p>그림 속 모순 1곳을 찾아 터치! 10% 초근접 조각이 줌아웃되는 4지선다, 고정관념을 깨는 발상 전환 터치 퍼즐까지 — 매일 5문제 + 보너스 지옥 3문제.</p>
+          <ul class="chips">
+            <li>모순 탭</li>
+            <li>줌아웃 4지선다</li>
+            <li>발상 전환</li>
+            <li>데일리 5문제</li>
+            <li>결과 카드 PNG</li>
+          </ul>
+          <span class="cta">오늘의 5문제 도전하기 →</span>
+        </div>
+      </a>
+
+      <article class="corner soon" aria-disabled="true">
+        <div class="media">
+          <img src="assets/brain-snap/thumb-corner2.webp" alt="네온빛 사다리와 파티클이 반짝이는 네온 비트 사다리 러시 미리보기" width="640" height="480" loading="lazy">
+          <span class="badge soon">COMING SOON</span>
+          <span class="num" aria-hidden="true">2</span>
+        </div>
+        <div class="body">
+          <h3>네온 비트 사다리 러시</h3>
+          <p>여러 명 이름으로 오늘의 점심·당번·커피 내기를 뽑는 파티 코너. 화려한 네온 사다리와 비트 연출, 결과는 100% 무료·공정 랜덤!</p>
+          <ul class="chips">
+            <li>파티 뽑기</li>
+            <li>네온 사다리</li>
+            <li>결과 카드 공유</li>
+          </ul>
+          <span class="cta">준비 중이에요 · 곧 공개!</span>
+        </div>
+      </article>
+
+      <article class="corner soon" aria-disabled="true">
+        <div class="media">
+          <img src="assets/brain-snap/thumb-corner3.webp" alt="고양이·여우·감자 캐릭터 카드가 놓인 캐릭터·별명·관상 놀이터 미리보기" width="640" height="480" loading="lazy">
+          <span class="badge soon">COMING SOON</span>
+          <span class="num" aria-hidden="true">3</span>
+        </div>
+        <div class="body">
+          <h3>캐릭터·별명·관상 놀이터</h3>
+          <p>사진 없이 3초 선택만으로 뽑는 별명·전생 캐릭터 카드. 실사진 수집 없이 안전하게 즐기는 오락용 캐릭터 놀이 (AI 생성 일러스트).</p>
+          <ul class="chips">
+            <li>무사진</li>
+            <li>캐릭터 카드</li>
+            <li>오락용</li>
+          </ul>
+          <span class="cta">준비 중이에요 · 곧 공개!</span>
+        </div>
+      </article>
+    </nav>
+
+    <section class="today" aria-labelledby="todayTitle">
+      <div class="t-txt">
+        <h3 id="todayTitle">오늘의 뇌정지 1초 컷</h3>
+        <p id="todayStatus">오늘의 5문제가 아직 기다리고 있어요. 날짜가 바뀌면 문제 순서도 새로워져요.</p>
+      </div>
+      <div class="stats" aria-label="나의 기록">
+        <div class="stat"><b id="statStreak">0</b><span>연속 도전(일)</span></div>
+        <div class="stat"><b id="statBest">–</b><span>최고 정답</span></div>
+        <div class="stat"><b id="statTickets">0</b><span>모은 티켓</span></div>
+      </div>
+    </section>
+
+    <section class="info" aria-label="놀이터 이용 안내">
+      <div class="item"><b>🆓 완전 무료 · 가입 없음</b><span>회원가입·앱 설치·결제 없이 링크만 열면 바로 시작할 수 있어요.</span></div>
+      <div class="item"><b>🔒 내 기기에만 저장</b><span>티켓·기록은 이 브라우저(localStorage)에만 남아요. 개인정보 수집·외부 전송 없음.</span></div>
+      <div class="item"><b>🎨 AI 생성 일러스트 · 오락용</b><span>모든 그림은 자체 제작 일러스트예요. 실제 IQ 측정이 아닌 눈썰미·두뇌 회전 오락 챌린지입니다.</span></div>
+    </section>
+
+    <div class="other-games" aria-label="다른 미니게임">
+      <span>다른 미니게임:</span>
+      <a href="../3-one-touch-putting-game.html">⛳ 1분 원터치 퍼팅</a>
+      <a href="../zombie-defense.html">🧟 데드라인 디펜스</a>
+      <a href="../bogeyking-golf-settlement.html">⛳ 보기왕 골프 정산기</a>
+    </div>
+
+    <section class="pg-banner-slot" id="bannerSlot" aria-label="하단 배너 영역">
+      <!-- 비침해 하단 배너: 플레이 화면·버튼과 겹치지 않는 본문 최하단 전용 슬롯 (AdSense 승인 후 이 자리에 광고 삽입) -->
+    </section>
+  </main>
+
+  <footer class="pg-foot">
+    © <span id="year">2026</span> 스텝바이스텝 · 놀이터 ·
+    <a href="https://chaera.tistory.com" target="_blank" rel="noopener">블로그</a> ·
+    <a href="../index.html">미니 도구 홈</a><br>
+    <span class="disc">AI 생성 일러스트가 포함되어 있으며 실제 IQ 측정이 아닌 오락용 콘텐츠입니다. 개인정보 수집·외부 전송·새 가입·결제 없음.</span>
+  </footer>
+</div>
+
+<!-- 하단 배너 슬롯 (own 모드: 자사 하우스 배너 / portal 모드: 빈 슬롯 / off 모드: 숨김) -->
+<template id="houseBannerTpl">
+  <a class="pg-banner" href="brain-snap.html" id="bannerHouseLink">
+    <span class="b-txt">
+      <span class="b-tag">놀이터 소식 · 하우스 배너</span>
+      <span class="b-title" style="display:block">오늘의 뇌정지 1초 컷 5문제, 아직 안 풀었다면?</span>
+      <span class="b-sub" style="display:block">정답을 맞히면 티켓 +1 · 결과는 단톡방 공유용 카드로 저장!</span>
+    </span>
+    <span class="b-cta">지금 도전 →</span>
+  </a>
+</template>
+
+<div class="pg-modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+  <div class="pg-modal-card">
+    <h2 id="infoModalTitle">안내</h2>
+    <p id="infoModalBody"></p>
+    <div class="pg-modal-actions">
+      <button type="button" class="pg-btn primary" id="infoModalOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/playground-shared.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PG = window.Playground;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // GA4: 허브 진입
+  PG.track('hub_view', { page: 'hub', ad_mode: PG.config.adMode });
+
+  var adMode = PG.config.adMode;
+  document.body.setAttribute('data-ad-mode', adMode);
+
+  var stateKey = 'pg_brain_state_v1';
+  function readState() {
+    try { return JSON.parse(localStorage.getItem(stateKey) || 'null') || {}; } catch (e) { return {}; }
+  }
+
+  function renderWallet() {
+    var w = PG.getWallet();
+    $('ticketBalance').textContent = String(w.balance);
+    $('statTickets').textContent = String(w.earned);
+    var claimed = PG.freeAltClaimedToday();
+    var freeBtn = $('freeAltBtn');
+    if (claimed) {
+      freeBtn.disabled = true;
+      freeBtn.textContent = '🎁 오늘의 무료 티켓 받음 ✓';
+    } else {
+      freeBtn.disabled = false;
+      freeBtn.textContent = '🎁 오늘의 무료 티켓 1장';
+    }
+    var rewardBtn = $('rewardAdBtn');
+    var sub = $('rewardAdSub');
+    if (adMode === 'off') {
+      rewardBtn.style.display = 'none';
+    } else if (adMode === 'portal') {
+      rewardBtn.style.display = '';
+      sub.textContent = '보상형 광고 시청 후 지급';
+    } else {
+      rewardBtn.style.display = '';
+      sub.textContent = '광고 준비 중 · 의향만 기록돼요';
+    }
+  }
+
+  function renderToday() {
+    var st = readState();
+    var today = PG.todayKey();
+    var done = st.dailyDone && st.dailyDone[today];
+    var streak = 0;
+    if (st.lastDailyDate === today || st.lastDailyDate === PG.yesterdayKey()) streak = Number(st.streak) || 0;
+    $('statStreak').textContent = String(streak);
+    $('statBest').textContent = (st.bestCorrect !== undefined && st.bestCorrect !== null) ? (st.bestCorrect + '/5') : '–';
+    if (done && done.completed) {
+      $('todayStatus').innerHTML = '오늘의 도전 완료! <b>' + done.correct + '/' + done.total + ' 정답 · 점수 ' + done.score + '</b> — 같은 문제로 다시 도전하거나 지옥 3문제에 도전해 보세요.';
+    } else if (done) {
+      $('todayStatus').innerHTML = '오늘의 도전 진행 중 — <b>' + done.correct + '/' + (done.total || 5) + '</b>. 이어서 풀어 보세요!';
+    } else {
+      $('todayStatus').textContent = '오늘의 5문제가 아직 기다리고 있어요. 날짜가 바뀌면 문제 순서도 새로워져요.';
+    }
+  }
+
+  function renderBanner() {
+    var slot = $('bannerSlot');
+    slot.innerHTML = '';
+    if (adMode === 'off') { slot.style.display = 'none'; return; }
+    if (adMode === 'portal') {
+      var empty = document.createElement('div');
+      empty.className = 'pg-banner-empty';
+      empty.textContent = '광고 배너 영역 (포털 빌드에서는 포털 SDK 배너만 표시)';
+      slot.appendChild(empty);
+      return;
+    }
+    var tpl = $('houseBannerTpl');
+    slot.appendChild(tpl.content.cloneNode(true));
+    var link = $('bannerHouseLink');
+    if (link) link.addEventListener('click', function () { markModuleEnter('hub_banner'); });
+  }
+
+  function openInfo(title, body) {
+    $('infoModalTitle').textContent = title;
+    $('infoModalBody').textContent = body;
+    $('infoModal').classList.add('open');
+    $('infoModalOk').focus();
+  }
+  $('infoModalOk').addEventListener('click', function () { $('infoModal').classList.remove('open'); });
+  $('infoModal').addEventListener('click', function (e) { if (e.target === $('infoModal')) $('infoModal').classList.remove('open'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('infoModal').classList.remove('open'); });
+
+  // 보상형 광고 의향 버튼
+  $('rewardAdBtn').addEventListener('click', function () {
+    PG.requestRewardAd('hub').then(function (res) {
+      if (res.granted) {
+        renderWallet();
+        PG.showToast('광고 시청 완료! 티켓 ' + res.amount + '장을 받았어요 🎟');
+      } else if (res.reason === 'own_ad_not_ready') {
+        $('walletNote').innerHTML = '광고 슬롯은 아직 준비 중이라 <b>의향만 기록</b>되었어요. 대신 <b>🎁 오늘의 무료 티켓 1장</b>을 받고, 문제를 맞히면 티켓이 차곡차곡 쌓여요!';
+        openInfo('광고 보고 티켓 3장 — 준비 중', '지금은 광고가 연결되기 전이라 의향만 기록했어요. 대신 오늘의 무료 티켓 1장(하루 1회)과 정답 적립(+1)·데일리 완주 보너스(+2)로 같은 티켓을 받을 수 있어요.');
+        PG.showToast('광고 준비 중 · 의향을 기록했어요. 무료 티켓을 이용해 주세요!');
+      } else if (res.reason === 'portal_sdk_missing') {
+        PG.showToast('광고를 불러오지 못했어요. 무료 티켓을 이용해 주세요.');
+      } else if (res.reason === 'ad_error') {
+        PG.showToast('광고가 중단되었어요. 티켓은 지급되지 않았습니다.');
+      } else {
+        PG.showToast('지금은 광고를 볼 수 없어요. 무료 티켓을 이용해 주세요.');
+      }
+    });
+  });
+
+  // 오늘의 무료 티켓 1장 (광고 없이도 같은 티켓 지급)
+  $('freeAltBtn').addEventListener('click', function () {
+    var res = PG.claimFreeAlt();
+    if (res.granted) {
+      renderWallet();
+      PG.showToast('오늘의 무료 티켓 1장을 받았어요! 🎟');
+    } else if (res.reason === 'already_claimed_today') {
+      PG.showToast('오늘의 무료 티켓은 이미 받았어요. 문제를 맞히면 티켓 +1!');
+    }
+  });
+
+  // 코너1 진입: 이동 직후 뇌정지 페이지가 module_enter를 전송하도록 sessionStorage로 표식 전달
+  function markModuleEnter(source) {
+    try { sessionStorage.setItem('pg_pending_module_enter', JSON.stringify({ module: 'brain_snap', source: source, t: Date.now() })); } catch (e) {}
+  }
+  $('enterBrain').addEventListener('click', function () { markModuleEnter('hub'); });
+
+  window.addEventListener('pg:tickets', renderWallet);
+  renderWallet();
+  renderToday();
+  renderBanner();
+  var y = $('year'); if (y) y.textContent = String(new Date().getFullYear());
+})();
+</script>
+</body>
+</html>
