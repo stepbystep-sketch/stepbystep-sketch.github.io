@@ -248,11 +248,144 @@
   .bk .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0f172a;color:#fff;font-size:14px;font-weight:700;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
   .bk .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (prefers-color-scheme:dark){.bk .toast{background:#e7eef8;color:#0b1220}}
+
+  /* onboarding (체험형) */
+  .bk .onb{background:linear-gradient(135deg,#064e3b 0%,#0e7c5b 55%,#14a37a 100%);color:#fff;border:0;position:relative;overflow:hidden}
+  .bk .onb::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}
+  .bk .onb-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.05em;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 11px;margin-bottom:9px;position:relative;z-index:1}
+  .bk .onb h2{font-size:20px;line-height:1.32;font-weight:800;letter-spacing:-.02em;position:relative;z-index:1}
+  .bk .onb p.onb-sub{margin-top:7px;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.9);position:relative;z-index:1}
+  .bk .onb-row{display:flex;flex-direction:column;gap:8px;margin-top:13px;position:relative;z-index:1}
+  @media (min-width:520px){.bk .onb-row{flex-direction:row}}
+  .bk .onb-row input{flex:0 0 auto;width:100%;min-height:50px;padding:10px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.38);background:rgba(255,255,255,.15);color:#fff;font-size:16px;font-weight:700;outline:none;-webkit-appearance:none;appearance:none}
+  @media (min-width:520px){.bk .onb-row input{width:170px}}
+  .bk .onb-row input::placeholder{color:rgba(255,255,255,.72);opacity:1}
+  .bk .onb-row input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.24)}
+  .bk .onb-row .btn{flex:1 1 auto;background:#fff;color:#0a5f45;box-shadow:0 8px 20px rgba(0,0,0,.18);min-height:50px;font-size:15.5px;white-space:normal;line-height:1.25;padding:6px 14px}
+  .bk .onb-step{margin-top:9px;font-size:12px;color:rgba(255,255,255,.82);position:relative;z-index:1;line-height:1.5}
+  .bk .onb-result{margin-top:14px;background:#f8fbf9;color:#0f172a;border-radius:18px;padding:14px;position:relative;z-index:1;box-shadow:0 10px 24px rgba(0,0,0,.16)}
+  .bk .onb-res-top{display:flex;gap:10px;align-items:center}
+  .bk .onb-res-avatar{width:52px;height:52px;border-radius:14px;background:#e5f4ee;display:grid;place-items:center;font-size:26px;flex:none;overflow:hidden}
+  .bk .onb-res-avatar img{width:44px;height:44px;object-fit:contain;display:block}
+  .bk .onb-res-top b{display:block;font-size:16px;font-weight:800;line-height:1.35}
+  .bk .onb-res-top small{display:block;font-size:12.5px;color:#64748b;margin-top:2px}
+  .bk .onb-res-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .bk .lv-pill,.bk .ti-pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px}
+  .bk .lv-pill{background:#0e7c5b;color:#fff}
+  .bk .ti-pill{background:#fff6dc;color:#6b4700;border:1px solid #f0cf7a}
+  .bk .ti-pill.soft{background:#e5f4ee;color:#0a5f45;border-color:rgba(14,124,91,.3)}
+  .bk .onb-res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+  .bk .onb-res-grid div{background:#f2f5f7;border:1px solid #e2e8f0;border-radius:12px;padding:8px 9px;min-width:0}
+  .bk .onb-res-grid span{display:block;font-size:11px;color:#64748b;font-weight:700}
+  .bk .onb-res-grid strong{display:block;font-size:14px;font-weight:800;margin-top:1px;word-break:keep-all;line-height:1.3}
+  .bk .onb-card-mini{margin-top:12px;max-width:300px;margin-left:auto;margin-right:auto}
+  .bk .onb-card-mini canvas{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 8px 22px rgba(15,23,42,.2);background:#0e7c5b}
+  .bk .onb-res-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .bk .onb-res-actions .btn{flex:1 1 46%;min-height:44px;font-size:13.5px;white-space:normal;line-height:1.25;padding:6px 10px}
+
+  /* growth center */
+  .bk .save-strip{background:var(--card2);border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
+  .bk .save-meta b{display:block;font-size:14px;font-weight:800}
+  .bk .save-meta small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .bk .save-mini{display:flex;gap:8px;margin-top:10px}
+  .bk .save-mini label{flex:1 1 0;display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--muted);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:4px 8px 4px 10px;min-width:0}
+  .bk .save-mini input{width:56px;flex:0 0 56px;min-height:38px;border:0 !important;background:transparent !important;padding:0 4px !important;font-size:15px;font-weight:800;text-align:right;box-shadow:none !important}
+  .bk .gtabs{display:flex;gap:6px;background:var(--card2);border:1.5px solid var(--line);border-radius:13px;padding:4px;margin-bottom:12px}
+  .bk .gtab{flex:1 1 0;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:800;font-size:13.5px;color:var(--muted);cursor:pointer;padding:0 4px}
+  .bk .gtab.active{background:var(--card);color:var(--brand);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+  @media (prefers-color-scheme:dark){.bk .gtab.active{background:var(--brand);color:#04241b;box-shadow:none}}
+  .bk .lv-card{border:1.5px solid var(--brand);background:var(--brand-soft);border-radius:16px;padding:13px 14px}
+  .bk .lv-top{display:flex;align-items:center;gap:10px}
+  .bk .lv-ava{width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden;border:2px solid var(--brand)}
+  .bk .lv-ava img{width:46px;height:46px;object-fit:contain;display:block}
+  @media (prefers-color-scheme:dark){.bk .lv-ava{background:#0b1220}}
+  .bk .lv-info{flex:1 1 auto;min-width:0}
+  .bk .lv-name{font-size:16px;font-weight:800;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .bk .lv-info small{display:block;font-size:12px;color:var(--muted);margin-top:2px;font-weight:600}
+  .bk .xpbar{height:10px;border-radius:999px;background:rgba(15,23,42,.1);overflow:hidden;margin-top:10px}
+  @media (prefers-color-scheme:dark){.bk .xpbar{background:rgba(255,255,255,.14)}}
+  .bk .xpbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--gold));width:0}
+  .bk .xp-meta{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:11.5px;font-weight:700;color:var(--muted)}
+  .bk .quest{margin-top:12px;border:1.5px solid var(--line);border-radius:16px;padding:12px 13px;background:var(--card2)}
+  .bk .quest-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .bk .quest-head b{font-size:14px;font-weight:800}
+  .bk .quest-badge{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:#fff6dc;color:#6b4700;white-space:nowrap}
+  .bk .quest-badge.done{background:var(--brand);color:#fff}
+  .bk .quest p{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:4px}
+  .bk .badge-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .bk .bdg{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;border-radius:999px;padding:6px 11px;background:var(--brand-soft);color:var(--brand)}
+  .bk .bdg.locked{background:var(--card2);color:var(--muted);border:1px dashed var(--line);opacity:.78;font-weight:700}
+  .bk .gstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+  @media (min-width:560px){.bk .gstats{grid-template-columns:repeat(4,1fr)}}
+  .bk .gstat{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:9px 11px;min-width:0}
+  .bk .gstat span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+  .bk .gstat strong{display:block;font-size:17px;font-weight:800;margin-top:1px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;word-break:break-all}
+  .bk .gstat small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+  .bk .round-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .bk .round-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card2);font-size:12.5px}
+  .bk .round-item .r-main{flex:1 1 auto;min-width:0}
+  .bk .round-item .r-main b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bk .round-item .r-main small{display:block;color:var(--muted);font-weight:600;margin-top:1px;line-height:1.45}
+  .bk .round-item .r-net{flex:none;font-weight:800;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .bk .round-item .r-del{flex:none;width:34px;height:34px;border-radius:9px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px}
+  .bk .round-item .r-del:hover{background:rgba(220,38,38,.1);color:var(--danger)}
+  .bk .comp-wrap{overflow-x:auto}
+  .bk .comp-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  .bk .comp-tbl th{background:var(--card2);color:var(--muted);font-size:11.5px;font-weight:800;text-align:right;padding:8px 7px;white-space:nowrap}
+  .bk .comp-tbl th:first-child,.bk .comp-tbl td:first-child{text-align:left}
+  .bk .comp-tbl td{padding:9px 7px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-weight:700}
+  .bk .comp-tbl td:first-child{font-weight:800;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+  .bk .season-box{border:1.5px solid var(--line);border-radius:16px;padding:12px 13px;background:var(--card2)}
+  .bk .season-box h3{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .bk .season-box p.sb-sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .bk .skin-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+  .bk .skin-card{border-radius:13px;padding:10px 8px 9px;color:#fff;font-size:11.5px;font-weight:800;text-align:center;line-height:1.35;border:1.5px solid transparent;position:relative;min-height:78px;display:flex;flex-direction:column;justify-content:flex-end}
+  .bk .skin-card small{display:block;font-weight:600;font-size:10.5px;opacity:.85}
+  .bk .skin-card.s1{background:linear-gradient(135deg,#064e3b,#14a37a)}
+  .bk .skin-card.s2{background:linear-gradient(135deg,#7a5200,#f5c445);color:#2b1c00}
+  .bk .skin-card.s3{background:linear-gradient(135deg,#0f172a,#334155)}
+  .bk .skin-card .lock{position:absolute;top:7px;right:8px;font-size:10.5px;background:rgba(0,0,0,.3);color:#fff;border-radius:999px;padding:2px 6px}
+  .bk .pro-teaser{margin-top:14px;border:1.5px solid #f0cf7a;background:linear-gradient(135deg,rgba(245,196,69,.16),rgba(14,124,91,.08));border-radius:16px;padding:13px 14px}
+  .bk .pro-teaser b{display:block;font-size:14.5px;font-weight:800}
+  .bk .pro-teaser p{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.55}
+  .bk .pro-teaser .btn{margin-top:10px;width:100%}
+  .bk .pro-chip{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid #f0cf7a;background:#fff6dc;color:#6b4700;font-size:12.5px;font-weight:800;cursor:pointer}
+  .bk .g-empty{padding:18px 12px;text-align:center;color:var(--muted);font-size:13px;border:1.5px dashed var(--line);border-radius:14px;line-height:1.6}
+
+  /* Pro fake-door modal */
+  .bk .modal-back{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;padding:0}
+  @media (min-width:560px){.bk .modal-back{align-items:center;padding:20px}}
+  .bk .modal-backdrop{position:absolute;inset:0;background:rgba(3,10,20,.62)}
+  .bk .modal-panel{position:relative;z-index:1;width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px;box-shadow:0 -10px 40px rgba(0,0,0,.3);color:var(--ink)}
+  @media (min-width:560px){.bk .modal-panel{border-radius:22px;padding:22px 20px}}
+  .bk .modal-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:11px;border:0;background:var(--card2);color:var(--muted);font-size:15px;cursor:pointer}
+  .bk .pm-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#6b4700;background:#fff6dc;border:1px solid #f0cf7a;border-radius:999px;padding:5px 10px;margin-bottom:8px}
+  .bk .modal-panel h2{font-size:20px;font-weight:800;letter-spacing:-.02em;padding-right:36px}
+  .bk .pm-sub{font-size:13px;color:var(--muted);line-height:1.55;margin-top:5px}
+  .bk .pm-features{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .bk .pm-features li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:600}
+  .bk .pm-label{font-size:12px;font-weight:800;color:var(--muted);margin-top:14px}
+  .bk .tiers{display:grid;grid-template-columns:1fr;gap:8px;margin-top:7px}
+  @media (min-width:520px){.bk .tiers{grid-template-columns:repeat(3,1fr)}}
+  .bk .tier{position:relative;text-align:left;border:1.5px solid var(--line);background:var(--card2);border-radius:14px;padding:12px 11px 10px;cursor:pointer;color:var(--ink);min-height:88px}
+  .bk .tier b{display:block;font-size:12px;font-weight:800;color:var(--muted)}
+  .bk .tier strong{display:block;font-size:18px;font-weight:800;margin-top:2px;letter-spacing:-.02em;word-break:keep-all}
+  .bk .tier small{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4;font-weight:600}
+  .bk .tier.hot{border-color:#f0cf7a}
+  .bk .tier .hot-tag{position:absolute;top:-9px;right:9px;font-size:10.5px;font-weight:800;background:#f5c445;color:#4a2c00;border-radius:999px;padding:2px 8px}
+  .bk .tier.sel{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(14,124,91,.22)}
+  .bk .tier.sel b,.bk .tier.sel strong{color:var(--brand)}
+  .bk #proWaitlistBtn{margin-top:13px;min-height:52px;font-size:15.5px}
+  .bk .pm-note{margin-top:10px;padding:10px 12px;border-radius:13px;background:var(--brand-soft);border:1.5px solid rgba(14,124,91,.35);color:var(--brand2);font-size:12.5px;font-weight:700;line-height:1.55}
+  @media (prefers-color-scheme:dark){.bk .pm-note{color:#a7ebd1}}
+  .bk .pm-fine{margin-top:9px;font-size:11px;color:var(--muted);line-height:1.55}
 </style>
 
 <!-- ▼ GA4 연결 지점 (스텝바이스텝 GA4 속성 G-958D5B9T8Y)
-     자동 page_view(방문자 수 집계) + golf_settle_calc / card_download / kakao_copy / coupang_cta_click / card_share 이벤트가 전송됩니다.
-     전송하는 것은 이벤트 이름뿐 — 참가자 이름·스코어·금액·모임명 등 입력 내용은 절대 전송하지 않습니다. -->
+     자동 page_view(방문자 수 집계) + golf_settle_calc / card_download / kakao_copy / coupang_cta_click / card_share /
+     round_save / season_view / share_card / pro_modal_open / pro_waitlist_click 이벤트가 전송됩니다.
+     파라미터는 plan_tier(monthly·yearly·lifetime)·source·method 같은 비식별 구분값만 쓰며,
+     참가자 이름·스코어·금액·모임명·OB/3퍼팅 등 입력 내용은 절대 전송하지 않습니다. -->
 <script>
   window.GOLF_SETTLE_GA4_ID = 'G-958D5B9T8Y';
 </script>
@@ -287,6 +420,19 @@
   </header>
 
   <main>
+    <!-- 0. 체험형 온보딩 -->
+    <section class="card onb" id="onboarding" aria-labelledby="onbTitle">
+      <div class="onb-badge">⚡ 3초 체험 · 설치 없음</div>
+      <h2 id="onbTitle">1클릭 샘플 라운드로<br>내 보기왕 정산카드·레벨/칭호 받아보기</h2>
+      <p class="onb-sub">이름만 넣고 누르면 샘플 라운드의 정산 결과와 오늘의 보기왕 카드, 보기왕 레벨·칭호가 바로 나와요.</p>
+      <div class="onb-row">
+        <input id="onbName" type="text" maxlength="12" placeholder="내 이름 (예: 행선)" autocomplete="off" aria-label="내 이름">
+        <button type="button" class="btn primary" id="onbTryBtn">⛳ 1클릭 샘플 라운드 체험하기</button>
+      </div>
+      <p class="onb-step">샘플 데이터라 언제든 다시 바꿀 수 있어요 · 내 기록은 이 기기(localStorage)에만 저장돼요</p>
+      <div class="onb-result hide" id="onbResult" aria-live="polite"></div>
+    </section>
+
     <!-- 1. 라운딩 정보 · 참가자 -->
     <section class="card" aria-labelledby="setupTitle">
       <div class="card-head">
@@ -464,6 +610,7 @@
 
       <div class="action-row">
         <button type="button" class="btn primary wide" id="copyBtn">📋 카톡 문구 1클릭 복사</button>
+        <button type="button" class="btn ghost" id="saveRoundBtn">💾 이 라운드 저장</button>
         <button type="button" class="btn ghost" id="saveCardBtn">🖼️ 정산 카드 PNG 저장</button>
         <button type="button" class="btn ghost hide" id="shareCardBtn">📤 공유 시트로 보내기</button>
       </div>
@@ -488,9 +635,54 @@
       </details>
     </section>
 
-    <!-- 6. 겨울 방한템 CTA -->
+    <!-- 6. 보기왕 성장 센터 (레벨·칭호·퀘스트·최근 라운드·동반자 통계·시즌) -->
+    <section class="card" aria-labelledby="growthTitle" id="growthSection">
+      <div class="card-head">
+        <h2 id="growthTitle"><span class="num">6</span> 보기왕 성장 센터</h2>
+        <button type="button" class="pro-chip" data-pro-source="growth_header">✨ Pro 미리보기</button>
+      </div>
+
+      <div class="save-strip" id="saveStrip">
+        <div class="save-meta">
+          <b>💾 이번 라운드를 내 기록에 저장</b>
+          <small id="saveLimitNote">무료: 최근 30라운드까지 저장(가장 오래된 기록부터 교체) · Pro 예정: 무제한 기록</small>
+        </div>
+        <div class="save-mini">
+          <label>이번 라운드 OB<input id="roundOb" type="number" inputmode="numeric" min="0" max="30" step="1" value="0" aria-label="이번 라운드 OB 개수"></label>
+          <label>3퍼팅<input id="roundThreePutt" type="number" inputmode="numeric" min="0" max="30" step="1" value="0" aria-label="이번 라운드 3퍼팅 개수"></label>
+        </div>
+        <button type="button" class="btn primary block" id="saveRoundBtn2" style="margin-top:10px">💾 이 라운드 저장하기</button>
+        <p class="form-msg" id="saveMsg" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="gtabs" role="tablist" aria-label="보기왕 성장 센터 탭">
+        <button type="button" class="gtab active" data-gtab="me" role="tab" aria-selected="true">내 성장</button>
+        <button type="button" class="gtab" data-gtab="season" role="tab" aria-selected="false">시즌 현황</button>
+        <button type="button" class="gtab" data-gtab="companions" role="tab" aria-selected="false">동반자 통계</button>
+      </div>
+
+      <div id="gpanelMe">
+        <div id="lvCard"></div>
+        <div class="quest" id="questBox"></div>
+        <div class="badge-grid" id="badgeGrid"></div>
+        <div class="gstats" id="gstats"></div>
+        <h3 class="sub-title">최근 저장 라운드 <small style="font-weight:500;color:var(--muted)" id="roundsCountLabel"></small></h3>
+        <div id="roundsBox"></div>
+      </div>
+
+      <div id="gpanelSeason" class="hide"></div>
+      <div id="gpanelCompanions" class="hide"></div>
+
+      <div class="pro-teaser">
+        <b>✨ 보기왕 Pro (곧 출시 예정)</b>
+        <p>무제한 라운드 기록 · 동반자별 승률/기부액 통계 확장 · 보기왕 시즌 코스튬/카드 스킨을 미리 만나보세요. 지금은 사전 수요조사만 받고 있어요.</p>
+        <button type="button" class="btn primary" data-pro-source="growth_teaser">Pro 사전 신청하기(곧 출시)</button>
+      </div>
+    </section>
+
+    <!-- 7. 겨울 방한템 CTA -->
     <section class="card" aria-labelledby="winterTitle" id="winterCta">
-      <div class="card-head"><h2 id="winterTitle"><span class="num">6</span> 🧤 겨울 라운딩 방한템</h2><span class="pill">쿠팡 파트너스</span></div>
+      <div class="card-head"><h2 id="winterTitle"><span class="num">7</span> 🧤 겨울 라운딩 방한템</h2><span class="pill">쿠팡 파트너스</span></div>
       <p class="aff-sub">정산 끝! 추운 겨울 라운딩에 필요한 방한템을 챙겨 보세요.</p>
       <div class="aff-grid">
         <a class="aff-item" href="https://link.coupang.com/a/jEqt72UuQ0" target="_blank" rel="nofollow sponsored noopener" data-coupang="gloves">
@@ -528,6 +720,37 @@
 
   <footer>© 스텝바이스텝 · 보기왕 골프 정산기<br>건전한 골프 모임 정산용 참고 계산기입니다. 실제 금전 거래를 중개하지 않습니다.</footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Pro fake-door 모달 (사전 수요조사 전용 · 결제·개인정보 입력 없음) -->
+  <div class="modal-back hide" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal-backdrop" data-pro-close></div>
+    <div class="modal-panel">
+      <button type="button" class="modal-x" data-pro-close aria-label="Pro 미리보기 닫기">✕</button>
+      <div class="pm-badge">🚧 곧 출시 · 사전 수요조사</div>
+      <h2 id="proModalTitle">보기왕 Pro 미리보기</h2>
+      <p class="pm-sub">라운드가 쌓일수록 더 재미있게! Pro에서 준비 중인 기능과 가격 가설을 먼저 보여드려요.</p>
+      <ul class="pm-features">
+        <li><span>♾️</span><span><b>무제한 라운드 기록</b> — 무료 최근 30라운드 한도 없이 모든 라운드를 보관·통계</span></li>
+        <li><span>📊</span><span><b>동반자 통계 확장</b> — 동반자별 승률·기부액·평균 타수 트렌드와 최다 승리 동반자 분석</span></li>
+        <li><span>🎨</span><span><b>시즌 코스튬 · 카드 스킨</b> — 시즌마다 새 보기왕 코스튬과 정산 카드 스킨 적용</span></li>
+      </ul>
+      <div class="pm-label">시즌 코스튬 · 카드 스킨 미리보기 (Pro 예정)</div>
+      <div class="skin-preview">
+        <div class="skin-card s1"><span class="lock">무료</span>클래식 그린<small>기본 카드 스킨</small></div>
+        <div class="skin-card s2"><span class="lock">Pro</span>챔피언 골드<small>시즌 1 예정</small></div>
+        <div class="skin-card s3"><span class="lock">Pro</span>미드나잇 네이비<small>시즌 2 예정</small></div>
+      </div>
+      <div class="pm-label">가격 가설 · 원하는 플랜을 골라 보세요</div>
+      <div class="tiers" id="proTiers" role="radiogroup" aria-label="Pro 가격 플랜">
+        <button type="button" class="tier" data-plan="monthly" role="radio" aria-checked="false"><b>월간</b><strong>월 4,900원</strong><small>가설 범위 3,900~4,900원 · 언제든 해지</small></button>
+        <button type="button" class="tier hot sel" data-plan="yearly" role="radio" aria-checked="true"><span class="hot-tag">인기</span><b>연간</b><strong>연 29,000원</strong><small>월 2,417원꼴 · 연 1회 결제</small></button>
+        <button type="button" class="tier" data-plan="lifetime" role="radio" aria-checked="false"><b>평생</b><strong>평생 59,000원</strong><small>1회 결제 · 영구 이용</small></button>
+      </div>
+      <button type="button" class="btn primary block" id="proWaitlistBtn">Pro 사전 신청하기(곧 출시)</button>
+      <p class="pm-note hide" id="proSurveyNote" role="status" aria-live="polite"></p>
+      <p class="pm-fine">아직 출시 전이라 실제 결제·가입·개인정보 입력 기능은 없어요. 버튼 클릭은 어떤 플랜이 있는지 확인하는 수요조사 용도로만 익명 집계됩니다.</p>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -536,11 +759,31 @@
 
   var STORAGE_KEY = 'sb-bogeyking-settle-v1';
   var STATS_KEY = 'sb-bogeyking-ga4-stats';
+  var ROUNDS_KEY = 'sb-bogeyking-rounds-v1';
+  var MAX_ROUNDS_FREE = 30;
   var CURRENCIES = { KRW: { symbol: '₩', word: '원' }, JPY: { symbol: '¥', word: '¥' } };
   var DEFAULT_PARS = [4,4,3,5,4,4,4,3,5,4,4,3,5,4,4,4,3,5];
   var MIN_PLAYERS = 2, MAX_PLAYERS = 6, MAX_BONUSES = 8;
-  var EVENT_NAMES = ['golf_settle_calc', 'card_download', 'kakao_copy', 'coupang_cta_click', 'card_share'];
+  var EVENT_NAMES = ['golf_settle_calc', 'card_download', 'kakao_copy', 'coupang_cta_click', 'card_share', 'round_save', 'season_view', 'share_card', 'pro_modal_open', 'pro_waitlist_click'];
   var BONUS_TYPES = ['니어', '버디', '롱기', '기타'];
+  var LEVELS = [
+    { lv: 1, name: '루키 보기왕', min: 0 },
+    { lv: 2, name: '주말 골퍼', min: 120 },
+    { lv: 3, name: '보기왕 도전자', min: 300 },
+    { lv: 4, name: '100타 브레이커', min: 560 },
+    { lv: 5, name: '싱글 도전자', min: 900 },
+    { lv: 6, name: '전설의 보기왕', min: 1400 }
+  ];
+  var ACHIEVEMENTS = [
+    { id: 'first', icon: '🥇', name: '견습 보기왕', desc: '첫 라운드 저장', test: function (s) { return s.rounds >= 1; } },
+    { id: 'break100', icon: '🎯', name: '100타 깨기', desc: '18홀 99타 이하', test: function (s) { return s.best18 != null && s.best18 <= 99; } },
+    { id: 'under90', icon: '🔥', name: '90타 도전자', desc: '18홀 90타 이하', test: function (s) { return s.best18 != null && s.best18 <= 90; } },
+    { id: 'birdie5', icon: '🐦', name: '버디 헌터', desc: '누적 버디 5개', test: function (s) { return s.birdies >= 5; } },
+    { id: 'clean', icon: '✨', name: '노 OB 라운드', desc: 'OB·3퍼팅 0인 라운드 저장', test: function (s) { return s.cleanRounds >= 1; } },
+    { id: 'rival', icon: '🏆', name: '동반자 킬러', desc: '3라운드 이상 동반자 상대 승률 70%+', test: function (s) { return s.bestRivalWin; } },
+    { id: 'routine', icon: '📅', name: '시즌 루틴러', desc: '이번 달 4라운드 저장', test: function (s) { return s.seasonRounds >= 4; } },
+    { id: 'master', icon: '👑', name: '보기왕 마스터', desc: 'XP 560 달성', test: function (s) { return s.xp >= 560; } }
+  ];
 
   function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 9); }
   function num(v, fallback) { var n = Number(v); return isFinite(n) ? n : (fallback || 0); }
@@ -1020,9 +1263,9 @@
   }
   function imgReady(img) { return !!(img && img.complete && img.naturalWidth > 0); }
 
-  function drawCard() {
+  function drawCard(targetCanvas) {
     if (!state) return;
-    var canvas = document.getElementById('cardCanvas');
+    var canvas = targetCanvas || document.getElementById('cardCanvas');
     if (!canvas || !canvas.getContext) return;
     var ctx = canvas.getContext('2d');
     var res = lastResult || computeAll(state);
@@ -1052,6 +1295,19 @@
     roundRectPath(ctx, x0, 84, pw, 50, 25); ctx.fillStyle = '#dff3e9'; ctx.fill();
     ctx.fillStyle = '#0b6a4d'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(pillText, x0 + 24, 84 + 26);
+
+    // level/title pill (성장 기록이 있으면 카드 우상단에 표시)
+    var gb = (typeof currentGrowthBadge === 'function') ? currentGrowthBadge() : null;
+    if (gb) {
+      setFont(ctx, '800', 24);
+      var gw = ctx.measureText(gb).width + 48;
+      var gx = x1 - gw;
+      roundRectPath(ctx, gx, 84, gw, 50, 25); ctx.fillStyle = '#fff6dc'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#f0cf7a'; ctx.stroke();
+      ctx.fillStyle = '#6b4700'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(gb, gx + gw / 2, 84 + 26);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    }
 
     // title
     var title = String(state.meeting || '').trim() || '오늘의 골프 정산';
@@ -1180,7 +1436,11 @@
   var cardDrawTimer = null;
   function scheduleCardDraw(delay) {
     clearTimeout(cardDrawTimer);
-    cardDrawTimer = setTimeout(drawCard, typeof delay === 'number' ? delay : 90);
+    cardDrawTimer = setTimeout(function () {
+      drawCard();
+      var oc = document.getElementById('onbCanvas');
+      if (oc && el.onbResult && !el.onbResult.classList.contains('hide')) { try { drawCard(oc); } catch (e) {} }
+    }, typeof delay === 'number' ? delay : 90);
   }
 
   // ---------- browsers / DOM only ----------
@@ -1188,6 +1448,7 @@
   var touched = false, calcFired = false, calcTimer = null, restoredWithData = false;
   var stats = {};
   var el = {};
+  var rounds = [], growthTab = 'me', selectedPlan = 'yearly', onbDraftEntry = null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -1197,14 +1458,33 @@
   function loadStats() {
     try { var s = JSON.parse(localStorage.getItem(STATS_KEY) || '{}'); return (s && typeof s === 'object') ? s : {}; } catch (e) { return {}; }
   }
-  function trackEvent(name) {
+  function sanitizeParams(params) {
+    var out = {};
+    if (!params || typeof params !== 'object') return out;
+    Object.keys(params).forEach(function (k) {
+      if (!/^[a-z_]{1,30}$/.test(k)) return;
+      var v = params[k];
+      if (typeof v !== 'string' && typeof v !== 'number') return;
+      v = String(v);
+      if (!/^[a-zA-Z0-9_-]{1,40}$/.test(v)) return;
+      out[k] = v;
+    });
+    return out;
+  }
+  function trackEvent(name, params) {
     if (EVENT_NAMES.indexOf(name) < 0) return 0;
     stats[name] = (stats[name] || 0) + 1;
     try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
-    var lastEvent = { name: name, at: new Date().toISOString(), count: stats[name] };
+    var clean = sanitizeParams(params);
+    var lastEvent = { name: name, at: new Date().toISOString(), count: stats[name], params: clean };
     try { document.dispatchEvent(new CustomEvent('golf-settle:event', { detail: lastEvent })); } catch (e) {}
     if (typeof window.__golfSettleTrack === 'function') { try { window.__golfSettleTrack(name, lastEvent); } catch (e) {} }
-    if (typeof window.gtag === 'function') { try { window.gtag('event', name); } catch (e) {} }
+    if (typeof window.gtag === 'function') {
+      try {
+        if (Object.keys(clean).length) window.gtag('event', name, clean);
+        else window.gtag('event', name);
+      } catch (e) {}
+    }
     return stats[name];
   }
 
@@ -1225,6 +1505,390 @@
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { raw = null; }
     return sanitizeState(raw);
+  }
+
+  // ---------- growth: saved rounds (localStorage, 무료 최근 30라운드) ----------
+  function normalizeRound(r) {
+    if (!r || typeof r !== 'object' || !r.id) return null;
+    function n(v, min, max) { var x = Math.round(num(v, 0)); return Math.max(min, Math.min(max, x)); }
+    var players = Array.isArray(r.players) ? r.players.filter(function (p) { return p && p.name; }).slice(0, 8).map(function (p) {
+      return { name: String(p.name).slice(0, 12), total: n(p.total, 0, 500), holes: n(p.holes, 0, 18), birdies: n(p.birdies, 0, 20), gameNet: n(p.gameNet, -1e9, 1e9), expenseNet: n(p.expenseNet, -1e9, 1e9), net: n(p.net, -1e9, 1e9) };
+    }) : [];
+    if (!players.length || !r.myName) return null;
+    var b = (r.badges && typeof r.badges === 'object') ? r.badges : {};
+    function arr(a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }).slice(0, 4).map(function (x) { return x.slice(0, 12); }) : []; }
+    return {
+      id: String(r.id), savedAt: String(r.savedAt || ''), date: /^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) ? String(r.date) : todayISO(),
+      meeting: String(r.meeting || '').slice(0, 40), holeCount: r.holeCount === 9 ? 9 : 18, currency: r.currency === 'JPY' ? 'JPY' : 'KRW',
+      myName: String(r.myName).slice(0, 12), myScore: n(r.myScore, 0, 500), holesPlayed: n(r.holesPlayed, 0, 18), myPar: n(r.myPar, 0, 200),
+      birdies: n(r.birdies, 0, 20), triplePlus: n(r.triplePlus, 0, 20), ob: n(r.ob, 0, 30), threePutts: n(r.threePutts, 0, 30),
+      gameNet: n(r.gameNet, -1e9, 1e9), expenseNet: n(r.expenseNet, -1e9, 1e9), net: n(r.net, -1e9, 1e9),
+      badges: { king: arr(b.king), buddy: arr(b.buddy), angel: arr(b.angel) },
+      players: players
+    };
+  }
+  function loadRounds() {
+    var arr = null;
+    try { arr = JSON.parse(localStorage.getItem(ROUNDS_KEY) || '[]'); } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) arr = [];
+    return arr.map(normalizeRound).filter(Boolean).slice(-MAX_ROUNDS_FREE);
+  }
+  function persistRounds() {
+    try { localStorage.setItem(ROUNDS_KEY, JSON.stringify(rounds)); } catch (e) {}
+  }
+  function computePlayerTotals(st) {
+    var n = st.holeCount === 9 ? 9 : 18;
+    return (st.players || []).map(function (p) {
+      var total = 0, holes = 0, birdies = 0, triplePlus = 0;
+      for (var h = 0; h < n; h++) {
+        var sc = getScore(st, p.id, h);
+        if (sc == null) continue;
+        var par = clampPar(st.pars && st.pars[h], DEFAULT_PARS[h]);
+        total += sc; holes++;
+        if (sc <= par - 1) birdies++;
+        if (sc >= par + 3) triplePlus++;
+      }
+      return { name: p.name, total: total, holes: holes, birdies: birdies, triplePlus: triplePlus };
+    });
+  }
+  function buildRoundEntry() {
+    var res = computeAll(state);
+    var totals = computePlayerTotals(state);
+    var myT = totals[0] || { name: '나', total: 0, holes: 0, birdies: 0, triplePlus: 0 };
+    var myRow = res.final[0] || { gameNet: 0, expenseNet: 0, net: 0 };
+    var ob = Math.max(0, Math.min(30, Math.round(num(el.roundOb && el.roundOb.value, 0))));
+    var tp = Math.max(0, Math.min(30, Math.round(num(el.roundThreePutt && el.roundThreePutt.value, 0))));
+    return {
+      id: uid('r'), savedAt: new Date().toISOString(), date: state.date || todayISO(),
+      meeting: String(state.meeting || '').trim().slice(0, 40), holeCount: state.holeCount, currency: state.currency,
+      myName: String(myT.name || '나').slice(0, 12), myScore: myT.total, holesPlayed: myT.holes, myPar: totalPar(),
+      birdies: myT.birdies, triplePlus: myT.triplePlus, ob: ob, threePutts: tp,
+      gameNet: Math.round(num(myRow.gameNet, 0)), expenseNet: Math.round(num(myRow.expenseNet, 0)), net: Math.round(num(myRow.net, 0)),
+      badges: { king: (res.badges.king.names || []).slice(0, 4), buddy: (res.badges.buddy.names || []).slice(0, 4), angel: (res.badges.angel.names || []).slice(0, 4) },
+      players: res.final.map(function (f, i) {
+        var t = totals[i] || { total: 0, holes: 0, birdies: 0 };
+        return { name: String(f.name).slice(0, 12), total: t.total, holes: t.holes, birdies: t.birdies, gameNet: Math.round(num(f.gameNet, 0)), expenseNet: Math.round(num(f.expenseNet, 0)), net: Math.round(num(f.net, 0)) };
+      })
+    };
+  }
+  function saveCurrentRound() {
+    if (!hasMeaningfulData()) {
+      if (el.saveMsg) { el.saveMsg.textContent = '스코어나 지출을 먼저 입력해 주세요.'; el.saveMsg.classList.add('err'); }
+      showToast('먼저 스코어나 지출을 입력해 주세요');
+      return false;
+    }
+    var entry = buildRoundEntry();
+    var replaced = false;
+    if (rounds.length >= MAX_ROUNDS_FREE) { rounds.shift(); replaced = true; }
+    rounds.push(entry);
+    persistRounds();
+    onbDraftEntry = null;
+    renderGrowth();
+    scheduleCardDraw();
+    var g = computeGrowth(rounds);
+    if (el.saveMsg) {
+      el.saveMsg.classList.remove('err');
+      el.saveMsg.textContent = (replaced ? '✓ 저장 완료! 무료 한도(30개)에 도달해 가장 오래된 기록이 교체됐어요 (Pro는 무제한 예정) · ' : '✓ 저장 완료! 내 기록 ' + rounds.length + '/' + MAX_ROUNDS_FREE + '라운드 · ') + 'Lv.' + g.level.lv + ' ' + g.level.name;
+    }
+    trackEvent('round_save');
+    showToast(replaced ? '라운드 저장! 무료 한도 30개에 도달해 오래된 기록이 교체됐어요' : '💾 라운드 저장 완료! 보기왕 성장 센터에 반영했어요');
+    return true;
+  }
+  function deleteRound(id) {
+    var before = rounds.length;
+    rounds = rounds.filter(function (r) { return r.id !== id; });
+    if (rounds.length === before) return;
+    persistRounds();
+    renderGrowth();
+    scheduleCardDraw();
+    showToast('저장된 라운드 기록을 삭제했어요');
+  }
+  function computeGrowth(list) {
+    var all = Array.isArray(list) ? list : [];
+    var curMonth = todayISO().slice(0, 7);
+    var s = {
+      rounds: all.length, scoredRounds: 0, totalStrokes: 0, avgScore: null, best18: null, bestAny: null,
+      birdies: 0, triplePlus: 0, ob: 0, threePutts: 0, cleanRounds: 0, breakingRounds: 0,
+      totalGameNet: 0, totalFinalNet: 0, wins: 0, losses: 0, winRate: null,
+      seasonRounds: 0, seasonStrokes: 0, seasonBirdies: 0, seasonNet: 0, seasonAvg: null,
+      companions: [], bestRivalWin: false, xp: 0, titles: []
+    };
+    var compMap = {};
+    all.forEach(function (r) {
+      var score = num(r.myScore, 0), holes = num(r.holesPlayed, 0);
+      if (score > 0) {
+        s.totalStrokes += score; s.scoredRounds += 1;
+        if (s.bestAny == null || score < s.bestAny) s.bestAny = score;
+        if (r.holeCount === 18 && holes >= 12) {
+          if (s.best18 == null || score < s.best18) s.best18 = score;
+          if (score <= 99) s.breakingRounds += 1;
+        }
+      }
+      s.birdies += num(r.birdies, 0); s.triplePlus += num(r.triplePlus, 0);
+      s.ob += num(r.ob, 0); s.threePutts += num(r.threePutts, 0);
+      if (num(r.ob, 0) === 0 && num(r.threePutts, 0) === 0) s.cleanRounds += 1;
+      s.totalGameNet += num(r.gameNet, 0); s.totalFinalNet += num(r.net, 0);
+      if (num(r.net, 0) > 0) s.wins += 1; else if (num(r.net, 0) < 0) s.losses += 1;
+      if (String(r.date || '').slice(0, 7) === curMonth) { s.seasonRounds += 1; s.seasonStrokes += score; s.seasonBirdies += num(r.birdies, 0); s.seasonNet += num(r.net, 0); }
+      (r.players || []).forEach(function (p) {
+        if (!p || !p.name || p.name === r.myName) return;
+        var c = compMap[p.name];
+        if (!c) { c = compMap[p.name] = { name: p.name, rounds: 0, wins: 0, losses: 0, donated: 0, netSum: 0, scoreSum: 0, scoreN: 0 }; }
+        c.rounds += 1;
+        if (num(p.net, 0) > 0) c.wins += 1; else if (num(p.net, 0) < 0) c.losses += 1;
+        if (num(p.net, 0) < 0) c.donated += -num(p.net, 0);
+        c.netSum += num(p.net, 0);
+        if (num(p.holes, 0) > 0) { c.scoreSum += num(p.total, 0); c.scoreN += 1; }
+      });
+    });
+    s.avgScore = s.scoredRounds ? Math.round(s.totalStrokes / s.scoredRounds) : null;
+    s.seasonAvg = s.seasonRounds ? Math.round(s.seasonStrokes / s.seasonRounds) : null;
+    s.winRate = (s.wins + s.losses) ? Math.round(s.wins / (s.wins + s.losses) * 100) : null;
+    s.xp = s.rounds * 20 + s.birdies * 5 + s.breakingRounds * 30;
+    var lvIdx = 0;
+    for (var i = 0; i < LEVELS.length; i++) { if (s.xp >= LEVELS[i].min) lvIdx = i; }
+    s.level = LEVELS[lvIdx]; s.nextLevel = LEVELS[lvIdx + 1] || null;
+    s.lvProgress = s.nextLevel ? Math.max(2, Math.min(100, Math.round((s.xp - s.level.min) / (s.nextLevel.min - s.level.min) * 100))) : 100;
+    if (!s.rounds) s.lvProgress = 0;
+    s.companions = Object.keys(compMap).map(function (k) {
+      var c = compMap[k];
+      c.winRate = c.rounds ? Math.round(c.wins / c.rounds * 100) : 0;
+      c.avgScore = c.scoreN ? Math.round(c.scoreSum / c.scoreN) : null;
+      return c;
+    }).sort(function (a, b) { return (b.rounds - a.rounds) || (b.donated - a.donated); });
+    s.bestRivalWin = s.companions.some(function (c) { return c.rounds >= 3 && c.winRate >= 70; });
+    s.titles = ACHIEVEMENTS.filter(function (a) { return !!a.test(s); });
+    return s;
+  }
+  function currentGrowthBadge() {
+    var list = rounds.slice();
+    if (onbDraftEntry) list.push(onbDraftEntry);
+    if (!list.length) return '';
+    var g = computeGrowth(list);
+    return 'Lv.' + g.level.lv + ' ' + g.level.name;
+  }
+  function skinsHtml() {
+    return '<div class="skin-preview">' +
+      '<div class="skin-card s1"><span class="lock">무료</span>클래식 그린<small>기본 카드 스킨</small></div>' +
+      '<div class="skin-card s2"><span class="lock">Pro</span>챔피언 골드<small>시즌 1 예정</small></div>' +
+      '<div class="skin-card s3"><span class="lock">Pro</span>미드나잇 네이비<small>시즌 2 예정</small></div>' +
+    '</div>';
+  }
+  function renderGrowth() {
+    if (!el.lvCard) return;
+    var g = computeGrowth(rounds);
+    if (el.saveLimitNote) {
+      el.saveLimitNote.textContent = '무료: 최근 ' + MAX_ROUNDS_FREE + '라운드까지 저장(' + rounds.length + '/' + MAX_ROUNDS_FREE + ' · 가장 오래된 기록부터 교체) · Pro 예정: 무제한 기록';
+    }
+    // 1) level card
+    el.lvCard.innerHTML = '<div class="lv-card"><div class="lv-top">' +
+        '<span class="lv-ava"><img src="./assets/bogeyking/bogeyking-main.webp" alt=""></span>' +
+        '<div class="lv-info"><div class="lv-name"><span>Lv.' + g.level.lv + ' ' + esc(g.level.name) + '</span></div>' +
+        '<small>XP ' + g.xp + (g.nextLevel ? ' · 다음 레벨까지 ' + (g.nextLevel.min - g.xp) + ' XP' : ' · 최고 레벨 달성!') + '</small></div></div>' +
+        '<div class="xpbar"><i style="width:' + g.lvProgress + '%"></i></div>' +
+        '<div class="xp-meta"><span>' + (g.rounds ? '라운드 ' + g.rounds + ' · 버디 ' + g.birdies + ' · 100타 이하 ' + g.breakingRounds : '아직 저장한 라운드가 없어요') + '</span><span>' + (g.nextLevel ? 'Lv.' + g.nextLevel.lv + ' ' + esc(g.nextLevel.name) : 'MAX') + '</span></div>' +
+      '</div>';
+    // 2) 100타 깨기 퀘스트
+    if (!g.rounds) {
+      el.questBox.innerHTML = '<div class="quest-head"><b>🎯 100타 깨기 퀘스트</b><span class="quest-badge">시작 전</span></div><p>샘플 라운드를 체험하거나 이번 라운드를 저장하면 최고 기록으로 퀘스트가 시작돼요.</p><div class="xpbar"><i style="width:0%"></i></div>';
+    } else if (g.best18 == null) {
+      el.questBox.innerHTML = '<div class="quest-head"><b>🎯 100타 깨기 퀘스트</b><span class="quest-badge">18홀 기록 대기</span></div><p>18홀 라운드를 저장하면 100타 깨기 진행도가 표시돼요. (현재 최고 ' + g.bestAny + '타)</p>';
+    } else if (g.best18 <= 99) {
+      el.questBox.innerHTML = '<div class="quest-head"><b>🎯 100타 깨기 퀘스트</b><span class="quest-badge done">달성 🎉</span></div><p>최고 기록 <b>' + g.best18 + '타</b> · 100타 깨기 완료! 다음 목표는 90타 도전자예요.</p><div class="xpbar"><i style="width:100%"></i></div>';
+    } else {
+      var remain = g.best18 - 99;
+      var pct = Math.max(4, Math.min(96, Math.round((130 - g.best18) / 31 * 100)));
+      el.questBox.innerHTML = '<div class="quest-head"><b>🎯 100타 깨기 퀘스트</b><span class="quest-badge">' + remain + '타 남음</span></div><p>최고 기록 <b>' + g.best18 + '타</b> · 99타 이하를 치면 달성! OB·3퍼팅을 줄이면 빠르게 깨요.</p><div class="xpbar"><i style="width:' + pct + '%"></i></div>';
+    }
+    // 3) badges
+    el.badgeGrid.innerHTML = ACHIEVEMENTS.map(function (a) {
+      var on = !!a.test(g);
+      return '<span class="bdg' + (on ? '' : ' locked') + '" title="' + esc(a.desc) + '">' + a.icon + ' ' + esc(a.name) + (on ? '' : ' 🔒') + '</span>';
+    }).join('');
+    // 4) cumulative stats
+    var lr = (g.wins + g.losses) ? (g.wins + '승 ' + g.losses + '패' + (g.winRate != null ? ' · ' + g.winRate + '%' : '')) : '–';
+    el.gstats.innerHTML =
+      '<div class="gstat"><span>누적 라운드</span><strong>' + g.rounds + '회</strong><small>무료 최대 ' + MAX_ROUNDS_FREE + '라운드</small></div>' +
+      '<div class="gstat"><span>평균 타수</span><strong>' + (g.avgScore != null ? g.avgScore + '타' : '–') + '</strong><small>' + (g.bestAny != null ? '최고 ' + g.bestAny + '타(18홀 ' + (g.best18 != null ? g.best18 + '타' : '–') + ')' : '저장 기록 없음') + '</small></div>' +
+      '<div class="gstat"><span>누적 버디</span><strong>' + g.birdies + '개</strong><small>OB ' + g.ob + ' · 3퍼팅 ' + g.threePutts + '</small></div>' +
+      '<div class="gstat"><span>정산 승률</span><strong>' + (g.winRate != null ? g.winRate + '%' : '–') + '</strong><small>' + esc(lr) + '</small></div>' +
+      '<div class="gstat"><span>누적 정산 합계</span><strong class="' + (g.totalFinalNet > 0 ? 'pos' : (g.totalFinalNet < 0 ? 'neg' : '')) + '">' + esc(signedMoney(g.totalFinalNet, 'KRW')) + '</strong><small>내기 손익 ' + esc(signedMoney(g.totalGameNet, 'KRW')) + '</small></div>' +
+      '<div class="gstat"><span>100타 깨기</span><strong>' + (g.best18 == null ? '–' : (g.best18 <= 99 ? '달성!' : (g.best18 - 99) + '타 남음')) + '</strong><small>18홀 최고 ' + (g.best18 != null ? g.best18 + '타' : '–') + '</small></div>';
+    // 5) recent rounds
+    if (el.roundsCountLabel) el.roundsCountLabel.textContent = rounds.length ? '(최근 ' + Math.min(5, rounds.length) + '개 · 저장 ' + rounds.length + '/' + MAX_ROUNDS_FREE + ')' : '';
+    if (!rounds.length) {
+      el.roundsBox.innerHTML = '<div class="g-empty">아직 저장된 라운드가 없어요. 위 <b>이 라운드 저장하기</b>를 누르면 레벨·칭호와 함께 최근 ' + MAX_ROUNDS_FREE + '라운드가 이 기기에 쌓여요.</div>';
+    } else {
+      var rhtml = rounds.slice().reverse().slice(0, 5).map(function (r) {
+        var diff = num(r.myScore, 0) - num(r.myPar, 0);
+        var marks = [];
+        if ((r.badges.king || []).indexOf(r.myName) >= 0) marks.push('👑 오늘의 보기왕');
+        if ((r.badges.buddy || []).indexOf(r.myName) >= 0) marks.push('🐦 버디왕');
+        if ((r.badges.angel || []).indexOf(r.myName) >= 0) marks.push('💸 기부천사');
+        return '<li class="round-item"><div class="r-main"><b>' + esc(formatDateDot(r.date) || r.date) + ' · ' + esc(r.meeting || '골프 라운드') + '</b>' +
+          '<small>' + num(r.holeCount, 18) + '홀 · ' + esc(r.myName) + ' ' + num(r.myScore, 0) + '타(' + (diff >= 0 ? '+' : '') + diff + ') · 버디 ' + num(r.birdies, 0) + ' · OB ' + num(r.ob, 0) + ' · 3퍼팅 ' + num(r.threePutts, 0) + (marks.length ? ' · ' + marks.join(' ') : '') + '</small></div>' +
+          '<span class="r-net ' + (num(r.net, 0) > 0 ? 'pos' : (num(r.net, 0) < 0 ? 'neg' : 'zero')) + '">' + esc(signedMoney(r.net, 'KRW')) + '</span>' +
+          '<button type="button" class="r-del" data-del-round="' + esc(r.id) + '" aria-label="이 라운드 기록 삭제">✕</button></li>';
+      }).join('');
+      el.roundsBox.innerHTML = '<ul class="round-list">' + rhtml + '</ul>';
+    }
+    // 6) season panel
+    var curMonth = todayISO().slice(0, 7);
+    el.gpanelSeason.innerHTML = '<div class="season-box"><h3>📅 ' + curMonth.replace('-', '년 ') + '월 시즌 현황</h3>' +
+      '<p class="sb-sub">이번 달 저장한 라운드 기준 · 무료 티어는 기본 시즌 요약만 제공됩니다.</p>' +
+      '<div class="gstats">' +
+        '<div class="gstat"><span>시즌 라운드</span><strong>' + g.seasonRounds + '회</strong><small>이번 달</small></div>' +
+        '<div class="gstat"><span>시즌 평균 타수</span><strong>' + (g.seasonAvg != null ? g.seasonAvg + '타' : '–') + '</strong><small>18홀 기준</small></div>' +
+        '<div class="gstat"><span>시즌 버디</span><strong>' + g.seasonBirdies + '개</strong><small>이번 달</small></div>' +
+        '<div class="gstat"><span>시즌 정산 합계</span><strong class="' + (g.seasonNet > 0 ? 'pos' : (g.seasonNet < 0 ? 'neg' : '')) + '">' + esc(signedMoney(g.seasonNet, 'KRW')) + '</strong><small>이번 달</small></div>' +
+      '</div>' +
+      '<div class="pm-label">시즌 코스튬 · 카드 스킨 (Pro 예정 미리보기)</div>' + skinsHtml() +
+      '<button type="button" class="btn primary block" style="margin-top:12px" data-pro-source="season">✨ Pro 시즌 패스 미리보기(곧 출시)</button>' +
+    '</div>';
+    // 7) companions panel
+    if (!g.companions.length) {
+      el.gpanelCompanions.innerHTML = '<div class="g-empty">라운드를 저장하면 함께한 동반자별 <b>승률·기부액</b> 통계가 여기에 쌓여요.<br>승률 = 동반자가 나보다 많이 받은 라운드 비율 · 기부액 = 동반자가 낸 금액 합계</div>';
+    } else {
+      el.gpanelCompanions.innerHTML = '<div class="comp-wrap"><table class="comp-tbl" aria-label="동반자별 승률·기부액 요약">' +
+        '<thead><tr><th>동반자</th><th>함께</th><th>승률</th><th>기부액</th><th>누적 손익</th><th>평균 타수</th></tr></thead><tbody>' +
+        g.companions.map(function (c) {
+          return '<tr><td>' + esc(c.name) + '</td><td>' + c.rounds + '회</td><td>' + c.winRate + '%</td><td>' + esc(formatMoneyText(c.donated, 'KRW')) + '</td>' +
+            '<td class="' + (c.netSum > 0 ? 'pos' : (c.netSum < 0 ? 'neg' : 'zero')) + '">' + esc(signedMoney(c.netSum, 'KRW')) + '</td><td>' + (c.avgScore != null ? c.avgScore + '타' : '–') + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div>' +
+        '<p class="sb-sub" style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.55">승률 = 동반자가 나보다 많이 받은 라운드 비율 · 기부액 = 동반자가 낸 금액 합계. Pro 예정: 기간별 트렌드·최다 승리 동반자 분석</p>';
+    }
+  }
+  function switchGTab(tab) {
+    if (['me', 'season', 'companions'].indexOf(tab) < 0) return;
+    growthTab = tab;
+    Array.prototype.slice.call(el.growthSection.querySelectorAll('.gtab')).forEach(function (b) {
+      var on = b.getAttribute('data-gtab') === tab;
+      b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    el.gpanelMe.classList.toggle('hide', tab !== 'me');
+    el.gpanelSeason.classList.toggle('hide', tab !== 'season');
+    el.gpanelCompanions.classList.toggle('hide', tab !== 'companions');
+    if (tab === 'season') trackEvent('season_view', { source: 'tab' });
+  }
+
+  // ---------- onboarding (1클릭 샘플 라운드 체험) ----------
+  function renderOnbResult(entry, g) {
+    if (!el.onbResult) return;
+    var row = (lastResult && lastResult.final && lastResult.final[0]) || { gameNet: 0, net: 0 };
+    var cur = entry.currency || 'KRW';
+    var myName = entry.myName;
+    var isKing = (entry.badges.king || []).indexOf(myName) >= 0;
+    var isBuddy = (entry.badges.buddy || []).indexOf(myName) >= 0;
+    var diff = num(entry.myScore, 0) - num(entry.myPar, 0);
+    var titles = g.titles.slice(0, 2).map(function (t) { return '<span class="ti-pill">' + t.icon + ' ' + esc(t.name) + '</span>'; }).join('');
+    var questChip = (g.best18 != null && g.best18 <= 99)
+      ? '<span class="ti-pill soft">🎯 100타 깨기 달성!</span>'
+      : '<span class="ti-pill soft">🎯 100타 깨기까지 ' + Math.max(0, (g.best18 != null ? g.best18 : entry.myScore) - 99) + '타</span>';
+    var headline = isKing ? esc(myName) + ' 님, 오늘의 보기왕 등극! 👑' : (isBuddy ? esc(myName) + ' 님, 오늘의 버디왕! 🐦' : esc(myName) + ' 님의 보기왕 정산 결과');
+    el.onbResult.innerHTML =
+      '<div class="onb-res-top"><span class="onb-res-avatar"><img src="./assets/bogeyking/bogeyking-king.webp" alt=""></span>' +
+        '<div><b>' + headline + '</b><small>샘플 라운드 · ' + num(entry.holeCount, 18) + '홀 · ' + esc(myName) + ' ' + num(entry.myScore, 0) + '타(' + (diff >= 0 ? '+' : '') + diff + ') · ' + entry.players.length + '명</small></div></div>' +
+      '<div class="onb-res-chips"><span class="lv-pill" id="onbLevelPill">Lv.' + g.level.lv + ' ' + esc(g.level.name) + '</span>' + titles + questChip + '</div>' +
+      '<div class="onb-res-grid">' +
+        '<div><span>내 최종 정산</span><strong class="' + (row.net > 0 ? 'pos' : (row.net < 0 ? 'neg' : '')) + '">' + esc(signedMoney(row.net, cur)) + '</strong></div>' +
+        '<div><span>내기 손익</span><strong class="' + (row.gameNet > 0 ? 'pos' : (row.gameNet < 0 ? 'neg' : '')) + '">' + esc(signedMoney(row.gameNet, cur)) + '</strong></div>' +
+        '<div><span>칭호</span><strong>' + esc((g.titles[0] && g.titles[0].name) || '견습 보기왕') + '</strong></div>' +
+      '</div>' +
+      '<div class="onb-card-mini"><canvas id="onbCanvas" width="1080" height="1350" aria-label="내 보기왕 정산 카드 미리보기"></canvas></div>' +
+      '<div class="onb-res-actions">' +
+        '<button type="button" class="btn primary" id="onbSaveBtn">💾 이 라운드 저장하고 성장 시작</button>' +
+        '<button type="button" class="btn ghost" id="onbCardBtn">🖼️ 정산 카드 저장</button>' +
+        '<button type="button" class="btn ghost" id="onbProBtn">✨ Pro 미리보기</button>' +
+      '</div>';
+    el.onbResult.classList.remove('hide');
+    var sb = document.getElementById('onbSaveBtn');
+    if (sb) sb.addEventListener('click', function () {
+      if (saveCurrentRound()) { sb.textContent = '✓ 저장됨 · 성장 센터에 반영'; sb.disabled = true; }
+    });
+    var cb = document.getElementById('onbCardBtn');
+    if (cb) cb.addEventListener('click', saveCard);
+    var pb = document.getElementById('onbProBtn');
+    if (pb) pb.addEventListener('click', function () { openProModal('onboarding'); });
+    scheduleCardDraw(30);
+  }
+  function applyOnboardingSample() {
+    var typed = el.onbName ? String(el.onbName.value || '').trim().slice(0, 12) : '';
+    var myName = typed || '나';
+    if (hasMeaningfulData() && touched && !window.confirm('지금 입력 중인 내용을 샘플 라운드로 바꿀까요?')) return false;
+    var players = [{ id: uid('p'), name: myName }, { id: uid('p'), name: '동반1' }, { id: uid('p'), name: '동반2' }, { id: uid('p'), name: '동반3' }];
+    state.meeting = '샘플 라운드';
+    state.date = todayISO();
+    state.holeCount = 18; state.currency = 'KRW'; state.feeRate = 0;
+    state.players = players;
+    state.pars = DEFAULT_PARS.slice();
+    state.unit = 1000; state.baepanAmount = 2000;
+    state.bpBirdie = true; state.bpTriple = true; state.tieDouble = true;
+    var me = [6,5,4,9,5,5,5,4,7,7,6,2,9,5,6,5,3,10];
+    var d1 = [6,5,4,6,5,5,5,4,6,6,5,3,6,5,5,5,4,5];
+    var d2 = [5,6,4,6,5,5,5,4,6,7,5,3,6,5,5,5,2,6];
+    var d3 = [7,6,4,7,5,6,5,4,6,6,6,4,6,5,6,6,3,5];
+    state.scores = {};
+    state.scores[players[0].id] = me.slice();
+    state.scores[players[1].id] = d1.slice();
+    state.scores[players[2].id] = d2.slice();
+    state.scores[players[3].id] = d3.slice();
+    state.bonuses = [
+      { id: uid('b'), type: '니어', hole: 3, toId: players[1].id, amount: 10000 },
+      { id: uid('b'), type: '버디', hole: 12, toId: players[0].id, amount: 10000 }
+    ];
+    var ids = players.map(function (p) { return p.id; });
+    var sample = [
+      { time: '14:30', name: '그린피', amount: 240000, payer: 0, sharers: ids.slice() },
+      { time: '14:40', name: '카트비', amount: 80000, payer: 0, sharers: ids.slice() },
+      { time: '14:50', name: '캐디피', amount: 160000, payer: 1, sharers: ids.slice() },
+      { time: '16:20', name: '식대', amount: 72000, payer: 2, sharers: [ids[0], ids[1], ids[2]] },
+      { time: '18:10', name: '주유비', amount: 40000, payer: 3, sharers: ids.slice() }
+    ];
+    state.items = sample.map(function (s) { return { id: uid('i'), time: s.time, name: s.name, amount: s.amount, payerId: ids[s.payer], shareIds: s.sharers }; });
+    pendingShares = new Set(ids);
+    pendingPayer = players[0].id;
+    if (el.roundOb) el.roundOb.value = '1';
+    if (el.roundThreePutt) el.roundThreePutt.value = '2';
+    touched = true; calcFired = false;
+    save();
+    renderAll();
+    onbDraftEntry = buildRoundEntry();
+    var g = computeGrowth(rounds.concat([onbDraftEntry]));
+    renderOnbResult(onbDraftEntry, g);
+    try { el.onbResult.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    showToast('⛳ 샘플 라운드 체험 완료! 내 보기왕 카드·레벨을 확인해 보세요');
+    return true;
+  }
+
+  // ---------- Pro fake-door modal (사전 수요조사만 · 결제·개인정보 입력 없음) ----------
+  function openProModal(source) {
+    if (!el.proModal) return;
+    el.proModal.classList.remove('hide');
+    if (el.proSurveyNote) { el.proSurveyNote.classList.add('hide'); el.proSurveyNote.textContent = ''; }
+    trackEvent('pro_modal_open', { source: source || 'unknown' });
+  }
+  function closeProModal() {
+    if (!el.proModal) return;
+    el.proModal.classList.add('hide');
+  }
+  function selectPlan(plan) {
+    if (['monthly', 'yearly', 'lifetime'].indexOf(plan) < 0) return;
+    selectedPlan = plan;
+    if (!el.proTiers) return;
+    Array.prototype.slice.call(el.proTiers.querySelectorAll('.tier')).forEach(function (t) {
+      var on = t.getAttribute('data-plan') === plan;
+      t.classList.toggle('sel', on); t.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  function proWaitlistClick() {
+    trackEvent('pro_waitlist_click', { plan_tier: selectedPlan });
+    var labels = { monthly: '월간(월 4,900원)', yearly: '연간(연 29,000원)', lifetime: '평생(평생 59,000원)' };
+    if (el.proSurveyNote) {
+      el.proSurveyNote.textContent = '고마워요! ' + (labels[selectedPlan] || selectedPlan) + ' 플랜에 관심을 확인했어요. 지금은 출시 전 수요조사 단계라 결제·개인정보 입력 없이 클릭만 익명 집계돼요. 출시가 준비되면 이 화면에서 다시 안내해 드릴게요.';
+      el.proSurveyNote.classList.remove('hide');
+    }
+    showToast('사전 수요조사에 반영됐어요 · 실제 결제는 아직 없어요');
   }
 
   function showToast(msg) {
@@ -1627,6 +2291,8 @@
     pendingShares = new Set(state.players.map(function (m) { return m.id; }));
     pendingPayer = players[0].id;
     touched = true; calcFired = false;
+    onbDraftEntry = null;
+    if (el.onbResult) el.onbResult.classList.add('hide');
     save();
     renderAll();
     showToast('예시 데이터를 채웠어요. 자유롭게 수정해 보세요');
@@ -1679,6 +2345,7 @@
     try { w = window.open(url, '_blank'); } catch (e) { w = null; }
     if (!w) { try { location.href = url; } catch (e2) {} }
     trackEvent('card_download');
+    trackEvent('share_card', { method: 'new_tab' });
     showToast('새 탭에서 이미지를 길게 눌러 저장해 주세요');
   }
   function saveCard() {
@@ -1693,6 +2360,7 @@
       if (isIOS && file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file], title: '보기왕 골프 정산 카드', text: '오늘의 골프 정산 카드' }).then(function () {
           trackEvent('card_download');
+          trackEvent('share_card', { method: 'ios_share' });
           showToast('공유 시트로 정산 카드를 보냈어요');
         }).catch(function (err) {
           if (err && err.name === 'AbortError') return;
@@ -1707,6 +2375,7 @@
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
         trackEvent('card_download');
+        trackEvent('share_card', { method: 'download' });
         showToast('🖼️ 정산 카드 PNG를 저장했어요 (' + filename + ')');
       } else {
         openBlobFallback(blob);
@@ -1723,9 +2392,10 @@
       if (navigator.share && file && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         navigator.share({ files: [file], title: '보기왕 골프 정산 카드', text: (el.kakaoText.textContent || '').slice(0, 400) }).then(function () {
           trackEvent('card_share');
+          trackEvent('share_card', { method: 'share' });
         }).catch(function (err) { if (err && err.name === 'AbortError') return; saveCard(); });
       } else if (navigator.share) {
-        navigator.share({ title: '보기왕 골프 정산 카드', text: el.kakaoText.textContent || '' }).then(function () { trackEvent('card_share'); }).catch(function () {});
+        navigator.share({ title: '보기왕 골프 정산 카드', text: el.kakaoText.textContent || '' }).then(function () { trackEvent('card_share'); trackEvent('share_card', { method: 'share_text' }); }).catch(function () {});
       } else {
         saveCard();
       }
@@ -1750,11 +2420,19 @@
       sumTotal: $('sumTotal'), sumFee: $('sumFee'), sumPerPerson: $('sumPerPerson'), sumPeople: $('sumPeople'),
       memberTbody: $('memberTbody'), transfers: $('transfers'), kakaoText: $('kakaoText'), copyBtn: $('copyBtn'), copyBtn2: $('copyBtn2'),
       saveCardBtn: $('saveCardBtn'), shareCardBtn: $('shareCardBtn'),
-      cardCanvas: $('cardCanvas'), holeDetailsBody: $('holeDetailsBody'), toast: $('toast')
+      cardCanvas: $('cardCanvas'), holeDetailsBody: $('holeDetailsBody'), toast: $('toast'),
+      onbName: $('onbName'), onbTryBtn: $('onbTryBtn'), onbResult: $('onbResult'),
+      saveRoundBtn: $('saveRoundBtn'), saveRoundBtn2: $('saveRoundBtn2'), roundOb: $('roundOb'), roundThreePutt: $('roundThreePutt'),
+      saveMsg: $('saveMsg'), saveLimitNote: $('saveLimitNote'),
+      growthSection: $('growthSection'), lvCard: $('lvCard'), questBox: $('questBox'), badgeGrid: $('badgeGrid'), gstats: $('gstats'),
+      roundsBox: $('roundsBox'), roundsCountLabel: $('roundsCountLabel'), gpanelMe: $('gpanelMe'), gpanelSeason: $('gpanelSeason'), gpanelCompanions: $('gpanelCompanions'),
+      proModal: $('proModal'), proTiers: $('proTiers'), proWaitlistBtn: $('proWaitlistBtn'), proSurveyNote: $('proSurveyNote')
     };
 
     stats = loadStats();
     state = loadState();
+    rounds = loadRounds();
+    onbDraftEntry = null;
     restoredWithData = hasMeaningfulData();
     pendingShares = new Set(state.players.map(function (m) { return m.id; }));
     pendingPayer = state.players[0].id;
@@ -1762,7 +2440,38 @@
     if (navigator.share) el.shareCardBtn.classList.remove('hide');
     initCardAssets();
     renderAll();
+    renderGrowth();
     if (!state.items.length && !hasAnyScore()) setFormMsg('그린피·카트비·캐디피·식대를 추가하거나, 위의 예시 데이터로 먼저 체험해 보세요.');
+
+    // 체험형 온보딩
+    if (el.onbTryBtn) el.onbTryBtn.addEventListener('click', applyOnboardingSample);
+    if (el.onbName) el.onbName.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyOnboardingSample(); } });
+
+    // 보기왕 성장 센터
+    if (el.saveRoundBtn) el.saveRoundBtn.addEventListener('click', saveCurrentRound);
+    if (el.saveRoundBtn2) el.saveRoundBtn2.addEventListener('click', saveCurrentRound);
+    if (el.growthSection) el.growthSection.addEventListener('click', function (e) {
+      var tabBtn = e.target.closest ? e.target.closest('.gtab') : null;
+      if (tabBtn) { switchGTab(tabBtn.getAttribute('data-gtab')); return; }
+      var proBtn = e.target.closest ? e.target.closest('[data-pro-source]') : null;
+      if (proBtn) { openProModal(proBtn.getAttribute('data-pro-source')); return; }
+      var delBtn = e.target.closest ? e.target.closest('[data-del-round]') : null;
+      if (delBtn) deleteRound(delBtn.getAttribute('data-del-round'));
+    });
+
+    // Pro fake-door 모달
+    if (el.proModal) {
+      el.proModal.addEventListener('click', function (e) {
+        var closeEl = e.target.closest ? e.target.closest('[data-pro-close]') : null;
+        if (closeEl) { closeProModal(); return; }
+        var tier = e.target.closest ? e.target.closest('.tier') : null;
+        if (tier) { selectPlan(tier.getAttribute('data-plan')); return; }
+      });
+    }
+    if (el.proWaitlistBtn) el.proWaitlistBtn.addEventListener('click', proWaitlistClick);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && el.proModal && !el.proModal.classList.contains('hide')) closeProModal();
+    });
 
     // participants
     el.addMember.addEventListener('click', addMember);
@@ -1973,7 +2682,12 @@
     splitAmount: splitAmount, sortedItems: sortedItems, hasMeaningfulData: function () { return hasMeaningfulData(); },
     getState: function () { return state; }, getLastResult: function () { return lastResult; },
     getStats: function () { return stats; }, trackEvent: trackEvent,
-    drawCard: drawCard, applySample: applySample
+    drawCard: drawCard, applySample: applySample,
+    MAX_ROUNDS_FREE: MAX_ROUNDS_FREE, computeGrowth: computeGrowth, getRounds: function () { return rounds.slice(); },
+    saveCurrentRound: saveCurrentRound, deleteRound: deleteRound, applyOnboardingSample: applyOnboardingSample,
+    openProModal: openProModal, closeProModal: closeProModal, selectPlan: selectPlan,
+    getSelectedPlan: function () { return selectedPlan; }, renderGrowth: renderGrowth, switchGTab: switchGTab,
+    loadRounds: loadRounds
   };
   if (typeof window !== 'undefined') window.__bogeykingSettle = api;
   if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
