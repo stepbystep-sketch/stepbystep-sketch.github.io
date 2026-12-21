@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>뇌정지 1초 컷 — 3초 안에 찾기 도전 | 놀이터</title>
-<meta name="description" content="그림 속 모순 1곳을 터치로 찾고, 10% 초근접 조각이 줌아웃되는 4지선다와 발상 전환 터치 퍼즐까지 — 눈썰미·두뇌 회전 오락 챌린지 ‘뇌정지 1초 컷’. 매일 5문제·지옥 3문제, 결과 카드 PNG 저장.">
+<meta name="description" content="그림 속 모순 1곳을 직접 탭! 10% 초근접 조각이 줌아웃되는 정체를 이미지 위 칩으로 바로 탭하고, 고정관념을 깨는 발상 전환 퍼즐까지 — 눈썰미·두뇌 회전 오락 챌린지 ‘뇌정지 1초 컷’. 매 판 38문제에서 새 문제 랜덤 출제, 결과 카드 PNG 저장.">
 <meta name="theme-color" content="#190f3d">
 <meta property="og:title" content="뇌정지 1초 컷 — 3초 안에 찾기 도전">
-<meta property="og:description" content="그림 속 모순 찾기 · 10% 초근접 줌아웃 · 발상 전환 터치 퍼즐. 눈썰미·두뇌 회전 오락 챌린지!">
+<meta property="og:description" content="그림 속 모순 찾기 · 10% 초근접 줌아웃 · 발상 전환 터치 퍼즐. 매 판 새 문제 랜덤 출제!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stepbystep-sketch.github.io/playground/brain-snap.html">
 <meta property="og:locale" content="ko_KR">
@@ -21,6 +21,7 @@
   .bs-hero h1 .grad{background:linear-gradient(120deg,#67e8f9,#c084fc 48%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
   .bs-hero p{margin:0 auto;max-width:640px;color:var(--muted);font-size:clamp(14px,2.6vw,16px);line-height:1.65}
   .notice-line{margin:10px auto 0;max-width:640px;font-size:12.5px;color:var(--muted);opacity:.92}
+  .notice-line.pool{margin-top:6px;color:var(--cyan-soft);font-weight:800;opacity:1}
 
   .mode-cards{display:grid;grid-template-columns:1fr;gap:10px;margin-top:20px}
   @media (min-width:760px){ .mode-cards{grid-template-columns:repeat(3,1fr)} }
@@ -68,46 +69,77 @@
   .timer-text{font-weight:900;font-size:17px;min-width:44px;text-align:right;color:var(--yellow);font-variant-numeric:tabular-nums}
 
   .play-card{background:linear-gradient(165deg,rgba(36,22,89,.95),rgba(15,10,42,.96));border:1px solid var(--line);border-radius:26px;padding:14px;box-shadow:var(--shadow)}
-  .prompt{margin:2px 2px 10px;font-size:clamp(17px,3.4vw,21px);font-weight:900;letter-spacing:-.02em;line-height:1.35}
-  .stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#0c0722;border:1px solid rgba(255,255,255,.16);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .prompt{margin:2px 2px 8px;font-size:clamp(18px,3.6vw,22px);font-weight:900;letter-spacing:-.02em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .riddle{margin:0 2px 10px;font-size:13px;font-weight:700;color:var(--muted);line-height:1.5}
+  .stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#0c0722;border:1px solid rgba(255,255,255,.16);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .stage.tappable{cursor:crosshair}
-  #qImage{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform-origin:0 0;will-change:transform}
-  #answerSvg,#spotlightSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .tap-mark{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;pointer-events:none;z-index:4;animation:pop .28s ease}
+  #qImage{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform-origin:0 0;will-change:transform;pointer-events:none}
+  #answerSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .pulse-ring{animation:pulse 1.05s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .tap-mark{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;pointer-events:none;z-index:8;animation:pop .28s ease}
   .tap-mark.no{background:rgba(248,113,113,.92);box-shadow:0 0 0 4px rgba(248,113,113,.32)}
   .tap-mark.yes{background:rgba(52,211,153,.95);box-shadow:0 0 0 4px rgba(52,211,153,.3)}
   @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
-  .spot-ring{animation:pulse 1.05s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
-  .zoom-label{position:absolute;left:10px;bottom:10px;z-index:3;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(12,8,34,.78);border:1px solid rgba(255,255,255,.2);color:var(--cyan-soft);pointer-events:none}
-  .stage-tip{position:absolute;right:10px;bottom:10px;z-index:3;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(12,8,34,.72);border:1px solid rgba(255,255,255,.16);color:#e2e8f0;pointer-events:none}
+  .tap-ripple{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(103,232,249,.22);pointer-events:none;z-index:7;animation:ripple300 .3s ease-out forwards}
+  @keyframes ripple300{from{transform:scale(.25);opacity:.9}to{transform:scale(1);opacity:0}}
+  .zoom-label{position:absolute;left:10px;top:10px;z-index:4;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(12,8,34,.78);border:1px solid rgba(255,255,255,.2);color:var(--cyan-soft);pointer-events:none}
+  .stage-tip{position:absolute;right:10px;bottom:10px;z-index:4;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(12,8,34,.72);border:1px solid rgba(255,255,255,.16);color:#e2e8f0;pointer-events:none}
+  .hint-toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:9;max-width:calc(100% - 24px);padding:7px 14px;border-radius:999px;background:rgba(12,8,34,.88);border:1px solid rgba(253,224,71,.7);color:#fef08a;font-size:13.5px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.45)}
 
-  .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-  .choice-btn{
-    min-height:58px;padding:12px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.2);
-    background:rgba(255,255,255,.07);color:var(--ink);font-weight:800;font-size:16px;cursor:pointer;
-    transition:transform .12s ease,border-color .12s ease,background .12s ease;
+  /* 이미지 하단 투명 글래스 오버레이 칩 (2×2) */
+  .chip-overlay{
+    position:absolute;left:8px;right:8px;bottom:8px;z-index:6;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;border-radius:16px;
+    background:rgba(10,6,30,.40);border:1px solid rgba(255,255,255,.24);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);touch-action:manipulation;
   }
-  .choice-btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--cyan);background:rgba(34,211,238,.12)}
-  .choice-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-  .choice-btn:disabled{opacity:.42;cursor:default}
-  .choice-btn.is-correct{border-color:#34d399;background:rgba(52,211,153,.2);opacity:1}
-  .choice-btn.is-wrong{border-color:#f87171;background:rgba(248,113,113,.18);opacity:1}
+  .chip-btn{
+    min-height:42px;padding:7px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.38);
+    background:rgba(255,255,255,.15);color:#fff;font-weight:900;font-size:clamp(14px,3.8vw,17px);line-height:1.2;
+    cursor:pointer;touch-action:manipulation;text-shadow:0 1px 4px rgba(0,0,0,.65);
+    transition:background .12s ease,border-color .12s ease,transform .12s ease;
+  }
+  .chip-btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--cyan);background:rgba(34,211,238,.24)}
+  .chip-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .chip-btn:disabled{cursor:default;opacity:.55}
+  .chip-btn.is-correct{border-color:#34d399;background:rgba(52,211,153,.42);opacity:1;animation:chipPulse 1.05s ease-in-out infinite}
+  .chip-btn.is-wrong{border-color:#f87171;background:rgba(248,113,113,.4);opacity:1}
+  @keyframes chipPulse{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.0);opacity:.86}50%{box-shadow:0 0 0 5px rgba(52,211,153,.38);opacity:1}}
+
+  /* 발상 전환 사물 핫스팟 라벨 (이미지 위 실측 좌표) */
+  .hotspot-layer{position:absolute;inset:0;z-index:6;pointer-events:none}
+  .hotspot-btn{
+    position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:32px;padding:4px 10px;
+    border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(12,8,34,.68);color:#fff;
+    font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;touch-action:manipulation;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);text-shadow:0 1px 3px rgba(0,0,0,.7);
+    transition:background .12s ease,border-color .12s ease,transform .12s ease;
+  }
+  .hotspot-btn:hover{border-color:var(--cyan);background:rgba(34,211,238,.28)}
+  .hotspot-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .hotspot-btn.is-correct{border-color:#34d399;background:rgba(16,120,85,.92);animation:chipPulse 1.05s ease-in-out infinite}
+  .hotspot-btn.is-wrong{border-color:#f87171;background:rgba(153,27,27,.88)}
+
+  /* 정답/오답 인라인 피드백 (긴 모달 강제 팝업 제거 · 1줄 핵심 + 다음 ▶ 1탭) */
+  .feedback{margin-top:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+  .feedback.good{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.1)}
+  .feedback.bad{border-color:rgba(248,113,113,.55);background:rgba(248,113,113,.08)}
+  .fb-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .fb-icon{font-size:20px;line-height:1}
+  .fb-title{font-weight:900;font-size:16px}
+  .fb-reward{margin-left:auto;font-size:12px;font-weight:800;color:#fef08a;background:rgba(253,224,71,.12);border:1px solid rgba(253,224,71,.4);border-radius:999px;padding:4px 10px}
+  .fb-key{margin:6px 0 0;font-size:15px;font-weight:800;color:#f8fafc;line-height:1.45}
+  .fb-expl{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line);padding-top:8px}
+  .fb-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .fb-actions .pg-btn{flex:1 1 120px}
 
   .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .controls .pg-btn{flex:1 1 170px}
-  .hint-line{margin:10px 2px 0;font-size:13.5px;font-weight:700;color:#fde68a;line-height:1.5;min-height:1px}
-  .tap-feedback{margin:8px 2px 0;font-size:13px;font-weight:700;color:#fca5a5;min-height:1px}
+  .tap-feedback{margin:8px 2px 0;font-size:13px;font-weight:700;color:#fca5a5;line-height:1.45;min-height:1px}
 
-  /* 해설 모달 */
-  #explainModal .pg-modal-card{border-color:rgba(103,232,249,.5)}
-  .explain-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-  .explain-icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:28px;flex:none;background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.55)}
-  .explain-icon.bad{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.55)}
-  .explain-top h2{margin:0;font-size:21px}
-  .explain-answer{font-size:14.5px;color:var(--ink);font-weight:700;margin:0 0 6px;line-height:1.55}
-  .explain-body{font-size:14px;color:var(--muted);margin:0 0 8px;line-height:1.65}
-  .explain-reward{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#fef08a;background:rgba(253,224,71,.12);border:1px solid rgba(253,224,71,.4);border-radius:999px;padding:5px 11px}
+  /* 하단 오버레이·플레이 카드와 배너 사이 최소 16px 간격 + 구분선 */
+  .pg-banner-slot.play-banner{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2)}
 
   /* 결과 화면 */
   .result-head{text-align:center;padding:18px 2px 4px}
@@ -137,7 +169,7 @@
   .rules ul{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.75}
   .rules b{color:var(--ink)}
 
-  @media (prefers-reduced-motion:reduce){ .tap-mark,.spot-ring{animation:none} }
+  @media (prefers-reduced-motion:reduce){ .tap-mark,.tap-ripple,.pulse-ring,.chip-btn.is-correct,.hotspot-btn.is-correct{animation:none} }
 </style>
 </head>
 <body>
@@ -158,32 +190,33 @@
     <!-- ═══════════════ 홈(시작) 화면 ═══════════════ -->
     <section id="screenHome" aria-labelledby="bsTitle">
       <div class="bs-hero">
-        <span class="pg-kicker">코너 1 · LIVE · 매일 5문제</span>
+        <span class="pg-kicker">코너 1 · LIVE · 매 판 랜덤 5문제</span>
         <h1 id="bsTitle">뇌정지 <span class="grad">1초 컷</span></h1>
-        <p>그림 속 모순 1곳을 찾아 터치! 10% 초근접 조각이 줌아웃되는 4지선다,
-          고정관념을 깨는 발상 전환 터치 퍼즐까지 — <strong>3초 안에 찾기 도전</strong>.</p>
+        <p>그림 속 모순 1곳을 직접 탭! 10% 초근접 조각이 줌아웃되는 정체는 이미지 위 칩으로 바로 탭,
+          고정관념을 깨는 발상 전환 퍼즐까지 — <strong>보고 바로 누르는 3초 안에 찾기 도전</strong>.</p>
         <p class="notice-line">눈썰미·두뇌 회전 오락 챌린지 · 실제 IQ 측정 아님 · AI 생성 일러스트 포함 · 개인정보 수집 없음</p>
+        <p class="notice-line pool" id="randomPoolLine">매 판 새 문제 랜덤 출제 (38문제)</p>
       </div>
 
       <div class="mode-cards" aria-label="3가지 모드 안내">
         <div class="mode-card m1">
-          <div class="mc-top"><span class="mc-badge" aria-hidden="true">ⓐ</span><b>모순 1곳 탭</b></div>
+          <div class="mc-top"><span class="mc-badge" aria-hidden="true">ⓐ</span><b>모순 1곳 직접 탭</b></div>
           <p>그림 속 물리·상황이 이상한 곳 1곳을 손가락으로 콕! 틀리면 −3초.</p>
         </div>
         <div class="mode-card m2">
           <div class="mc-top"><span class="mc-badge" aria-hidden="true">ⓑ</span><b>10% 초근접 줌아웃</b></div>
-          <p>10%로 확대된 조각이 서서히 줌아웃돼요. 무엇인지 4지선다로 골라요.</p>
+          <p>10%로 확대된 조각이 서서히 줌아웃돼요. 이미지 위 글래스 칩 4개 중 정체를 바로 탭!</p>
         </div>
         <div class="mode-card m3">
-          <div class="mc-top"><span class="mc-badge" aria-hidden="true">ⓒ</span><b>발상 전환 터치</b></div>
-          <p>고정관념을 한 번 뒤집어야 보이는 정답을 찾아 터치!</p>
+          <div class="mc-top"><span class="mc-badge" aria-hidden="true">ⓒ</span><b>발상 전환 직접 탭</b></div>
+          <p>고정관념을 한 번 뒤집어야 보이는 정답을 사물은 직접, 개념은 키워드 칩으로 탭!</p>
         </div>
       </div>
 
       <div class="start-panel">
         <div class="start-card">
-          <h2>오늘의 도전 <span class="tag">5문제 · 날짜 시드</span></h2>
-          <p id="homeDailyDesc">오늘의 5문제가 기다리고 있어요. 모든 모드가 골고루 나오고, 날짜가 바뀌면 순서가 새로워져요.</p>
+          <h2>오늘의 도전 <span class="tag">5문제 · 매 판 랜덤</span></h2>
+          <p id="homeDailyDesc">오늘의 5문제가 기다리고 있어요. 매 판 38문제 풀에서 3모드 균형으로 새 문제가 랜덤 출제돼요.</p>
           <div class="mini-stats" aria-label="나의 기록">
             <div class="mini-stat"><b id="homeStreak">0</b><span>연속 도전(일)</span></div>
             <div class="mini-stat"><b id="homeBest">–</b><span>최고 정답</span></div>
@@ -196,7 +229,7 @@
 
         <div class="start-card hell">
           <h2>🔥 지옥 3문제 <span class="tag">티켓 2장 해금</span></h2>
-          <p id="hellDesc">한 단계 더 까다로운 모순·줌아웃·발상 전환 3문제! 티켓 2장으로 오늘 하루 열려요.</p>
+          <p id="hellDesc">매 판 38문제 풀에서 3모드 균형 랜덤 3문제! 티켓 2장으로 오늘 하루 열려요.</p>
           <div class="row">
             <button type="button" class="pg-btn warm" id="unlockHellBtn">🔥 지옥 3문제 해금 (티켓 2장)</button>
             <button type="button" class="pg-btn warm" id="startHellBtn" hidden>🔥 지옥 3문제 시작</button>
@@ -208,9 +241,9 @@
         <h3 id="rulesTitle">이렇게 놀아요</h3>
         <ul>
           <li><b>제한 시간</b> 15~20초 · 문제를 맞히면 <b>티켓 +1</b>, 데일리 5문제 완주 <b>+2</b>, 지옥 3문제 완주 <b>+2</b>.</li>
-          <li><b>힌트</b>는 정답 구역 스포트라이트(티켓 1장), <b>시간 연장</b>은 +10초(티켓 1장).</li>
+          <li><b>힌트</b>는 이미지 위 1줄 토스트(티켓 1장, 3초 표시), <b>시간 연장</b>은 +10초(티켓 1장).</li>
           <li>광고가 없어도 <b>오늘의 무료 티켓 1장</b>과 플레이 적립으로 같은 티켓을 받을 수 있어요.</li>
-          <li>새 문제 30개(제미나이 기획)는 이미지 준비가 끝나는 대로 순차 공개돼요. 지금은 자체 제작 8문제로 놀 수 있어요.</li>
+          <li>지금은 <b>38문제</b>(자체 제작 8 + 제미나이 기획 30) 모두 라이브! 매 판 3모드 균형 랜덤으로 새 문제가 출제돼요.</li>
           <li>기록·티켓은 이 브라우저(localStorage)에만 저장돼요. <b>개인정보 수집·외부 전송·가입·결제 0건</b>.</li>
         </ul>
       </section>
@@ -226,7 +259,7 @@
           <div class="play-pills">
             <span class="pill run-daily" id="runBadge">오늘의 도전</span>
             <span class="pill" id="progressText">1 / 5</span>
-            <span class="pill mode" id="modeBadge">ⓐ 모순 1곳 탭</span>
+            <span class="pill mode" id="modeBadge">ⓐ 모순 1곳 직접 탭</span>
           </div>
         </div>
       </div>
@@ -238,21 +271,36 @@
 
       <div class="play-card">
         <p class="prompt" id="promptText" aria-live="polite"></p>
+        <p class="riddle" id="riddleText" hidden></p>
         <div class="stage" id="stage">
           <img id="qImage" alt="" draggable="false">
           <svg id="answerSvg" aria-hidden="true"></svg>
-          <svg id="spotlightSvg" aria-hidden="true"></svg>
           <span class="zoom-label" id="zoomLabel" hidden>보이는 범위 10%</span>
-          <span class="stage-tip" id="stageTip" hidden>이미지를 터치!</span>
+          <span class="stage-tip" id="stageTip" hidden>이미지를 직접 탭!</span>
+          <div class="hint-toast" id="hintToast" role="status" aria-live="polite" hidden></div>
+          <div class="hotspot-layer" id="hotspotLayer" hidden></div>
+          <div class="chip-overlay" id="chipOverlay" hidden></div>
         </div>
-        <div class="choices" id="choices" hidden></div>
-        <p class="hint-line" id="hintText" aria-live="polite"></p>
         <p class="tap-feedback" id="tapFeedback" aria-live="polite"></p>
-        <div class="controls">
-          <button type="button" class="pg-btn ghost" id="hintBtn">💡 스포트라이트 힌트 <span style="opacity:.8">(티켓 1장)</span></button>
+        <div class="feedback" id="feedbackPanel" hidden aria-live="polite">
+          <div class="fb-top">
+            <span class="fb-icon" id="fbIcon" aria-hidden="true">⭕</span>
+            <b class="fb-title" id="fbTitle">정답!</b>
+            <span class="fb-reward" id="fbReward" hidden></span>
+          </div>
+          <p class="fb-key" id="fbKeyLine"></p>
+          <p class="fb-expl" id="fbExpl" hidden></p>
+          <div class="fb-actions">
+            <button type="button" class="pg-btn ghost small" id="fbDetailBtn" aria-expanded="false">자세히 ▾</button>
+            <button type="button" class="pg-btn primary" id="nextBtn">다음 ▶</button>
+          </div>
+        </div>
+        <div class="controls" id="playControls">
+          <button type="button" class="pg-btn ghost" id="hintBtn">💡 힌트 <span style="opacity:.8">(티켓 1장)</span></button>
           <button type="button" class="pg-btn ghost" id="extendBtn">⏱ +10초 시간 연장 <span style="opacity:.8">(티켓 1장)</span></button>
         </div>
       </div>
+      <section class="pg-banner-slot play-banner" id="bannerSlotPlay" aria-label="하단 배너 영역"></section>
     </section>
 
     <!-- ═══════════════ 결과 화면 ═══════════════ -->
@@ -280,7 +328,7 @@
           <h2 style="margin:0 0 10px;font-size:17px">문제별 리뷰</h2>
           <ul class="review-list" id="reviewList"></ul>
           <div class="result-actions">
-            <button type="button" class="pg-btn ghost" id="retryBtn">🔄 다시 도전</button>
+            <button type="button" class="pg-btn ghost" id="retryBtn">🔄 새 문제로 다시 도전</button>
             <button type="button" class="pg-btn ghost" id="resultHomeBtn">🏠 놀이터 허브로</button>
             <button type="button" class="pg-btn warm" id="resultHellBtn" hidden>🔥 지옥 3문제</button>
           </div>
@@ -296,22 +344,6 @@
     <a href="./">놀이터 허브</a><br>
     <span class="disc">AI 생성 일러스트가 포함된 오락용 콘텐츠입니다 · 실제 IQ 측정 아님 · 개인정보 수집·외부 전송·가입·결제 없음.</span>
   </footer>
-</div>
-
-<!-- 해설 모달 -->
-<div class="pg-modal" id="explainModal" role="dialog" aria-modal="true" aria-labelledby="explainTitle">
-  <div class="pg-modal-card">
-    <div class="explain-top">
-      <span class="explain-icon" id="explainIcon" aria-hidden="true">⭕</span>
-      <h2 id="explainTitle">정답!</h2>
-    </div>
-    <p class="explain-answer" id="explainAnswer"></p>
-    <p class="explain-body" id="explainBody"></p>
-    <span class="explain-reward" id="explainReward" hidden></span>
-    <div class="pg-modal-actions">
-      <button type="button" class="pg-btn primary" id="nextBtn">다음 문제 →</button>
-    </div>
-  </div>
 </div>
 
 <!-- 티켓 받기 모달 -->
@@ -352,18 +384,44 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var STATE_KEY = 'pg_brain_state_v1';
-  var MODE_LABEL = { contradiction: 'ⓐ 모순 1곳 탭', zoomout: 'ⓑ 10% 줌아웃 4지선다', twist: 'ⓒ 발상 전환' };
+  var RECENT_KEY = 'pg_brain_recent_v1';
+  var RECENT_MAX = 15;
+  var HIT_PAD = 0.025;          // 정규화 약 +0.025 (1280px 기준 가로 ~32px · 960px 기준 세로 ~24px)
+  var TAP_LOCK_MS = 350;        // 연타 잠금
+  var DRAG_IGNORE_PX = 12;      // >12px 드래그는 탭으로 인정하지 않음
+  var HINT_TOAST_MS = 3000;     // 힌트 토스트 3초
+  var MODE_PROMPT = {
+    contradiction: '이상한 곳을 직접 탭!',
+    zoomout: '정체를 알면 바로 탭!',
+    twist: '정답을 바로 탭!'
+  };
+  var MODE_LABEL = { contradiction: 'ⓐ 모순 1곳 직접 탭', zoomout: 'ⓑ 10% 줌아웃 · 칩 탭', twist: 'ⓒ 발상 전환 직접 탭' };
   var MODE_SHORT = { contradiction: '모순 탭', zoomout: '줌아웃', twist: '발상 전환' };
   var HINT_COST = 1, EXTEND_COST = 1, HELL_COST = 2, EXTEND_SEC = 10, WRONG_PENALTY_SEC = 3;
+  var MODE_ORDER = ['contradiction', 'zoomout', 'twist'];
 
-  /* ───────────── 레벨 형식 헬퍼 (자체 샘플 + 제미나이 v1.1 정규화 공용) ───────────── */
+  /* ───────────── 레벨 형식 헬퍼 (자체 샘플 + 제미나이 정규화 공용 + v1.4 이미지 직접 탭) ───────────── */
   function isChoiceMode(level) { return !!(level && level.answer && level.answer.type === 'choice'); }
+  function isHotspotMode(level) { return !!(level && level.hotspots && level.hotspots.length); }
+  function isChipMode(level) { return isChoiceMode(level) && !isHotspotMode(level); }
+  function interactionOf(level) {
+    if (!level) return null;
+    if (isHotspotMode(level)) return 'hotspot';
+    if (isChoiceMode(level)) return 'chip';
+    return 'tap';
+  }
   function isPlayable(level) { return !!level && level.ready !== false && !level.imagePending; }
   function polygonPointsPx(level) {
     var a = level.answer || {};
     var pts = a.points || [];
     if (a.coord === 'normalized') return pts.map(function (p) { return [p[0] * level.imgW, p[1] * level.imgH]; });
     return pts;
+  }
+  function polygonPointsNorm(level) {
+    var a = level.answer || {};
+    var pts = a.points || [];
+    if (a.coord === 'normalized') return pts;
+    return pts.map(function (p) { return [p[0] / level.imgW, p[1] / level.imgH]; });
   }
   function focusOf(level) {
     var a = level.answer || {};
@@ -412,15 +470,13 @@
   function renderWallet() {
     var w = PG.getWallet();
     $('ticketChip').textContent = String(w.balance);
-    var playChip = $('ticketChipPlay');
-    if (playChip) playChip.textContent = String(w.balance);
   }
   window.addEventListener('pg:tickets', renderWallet);
 
   /* ───────────── 배너 슬롯 (비침해 하단) ───────────── */
   function renderBanner() {
     var adMode = PG.config.adMode;
-    ['bannerSlotHome', 'bannerSlotResult'].forEach(function (id) {
+    ['bannerSlotHome', 'bannerSlotResult', 'bannerSlotPlay'].forEach(function (id) {
       var slot = $(id); if (!slot) return;
       slot.innerHTML = '';
       if (adMode === 'off') { slot.style.display = 'none'; return; }
@@ -448,65 +504,93 @@
     $('homeBest').textContent = (st.bestCorrect ? st.bestCorrect + '/5' : '–');
     $('homeToday').textContent = done && done.completed ? (done.correct + '/' + done.total) : '–';
     if (done && done.completed) {
-      $('homeDailyDesc').innerHTML = '오늘의 도전 완료! <b>' + done.correct + '/' + done.total + ' 정답 · 점수 ' + done.score + '</b> — 같은 문제로 다시 도전할 수 있어요(티켓은 문제당 하루 1번).';
+      $('homeDailyDesc').innerHTML = '오늘의 도전 완료! <b>' + done.correct + '/' + done.total + ' 정답 · 점수 ' + done.score + '</b> — 다시 도전하면 새 문제가 랜덤 출제돼요(티켓은 문제당 하루 1번).';
     } else {
-      $('homeDailyDesc').textContent = '오늘의 5문제가 기다리고 있어요. 모든 모드가 골고루 나오고, 날짜가 바뀌면 순서가 새로워져요.';
+      $('homeDailyDesc').textContent = '오늘의 5문제가 기다리고 있어요. 매 판 38문제 풀에서 3모드 균형으로 새 문제가 랜덤 출제돼요.';
     }
     var unlocked = isHellUnlockedToday(st);
     $('unlockHellBtn').hidden = unlocked;
     $('startHellBtn').hidden = !unlocked;
     if (unlocked) {
-      $('hellDesc').textContent = '오늘 해금 완료! 지옥 3문제에 도전해 보세요.';
+      $('hellDesc').textContent = '오늘 해금 완료! 매 판 38문제 풀에서 랜덤 3문제에 도전해 보세요.';
       $('startHellBtn').textContent = '🔥 지옥 3문제 시작';
     } else {
-      $('hellDesc').textContent = '한 단계 더 까다로운 모순·줌아웃·발상 전환 3문제! 티켓 2장으로 오늘 하루 열려요.';
+      $('hellDesc').textContent = '매 판 38문제 풀에서 3모드 균형 랜덤 3문제! 티켓 2장으로 오늘 하루 열려요.';
       $('unlockHellBtn').textContent = '🔥 지옥 3문제 해금 (티켓 2장)';
     }
   }
 
-  /* ───────────── 문제 선택 (날짜 시드) ───────────── */
-  function pickDaily() {
-    var pool = LEVELS.filter(function (l) { return l.set !== 'hell' && isPlayable(l); });
-    var seed = PG.todayKey();
-    var byMode = {};
-    pool.forEach(function (l) { (byMode[l.mode] = byMode[l.mode] || []).push(l); });
-    var picked = [];
-    Object.keys(byMode).forEach(function (m) {
-      var arr = PG.shuffleWithSeed(byMode[m], seed + ':' + m);
-      if (arr.length) picked.push(arr.shift());
-      byMode[m] = arr;
-    });
-    var rest = [];
-    Object.keys(byMode).forEach(function (m) { rest = rest.concat(byMode[m]); });
-    rest = PG.shuffleWithSeed(rest, seed + ':rest');
-    while (picked.length < 5 && rest.length) picked.push(rest.shift());
-    picked = picked.slice(0, 5);
-    return PG.shuffleWithSeed(picked, seed + ':order');
+  /* ───────────── 문제 선택 (매 판 랜덤 · 최근 출제 쿨다운 · 3모드 균형) ───────────── */
+  function readRecent() {
+    try {
+      var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      if (!Array.isArray(a)) return [];
+      return a.filter(function (x) { return typeof x === 'string'; }).slice(-RECENT_MAX);
+    } catch (e) { return []; }
   }
-  function pickHell() {
-    /* 지옥도 모순·줌아웃·발상 전환 3모드를 각 1문제씩 보장한다(제미나이 v1.3 지옥 3문제 합류 후에도 안내 문구와 일치). */
-    var pool = LEVELS.filter(function (l) { return l.set === 'hell' && isPlayable(l); });
-    var seed = PG.todayKey() + ':hell';
-    var byMode = {};
-    pool.forEach(function (l) { (byMode[l.mode] = byMode[l.mode] || []).push(l); });
-    var picked = [];
-    Object.keys(byMode).forEach(function (m) {
-      var arr = PG.shuffleWithSeed(byMode[m], seed + ':' + m);
-      if (arr.length) picked.push(arr.shift());
-      byMode[m] = arr;
-    });
-    var rest = [];
-    Object.keys(byMode).forEach(function (m) { rest = rest.concat(byMode[m]); });
-    rest = PG.shuffleWithSeed(rest, seed + ':rest');
-    while (picked.length < 3 && rest.length) picked.push(rest.shift());
-    return PG.shuffleWithSeed(picked, seed + ':order');
+  function writeRecent(arr) {
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(arr.slice(-RECENT_MAX))); } catch (e) {}
   }
+  function pushRecent(ids) {
+    if (!ids || !ids.length) return;
+    var r = readRecent().filter(function (id) { return ids.indexOf(id) < 0; });
+    ids.forEach(function (id) { r.push(id); });
+    writeRecent(r);
+  }
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function orderedCandidates(list, recent) {
+    var recentIndex = {};
+    recent.forEach(function (id, i) { recentIndex[id] = i; });
+    var fresh = [], used = [];
+    list.forEach(function (l) { if (recentIndex[l.id] === undefined) fresh.push(l); else used.push(l); });
+    fresh = shuffled(fresh);
+    used.sort(function (a, b) { return recentIndex[a.id] - recentIndex[b.id]; });
+    return fresh.concat(used);
+  }
+  function pickByType(type) {
+    var pool = LEVELS.filter(function (l) { return isPlayable(l); });
+    var recent = readRecent();
+    var byMode = { contradiction: [], zoomout: [], twist: [] };
+    pool.forEach(function (l) { if (byMode[l.mode]) byMode[l.mode].push(l); });
+    var picked = [];
+    var counts = {};
+    function takeFromMode(m) {
+      var cands = byMode[m].filter(function (l) { return picked.indexOf(l) < 0; });
+      var ordered = orderedCandidates(cands, recent);
+      if (ordered.length) { picked.push(ordered[0]); counts[m] = (counts[m] || 0) + 1; return true; }
+      return false;
+    }
+    MODE_ORDER.forEach(function (m) { takeFromMode(m); });   // 3모드 각 1문제 보장
+    if (type === 'daily') {
+      var guard = 0;
+      while (picked.length < 5 && guard++ < 40) {
+        var avail = MODE_ORDER.filter(function (m) { return byMode[m].some(function (l) { return picked.indexOf(l) < 0; }); });
+        if (!avail.length) break;
+        var min = Math.min.apply(null, avail.map(function (m) { return counts[m] || 0; }));
+        var tie = avail.filter(function (m) { return (counts[m] || 0) === min; });
+        takeFromMode(tie[Math.floor(Math.random() * tie.length)]);
+      }
+    }
+    return shuffled(picked);
+  }
+  function pickDaily() { return pickByType('daily'); }  // 매 판 5문제 · 3모드 균형 (2·2·1)
+  function pickHell() { return pickByType('hell'); }    // 매 판 3문제 · 3모드 각 1문제
 
   /* ───────────── 게임 상태 ───────────── */
   var run = null;          // { type:'daily'|'hell', levels:[], idx, results:[], score:0, correct:0 }
-  var cur = null;          // { level, timeLimit, totalTime, startAt, endAt, timerId, rafId, answered, hintUsed, extendUsed, zoom, focus, choicesDisabled }
-  var pending = null;      // { cost, fn } 티켓 부족 모달에서 티켓 받은 뒤 실행
-  var explainGuardUntil = 0; // 터치 탭의 합성 click이 해설 모달 버튼·배경에 닿지 않게 잠시 무시
+  var cur = null;          // { level, timeLimit, totalTime, startAt, endAt, timerId, rafId, answered, hintUsed, extendUsed, zoom, focus, zoomStart }
+  var pending = null;      // { cost, fn, purpose } 티켓 부족 모달에서 티켓 받은 뒤 실행
+  var pointerState = null; // pointerdown 위치(드래그 >12px 무시용)
+  var tapLockUntil = 0;    // 350ms 연타 잠금
+  var nextGuardUntil = 0;  // 정답 직후 다음 버튼 연타 방지
+  var hintToastTimer = null;
 
   function stopTimers() {
     if (cur) {
@@ -515,80 +599,103 @@
     }
   }
 
-  function startRun(type) {
-    var levels = type === 'hell' ? pickHell() : pickDaily();
+  function beginRun(type, levels) {
     if (!levels.length) { PG.showToast('문제를 불러오지 못했어요.'); return; }
     run = { type: type, levels: levels, idx: 0, results: [], score: 0, correct: 0 };
     PG.track('brain_start', { run: type, count: levels.length, date: PG.todayKey(), ad_mode: PG.config.adMode });
-    // 다음 문제 이미지 미리 준비
     if (levels[1]) { var im = new Image(); im.src = levels[1].img; }
     showScreen('play');
     startQuestion(levels[0]);
   }
+  function startRun(type) {
+    var levels = type === 'hell' ? pickHell() : pickDaily();
+    if (!levels.length) { PG.showToast('문제를 불러오지 못했어요.'); return; }
+    pushRecent(levels.map(function (l) { return l.id; }));   // 최근 출제 ID 쿨다운(최대 15개)
+    beginRun(type, levels);
+  }
 
   function startQuestion(level) {
     stopTimers();
-    closeModal('explainModal');
+    hideHintToast();
     cur = {
       level: level, timeLimit: level.timeLimit || 18, totalTime: level.timeLimit || 18,
       startAt: 0, endAt: 0, timerId: null, rafId: null,
-      answered: false, hintUsed: false, extendUsed: false, zoom: 1, focus: null
+      answered: false, hintUsed: false, extendUsed: false, zoom: 1, focus: null, zoomStart: 10
     };
+    pointerState = null;
 
-    // 헤더/배지
+    // 헤더/배지 + 상단 질문(1줄 고정)
     $('runBadge').textContent = run.type === 'hell' ? '🔥 지옥 3문제' : '오늘의 도전';
     $('runBadge').className = 'pill ' + (run.type === 'hell' ? 'run-hell' : 'run-daily');
     $('progressText').textContent = (run.idx + 1) + ' / ' + run.levels.length;
     $('modeBadge').textContent = MODE_LABEL[level.mode] || level.mode;
-    $('promptText').textContent = level.prompt || '';
-    $('hintText').textContent = '';
+    $('promptText').textContent = MODE_PROMPT[level.mode] || level.prompt || '';
+    var showRiddle = (level.mode === 'twist' && !!level.prompt);
+    $('riddleText').hidden = !showRiddle;
+    $('riddleText').textContent = showRiddle ? level.prompt : '';
     $('tapFeedback').textContent = '';
+    $('feedbackPanel').hidden = true;
+    $('fbReward').hidden = true;
+    $('fbExpl').hidden = true;
+    $('fbDetailBtn').setAttribute('aria-expanded', 'false');
+    $('fbDetailBtn').textContent = '자세히 ▾';
+    $('playControls').hidden = false;
     $('hintBtn').disabled = false;
     $('extendBtn').disabled = false;
-    $('hintBtn').innerHTML = '💡 스포트라이트 힌트 <span style="opacity:.8">(티켓 ' + HINT_COST + '장)</span>';
+    $('hintBtn').innerHTML = '💡 힌트 <span style="opacity:.8">(티켓 ' + HINT_COST + '장)</span>';
     $('extendBtn').innerHTML = '⏱ +10초 시간 연장 <span style="opacity:.8">(티켓 ' + EXTEND_COST + '장)</span>';
 
     // 스테이지 초기화
     var stage = $('stage');
-    stage.className = 'stage tappable';
+    var inter = interactionOf(level);
+    stage.className = 'stage' + (inter === 'tap' ? ' tappable' : '');
     $('answerSvg').innerHTML = '';
-    $('spotlightSvg').innerHTML = '';
-    var oldMarks = stage.querySelectorAll('.tap-mark, .zoom-label, .stage-tip');
-    // (아래에서 다시 만든다)
+    Array.prototype.forEach.call(stage.querySelectorAll('.tap-mark, .tap-ripple'), function (el) { el.remove(); });
     var img = $('qImage');
     img.style.transform = 'none';
     img.src = level.img;
     img.alt = level.imgAlt || '';
     $('zoomLabel').hidden = true;
     $('stageTip').hidden = true;
-    $('choices').hidden = true;
-    $('choices').innerHTML = '';
+    var ov = $('chipOverlay'); ov.hidden = true; ov.innerHTML = '';
+    var hl = $('hotspotLayer'); hl.hidden = true; hl.innerHTML = '';
 
-    if (isChoiceMode(level)) {
-      stage.className = 'stage';
-      $('stageTip').hidden = true;
+    if (inter === 'chip') {
       if (level.mode === 'zoomout') {
         $('zoomLabel').hidden = false;
         cur.focus = focusOf(level);
         cur.zoomStart = level.answer.zoomStart || 10;
         cur.zoom = cur.zoomStart;
-      } else {
-        $('zoomLabel').hidden = true;
       }
-      var ch = $('choices');
-      ch.hidden = false;
+      var labels = level.chips || level.answer.choices || [];
+      ov.hidden = false;
       (level.answer.choices || []).forEach(function (text, i) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.className = 'choice-btn';
+        b.className = 'chip-btn';
         b.setAttribute('data-idx', String(i));
-        b.textContent = text;
-        b.addEventListener('click', function () { onChoice(i, b); });
-        ch.appendChild(b);
+        b.textContent = labels[i] || text;
+        b.setAttribute('aria-label', text);
+        bindTapButton(b, function () { onChipChoice(i, b); });
+        ov.appendChild(b);
+      });
+    } else if (inter === 'hotspot') {
+      hl.hidden = false;
+      (level.hotspots || []).forEach(function (hs) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hotspot-btn';
+        b.setAttribute('data-hotspot', hs.label);
+        b.textContent = hs.label;
+        var anc = hs.anchor || [0.5, 0.5];
+        b.style.left = (anc[0] * 100) + '%';
+        b.style.top = (anc[1] * 100) + '%';
+        bindTapButton(b, function () { onHotspotChoice(hs, b); });
+        hl.appendChild(b);
       });
     } else {
-      $('stageTip').textContent = level.mode === 'twist' ? '정답을 터치!' : '모순 1곳을 터치!';
       $('stageTip').hidden = false;
+      $('stageTip').textContent = '이미지를 직접 탭!';
     }
 
     // 타이머 시작
@@ -613,15 +720,10 @@
     $('timerFill').className = 'timer-fill' + (remaining <= 5 ? ' warn' : '');
     $('timerTrack').setAttribute('aria-valuenow', String(Math.round(pct)));
   }
-
   function tickTimer() {
     if (!cur || cur.answered) return;
     var remaining = (cur.endAt - performance.now()) / 1000;
-    if (remaining <= 0) {
-      updateTimerUI(0);
-      onResult(false, 'timeout');
-      return;
-    }
+    if (remaining <= 0) { updateTimerUI(0); onResult(false, 'timeout'); return; }
     updateTimerUI(remaining);
   }
 
@@ -651,7 +753,7 @@
     if (p < 1) cur.rafId = requestAnimationFrame(zoomFrame);
   }
 
-  /* ───────────── 정답 판정 ───────────── */
+  /* ───────────── 정답 판정 (관대 패딩 +0.025 · bs-02 아래쪽 제외) ───────────── */
   function pointInPolygon(x, y, pts) {
     var inside = false;
     for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -661,52 +763,128 @@
     }
     return inside;
   }
-  function hitTest(level, ix, iy) {
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len2 = dx * dx + dy * dy;
+    if (len2 === 0) return Math.sqrt((px - x1) * (px - x1) + (py - y1) * (py - y1));
+    var t = ((px - x1) * dx + (py - y1) * dy) / len2;
+    t = Math.max(0, Math.min(1, t));
+    var qx = x1 + t * dx, qy = y1 + t * dy;
+    return Math.sqrt((px - qx) * (px - qx) + (py - qy) * (py - qy));
+  }
+  function hitPolygonNorm(nx, ny, pts, tol, excludeBottom) {
+    if (pointInPolygon(nx, ny, pts)) return true;
+    if (!tol) return false;
+    if (excludeBottom) {
+      var maxY = -Infinity;
+      pts.forEach(function (p) { if (p[1] > maxY) maxY = p[1]; });
+      if (ny > maxY + 1e-9) return false;   // bs-02: 아래 정상 파란 우산 그림자 방향 패딩 제외
+    }
+    var d = Infinity;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      d = Math.min(d, distToSegment(nx, ny, pts[j][0], pts[j][1], pts[i][0], pts[i][1]));
+    }
+    return d <= tol;
+  }
+  function hitAnswerNorm(level, nx, ny) {
     var a = level.answer;
     if (!a) return false;
     if (a.type === 'circle') {
-      var dx = ix - a.cx, dy = iy - a.cy;
-      return (dx * dx + dy * dy) <= a.r * a.r;
+      var rx = a.r / level.imgW, ry = a.r / level.imgH;
+      var cx = a.cx / level.imgW, cy = a.cy / level.imgH;
+      var ex = (nx - cx) / (rx + HIT_PAD), ey = (ny - cy) / (ry + HIT_PAD);
+      return ex * ex + ey * ey <= 1;
     }
     if (a.type === 'polygon') {
-      var pts = a.points || [];
-      if (a.coord === 'normalized') return pointInPolygon(ix / level.imgW, iy / level.imgH, pts);
-      return pointInPolygon(ix, iy, pts);
+      return hitPolygonNorm(nx, ny, polygonPointsNorm(level), HIT_PAD, level.padExclude === 'bottom');
     }
     return false;
   }
-  function answerCenter(level) {
-    var a = level.answer;
-    if (a.type === 'circle') return { x: a.cx, y: a.cy, r: a.r };
-    if (a.type === 'polygon') {
-      var pts = polygonPointsPx(level);
-      var sx = 0, sy = 0;
-      pts.forEach(function (p) { sx += p[0]; sy += p[1]; });
-      var cx = sx / pts.length, cy = sy / pts.length;
-      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      pts.forEach(function (p) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
-      var r = Math.min(maxX - minX, maxY - minY) * 0.42;
-      return { x: cx, y: cy, r: r };
+  function hitAnswer(level, ix, iy) { return hitAnswerNorm(level, ix / level.imgW, iy / level.imgH); }
+
+  function pointInHotspot(hs, nx, ny, pad) {
+    var s = hs.shape || {};
+    pad = pad || 0;
+    if (s.type === 'rect') return nx >= s.x1 - pad && nx <= s.x2 + pad && ny >= s.y1 - pad && ny <= s.y2 + pad;
+    if (s.type === 'circle') { var dx = nx - s.cx, dy = ny - s.cy; return dx * dx + dy * dy <= (s.r + pad) * (s.r + pad); }
+    if (s.type === 'polygon') return hitPolygonNorm(nx, ny, s.points, pad, false);
+    return false;
+  }
+  function findHotspot(level, nx, ny) {
+    var hss = level.hotspots || [];
+    for (var i = 0; i < hss.length; i++) if (pointInHotspot(hss[i], nx, ny, 0)) return hss[i];
+    for (var k = 0; k < hss.length; k++) if (pointInHotspot(hss[k], nx, ny, HIT_PAD)) return hss[k];
+    return null;
+  }
+  function hitHotspot(level, ix, iy) { return findHotspot(level, ix / level.imgW, iy / level.imgH); }
+
+  function answerGeometry(level) {
+    if (isHotspotMode(level)) {
+      var hs = null;
+      (level.hotspots || []).forEach(function (h) { if (h.choiceIndex === level.answer.correctIndex) hs = h; });
+      if (!hs) return null;
+      var s = hs.shape || {};
+      if (s.type === 'rect') {
+        return { type: 'polygon', pts: [[s.x1 * level.imgW, s.y1 * level.imgH], [s.x2 * level.imgW, s.y1 * level.imgH], [s.x2 * level.imgW, s.y2 * level.imgH], [s.x1 * level.imgW, s.y2 * level.imgH]] };
+      }
+      if (s.type === 'circle') return { type: 'circle', cx: s.cx * level.imgW, cy: s.cy * level.imgH, r: s.r * level.imgW };
+      if (s.type === 'polygon') return { type: 'polygon', pts: s.points.map(function (p) { return [p[0] * level.imgW, p[1] * level.imgH]; }) };
+      return null;
     }
-    return { x: level.imgW / 2, y: level.imgH / 2, r: 80 };
+    var a = level.answer;
+    if (a.type === 'circle') return { type: 'circle', cx: a.cx, cy: a.cy, r: a.r };
+    if (a.type === 'polygon') return { type: 'polygon', pts: polygonPointsPx(level) };
+    return null;
   }
 
-  function stageTap(e) {
-    if (!cur || cur.answered || isChoiceMode(cur.level)) return;
-    var level = cur.level;
-    var rect = $('stage').getBoundingClientRect();
-    var ix = (e.clientX - rect.left) / rect.width * level.imgW;
-    var iy = (e.clientY - rect.top) / rect.height * level.imgH;
-    if (hitTest(level, ix, iy)) {
-      addTapMark(e.clientX - rect.left, e.clientY - rect.top, 'yes', '✓');
-      onResult(true, 'tap');
-    } else {
-      addTapMark(e.clientX - rect.left, e.clientY - rect.top, 'no', '✕');
-      cur.endAt -= WRONG_PENALTY_SEC * 1000;
-      $('tapFeedback').textContent = '아니에요! 다른 곳을 찾아보세요 (−' + WRONG_PENALTY_SEC + '초)';
-      if (cur.endAt <= performance.now()) { updateTimerUI(0); onResult(false, 'timeout'); }
-    }
+  /* ───────────── 모바일 375px 오탭 방지 (리플 300ms · 연타 잠금 350ms · 드래그 12px 무시) ───────────── */
+  function rippleAt(clientX, clientY) {
+    var stage = $('stage');
+    var rect = stage.getBoundingClientRect();
+    var px = clientX - rect.left, py = clientY - rect.top;
+    if (px < 0 || py < 0 || px > rect.width || py > rect.height) return;
+    var r = document.createElement('span');
+    r.className = 'tap-ripple';
+    r.style.left = px + 'px';
+    r.style.top = py + 'px';
+    stage.appendChild(r);
+    setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 320);
   }
+  function onStagePointerDown(e) {
+    if (!cur || cur.answered) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pointerState = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    rippleAt(e.clientX, e.clientY);
+  }
+  function onStagePointerUp(e) {
+    if (!cur || cur.answered) return;
+    var st = pointerState; pointerState = null;
+    if (!st || st.id !== e.pointerId) return;
+    var dist = Math.sqrt(Math.pow(e.clientX - st.x, 2) + Math.pow(e.clientY - st.y, 2));
+    if (dist > DRAG_IGNORE_PX) return;                         // 스크롤·드래그 오인 차단
+    if (performance.now() < tapLockUntil) return;              // 350ms 연타 잠금
+    if (e.target && e.target.closest && e.target.closest('.hotspot-btn, .chip-btn')) return;  // 버튼이 처리
+    handleStageTap(e.clientX, e.clientY);
+  }
+  function onStagePointerCancel() { pointerState = null; }
+
+  function bindTapButton(btn, handler) {
+    btn.addEventListener('pointerdown', function (e) {
+      btn.__downX = e.clientX; btn.__downY = e.clientY;
+    });
+    btn.addEventListener('click', function (e) {
+      if (!cur || cur.answered) return;
+      if (btn.__downX !== undefined && (e.clientX || e.clientY)) {
+        var d = Math.sqrt(Math.pow(e.clientX - btn.__downX, 2) + Math.pow(e.clientY - btn.__downY, 2));
+        btn.__downX = undefined; btn.__downY = undefined;
+        if (d > DRAG_IGNORE_PX) return;
+      }
+      if (performance.now() < tapLockUntil) return;
+      tapLockUntil = performance.now() + TAP_LOCK_MS;
+      handler(e);
+    });
+  }
+
   function addTapMark(px, py, cls, txt) {
     var m = document.createElement('span');
     m.className = 'tap-mark ' + cls;
@@ -715,41 +893,118 @@
     $('stage').appendChild(m);
     setTimeout(function () { if (m.parentNode) m.parentNode.removeChild(m); }, 700);
   }
-
-  function onChoice(i, btn) {
+  function wrongPenalty() {
+    cur.endAt -= WRONG_PENALTY_SEC * 1000;
+    $('tapFeedback').textContent = '아니에요! 다른 곳을 찾아보세요 (−' + WRONG_PENALTY_SEC + '초)';
+    if (cur.endAt <= performance.now()) { updateTimerUI(0); onResult(false, 'timeout'); }
+  }
+  function handleStageTap(clientX, clientY) {
     if (!cur || cur.answered) return;
-    if (btn.disabled) return;
-    var correct = (i === cur.level.answer.correctIndex);
+    var level = cur.level;
+    var inter = interactionOf(level);
+    if (inter === 'chip') return;
+    var rect = $('stage').getBoundingClientRect();
+    var px = clientX - rect.left, py = clientY - rect.top;
+    var ix = px / rect.width * level.imgW;
+    var iy = py / rect.height * level.imgH;
+    tapLockUntil = performance.now() + TAP_LOCK_MS;
+    if (inter === 'hotspot') {
+      var hs = hitHotspot(level, ix, iy);
+      if (hs && hs.choiceIndex === level.answer.correctIndex) {
+        addTapMark(px, py, 'yes', '✓');
+        onResult(true, 'tap');
+      } else {
+        addTapMark(px, py, 'no', '✕');
+        if (hs) markHotspotWrong(hs);
+        wrongPenalty();
+      }
+      return;
+    }
+    if (hitAnswer(level, ix, iy)) {
+      addTapMark(px, py, 'yes', '✓');
+      onResult(true, 'tap');
+    } else {
+      addTapMark(px, py, 'no', '✕');
+      wrongPenalty();
+    }
+  }
+  function markHotspotWrong(hs) {
+    var bs = $('hotspotLayer').querySelectorAll('.hotspot-btn');
+    var hss = cur.level.hotspots || [];
+    for (var i = 0; i < hss.length; i++) if (hss[i] === hs && bs[i]) bs[i].classList.add('is-wrong');
+  }
+  function onHotspotChoice(hs, btn) {
+    if (!cur || cur.answered) return;
+    var level = cur.level;
+    var rect = $('stage').getBoundingClientRect();
+    var anc = hs.anchor || [0.5, 0.5];
+    var px = anc[0] * rect.width, py = anc[1] * rect.height;
+    if (hs.choiceIndex === level.answer.correctIndex) {
+      addTapMark(px, py, 'yes', '✓');
+      onResult(true, 'tap');
+    } else {
+      addTapMark(px, py, 'no', '✕');
+      if (btn) btn.classList.add('is-wrong');
+      wrongPenalty();
+    }
+  }
+  function onChipChoice(i, btn) {
+    if (!cur || cur.answered) return;
+    var level = cur.level;
+    var correct = (i === level.answer.correctIndex);
     btn.classList.add(correct ? 'is-correct' : 'is-wrong');
     if (!correct) {
-      var right = $('choices').querySelector('[data-idx="' + cur.level.answer.correctIndex + '"]');
+      var right = $('chipOverlay').querySelector('[data-idx="' + level.answer.correctIndex + '"]');
       if (right) right.classList.add('is-correct');
     }
     onResult(correct, 'choice');
   }
 
   function showAnswerOverlay(level) {
+    var g = answerGeometry(level);
     var svg = $('answerSvg');
-    var a = level.answer;
-    if (!a) return;
+    svg.innerHTML = '';
+    if (!g) return;
     var ns = 'http://www.w3.org/2000/svg';
     var el;
-    if (a.type === 'circle') {
+    if (g.type === 'circle') {
       el = document.createElementNS(ns, 'circle');
-      el.setAttribute('cx', a.cx); el.setAttribute('cy', a.cy); el.setAttribute('r', a.r);
-    } else if (a.type === 'polygon') {
+      el.setAttribute('cx', g.cx); el.setAttribute('cy', g.cy); el.setAttribute('r', g.r);
+    } else {
       el = document.createElementNS(ns, 'polygon');
-      el.setAttribute('points', polygonPointsPx(level).map(function (p) { return p[0] + ',' + p[1]; }).join(' '));
-    } else { return; }
-    el.setAttribute('fill', 'rgba(52,211,153,.22)');
+      el.setAttribute('points', g.pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' '));
+    }
+    el.setAttribute('fill', 'rgba(52,211,153,.20)');
     el.setAttribute('stroke', '#34d399');
     el.setAttribute('stroke-width', '10');
     el.setAttribute('stroke-linejoin', 'round');
+    el.setAttribute('class', 'pulse-ring');
     el.style.filter = 'drop-shadow(0 0 14px rgba(52,211,153,.9))';
     svg.setAttribute('viewBox', '0 0 ' + level.imgW + ' ' + level.imgH);
     svg.setAttribute('preserveAspectRatio', 'none');
-    svg.innerHTML = '';
     svg.appendChild(el);
+  }
+
+  function showFeedback(level, correct, reason, awarded) {
+    var panel = $('feedbackPanel');
+    panel.hidden = false;
+    panel.className = 'feedback ' + (correct ? 'good' : 'bad');
+    $('fbIcon').textContent = correct ? '⭕' : (reason === 'timeout' ? '⏰' : '❌');
+    $('fbTitle').textContent = correct ? '정답!' : (reason === 'timeout' ? '시간 초과!' : '아쉬워요!');
+    $('fbKeyLine').textContent = level.keyLine || String(level.explanation || '').slice(0, 25);
+    var rw = $('fbReward');
+    if (awarded) { rw.textContent = '🎟 티켓 +1 적립!'; rw.hidden = false; }
+    else if (correct) { rw.textContent = '오늘 정답 티켓은 이미 받았어요'; rw.hidden = false; }
+    else { rw.hidden = true; }
+    $('fbExpl').textContent = level.explanation || '';
+    $('fbExpl').hidden = true;
+    $('fbDetailBtn').hidden = !level.explanation;
+    $('fbDetailBtn').setAttribute('aria-expanded', 'false');
+    $('fbDetailBtn').textContent = '자세히 ▾';
+    var isLast = (run.idx + 1 >= run.levels.length);
+    $('nextBtn').textContent = isLast ? '결과 보기 ▶' : '다음 ▶';
+    $('nextBtn').setAttribute('data-last', isLast ? '1' : '0');
+    $('playControls').hidden = true;
   }
 
   function onResult(correct, reason) {
@@ -757,24 +1012,26 @@
     cur.answered = true;
     cur.timeLeftAtAnswer = Math.max(0, (cur.endAt - performance.now()) / 1000);
     stopTimers();
-    $('spotlightSvg').innerHTML = '';
+    hideHintToast();
     $('hintBtn').disabled = true;
     $('extendBtn').disabled = true;
+    $('tapFeedback').textContent = '';
 
     var level = cur.level;
-    if (isChoiceMode(level)) {
-      if (level.mode === 'zoomout') {
-        cur.zoom = 1;
-        applyZoom(1);
-        $('zoomLabel').textContent = '보이는 범위 100%';
-      }
-      if (!correct) {
-        var right = $('choices').querySelector('[data-idx="' + level.answer.correctIndex + '"]');
-        if (right) right.classList.add('is-correct');
-      }
-      Array.prototype.forEach.call($('choices').querySelectorAll('button'), function (b) { b.disabled = true; });
-    } else if (reason !== 'timeout' || !correct) {
+    var inter = interactionOf(level);
+    if (inter === 'chip') {
+      if (level.mode === 'zoomout') { cur.zoom = 1; applyZoom(1); $('zoomLabel').textContent = '보이는 범위 100%'; }
+      var right = $('chipOverlay').querySelector('[data-idx="' + level.answer.correctIndex + '"]');
+      if (right) right.classList.add('is-correct');
+      Array.prototype.forEach.call($('chipOverlay').querySelectorAll('button'), function (b) { b.disabled = true; });
+    } else {
       showAnswerOverlay(level);
+      if (inter === 'hotspot') {
+        var hbs = $('hotspotLayer').querySelectorAll('.hotspot-btn');
+        (level.hotspots || []).forEach(function (h, i) {
+          if (h.choiceIndex === level.answer.correctIndex && hbs[i]) hbs[i].classList.add('is-correct');
+        });
+      }
     }
 
     // 티켓 적립 (문제당 하루 1번, 정답일 때 +1)
@@ -807,39 +1064,12 @@
       time_left: Math.round(cur.timeLeftAtAnswer), points: pts
     });
 
-    // 해설 모달
-    var icon = $('explainIcon');
-    var isLast = (run.idx + 1 >= run.levels.length);
-    if (correct) {
-      icon.textContent = '⭕'; icon.className = 'explain-icon';
-      $('explainTitle').textContent = '정답! ' + (reason === 'tap' ? '정확해요!' : '');
-    } else {
-      icon.textContent = reason === 'timeout' ? '⏰' : '❌'; icon.className = 'explain-icon bad';
-      $('explainTitle').textContent = reason === 'timeout' ? '시간 초과!' : '아쉬워요!';
-    }
-    if (isChoiceMode(level) && !correct) {
-      $('explainAnswer').textContent = '정답은 "' + (level.answer.choices || [])[level.answer.correctIndex] + '" 이에요.';
-      $('explainAnswer').hidden = false;
-    } else if (isChoiceMode(level) && correct) {
-      $('explainAnswer').textContent = '"' + (level.answer.choices || [])[level.answer.correctIndex] + '" 정답!';
-      $('explainAnswer').hidden = false;
-    } else {
-      $('explainAnswer').textContent = correct ? '' : '초록색 표시된 곳이 정답이에요.';
-      $('explainAnswer').hidden = !$('explainAnswer').textContent;
-    }
-    $('explainBody').textContent = level.explanation || '';
-    var rw = $('explainReward');
-    if (awarded) { rw.textContent = '🎟 티켓 +1 적립!'; rw.hidden = false; }
-    else if (correct) { rw.textContent = '오늘 이 문제의 정답 티켓은 이미 받았어요'; rw.hidden = false; }
-    else { rw.hidden = true; }
-    $('nextBtn').textContent = isLast ? '결과 보기 →' : '다음 문제 →';
-    $('nextBtn').setAttribute('data-last', isLast ? '1' : '0');
-    explainGuardUntil = performance.now() + 600;
-    openModal('explainModal');
+    // 긴 모달 대신 인라인 1줄 핵심 + 다음 ▶ 1탭 (자세히는 토글)
+    showFeedback(level, correct, reason, awarded);
+    nextGuardUntil = performance.now() + TAP_LOCK_MS;
   }
 
   function nextQuestion() {
-    closeModal('explainModal');
     if (!run) return;
     run.idx += 1;
     if (run.idx >= run.levels.length) { finishRun(); return; }
@@ -848,7 +1078,18 @@
     startQuestion(nxt);
   }
 
-  /* ───────────── 힌트 / 시간 연장 ───────────── */
+  /* ───────────── 힌트(15자 이내 토스트 3초) / 시간 연장 ───────────── */
+  function showHintToast(text) {
+    var t = $('hintToast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(hintToastTimer);
+    hintToastTimer = setTimeout(function () { t.hidden = true; }, HINT_TOAST_MS);
+  }
+  function hideHintToast() {
+    clearTimeout(hintToastTimer);
+    var t = $('hintToast'); if (t) t.hidden = true;
+  }
   function useHint(fromPending) {
     if (!cur || cur.answered) return false;
     if (cur.hintUsed) { PG.showToast('이번 문제에서는 이미 힌트를 사용했어요.'); return false; }
@@ -860,36 +1101,8 @@
     renderWallet();
     $('hintBtn').disabled = true;
     $('hintBtn').textContent = '💡 힌트 사용 완료';
-    $('hintText').textContent = '힌트: ' + (cur.level.hint || '정답 구역을 잘 살펴보세요.');
-    if (isChoiceMode(cur.level)) {
-      // 4지선다(줌아웃·발상 전환): 오답 2개 제거
-      var wrongs = [];
-      (cur.level.answer.choices || []).forEach(function (_, i) { if (i !== cur.level.answer.correctIndex) wrongs.push(i); });
-      wrongs = wrongs.slice(0, 2);
-      wrongs.forEach(function (i) {
-        var b = $('choices').querySelector('[data-idx="' + i + '"]');
-        if (b) { b.disabled = true; b.style.textDecoration = 'line-through'; }
-      });
-    } else {
-      // 스포트라이트: 정답 구역 주변에 빛 링
-      var c = answerCenter(cur.level);
-      var ns = 'http://www.w3.org/2000/svg';
-      var svg = $('spotlightSvg');
-      svg.setAttribute('viewBox', '0 0 ' + cur.level.imgW + ' ' + cur.level.imgH);
-      svg.setAttribute('preserveAspectRatio', 'none');
-      svg.innerHTML = '';
-      var circle = document.createElementNS(ns, 'circle');
-      circle.setAttribute('cx', c.x); circle.setAttribute('cy', c.y);
-      circle.setAttribute('r', Math.max(48, c.r * 1.12));
-      circle.setAttribute('fill', 'rgba(253,224,71,.14)');
-      circle.setAttribute('stroke', '#fde047');
-      circle.setAttribute('stroke-width', '9');
-      circle.setAttribute('stroke-dasharray', '26 16');
-      circle.setAttribute('class', 'spot-ring');
-      circle.style.filter = 'drop-shadow(0 0 16px rgba(253,224,71,.9))';
-      svg.appendChild(circle);
-      setTimeout(function () { if ($('spotlightSvg')) $('spotlightSvg').innerHTML = ''; }, 3200);
-    }
+    var short = cur.level.shortHint || String(cur.level.hint || '').slice(0, 15);
+    showHintToast(short);
     PG.showToast('힌트 사용! 티켓 −' + HINT_COST + '장');
     return true;
   }
@@ -926,8 +1139,7 @@
     $('tmFreeBtn').disabled = claimed;
     $('tmFreeBtn').textContent = claimed ? '🎁 오늘의 무료 티켓 받음 ✓' : '🎁 오늘의 무료 티켓 1장 받기 (하루 1회)';
     $('tmAdBtn').hidden = (PG.config.adMode === 'off');
-    if (PG.config.adMode === 'portal') { $('tmAdBtn').textContent = '📺 광고 보고 티켓 3장'; }
-    else { $('tmAdBtn').textContent = '📺 광고 보고 티켓 3장'; }
+    $('tmAdBtn').textContent = '📺 광고 보고 티켓 3장';
     openModal('ticketModal');
   }
 
@@ -1114,7 +1326,7 @@
     PG.drawResultCard($('resultCanvas'), data);
 
     // 버튼 상태
-    $('retryBtn').textContent = isHell ? '🔄 지옥 3문제 다시 도전' : '🔄 오늘의 도전 다시 도전';
+    $('retryBtn').textContent = isHell ? '🔄 새 문제로 지옥 3문제 다시 도전' : '🔄 새 문제로 다시 도전';
     var hellBtn = $('resultHellBtn');
     if (isHell) {
       hellBtn.hidden = true;
@@ -1142,16 +1354,23 @@
   $('startHellBtn').addEventListener('click', function () { startRun('hell'); });
   $('unlockHellBtn').addEventListener('click', function () { unlockHell(false, true); });
   $('walletAddBtn').addEventListener('click', function () { openTicketModal('wallet', 0, null); });
-  var walletAddBtnPlay = $('walletAddBtnPlay');
-  if (walletAddBtnPlay) walletAddBtnPlay.addEventListener('click', function () { openTicketModal('wallet', 0, null); });
 
-  $('stage').addEventListener('pointerdown', stageTap);
+  $('stage').addEventListener('pointerdown', onStagePointerDown);
+  $('stage').addEventListener('pointerup', onStagePointerUp);
+  $('stage').addEventListener('pointercancel', onStagePointerCancel);
+  $('stage').addEventListener('dragstart', function (e) { e.preventDefault(); });
   $('hintBtn').addEventListener('click', function () { useHint(false); });
   $('extendBtn').addEventListener('click', function () { useExtend(false); });
-  $('nextBtn').addEventListener('click', function () { if (performance.now() < explainGuardUntil) return; nextQuestion(); });
-  $('explainModal').addEventListener('click', function (e) {
-    if (performance.now() < explainGuardUntil) return;
-    if (e.target === $('explainModal')) nextQuestion();
+  $('fbDetailBtn').addEventListener('click', function () {
+    var exp = $('fbExpl');
+    var willShow = exp.hidden;
+    exp.hidden = !willShow;
+    $('fbDetailBtn').setAttribute('aria-expanded', willShow ? 'true' : 'false');
+    $('fbDetailBtn').textContent = willShow ? '접기 ▴' : '자세히 ▾';
+  });
+  $('nextBtn').addEventListener('click', function () {
+    if (performance.now() < nextGuardUntil) return;
+    nextQuestion();
   });
 
   $('quitBtn').addEventListener('click', function () { openModal('quitModal'); });
@@ -1196,6 +1415,10 @@
     if (e.key === 'Escape') {
       closeModal('ticketModal'); pending = null;
       closeModal('quitModal');
+    } else if ((e.key === 'Enter' || e.key === ' ') && cur && cur.answered && !$('feedbackPanel').hidden) {
+      if (e.target && e.target.tagName === 'BUTTON') return;
+      e.preventDefault();
+      if (performance.now() >= nextGuardUntil) nextQuestion();
     }
   });
 
@@ -1218,8 +1441,10 @@
   showScreen('home');
   var y = $('year'); if (y) y.textContent = String(new Date().getFullYear());
 
-  // 검증용 읽기 전용 스냅샷 (외부 노출 없음, 페이지 내부 상태만)
+  // 검증용 읽기 전용 스냅샷 + 테스트 헬퍼 (페이지 내부 상태만)
   window.__brainSnapDebug = {
+    HIT_PAD: HIT_PAD, TAP_LOCK_MS: TAP_LOCK_MS, DRAG_IGNORE_PX: DRAG_IGNORE_PX, HINT_TOAST_MS: HINT_TOAST_MS, RECENT_MAX: RECENT_MAX,
+    MODE_PROMPT: MODE_PROMPT,
     snapshot: function () {
       return {
         screen: !screens.home.hidden ? 'home' : (!screens.play.hidden ? 'play' : 'result'),
@@ -1228,21 +1453,53 @@
         idx: run ? run.idx : -1,
         levelId: cur && cur.level ? cur.level.id : null,
         mode: cur && cur.level ? cur.level.mode : null,
+        interaction: cur && cur.level ? interactionOf(cur.level) : null,
+        prompt: $('promptText').textContent,
+        riddle: $('riddleText').hidden ? '' : $('riddleText').textContent,
         answered: cur ? !!cur.answered : false,
         balance: PG.getWallet().balance,
         adMode: PG.config.adMode,
         timeLeft: cur && !cur.answered ? Math.max(0, (cur.endAt - performance.now()) / 1000) : 0,
         totalTime: cur ? cur.totalTime : 0,
-        results: run ? run.results.map(function (r) { return { id: r.id, mode: r.mode, correct: r.correct }; }) : []
+        hintVisible: !$('hintToast').hidden,
+        hintToastText: $('hintToast').textContent,
+        feedbackVisible: !$('feedbackPanel').hidden,
+        nextLabel: $('nextBtn').textContent,
+        chipLabels: Array.prototype.map.call($('chipOverlay').querySelectorAll('.chip-btn'), function (b) { return b.textContent; }),
+        hotspotLabels: Array.prototype.map.call($('hotspotLayer').querySelectorAll('.hotspot-btn'), function (b) { return b.textContent; }),
+        recent: readRecent(),
+        results: run ? run.results.map(function (r) { return { id: r.id, mode: r.mode, correct: r.correct, reason: r.reason }; }) : []
       };
     },
     levelById: function (id) { return LEVELS.filter(function (l) { return l.id === id; })[0] || null; },
     catalog: function () {
       return LEVELS.map(function (l) {
         return { id: l.id, set: l.set, mode: l.mode, source: l.source || 'sample', ready: isPlayable(l),
-          imagePending: !!l.imagePending, hasChoices: isChoiceMode(l), img: l.img };
+          imagePending: !!l.imagePending, hasChoices: isChoiceMode(l), img: l.img,
+          interaction: interactionOf(l),
+          chipCount: (l.chips || []).length, chipLabels: l.chips || [],
+          hotspotCount: (l.hotspots || []).length,
+          shortHint: l.shortHint || '', keyLine: l.keyLine || '', padExclude: l.padExclude || '' };
       });
-    }
+    },
+    hitAnswer: function (id, nx, ny) {
+      var lv = LEVELS.filter(function (l) { return l.id === id; })[0];
+      if (!lv) return null;
+      return hitAnswerNorm(lv, nx, ny);
+    },
+    hitHotspot: function (id, nx, ny) {
+      var lv = LEVELS.filter(function (l) { return l.id === id; })[0];
+      if (!lv || !isHotspotMode(lv)) return null;
+      var hs = findHotspot(lv, nx, ny);
+      return hs ? hs.label : null;
+    },
+    startRunWith: function (type, ids) {
+      var ls = (ids || []).map(function (id) { return LEVELS.filter(function (l) { return l.id === id; })[0]; }).filter(Boolean);
+      if (!ls.length) return false;
+      beginRun(type || 'daily', ls);
+      return true;
+    },
+    recent: readRecent
   };
 })();
 </script>

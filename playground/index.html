@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>놀이터 — 뇌정지 1초 컷 · 3초 안에 찾기 도전 | 스텝바이스텝</title>
-<meta name="description" content="그림 속 모순 찾기, 10% 초근접 줌아웃 4지선다, 발상 전환 터치 퍼즐까지 — 눈썰미·두뇌 회전 오락 챌린지 ‘놀이터’. 설치·가입·결제 없이 무료, 기록은 내 기기에만 저장돼요.">
+<meta name="description" content="그림 속 모순 찾기, 10% 초근접 줌아웃 칩 탭, 발상 전환 직접 탭 퍼즐까지 — 눈썰미·두뇌 회전 오락 챌린지 ‘놀이터’. 매 판 38문제에서 새 문제 랜덤 출제, 설치·가입·결제 없이 무료, 기록은 내 기기에만 저장돼요.">
 <meta name="theme-color" content="#190f3d">
 <meta property="og:title" content="놀이터 — 뇌정지 1초 컷 · 3초 안에 찾기 도전">
 <meta property="og:description" content="그림 속 모순 찾기 · 10% 초근접 줌아웃 · 발상 전환 터치 퍼즐. 눈썰미·두뇌 회전 오락 챌린지, 무료로 바로 시작!">
@@ -153,12 +153,12 @@
         </div>
         <div class="body">
           <h3>뇌정지 1초 컷</h3>
-          <p>그림 속 모순 1곳을 찾아 터치! 10% 초근접 조각이 줌아웃되는 4지선다, 고정관념을 깨는 발상 전환 터치 퍼즐까지 — 매일 5문제 + 보너스 지옥 3문제.</p>
+          <p>그림 속 모순 1곳을 직접 탭! 10% 초근접 조각이 줌아웃되는 정체는 이미지 위 글래스 칩으로 바로 탭, 고정관념을 깨는 발상 전환 퍼즐까지 — 매 판 38문제에서 랜덤 5문제 + 보너스 지옥 3문제.</p>
           <ul class="chips">
-            <li>모순 탭</li>
-            <li>줌아웃 4지선다</li>
+            <li>모순 직접 탭</li>
+            <li>줌아웃 칩 탭</li>
             <li>발상 전환</li>
-            <li>데일리 5문제</li>
+            <li>매 판 랜덤 38문제</li>
             <li>결과 카드 PNG</li>
           </ul>
           <span class="cta">오늘의 5문제 도전하기 →</span>
@@ -205,7 +205,8 @@
     <section class="today" aria-labelledby="todayTitle">
       <div class="t-txt">
         <h3 id="todayTitle">오늘의 뇌정지 1초 컷</h3>
-        <p id="todayStatus">오늘의 5문제가 아직 기다리고 있어요. 날짜가 바뀌면 문제 순서도 새로워져요.</p>
+        <p id="todayStatus">오늘의 5문제가 아직 기다리고 있어요. 매 판 38문제 풀에서 새 문제가 랜덤 출제돼요.</p>
+        <p id="randomPoolNote" style="margin:6px 0 0;font-size:12.5px;color:var(--cyan-soft);font-weight:800">매 판 새 문제 랜덤 출제 (38문제)</p>
       </div>
       <div class="stats" aria-label="나의 기록">
         <div class="stat"><b id="statStreak">0</b><span>연속 도전(일)</span></div>
@@ -245,7 +246,7 @@
   <a class="pg-banner" href="brain-snap.html" id="bannerHouseLink">
     <span class="b-txt">
       <span class="b-tag">놀이터 소식 · 하우스 배너</span>
-      <span class="b-title" style="display:block">오늘의 뇌정지 1초 컷 5문제, 아직 안 풀었다면?</span>
+      <span class="b-title" style="display:block">매 판 새 문제로 나오는 뇌정지 1초 컷 5문제, 아직 안 풀었다면?</span>
       <span class="b-sub" style="display:block">정답을 맞히면 티켓 +1 · 결과는 단톡방 공유용 카드로 저장!</span>
     </span>
     <span class="b-cta">지금 도전 →</span>
@@ -315,11 +316,11 @@
     $('statStreak').textContent = String(streak);
     $('statBest').textContent = (st.bestCorrect !== undefined && st.bestCorrect !== null) ? (st.bestCorrect + '/5') : '–';
     if (done && done.completed) {
-      $('todayStatus').innerHTML = '오늘의 도전 완료! <b>' + done.correct + '/' + done.total + ' 정답 · 점수 ' + done.score + '</b> — 같은 문제로 다시 도전하거나 지옥 3문제에 도전해 보세요.';
+      $('todayStatus').innerHTML = '오늘의 도전 완료! <b>' + done.correct + '/' + done.total + ' 정답 · 점수 ' + done.score + '</b> — 다시 도전하면 새 문제가 랜덤 출제돼요(티켓은 문제당 하루 1번). 지옥 3문제에도 도전해 보세요.';
     } else if (done) {
       $('todayStatus').innerHTML = '오늘의 도전 진행 중 — <b>' + done.correct + '/' + (done.total || 5) + '</b>. 이어서 풀어 보세요!';
     } else {
-      $('todayStatus').textContent = '오늘의 5문제가 아직 기다리고 있어요. 날짜가 바뀌면 문제 순서도 새로워져요.';
+      $('todayStatus').textContent = '오늘의 5문제가 아직 기다리고 있어요. 매 판 38문제 풀에서 새 문제가 랜덤 출제돼요.';
     }
   }
 

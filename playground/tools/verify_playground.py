@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""놀이터 허브 + 모듈1 「뇌정지 1초 컷」 로컬·라이브 검증 (Playwright, 2026-12-21)
+"""놀이터 허브 + 모듈1 「뇌정지 1초 컷」 이미지 직접 탭 UX v1.4 + 매 판 랜덤 출제 로컬·라이브 검증 (Playwright, 2026-12-22)
 
 검증 항목
-  · JS 콘솔·페이지 에러 0
-  · 데스크톱 1280 / 모바일 375 가로 스크롤 없음
-  · 허브: 3대 코너 카드(코너1 LIVE / 코너2·3 COMING SOON), 티켓 지갑, 보상형 광고 의향 버튼(own),
-    무료 티켓 대안, 비침해 하단 배너 슬롯, 문구 정책(90% 통계 없음, IQ 측정 아님, AI 생성 일러스트 고지)
-  · 모듈1: 데일리 5문제(3모드 전부 포함), 스트릭, 스포트라이트 힌트(티켓 차감·스폿 링), +10초 연장,
-    티켓 부족 모달 → 광고 의향 클릭(own), 오답 탭 −3초, 해설 모달, 결과 카드 PNG 1080×1350 저장·공유,
-    지옥 3문제 티켓 2장 해금·플레이, 시간 초과 경로(로컬 full)
-  · GA4(G-958D5B9T8Y): collect 요청 en=hub_view/module_enter/ticket_earn/ticket_spend/reward_ad_intent/
-    brain_start/brain_answer/brain_complete/share 및 HTTP 204 확인
-    (gtag.js는 여러 이벤트를 POST 본문 여러 줄로 묶어 보내므로 줄 단위로 파싱하고 ep.*/epn.* 파라미터를 읽는다)
+  · JS 콘솔·페이지 에러 0 / 데스크톱 1280 · 모바일 375 가로 스크롤 0
+  · 허브: 3대 코너 카드, 티켓 지갑, 보상형 광고 의향(own), 무료 티켓 대안, 비침해 하단 배너,
+    문구 정책(90% 통계 없음·IQ 측정 아님·AI 생성 일러스트 고지), '매 판 새 문제 랜덤 출제 (38문제)' 1줄 표기
+  · 홈 하단 낡은 문구 정정: 샘플 8문제 시절 문구('순차 공개'·'8문제로 놀 수 있어요') 0, 38문제 라이브 표기
+  · v1.4 이미지 직접 탭 UX:
+    - 모드별 상단 질문 1줄 고정(모순 '이상한 곳을 직접 탭!' · 줌아웃 '정체를 알면 바로 탭!' · 발상 전환 '정답을 바로 탭!')
+    - 모순 직접 탭 + 폴리곤/원 외곽 관대 패딩 +0.025 (bs-02는 아래 정상 그림자 방향 제외)
+    - 줌아웃: 아래 선택지 박스 제거 → 이미지 하단 투명 글래스 오버레이 칩 4개 2×2 (2~5자 라벨)
+    - 발상 전환: 사물형(bs-21·bs-23·bs-30) 실측 핫스팟 직접 탭 / 개념형은 4~8자 키워드 칩 오버레이
+    - 힌트: 기본 숨김 → 💡 힌트 탭 시 이미지 상단 토스트 1줄(15자 이내) 3초 표시 (티켓 1장)
+    - 해설: 강제 모달 제거 → 초록 펄스 링 + 1줄 핵심(25자 이내) 인라인 + 다음 ▶ 1탭 + 자세히 토글
+    - 모바일 오탭 방지: 300ms 원형 리플 · 350ms 연타 잠금 · >12px 드래그 무시 · 배너 16px+구분선
+  · 매 판 랜덤 출제: 38문제 ready 풀 · 3모드 균형(데일리 5 = 2·2·1, 지옥 3 = 각 1) ·
+    최근 출제 15문제 localStorage 쿨다운(pg_brain_recent_v1) · 데일리/지옥 각 새 판마다 변동
+  · GA4(G-958D5B9T8Y): hub_view/module_enter/ticket_earn/ticket_spend/reward_ad_intent/
+    brain_start/brain_answer/brain_complete/share + HTTP 204
 
 실행 예
   LD_LIBRARY_PATH=/workspace/tmp/apt/root/usr/lib/x86_64-linux-gnu python3 verify_playground.py
@@ -44,6 +50,13 @@ PORT = int(os.environ.get("PG_PORT") or 8787)
 BASE_URL = os.environ.get("PG_BASE_URL")
 FULL_LOCAL = (TAG == "local")
 EV_WAIT = 7000  # gtag 배치 전송 대기(로컬·라이브)
+
+MODE_PROMPT = {
+    "contradiction": "이상한 곳을 직접 탭!",
+    "zoomout": "정체를 알면 바로 탭!",
+    "twist": "정답을 바로 탭!",
+}
+RANDOM_LINE = "매 판 새 문제 랜덤 출제 (38문제)"
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -198,12 +211,21 @@ def hit_point(level):
     cy = sum(p[1] for p in pts) / len(pts)
     if pip(cx, cy, pts):
         return cx, cy
-    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
-    for yy in range(min(ys), max(ys), 10):
-        for xx in range(min(xs), max(xs), 10):
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    for yy in range(int(min(ys)), int(max(ys)), 10):
+        for xx in range(int(min(xs)), int(max(xs)), 10):
             if pip(xx, yy, pts):
                 return xx, yy
     return cx, cy
+
+
+def interaction_of(level):
+    if level.get("hotspots"):
+        return "hotspot"
+    if level["answer"].get("type") == "choice":
+        return "chip"
+    return "tap"
 
 
 def tap_stage(page, level, ix, iy, touch=False):
@@ -227,23 +249,153 @@ def get_level(page, lid):
     return page.evaluate("(id) => window.__brainSnapDebug.levelById(id)", lid)
 
 
-def play_current_correct(page, bag, level, snap, touch=False):
-    """현재 문제를 정답으로 맞힌다."""
-    if level["answer"].get("type") == "choice":
+def answer_current(page, level, touch=False):
+    """현재 문제를 정답으로 맞힌다 (칩=정답 칩 클릭 · 핫스팟=정답 라벨/좌표 클릭 · 탭=정답 좌표 탭)."""
+    inter = interaction_of(level)
+    if inter == "chip":
         idx = level["answer"]["correctIndex"]
-        try:
-            page.click(f'#choices .choice-btn[data-idx="{idx}"]', timeout=8000)
-        except Exception:
-            print("CHOICE_CLICK_FAIL", level.get("id"), level.get("mode"), "idx", idx, json.dumps(get_snapshot(page), ensure_ascii=False))
-            print("  choices:", page.evaluate("document.getElementById('choices').outerHTML.slice(0,600)"))
-            print("  explainModal:", page.evaluate("document.getElementById('explainModal').className"))
-            print("  explainTitle:", page.evaluate("document.getElementById('explainTitle').textContent"))
-            raise
+        page.locator(f'#chipOverlay .chip-btn[data-idx="{idx}"]').click()
+    elif inter == "hotspot":
+        ok = level["answer"]["correctIndex"]
+        hs = next(h for h in level["hotspots"] if h.get("choiceIndex") == ok)
+        page.locator(f'#hotspotLayer .hotspot-btn[data-hotspot="{hs["label"]}"]').click()
     else:
         cx, cy = hit_point(level)
         tap_stage(page, level, cx, cy, touch=touch)
-    page.wait_for_selector("#explainModal.open", timeout=4000)
-    page.wait_for_timeout(750)
+    page.wait_for_timeout(520)
+
+
+def prompt_metrics(page):
+    return page.evaluate("""() => {
+      const el = document.getElementById('promptText');
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {text: el.textContent, h: r.height, lh: parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.3),
+              sw: el.scrollWidth, cw: el.clientWidth, ws: cs.whiteSpace};
+    }""")
+
+
+def chip_geometry(page):
+    return page.evaluate("""() => {
+      const st = document.getElementById('stage').getBoundingClientRect();
+      const ov = document.getElementById('chipOverlay');
+      const ob = ov.getBoundingClientRect();
+      const cs = getComputedStyle(ov);
+      const btns = Array.from(ov.querySelectorAll('.chip-btn')).map(b => {
+        const r = b.getBoundingClientRect();
+        return {text: b.textContent, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, w: r.width, h: r.height,
+                left: r.left, right: r.right, top: r.top, bottom: r.bottom, disabled: b.disabled};
+      });
+      return {hidden: ov.hidden, visible: !ov.hidden && ob.width > 0 && ob.height > 0,
+              stage: {left: st.left, right: st.right, top: st.top, bottom: st.bottom},
+              ov: {left: ob.left, right: ob.right, top: ob.top, bottom: ob.bottom, w: ob.width, h: ob.height},
+              bg: cs.backgroundColor, backdrop: cs.backdropFilter || cs.webkitBackdropFilter || '',
+              overflowX: ov.scrollWidth > ov.clientWidth + 1, btns};
+    }""")
+
+
+def hotspot_geometry(page):
+    return page.evaluate("""() => {
+      const st = document.getElementById('stage').getBoundingClientRect();
+      const hl = document.getElementById('hotspotLayer');
+      const btns = Array.from(hl.querySelectorAll('.hotspot-btn')).map(b => {
+        const r = b.getBoundingClientRect();
+        return {label: b.textContent, left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height};
+      });
+      return {hidden: hl.hidden, stage: {left: st.left, right: st.right, top: st.top, bottom: st.bottom}, btns};
+    }""")
+
+
+def banner_gap(page):
+    return page.evaluate("""() => {
+      const st = document.getElementById('stage').getBoundingClientRect();
+      const slot = document.getElementById('bannerSlotPlay');
+      const r = slot.getBoundingClientRect();
+      const cs = getComputedStyle(slot);
+      const card = document.querySelector('.play-card').getBoundingClientRect();
+      const ow = document.getElementById('chipOverlay');
+      const ob = ow.hidden ? null : ow.getBoundingClientRect();
+      return {gapStageBanner: r.top - st.bottom, gapCardBanner: r.top - card.bottom,
+              borderTop: parseFloat(cs.borderTopWidth) || 0, borderStyle: cs.borderTopStyle,
+              bannerH: r.height, bannerVisible: r.height > 0 && cs.display !== 'none',
+              overlayBottom: ob ? ob.bottom : null, stageBottom: st.bottom};
+    }""")
+
+
+def check_question_ui(page, level, snap, checks, prefix, expect_fixed_prompt=True):
+    """현재 문제의 이미지 직접 탭 UX DOM 검증."""
+    mode = snap["mode"]
+    inter = snap["interaction"]
+    pm = prompt_metrics(page)
+    if expect_fixed_prompt:
+        checks[f"{prefix}_prompt_fixed"] = (pm["text"] == MODE_PROMPT.get(mode) and pm["h"] <= pm["lh"] * 1.5 + 1 and pm["sw"] <= pm["cw"] + 1
+                                            and pm["ws"] == "nowrap")
+    riddle_visible = page.locator("#riddleText").is_visible()
+    if mode == "twist":
+        checks[f"{prefix}_riddle_visible"] = riddle_visible and page.inner_text("#riddleText").strip() == (level.get("prompt") or "")
+    else:
+        checks[f"{prefix}_riddle_hidden"] = not riddle_visible
+    checks[f"{prefix}_no_old_choices_box"] = page.locator("#choices").count() == 0
+    checks[f"{prefix}_no_explain_modal"] = page.locator("#explainModal").count() == 0
+    if inter == "chip":
+        g = chip_geometry(page)
+        labels = level.get("chips") or []
+        checks[f"{prefix}_chips_visible_in_stage"] = g["visible"] and not g["hidden"]
+        checks[f"{prefix}_chips_4"] = len(g["btns"]) == 4
+        checks[f"{prefix}_chips_text_match"] = [b["text"] for b in g["btns"]] == labels
+        def _clusters(vals, tol=5.0):
+            out = []
+            for v in sorted(vals):
+                if not out or v - out[-1] > tol:
+                    out.append(v)
+            return out
+        xs = _clusters([b["cx"] for b in g["btns"]])
+        ys = _clusters([b["cy"] for b in g["btns"]])
+        checks[f"{prefix}_chips_2x2"] = len(xs) == 2 and len(ys) == 2
+        checks[f"{prefix}_chips_inside_stage"] = all(
+            b["left"] >= g["stage"]["left"] - 1 and b["right"] <= g["stage"]["right"] + 1 and
+            b["top"] >= g["stage"]["top"] - 1 and b["bottom"] <= g["stage"]["bottom"] + 1 and b["h"] >= 40
+            for b in g["btns"])
+        checks[f"{prefix}_chips_glass_overlay"] = (("blur" in (g["backdrop"] or "").lower() or "rgba(" in (g["bg"] or "")) and
+                                                   g["ov"]["bottom"] <= g["stage"]["bottom"] + 1 and not g["overflowX"])
+        if mode == "zoomout":
+            checks[f"{prefix}_zoom_label_visible"] = page.locator("#zoomLabel").is_visible() and "보이는 범위" in page.inner_text("#zoomLabel")
+            checks[f"{prefix}_zoom_chips_2_5_chars"] = len(labels) == 4 and all(2 <= len(x) <= 5 for x in labels)
+        else:
+            checks[f"{prefix}_twist_chips_4_8_chars"] = len(labels) == 4 and all(2 <= len(x) <= 8 for x in labels)
+        checks[f"{prefix}_hotspot_layer_hidden"] = page.locator("#hotspotLayer").is_hidden()
+    elif inter == "hotspot":
+        g = hotspot_geometry(page)
+        labels = [h["label"] for h in level.get("hotspots") or []]
+        checks[f"{prefix}_hotspots_visible"] = not g["hidden"] and len(g["btns"]) == len(labels) and [b["label"] for b in g["btns"]] == labels
+        checks[f"{prefix}_hotspots_inside_stage"] = all(
+            b["left"] >= g["stage"]["left"] - 1 and b["right"] <= g["stage"]["right"] + 1 and
+            b["top"] >= g["stage"]["top"] - 1 and b["bottom"] <= g["stage"]["bottom"] + 1
+            for b in g["btns"])
+        checks[f"{prefix}_chip_overlay_hidden"] = page.locator("#chipOverlay").is_hidden()
+    else:
+        checks[f"{prefix}_tap_stage"] = page.locator("#stage.tappable").count() == 1
+        checks[f"{prefix}_chip_overlay_hidden"] = page.locator("#chipOverlay").is_hidden()
+        checks[f"{prefix}_hotspot_layer_hidden"] = page.locator("#hotspotLayer").is_hidden()
+
+
+def check_feedback(page, level, snap, checks, prefix):
+    """정답/오답 직후 인라인 피드백(펄스 링 + 1줄 핵심 + 다음 ▶ + 자세히 토글)."""
+    inter = snap["interaction"]
+    checks[f"{prefix}_feedback_visible"] = page.locator("#feedbackPanel").is_visible() and snap["feedbackVisible"] is True
+    key = page.inner_text("#fbKeyLine").strip()
+    checks[f"{prefix}_keyline_matches"] = key == (level.get("keyLine") or "") and len(key) <= 25 and len(key) > 0
+    checks[f"{prefix}_explanation_collapsed"] = page.locator("#fbExpl").is_hidden()
+    next_label = page.inner_text("#nextBtn").strip()
+    checks[f"{prefix}_next_single_tap"] = next_label in ("다음 ▶", "결과 보기 ▶") and page.locator("#nextBtn").is_visible()
+    checks[f"{prefix}_detail_toggle"] = page.locator("#fbDetailBtn").is_visible()
+    if inter == "chip":
+        n_ok = page.locator("#chipOverlay .chip-btn.is-correct").count()
+        checks[f"{prefix}_correct_chip_highlighted"] = n_ok == 1 and page.locator("#chipOverlay .chip-btn.is-correct").is_visible()
+    else:
+        checks[f"{prefix}_green_pulse_ring"] = page.locator("#answerSvg .pulse-ring").count() == 1
+    if inter == "hotspot":
+        checks[f"{prefix}_correct_hotspot_highlighted"] = page.locator("#hotspotLayer .hotspot-btn.is-correct").count() == 1
 
 
 def desktop_flow(browser, base, bag):
@@ -258,10 +410,10 @@ def desktop_flow(browser, base, bag):
     checks["hub_title"] = "놀이터" in page.title()
     ok, o = no_overflow(page)
     checks["hub_desktop_no_overflow"] = ok
-    checks["_hub_overflow"] = o
     hub_text = page.inner_text("body")
     checks["hub_policy_text_clean"] = (len(check_policy_text(hub_text)) == 0)
-    checks["_hub_policy_issues"] = check_policy_text(hub_text)
+    checks["hub_random_pool_line"] = RANDOM_LINE in hub_text
+    checks["hub_no_stale_8_problem_copy"] = ("8문제로 놀 수 있어요" not in hub_text and "순차 공개" not in hub_text and "날짜가 바뀌면" not in hub_text)
     checks["hub_view_event"] = wait_event(page, bag, "hub_view", 1)
 
     cards = page.locator(".corner")
@@ -287,26 +439,24 @@ def desktop_flow(browser, base, bag):
               pos: pos, bannerTop: ab.top, othersBottom: others.bottom, h: ab.height};
     }""")
     checks["hub_bottom_banner_nonintrusive"] = banner_ok["ok"]
-    checks["_hub_banner"] = banner_ok
-
     shot(page, bag, "pg_desktop_01_hub.png")
 
-    # 보상형 광고 의향 버튼(own): 의향 이벤트만 기록, 티켓 지급 없음
+    # 보상형 광고 의향 버튼(own)
     page.click("#rewardAdBtn")
     page.wait_for_timeout(300)
-    intent_ok = wait_event(page, bag, "reward_ad_intent", 1, pred=lambda p: p.get("ad_mode") == "own" and p.get("purpose") == "hub")
-    checks["hub_reward_ad_intent_tracked"] = intent_ok
+    checks["hub_reward_ad_intent_tracked"] = wait_event(page, bag, "reward_ad_intent", 1,
+                                                        pred=lambda p: p.get("ad_mode") == "own" and p.get("purpose") == "hub")
     checks["hub_reward_ad_own_no_grant"] = page.inner_text("#ticketBalance").strip() == "0"
     checks["hub_reward_ad_modal_shown"] = page.locator("#infoModal.open").count() == 1
     page.click("#infoModalOk")
 
-    # 무료 티켓 대안: 하루 1장
+    # 무료 티켓 대안
     page.click("#freeAltBtn")
     page.wait_for_timeout(300)
     checks["hub_free_alt_granted"] = page.inner_text("#ticketBalance").strip() == "1"
     checks["hub_free_alt_button_disabled"] = page.is_disabled("#freeAltBtn") and "받음" in page.inner_text("#freeAltBtn")
-    checks["hub_ticket_earn_event"] = wait_event(
-        page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "free_alt" and p.get("amount") == "1")
+    checks["hub_ticket_earn_event"] = wait_event(page, bag, "ticket_earn", 1,
+                                                 pred=lambda p: p.get("reason") == "free_alt" and p.get("amount") == "1")
     again = page.evaluate("() => window.Playground.claimFreeAlt()")
     checks["hub_free_alt_once_per_day"] = (again.get("granted") is False and again.get("reason") == "already_claimed_today")
 
@@ -314,19 +464,21 @@ def desktop_flow(browser, base, bag):
     page.click("#enterBrain")
     page.wait_for_url("**/brain-snap.html", timeout=8000)
     page.wait_for_timeout(900)
-    checks["module_enter_event"] = wait_event(
-        page, bag, "module_enter", 1, pred=lambda p: p.get("module") == "brain_snap")
+    checks["module_enter_event"] = wait_event(page, bag, "module_enter", 1, pred=lambda p: p.get("module") == "brain_snap")
     ok, o = no_overflow(page)
     checks["brain_home_desktop_no_overflow"] = ok
     bs_text = page.inner_text("body")
     checks["brain_policy_text_clean"] = (len(check_policy_text(bs_text)) == 0)
-    checks["_brain_policy_issues"] = check_policy_text(bs_text)
     checks["brain_policy_notice_present"] = ("실제 IQ 측정 아님" in bs_text and "AI 생성 일러스트" in bs_text and "3초 안에 찾기 도전" in bs_text)
+    checks["brain_random_pool_line"] = page.inner_text("#randomPoolLine").strip() == RANDOM_LINE and page.locator("#randomPoolLine").is_visible()
+    checks["brain_no_stale_copy"] = ("새 문제 30개" not in bs_text and "8문제로 놀 수 있어요" not in bs_text and "날짜가 바뀌면" not in bs_text
+                                     and "30문제(제미나이 기획)는 이미지 준비" not in bs_text)
+    checks["brain_live_38_copy"] = "38문제" in bs_text and "모두 라이브" in bs_text
     checks["brain_wallet_persisted_from_hub"] = page.inner_text("#ticketChip").strip() == "1"
     checks["brain_ad_mode_own"] = page.evaluate("() => window.Playground.config.adMode") == "own"
     shot(page, bag, "pg_desktop_02_brain_home.png")
 
-    # ── 2b. 제미나이 v1.2 30문제 통합 상태 (실물 이미지 30장 · 실측 좌표 · 전부 ready:true) ──
+    # ── 2b. v1.3 30문제 + v1.4 UX 데이터 카탈로그 검증 ──
     catalog = page.evaluate("window.__brainSnapDebug.catalog()")
     gem = [c for c in catalog if c["source"] == "gemini-v1.3"]
     sample = [c for c in catalog if c["source"] == "sample"]
@@ -338,7 +490,27 @@ def desktop_flow(browser, base, bag):
     checks["sample_8_playable"] = all(c["ready"] for c in sample)
     checks["gemini_hell_ids"] = set(c["id"] for c in gem if c["set"] == "hell") == {"bs-09", "bs-10", "bs-20"}
 
-    # 실물 이미지 30장: 파일 존재·1280×960 WebP·용량 · 브라우저 실제 로드
+    by_id = {c["id"]: c for c in catalog}
+    checks["ux_interaction_counts"] = (
+        sum(1 for c in catalog if c["mode"] == "contradiction" and c["interaction"] == "tap") == 13 and
+        sum(1 for c in catalog if c["mode"] == "zoomout" and c["interaction"] == "chip") == 13 and
+        set(c["id"] for c in catalog if c["mode"] == "twist" and c["interaction"] == "hotspot") == {"bs-21", "bs-23", "bs-30"} and
+        set(c["id"] for c in catalog if c["mode"] == "twist" and c["interaction"] == "chip") ==
+        {"bs-22", "bs-24", "bs-25", "bs-26", "bs-27", "bs-28", "bs-29"} and
+        set(c["id"] for c in catalog if c["mode"] == "twist" and c["interaction"] == "tap") == {"bs-d5", "bs-h3"})
+    checks["ux_all_short_hints_le_15"] = all(1 <= len(c["shortHint"]) <= 15 for c in catalog)
+    checks["ux_all_keylines_le_25"] = all(1 <= len(c["keyLine"]) <= 25 for c in catalog)
+    checks["ux_zoomout_chips_2_5"] = all(c["chipCount"] == 4 and all(2 <= len(x) <= 5 for x in c["chipLabels"])
+                                         for c in catalog if c["mode"] == "zoomout")
+    checks["ux_twist_chips_2_8"] = all(c["chipCount"] == 4 and all(2 <= len(x) <= 8 for x in c["chipLabels"])
+                                       for c in catalog if c["mode"] == "twist" and c["interaction"] == "chip")
+    checks["ux_hotspot_counts"] = (by_id["bs-21"]["hotspotCount"] == 4 and by_id["bs-23"]["hotspotCount"] == 4 and
+                                   by_id["bs-30"]["hotspotCount"] == 6)
+    checks["ux_bs02_pad_exclude_bottom"] = by_id["bs-02"].get("padExclude") == "bottom"
+    checks["_ux_short_hint_max"] = max(len(c["shortHint"]) for c in catalog)
+    checks["_ux_keyline_max"] = max(len(c["keyLine"]) for c in catalog)
+
+    # 실물 이미지 30장
     img_dir = os.path.join(REPO_ROOT, "playground", "assets", "brain")
     img_info = {}
     img_ok = True
@@ -354,8 +526,6 @@ def desktop_flow(browser, base, bag):
         if im.size != (1280, 960) or os.path.getsize(p) < 5000:
             img_ok = False
     checks["gemini_30_images_1280x960_webp"] = img_ok and len(img_info) == 30
-    checks["_gemini_images"] = img_info
-    checks["_gemini_images_total_bytes"] = sum(v[2] for v in img_info.values() if isinstance(v, list))
     img_load = page.evaluate("""async () => {
       const out = [];
       for (let i = 1; i <= 30; i++) {
@@ -369,26 +539,25 @@ def desktop_flow(browser, base, bag):
     }""")
     checks["gemini_30_images_load_in_browser"] = (len(img_load) == 30 and
                                                    all(x.get("ok") and x.get("w") == 1280 and x.get("h") == 960 for x in img_load))
-    checks["_gemini_images_load_failed"] = [x for x in img_load if not (x.get("ok") and x.get("w") == 1280 and x.get("h") == 960)]
 
-    # v1.2 실측 반영 대조: 페이지의 30문제가 정규화 결과(음직 보정 포함)와 필드 단위로 일치하는지
+    # v1.3 정규화 JSON 필드 단위 대조 (원문 필드 보존 확인)
     norm_path = os.path.join(HERE, "gemini-v13-normalized.json")
     norm = {x["id"]: x for x in json.load(open(norm_path, encoding="utf-8"))}
     page_levels = {c["id"]: page.evaluate("(id) => window.__brainSnapDebug.levelById(id)", c["id"]) for c in gem}
     FIELDS = ["set", "mode", "source", "ready", "title", "prompt", "img", "imgW", "imgH", "timeLimit",
               "answer", "polygonStatus", "verifiedAfterImageGen", "hint", "explanation"]
-    v12_mismatch = []
+    v13_mismatch = []
     for cid, lv in page_levels.items():
         exp = norm.get(cid)
         if exp is None:
-            v12_mismatch.append([cid, "missing_in_normalized"])
+            v13_mismatch.append([cid, "missing_in_normalized"])
             continue
         for f in FIELDS:
             if lv.get(f) != exp.get(f):
-                v12_mismatch.append([cid, f, lv.get(f), exp.get(f)])
-    checks["gemini_v13_reflected_all_30"] = len(page_levels) == 30 and len(v12_mismatch) == 0
-    checks["_gemini_v13_mismatch"] = v12_mismatch
-    # 피클 교차 실측 보정 좌표·힌트 확인(실물 이미지 대조 결과)
+                v13_mismatch.append([cid, f, lv.get(f), exp.get(f)])
+    checks["gemini_v13_reflected_all_30"] = len(page_levels) == 30 and len(v13_mismatch) == 0
+    checks["_gemini_v13_mismatch"] = v13_mismatch
+
     lv01 = page_levels.get("bs-01", {})
     lv02 = page_levels.get("bs-02", {})
     lv03 = page_levels.get("bs-03", {})
@@ -404,33 +573,121 @@ def desktop_flow(browser, base, bag):
     checks["gemini_v13_bs15_note_present"] = ("레터박스" in page_levels.get("bs-15", {}).get("note", "") and
                                               page_levels.get("bs-15", {}).get("answer", {}).get("focusNorm") == [0.5, 0.61] and
                                               page_levels.get("bs-15", {}).get("answer", {}).get("zoomStart") == 10)
-    lv11 = page_levels.get("bs-11", {})
-    checks["gemini_bs11_zoom_norm"] = (lv11.get("mode") == "zoomout" and lv11["answer"]["type"] == "choice" and
-                                        lv11["answer"]["focusNorm"] == [0.5, 0.5] and lv11["answer"]["zoomStart"] == 10 and
-                                        len(lv11["answer"]["choices"]) == 4 and lv11["answer"]["correctIndex"] == 0 and
-                                        lv11["timeLimit"] == 15 and lv11["prompt"] == "이 초근접 10% 조각은 무엇일까요?")
     lv21 = page_levels.get("bs-21", {})
     checks["gemini_bs21_twist_choice"] = (lv21.get("mode") == "twist" and lv21["answer"]["type"] == "choice" and
                                            len(lv21["answer"]["choices"]) == 4 and lv21["answer"]["correctIndex"] == 2 and
                                            lv21.get("ready") is True)
-    checks["gemini_bs24_bs27_bs28_choices_v13"] = (page_levels["bs-24"]["answer"]["choices"][3] == "비닐 우비를 입어서" and
-                                                    page_levels["bs-27"]["answer"]["choices"][1] == "100원 + 10원 (10원짜리가 100원이 아님)" and
-                                                    page_levels["bs-28"]["answer"]["choices"][1:3] == ["야광 시계를 봐서", "커튼을 열어서"])
 
-    # ── 3. 데일리 5문제 플레이 ──
+    # ── 2c. 모순 관대 패딩 +0.025 · bs-02 아래쪽 제외 (debug.hitAnswer) ──
+    pad_checks = page.evaluate("""() => {
+      const D = window.__brainSnapDebug;
+      const out = {pad: D.HIT_PAD, cases: {}};
+      out.cases.bs01_inside = D.hitAnswer('bs-01', 0.32, 0.70);
+      out.cases.bs01_pad_in_002 = D.hitAnswer('bs-01', 0.32, 0.53);   // top edge 0.55 - 0.02
+      out.cases.bs01_pad_out_003 = D.hitAnswer('bs-01', 0.32, 0.52);  // top edge 0.55 - 0.03
+      out.cases.bs02_inside = D.hitAnswer('bs-02', 0.37, 0.72);
+      out.cases.bs02_top_pad = D.hitAnswer('bs-02', 0.37, 0.670);     // top edge 0.688 - 0.018
+      out.cases.bs02_left_pad = D.hitAnswer('bs-02', 0.227, 0.72);    // left edge 0.245 - 0.018
+      out.cases.bs02_bottom_excluded = D.hitAnswer('bs-02', 0.37, 0.770); // bottom edge 0.752 + 0.018 (정상 파란 우산 그림자 방향)
+      out.cases.bs02_bottom_far = D.hitAnswer('bs-02', 0.37, 0.80);
+      out.cases.bs_d2_inside = D.hitAnswer('bs-d2', 600/1280, 500/960);
+      out.cases.bs_d2_circle_pad_in = D.hitAnswer('bs-d2', 600/1280 + 125/1280 + 0.02, 500/960);
+      out.cases.bs_d2_circle_pad_out = D.hitAnswer('bs-d2', 600/1280 + 125/1280 + 0.03, 500/960);
+      out.cases.bs06_outside_wall = D.hitAnswer('bs-06', 0.46, 0.20);
+      return out;
+    }""")
+    checks["pad_constant_0025"] = abs(pad_checks["pad"] - 0.025) < 1e-9
+    pc = pad_checks["cases"]
+    checks["pad_bs01_inside_and_padded"] = pc["bs01_inside"] is True and pc["bs01_pad_in_002"] is True and pc["bs01_pad_out_003"] is False
+    checks["pad_bs02_bottom_excluded"] = (pc["bs02_inside"] is True and pc["bs02_top_pad"] is True and pc["bs02_left_pad"] is True and
+                                          pc["bs02_bottom_excluded"] is False and pc["bs02_bottom_far"] is False)
+    checks["pad_bs_d2_circle"] = pc["bs_d2_inside"] is True and pc["bs_d2_circle_pad_in"] is True and pc["bs_d2_circle_pad_out"] is False
+    checks["pad_bs06_not_bugged"] = pc["bs06_outside_wall"] is False
+    checks["_pad_cases"] = pc
+
+    # 모든 모순 폴리곤 문항의 외곽 0.02 패딩/0.03 제외를 파이썬 기하로 만든 샘플점으로 전수 검증
+    def _seg_dist(px, py, a, b):
+        x1, y1 = a; x2, y2 = b
+        dx, dy = x2 - x1, y2 - y1
+        l2 = dx * dx + dy * dy
+        if l2 == 0:
+            return ((px - x1) ** 2 + (py - y1) ** 2) ** 0.5
+        t = max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / l2))
+        qx, qy = x1 + t * dx, y1 + t * dy
+        return ((px - qx) ** 2 + (py - qy) ** 2) ** 0.5
+
+    pad_samples = []
+    for cid in ["bs-01", "bs-02", "bs-03", "bs-04", "bs-05", "bs-06", "bs-07", "bs-08", "bs-09", "bs-10",
+                "bs-d1", "bs-h1"]:
+        lv = page_levels.get(cid) or get_level(page, cid)
+        a = lv["answer"]
+        if a.get("type") != "polygon":
+            continue
+        pts = a["points"]
+        if a.get("coord") == "normalized":
+            pn = pts
+        else:
+            pn = [[p[0] / lv["imgW"], p[1] / lv["imgH"]] for p in pts]
+        cx = sum(p[0] for p in pn) / len(pn)
+        cy = sum(p[1] for p in pn) / len(pn)
+        maxy = max(p[1] for p in pn)
+        found = None
+        for i in range(len(pn)):
+            p1 = pn[i]; p2 = pn[(i + 1) % len(pn)]
+            mx, my = (p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2
+            ex, ey = p2[0] - p1[0], p2[1] - p1[1]
+            ln = (ex * ex + ey * ey) ** 0.5
+            if ln < 1e-6:
+                continue
+            nx, ny = -ey / ln, ex / ln
+            if nx * (mx - cx) + ny * (my - cy) < 0:
+                nx, ny = -nx, -ny
+
+            def _probe(d):
+                qx, qy = mx + nx * d, my + ny * d
+                if pip(qx, qy, pn):
+                    return None
+                if cid == "bs-02" and lv.get("padExclude") == "bottom" and qy > maxy:
+                    return None
+                md = min(_seg_dist(qx, qy, pn[j], pn[(j + 1) % len(pn)]) for j in range(len(pn)))
+                if abs(md - d) > 0.0015:
+                    return None
+                return [round(qx, 5), round(qy, 5)]
+
+            q02 = _probe(0.02)
+            q03 = _probe(0.03)
+            if q02 and q03:
+                found = (q02, q03)
+                break
+        if found:
+            pad_samples.append([cid, found[0][0], found[0][1], found[1][0], found[1][1]])
+    pad_res = page.evaluate("""(samples) => samples.map(s => ({id: s[0], padIn: window.__brainSnapDebug.hitAnswer(s[0], s[1], s[2]), padOut: window.__brainSnapDebug.hitAnswer(s[0], s[3], s[4])}))""", pad_samples)
+    checks["pad_all_contradiction_polygons_sample_count"] = len(pad_samples) >= 10
+    checks["pad_all_contradiction_polygons_hit"] = (len(pad_res) == len(pad_samples) and len(pad_samples) >= 10 and
+                                                    all(r["padIn"] is True and r["padOut"] is False for r in pad_res))
+    checks["_pad_samples"] = pad_res
+
+    # ── 3. 데일리 5문제 플레이 (매 판 랜덤) ──
     page.click("#startDailyBtn")
-    page.wait_for_timeout(300)
+    page.wait_for_timeout(350)
     deferred_events = [("brain_start_event", "brain_start", lambda p: p.get("run") == "daily")]
     snap = get_snapshot(page)
     checks["daily_started"] = snap["screen"] == "play" and len(snap["runIds"]) == 5 and snap["runType"] == "daily"
+    first_daily_ids = list(snap["runIds"])
     ready_ids = set(c["id"] for c in catalog if c["ready"])
     checks["daily_uses_only_ready_levels"] = all(lid in ready_ids for lid in snap["runIds"])
+    checks["daily_unique_ids"] = len(set(snap["runIds"])) == 5
     daily_modes = [get_level(page, lid)["mode"] for lid in snap["runIds"]]
     checks["daily_has_all_3_modes"] = set(daily_modes) == {"contradiction", "zoomout", "twist"}
-    checks["_daily_order"] = snap["runIds"]
+    checks["daily_recent_cooldown_recorded"] = set(first_daily_ids).issubset(set(snap["recent"])) and len(snap["recent"]) <= 15
+    checks["_daily_order"] = first_daily_ids
 
-    tested = {"spotlight": False, "wrong_tap": False, "extend": False, "ticket_modal_ad": False,
-              "zoomout_shot": False, "zoomout_hint": False}
+    bg = banner_gap(page)
+    checks["play_banner_gap_ge_16_divider"] = (bg["gapStageBanner"] >= 16 and bg["gapCardBanner"] >= 16 and
+                                               bg["borderTop"] >= 1 and bg["borderStyle"] not in ("none", "") and bg["bannerVisible"])
+    checks["_play_banner_gap"] = bg
+
+    tested = {"hint": False, "ticket_modal": False, "wrong_tap": False, "zoomout_shot": False}
     q_i = 0
     while True:
         snap = get_snapshot(page)
@@ -439,107 +696,92 @@ def desktop_flow(browser, base, bag):
         lid = snap["levelId"]
         level = get_level(page, lid)
         mode = snap["mode"]
+        inter = snap["interaction"]
+        check_question_ui(page, level, snap, checks, f"q{q_i+1}")
+
         if q_i == 0:
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(350)
             shot(page, bag, "pg_desktop_03_brain_play_q1.png")
         if mode == "zoomout" and not tested["zoomout_shot"]:
-            page.wait_for_timeout(1400)
+            page.wait_for_timeout(1300)
             shot(page, bag, "pg_desktop_04_brain_zoomout.png")
             tested["zoomout_shot"] = True
 
-        # ── 첫 문제: 힌트/연장 + 티켓 부족 모달(광고 의향) ──
-        # (GA4 이벤트 배치는 최대 5초 지연되므로, 이벤트 대기 wait_event는 타이머가 멈춘 정답 직후로 미룬다)
+        # ── 첫 문제: 힌트 토스트(티켓 1장) + 시간 연장 티켓 부족 모달(광고 의향) ──
         if q_i == 0:
             bal0 = snap["balance"]
-            if mode != "zoomout":
-                page.click("#hintBtn")
-                page.wait_for_timeout(450)
-                checks["hint_spends_ticket"] = get_snapshot(page)["balance"] == bal0 - 1
-                if level["answer"].get("type") == "choice":
-                    checks["hint_removes_2_choices_twist"] = (page.locator("#choices .choice-btn:disabled").count() == 2 and
-                                                              "힌트:" in page.inner_text("#hintText"))
-                else:
-                    checks["hint_spotlight_visible"] = page.locator("#spotlightSvg circle").count() >= 1 and \
-                        "힌트:" in page.inner_text("#hintText")
-                checks["hint_button_disabled"] = page.is_disabled("#hintBtn")
-                deferred_events.append(("hint_ticket_spend_event", "ticket_spend",
-                                        lambda p: p.get("reason") == "hint" and p.get("amount") == "1"))
-                tested["spotlight"] = True
-                page.click("#extendBtn")
-                page.wait_for_selector("#ticketModal.open", timeout=3000)
-                checks["ticket_modal_opens_on_insufficient"] = True
-                checks["ticket_modal_free_alt_disabled_when_claimed"] = page.is_disabled("#tmFreeBtn")
-                page.click("#tmAdBtn")
-                page.wait_for_timeout(300)
-                deferred_events.append(("ticket_modal_own_ad_intent", "reward_ad_intent",
-                                        lambda p: p.get("purpose") == "time_extend" and p.get("ad_mode") == "own"))
-                checks["ticket_modal_own_message"] = "의향만" in page.inner_text("#ticketModalMsg")
-                page.click("#tmCloseBtn")
-                page.wait_for_timeout(200)
-                tested["ticket_modal_ad"] = True
-            else:
-                t_before = snap["totalTime"]
-                page.click("#extendBtn")
-                page.wait_for_timeout(400)
-                s2 = get_snapshot(page)
-                checks["extend_adds_10s"] = s2["totalTime"] == t_before + 10 and s2["balance"] == bal0 - 1
-                checks["extend_button_disabled"] = page.is_disabled("#extendBtn")
-                deferred_events.append(("extend_ticket_spend_event", "ticket_spend",
-                                        lambda p: p.get("reason") == "time_extend" and p.get("amount") == "1"))
-                tested["extend"] = True
-                page.click("#hintBtn")
-                page.wait_for_selector("#ticketModal.open", timeout=3000)
-                checks["ticket_modal_opens_on_insufficient"] = True
-                page.click("#tmAdBtn")
-                page.wait_for_timeout(300)
-                deferred_events.append(("ticket_modal_own_ad_intent", "reward_ad_intent",
-                                        lambda p: p.get("purpose") == "hint" and p.get("ad_mode") == "own"))
-                checks["ticket_modal_own_message"] = "의향만" in page.inner_text("#ticketModalMsg")
-                page.click("#tmCloseBtn")
-                page.wait_for_timeout(200)
-                tested["ticket_modal_ad"] = True
-
-        # ── 줌아웃 힌트(티켓 보유 시): 오답 2개 제거 ──
-        if mode == "zoomout" and not tested["zoomout_hint"] and get_snapshot(page)["balance"] >= 1 and \
-                not page.is_disabled("#hintBtn"):
             page.click("#hintBtn")
-            page.wait_for_timeout(450)
-            disabled_choices = page.locator("#choices .choice-btn:disabled").count()
-            checks["zoomout_hint_removes_2_choices"] = disabled_choices == 2 and \
-                "힌트:" in page.inner_text("#hintText") and get_snapshot(page)["balance"] == snap["balance"] - 1
-            tested["zoomout_hint"] = True
+            page.wait_for_timeout(300)
+            s_hint = get_snapshot(page)
+            checks["hint_spends_ticket"] = s_hint["balance"] == bal0 - 1
+            checks["hint_toast_visible"] = s_hint["hintVisible"] is True and page.locator("#hintToast").is_visible()
+            checks["hint_toast_text_short"] = (s_hint["hintToastText"] == (level.get("shortHint") or "") and
+                                               len(s_hint["hintToastText"]) <= 15 and "힌트:" not in s_hint["hintToastText"])
+            ht_style = page.evaluate("""() => { const t=document.getElementById('hintToast'); const cs=getComputedStyle(t); const r=t.getBoundingClientRect(); const st=document.getElementById('stage').getBoundingClientRect(); const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.35; return {ws: cs.whiteSpace, top: r.top, stageTop: st.top, h: r.height, fs: parseFloat(cs.fontSize), lh, sw: t.scrollWidth, cw: t.clientWidth}; }""")
+            checks["hint_toast_one_line_top_of_image"] = (ht_style["ws"] == "nowrap" and ht_style["h"] <= ht_style["lh"] + 22 and ht_style["sw"] <= ht_style["cw"] + 1 and ht_style["top"] >= ht_style["stageTop"] - 1)
+            checks["hint_no_old_spotlight"] = page.locator("#spotlightSvg").count() == 0
+            if inter == "chip":
+                checks["hint_no_choice_elimination"] = page.locator("#chipOverlay .chip-btn:disabled").count() == 0
+            checks["hint_button_disabled"] = page.is_disabled("#hintBtn")
+            deferred_events.append(("hint_ticket_spend_event", "ticket_spend",
+                                    lambda p: p.get("reason") == "hint" and p.get("amount") == "1"))
+            tested["hint"] = True
+            # 시간 연장 → 잔액 0 → 티켓 모달 → 광고 의향 클릭
+            page.click("#extendBtn")
+            page.wait_for_selector("#ticketModal.open", timeout=3000)
+            checks["ticket_modal_opens_on_insufficient"] = True
+            checks["ticket_modal_free_alt_disabled_when_claimed"] = page.is_disabled("#tmFreeBtn")
+            page.click("#tmAdBtn")
+            page.wait_for_timeout(300)
+            deferred_events.append(("ticket_modal_own_ad_intent", "reward_ad_intent",
+                                    lambda p: p.get("purpose") == "time_extend" and p.get("ad_mode") == "own"))
+            checks["ticket_modal_own_message"] = "의향만" in page.inner_text("#ticketModalMsg")
+            page.click("#tmCloseBtn")
+            page.wait_for_timeout(200)
+            tested["ticket_modal"] = True
 
         # ── 오답 탭 −3초 (첫 터치형 문제) ──
-        if level["answer"].get("type") != "choice" and not tested["wrong_tap"]:
+        if inter in ("tap", "hotspot") and not tested["wrong_tap"]:
             s_before = get_snapshot(page)
             tap_stage(page, level, 70, 70)
-            page.wait_for_timeout(250)
+            page.wait_for_timeout(280)
             s_after = get_snapshot(page)
             checks["wrong_tap_penalizes_time"] = ("아니에요" in page.inner_text("#tapFeedback") and
-                                                 s_after["timeLeft"] < s_before["timeLeft"] - 1.8)
+                                                 s_after["timeLeft"] < s_before["timeLeft"] - 1.8 and
+                                                 s_after["timeLeft"] > s_before["timeLeft"] - 4.6)
             checks["wrong_tap_not_answered"] = s_after["answered"] is False
             tested["wrong_tap"] = True
+            page.wait_for_timeout(400)
 
         # ── 정답 처리 ──
         bal_before = get_snapshot(page)["balance"]
-        play_current_correct(page, bag, level, snap)
+        answer_current(page, level)
         s_ans = get_snapshot(page)
         last_res = s_ans["results"][-1] if s_ans["results"] else {}
         checks[f"q{q_i+1}_correct"] = (s_ans["answered"] is True and last_res.get("correct") is True and
                                        last_res.get("id") == lid)
+        check_feedback(page, level, s_ans, checks, f"q{q_i+1}")
+
         if q_i == 0:
             checks["correct_adds_ticket"] = s_ans["balance"] == bal_before + 1
-            checks["explain_modal_title"] = "정답" in page.inner_text("#explainTitle")
-            checks["explain_modal_body"] = len(page.inner_text("#explainBody").strip()) > 5
-            checks["explain_reward_badge"] = "티켓 +1" in page.inner_text("#explainReward")
-            shot(page, bag, "pg_desktop_05_explain_modal.png", full_page=False)
+            checks["feedback_reward_badge"] = "티켓 +1" in page.inner_text("#fbReward")
+            # 자세히 토글 → 전체 해설 인라인 표시
+            page.click("#fbDetailBtn")
+            page.wait_for_timeout(150)
+            checks["detail_toggle_expands_explanation"] = (page.locator("#fbExpl").is_visible() and
+                                                           page.inner_text("#fbExpl").strip() == (level.get("explanation") or ""))
+            checks["detail_toggle_button_label"] = "접기" in page.inner_text("#fbDetailBtn")
+            shot(page, bag, "pg_desktop_05_feedback_detail.png", full_page=False)
             for check_name, ev_name, ev_pred in deferred_events:
                 checks[check_name] = wait_event(page, bag, ev_name, 1, pred=ev_pred)
+
         checks[f"q{q_i+1}_brain_answer_event"] = wait_event(
             page, bag, "brain_answer", 1,
             pred=lambda p, lid=lid, mode=mode: p.get("level") == lid and p.get("mode") == mode and str(p.get("correct")).lower() == "true")
+
+        # 다음 ▶ 1탭 진행
         page.click("#nextBtn")
-        page.wait_for_timeout(420)
+        page.wait_for_timeout(450)
         q_i += 1
         if q_i > 8:
             break
@@ -557,7 +799,6 @@ def desktop_flow(browser, base, bag):
     checks["result_desktop_no_overflow"] = ok
     shot(page, bag, "pg_desktop_06_result.png")
 
-    # 결과 카드 PNG 1080×1350 (캔버스 실물 추출)
     card_data_url = page.evaluate("() => document.getElementById('resultCanvas').toDataURL('image/png')")
     png_bytes = base64.b64decode(card_data_url.split(",", 1)[1])
     card_path = os.path.join(SHOT_DIR, "pg_result_card_1080x1350.png")
@@ -565,7 +806,6 @@ def desktop_flow(browser, base, bag):
         f.write(png_bytes)
     im = Image.open(io.BytesIO(png_bytes))
     checks["result_card_png_1080x1350"] = (im.size == (1080, 1350) and len(png_bytes) > 20000)
-    checks["_result_card_size"] = [im.size[0], im.size[1], len(png_bytes)]
     bag.screenshots.append("pg_result_card_1080x1350.png")
     px_check = page.evaluate("""() => {
       const c = document.getElementById('resultCanvas');
@@ -577,21 +817,20 @@ def desktop_flow(browser, base, bag):
     }""")
     checks["result_card_drawn"] = px_check["nonZero"] > 100 and px_check["colored"] > 50
 
-    # PNG 저장 버튼
     dl_before = len(bag.downloads)
     page.click("#saveCardBtn")
     page.wait_for_timeout(900)
     checks["save_card_button_download"] = len(bag.downloads) > dl_before and bag.downloads[-1]["filename"].endswith(".png")
     checks["save_card_share_event"] = wait_event(
         page, bag, "share", 1, pred=lambda p: p.get("method") == "download" and p.get("content") == "result_card")
-    # 공유 버튼 (헤드리스: 네이티브 공유 없음 → 다운로드+문구 복사 폴백)
     page.click("#shareBtn")
     page.wait_for_timeout(1000)
     checks["share_event_any"] = wait_event(page, bag, "share", 2)
 
-    # ── 5. 지옥 3문제 해금·플레이 ──
+    # ── 5. 지옥 3문제 해금·플레이 (매 판 랜덤 3문제 · 3모드 각 1) ──
     bal = get_snapshot(page)["balance"]
     checks["balance_before_hell_ge_2"] = bal >= 2
+    recent_before_hell = set(get_snapshot(page)["recent"])
     page.click("#resultHellBtn")
     page.wait_for_timeout(600)
     s = get_snapshot(page)
@@ -600,10 +839,12 @@ def desktop_flow(browser, base, bag):
         page.wait_for_timeout(600)
     checks["brain_start_hell_event"] = wait_event(page, bag, "brain_start", 1, pred=lambda p: p.get("run") == "hell")
     snap = get_snapshot(page)
+    first_hell_ids = list(snap["runIds"])
     checks["hell_started"] = snap["screen"] == "play" and snap["runType"] == "hell" and len(snap["runIds"]) == 3
     hell_modes = [get_level(page, lid)["mode"] for lid in snap["runIds"]]
     checks["hell_has_all_3_modes"] = set(hell_modes) == {"contradiction", "zoomout", "twist"}
-    checks["_hell_order"] = snap["runIds"]
+    checks["hell_no_daily_repeat_in_recent"] = len(set(first_hell_ids) & recent_before_hell) == 0
+    checks["_hell_order"] = first_hell_ids
     checks["hell_unlock_spends_2"] = wait_event(
         page, bag, "ticket_spend", 1, pred=lambda p: p.get("reason") == "hell_unlock" and p.get("amount") == "2")
     h_i = 0
@@ -613,12 +854,16 @@ def desktop_flow(browser, base, bag):
             break
         lid = snap["levelId"]
         level = get_level(page, lid)
-        play_current_correct(page, bag, level, snap)
+        mode = snap["mode"]
+        check_question_ui(page, level, snap, checks, f"hell_q{h_i+1}")
+        answer_current(page, level)
+        s_h = get_snapshot(page)
+        check_feedback(page, level, s_h, checks, f"hell_q{h_i+1}")
         checks[f"hell_q{h_i+1}_brain_answer_event"] = wait_event(
             page, bag, "brain_answer", 1,
-            pred=lambda p, lid=lid, mode=snap["mode"]: p.get("level") == lid and p.get("mode") == mode and str(p.get("correct")).lower() == "true")
+            pred=lambda p, lid=lid, mode=mode: p.get("level") == lid and p.get("mode") == mode and str(p.get("correct")).lower() == "true")
         page.click("#nextBtn")
-        page.wait_for_timeout(420)
+        page.wait_for_timeout(450)
         h_i += 1
         if h_i > 6:
             break
@@ -631,100 +876,213 @@ def desktop_flow(browser, base, bag):
     checks["hell_reward_ticket_earn"] = wait_event(
         page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "hell_complete" and p.get("amount") == "2")
 
-    # ── 6. 시간 초과 경로 + 그만두기 (로컬 full) ──
+    # ── 6. 매 판 랜덤 변동 (새 판마다 새 문제 조합 · 최근 15문제 쿨다운 · 지옥도 변동) ──
+    daily_sets = [first_daily_ids]
+    hell_sets = [first_hell_ids]
+    page.click("#resultHomeBtn")
+    page.wait_for_timeout(400)
+    checks["home_after_result"] = get_snapshot(page)["screen"] == "home"
+    for k in range(3):
+        recent_now = set(get_snapshot(page)["recent"])
+        page.click("#startDailyBtn")
+        page.wait_for_timeout(300)
+        sn = get_snapshot(page)
+        ids = list(sn["runIds"])
+        daily_sets.append(ids)
+        checks[f"random_daily_run{k+2}_new_set"] = (len(ids) == 5 and set(get_level(page, x)["mode"] for x in ids) == {"contradiction", "zoomout", "twist"} and
+                                                    len(set(ids) & recent_now) == 0 and set(ids) != set(daily_sets[-2]))
+        page.click("#quitBtn")
+        page.wait_for_selector("#quitModal.open", timeout=2000)
+        page.click("#quitConfirmBtn")
+        page.wait_for_timeout(300)
+        checks[f"random_daily_run{k+2}_quit_home"] = get_snapshot(page)["screen"] == "home"
+    checks["random_daily_sets_vary"] = len(set(frozenset(x) for x in daily_sets)) >= 3
+    checks["_daily_sets"] = daily_sets
+    # 지옥 새 판 변동 (해금 유지 상태에서 시작 버튼)
+    for k in range(2):
+        recent_now = set(get_snapshot(page)["recent"])
+        page.click("#startHellBtn")
+        page.wait_for_timeout(300)
+        sn = get_snapshot(page)
+        ids = list(sn["runIds"])
+        hell_sets.append(ids)
+        checks[f"random_hell_run{k+2}_new_set"] = (len(ids) == 3 and set(get_level(page, x)["mode"] for x in ids) == {"contradiction", "zoomout", "twist"} and
+                                                    len(set(ids) & recent_now) == 0 and set(ids) != set(hell_sets[-2]))
+        page.click("#quitBtn")
+        page.wait_for_selector("#quitModal.open", timeout=2000)
+        page.click("#quitConfirmBtn")
+        page.wait_for_timeout(300)
+    checks["random_hell_sets_vary"] = len(set(frozenset(x) for x in hell_sets)) == 3
+    checks["_hell_sets"] = hell_sets
+    rec = page.evaluate("() => window.__brainSnapDebug.recent()")
+    checks["random_recent_capped_15"] = len(rec) <= 15 and len(rec) > 0 and len(set(rec)) == len(rec)
+    checks["_recent_end"] = rec
+
+    # ── 7. 시간 초과 경로 + 그만두기 (로컬 full) ──
     if FULL_LOCAL:
-        page.click("#retryBtn")
-        page.wait_for_timeout(500)
+        page.evaluate("() => window.__brainSnapDebug.startRunWith('daily', ['bs-01'])")
+        page.wait_for_timeout(400)
         snap = get_snapshot(page)
-        checks["retry_starts_run"] = snap["screen"] == "play"
-        max_wait = (snap["totalTime"] or 20) + 6
+        checks["timeout_run_started"] = snap["screen"] == "play" and snap["levelId"] == "bs-01"
+        max_wait = (snap["totalTime"] or 18) + 6
         try:
-            page.wait_for_selector("#explainModal.open", timeout=int(max_wait * 1000))
-            page.wait_for_timeout(750)
+            page.wait_for_selector("#feedbackPanel:not([hidden])", timeout=int(max_wait * 1000))
+            page.wait_for_timeout(300)
             to_ok = True
         except Exception:
             to_ok = False
-        checks["timeout_triggers_explain"] = to_ok and "시간 초과" in page.inner_text("#explainTitle")
+        checks["timeout_triggers_feedback"] = to_ok and "시간 초과" in page.inner_text("#fbTitle")
+        checks["timeout_shows_pulse_ring"] = page.locator("#answerSvg .pulse-ring").count() == 1
+        checks["timeout_explanation_collapsed"] = page.locator("#fbExpl").is_hidden()
         checks["timeout_brain_answer_false"] = wait_event(
             page, bag, "brain_answer", 1, pred=lambda p: p.get("reason") == "timeout" and str(p.get("correct")).lower() == "false")
         page.click("#nextBtn")
-        page.wait_for_timeout(500)
-        s = get_snapshot(page)
-        if s["screen"] == "play":
-            page.click("#quitBtn")
-            page.wait_for_selector("#quitModal.open", timeout=2000)
-            page.click("#quitConfirmBtn")
-            page.wait_for_timeout(400)
-        checks["quit_returns_home"] = get_snapshot(page)["screen"] == "home"
+        page.wait_for_timeout(450)
+        checks["timeout_last_next_goes_result"] = get_snapshot(page)["screen"] == "result"
+        page.click("#resultHomeBtn")
+        page.wait_for_timeout(300)
 
     ans_modes = set(e["props"].get("mode") for e in bag.events("brain_answer") if str(e["props"].get("correct")).lower() == "true")
     checks["brain_answer_3_modes_correct"] = ans_modes == {"contradiction", "zoomout", "twist"}
     checks["no_console_errors"] = len(bag.console_errors) == 0
     checks["no_page_errors"] = len(bag.page_errors) == 0
+    page.wait_for_timeout(2500)
+    ctx.close()
+    return checks
 
-    # ── 7. 제미나이 v1.2 실물 30문제 플레이 스모크 ──
-    # (페이지 메모리에서만 자체 샘플 ready=false → 데일리 5문제가 제미나이 v1.2 실물 이미지로 구성되게 함. 파일·서버 상태 무변경)
-    page2 = ctx.new_page()
-    bag.attach(page2)
-    page2.goto(base + "brain-snap.html", wait_until="load")
-    page2.wait_for_timeout(900)
-    page2.evaluate("""() => {
-      (window.BRAIN_LEVELS.levels || []).forEach(function (l) {
-        if ((l.source || 'sample') === 'sample') { l.ready = false; }
-      });
+
+def ux_flow(browser, base, bag):
+    """v1.4 이미지 직접 탭 UX 결정적 검증 (debug.startRunWith로 특정 문제 고정)."""
+    checks = {}
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    bag.attach(page)
+    page.goto(base + "brain-snap.html", wait_until="load")
+    page.wait_for_timeout(800)
+    page.evaluate("() => window.Playground.addTickets(5, 'test')")
+    page.wait_for_timeout(200)
+
+    # ── A. 줌아웃 칩: 힌트 토스트 3초 자동 숨김 + 정답 칩 + 펄스 ──
+    page.evaluate("() => window.__brainSnapDebug.startRunWith('daily', ['bs-11'])")
+    page.wait_for_timeout(1100)   # 줌아웃 연출
+    snap = get_snapshot(page)
+    lv = get_level(page, "bs-11")
+    checks["ux_zoom_started"] = snap["levelId"] == "bs-11" and snap["interaction"] == "chip"
+    check_question_ui(page, lv, snap, checks, "ux_zoom")
+    shot(page, bag, "pg_desktop_08_ux_zoomout_chips.png")
+    g = chip_geometry(page)
+    checks["ux_zoom_chips_2x2_labels"] = [b["text"] for b in g["btns"]] == ["농구공", "귤껍질", "당근", "스펀지"]
+    # 힌트: 3초 토스트 → 자동 숨김
+    bal0 = get_snapshot(page)["balance"]
+    page.click("#hintBtn")
+    page.wait_for_timeout(250)
+    checks["ux_hint_toast_shown"] = page.locator("#hintToast").is_visible() and page.inner_text("#hintToast").strip() == lv["shortHint"]
+    checks["ux_hint_spends_1"] = get_snapshot(page)["balance"] == bal0 - 1
+    page.wait_for_timeout(3200)
+    checks["ux_hint_toast_autohide_3s"] = page.locator("#hintToast").is_hidden()
+    snap = get_snapshot(page)
+    checks["ux_hint_does_not_answer"] = snap["answered"] is False and snap["screen"] == "play"
+    # 정답 칩 클릭
+    answer_current(page, lv)
+    s1 = get_snapshot(page)
+    checks["ux_zoom_correct_chip"] = s1["answered"] is True and s1["results"][-1]["correct"] is True and s1["results"][-1]["reason"] == "choice"
+    check_feedback(page, lv, s1, checks, "ux_zoom")
+    checks["ux_last_next_label"] = page.inner_text("#nextBtn").strip() == "결과 보기 ▶"
+    shot(page, bag, "pg_desktop_09_ux_zoomout_feedback.png", full_page=False)
+    page.click("#nextBtn")
+    page.wait_for_timeout(400)
+    checks["ux_single_question_run_ends_result"] = get_snapshot(page)["screen"] == "result"
+
+    # ── B. 발상 전환 개념형 (bs-22) 키워드 칩 + 오답 칩 경로 ──
+    page.evaluate("() => window.__brainSnapDebug.startRunWith('daily', ['bs-22'])")
+    page.wait_for_timeout(500)
+    snap = get_snapshot(page)
+    lv22 = get_level(page, "bs-22")
+    checks["ux_twist_chip_started"] = snap["interaction"] == "chip" and snap["mode"] == "twist"
+    check_question_ui(page, lv22, snap, checks, "ux_twist22")
+    checks["ux_twist22_chips_labels"] = snap["chipLabels"] == ["1등", "2등", "3등", "공동1등"]
+    shot(page, bag, "pg_desktop_10_ux_twist_chip.png")
+    page.locator('#chipOverlay .chip-btn[data-idx="0"]').click()   # 오답 (1등)
+    page.wait_for_timeout(450)
+    s22 = get_snapshot(page)
+    checks["ux_twist22_wrong_chip"] = (s22["answered"] is True and s22["results"][-1]["correct"] is False and
+                                       page.locator("#chipOverlay .chip-btn.is-wrong").count() == 1 and
+                                       page.locator("#chipOverlay .chip-btn.is-correct").count() == 1)
+    checks["ux_twist22_feedback_bad"] = "아쉬워요" in page.inner_text("#fbTitle")
+    check_feedback(page, lv22, s22, checks, "ux_twist22_bad")
+    page.click("#nextBtn")
+    page.wait_for_timeout(400)
+
+    # ── C. 발상 전환 사물형 핫스팟 (bs-21·bs-23·bs-30) ──
+    page.evaluate("() => window.__brainSnapDebug.startRunWith('daily', ['bs-21', 'bs-23', 'bs-30'])")
+    page.wait_for_timeout(500)
+    snap = get_snapshot(page)
+    lv21 = get_level(page, "bs-21")
+    checks["ux_hs21_started"] = snap["levelId"] == "bs-21" and snap["interaction"] == "hotspot"
+    check_question_ui(page, lv21, snap, checks, "ux_hs21")
+    checks["ux_hs21_labels"] = snap["hotspotLabels"] == ["수박", "사과", "복숭아", "딸기"]
+    shot(page, bag, "pg_desktop_11_ux_hotspot_fruits.png")
+    # 핫스팟 좌표 실측 검증: 오답(사과) 영역 → −3초, 정답(수박) 영역 → 정답
+    hs_chk = page.evaluate("""() => {
+      const D = window.__brainSnapDebug;
+      return {apple: D.hitHotspot('bs-21', 0.225, 0.78), watermelon: D.hitHotspot('bs-21', 0.875, 0.87),
+              peach: D.hitHotspot('bs-21', 0.74, 0.80), strawberry: D.hitHotspot('bs-21', 0.5, 0.55),
+              outside: D.hitHotspot('bs-21', 0.08, 0.08)};
     }""")
-    page2.click("#startDailyBtn")
-    page2.wait_for_timeout(600)
-    snap2 = get_snapshot(page2)
-    checks["gemini_v13_daily_started"] = snap2["screen"] == "play" and len(snap2["runIds"]) == 5
-    gem_ids = set(c["id"] for c in gem)
-    checks["gemini_v13_daily_uses_only_gemini"] = len(snap2["runIds"]) == 5 and all(i in gem_ids for i in snap2["runIds"])
-    checks["_gemini_v13_daily_ids"] = snap2["runIds"]
-    modes_seen = set()
-    smoke_i = 0
-    img_loaded = []
-    shot_modes = set()
-    while True:
-        s2 = get_snapshot(page2)
-        if s2["screen"] != "play":
-            break
-        level2 = get_level(page2, s2["levelId"])
-        modes_seen.add(s2["mode"])
-        page2.wait_for_timeout(400)
-        nat = page2.evaluate("() => { const im = document.getElementById('qImage'); return {src: im.getAttribute('src'), w: im.naturalWidth, h: im.naturalHeight, complete: im.complete}; }")
-        img_loaded.append(nat)
-        if level2.get("mode") == "twist":
-            checks["gemini_twist_choice_ui"] = (page2.locator("#choices .choice-btn").count() == 4 and
-                                                 page2.locator("#choices").is_visible() and
-                                                 page2.locator("#stage.tappable").count() == 0)
-        if level2.get("mode") == "zoomout":
-            checks["gemini_zoom_label_visible"] = (page2.locator("#zoomLabel").is_visible() and
-                                                   "보이는 범위" in page2.inner_text("#zoomLabel") and
-                                                   page2.locator("#choices .choice-btn").count() == 4)
-        if level2.get("mode") not in shot_modes:
-            shot_modes.add(level2["mode"])
-            shot(page2, bag, {"contradiction": "pg_desktop_09_gemini_contradiction.png",
-                              "zoomout": "pg_desktop_10_gemini_zoomout.png",
-                              "twist": "pg_desktop_11_gemini_twist.png"}[level2["mode"]])
-        play_current_correct(page2, bag, level2, s2)
-        if smoke_i == 0:
-            shot(page2, bag, "pg_desktop_12_gemini_explain_modal.png", full_page=False)
-        page2.click("#nextBtn")
-        page2.wait_for_timeout(420)
-        smoke_i += 1
-        if smoke_i > 7:
-            break
-    checks["gemini_v13_5_images_loaded_1280x960"] = (len(img_loaded) == 5 and all(x["complete"] and x["w"] == 1280 and x["h"] == 960 and
-                                                                                "assets/brain/bs-" in (x["src"] or "") for x in img_loaded))
-    checks["_gemini_v13_images"] = img_loaded
-    page2.wait_for_selector("#screenResult:not([hidden])", timeout=4000)
-    page2.wait_for_timeout(400)
-    checks["gemini_v13_smoke_completed_5"] = page2.inner_text("#resCorrect").strip() == "5/5"
-    checks["gemini_v13_smoke_3_modes"] = modes_seen == {"contradiction", "zoomout", "twist"}
-    shot(page2, bag, "pg_desktop_08_gemini_v13_result.png")
-    page2.close()
+    checks["ux_hs21_hitmap"] = (hs_chk["apple"] == "사과" and hs_chk["watermelon"] == "수박" and hs_chk["peach"] == "복숭아" and
+                                hs_chk["strawberry"] == "딸기" and hs_chk["outside"] is None)
+    t0 = get_snapshot(page)["timeLeft"]
+    tap_stage(page, lv21, 0.225 * 1280, 0.78 * 960)   # 사과 → 오답
+    page.wait_for_timeout(280)
+    s_after_wrong = get_snapshot(page)
+    checks["ux_hs21_wrong_object_penalty"] = (not s_after_wrong["answered"] and "아니에요" in page.inner_text("#tapFeedback") and
+                                              s_after_wrong["timeLeft"] < t0 - 1.8 and
+                                              page.locator(".hotspot-btn.is-wrong").count() == 1)
+    page.wait_for_timeout(400)
+    tap_stage(page, lv21, 0.875 * 1280, 0.87 * 960)   # 수박 → 정답
+    page.wait_for_timeout(500)
+    s21 = get_snapshot(page)
+    checks["ux_hs21_correct_object_tap"] = s21["answered"] is True and s21["results"][-1]["correct"] is True and s21["results"][-1]["reason"] == "tap"
+    check_feedback(page, lv21, s21, checks, "ux_hs21")
+    shot(page, bag, "pg_desktop_12_ux_hotspot_feedback.png", full_page=False)
+    page.click("#nextBtn")
+    page.wait_for_timeout(450)
 
-    page.wait_for_timeout(2500)  # 마지막 이벤트 배치 flush
+    snap = get_snapshot(page)
+    lv23 = get_level(page, "bs-23")
+    checks["ux_hs23_started"] = snap["levelId"] == "bs-23" and snap["interaction"] == "hotspot"
+    check_question_ui(page, lv23, snap, checks, "ux_hs23")
+    hs23 = page.evaluate("""() => { const D=window.__brainSnapDebug; return {match: D.hitHotspot('bs-23', 0.64, 0.83), candle: D.hitHotspot('bs-23', 0.49, 0.57), lantern: D.hitHotspot('bs-23', 0.635, 0.45), stove: D.hitHotspot('bs-23', 0.245, 0.55), outside: D.hitHotspot('bs-23', 0.08, 0.95)}; }""")
+    checks["ux_hs23_hitmap"] = (hs23["match"] == "성냥" and hs23["candle"] == "촛불" and hs23["lantern"] == "호롱불" and
+                                hs23["stove"] == "난로" and hs23["outside"] is None)
+    shot(page, bag, "pg_desktop_13_ux_hotspot_matchstick.png")
+    page.locator('#hotspotLayer .hotspot-btn[data-hotspot="성냥"]').click()
+    page.wait_for_timeout(500)
+    s23 = get_snapshot(page)
+    checks["ux_hs23_correct_label_tap"] = s23["answered"] is True and s23["results"][-1]["correct"] is True
+    check_feedback(page, lv23, s23, checks, "ux_hs23")
+    page.click("#nextBtn")
+    page.wait_for_timeout(450)
+
+    snap = get_snapshot(page)
+    lv30 = get_level(page, "bs-30")
+    checks["ux_hs30_started"] = snap["levelId"] == "bs-30" and snap["interaction"] == "hotspot" and len(snap["hotspotLabels"]) == 6
+    check_question_ui(page, lv30, snap, checks, "ux_hs30")
+    hs30 = page.evaluate("""() => { const D=window.__brainSnapDebug; return {c1: D.hitHotspot('bs-30', 0.13, 0.55), c2: D.hitHotspot('bs-30', 0.28, 0.55), c5: D.hitHotspot('bs-30', 0.72, 0.55), c6: D.hitHotspot('bs-30', 0.87, 0.55), outside: D.hitHotspot('bs-30', 0.5, 0.9)}; }""")
+    checks["ux_hs30_hitmap"] = (hs30["c1"] == "1번" and hs30["c2"] == "2번" and hs30["c5"] == "5번" and hs30["c6"] == "6번" and hs30["outside"] is None)
+    shot(page, bag, "pg_desktop_14_ux_hotspot_cups.png")
+    page.locator('#hotspotLayer .hotspot-btn[data-hotspot="2번"]').click()
+    page.wait_for_timeout(500)
+    s30 = get_snapshot(page)
+    checks["ux_hs30_correct_cup_tap"] = s30["answered"] is True and s30["results"][-1]["correct"] is True
+    check_feedback(page, lv30, s30, checks, "ux_hs30")
+    page.click("#nextBtn")
+    page.wait_for_timeout(450)
+    checks["ux_hotspot_run_completes_3"] = get_snapshot(page)["screen"] == "result" and page.inner_text("#resCorrect").strip() == "3/3"
+
+    checks["ux_no_console_errors"] = len(bag.console_errors) == 0
+    checks["ux_no_page_errors"] = len(bag.page_errors) == 0
+    page.wait_for_timeout(1500)
     ctx.close()
     return checks
 
@@ -740,7 +1098,7 @@ def mobile_flow(browser, base, bag):
     page.wait_for_timeout(900)
     ok, o = no_overflow(page)
     checks["mobile_hub_no_overflow"] = ok
-    checks["_mobile_hub_overflow"] = o
+    checks["mobile_hub_random_line"] = RANDOM_LINE in page.inner_text("body")
     shot(page, bag, "pg_mobile_01_hub.png")
 
     page.click("#freeAltBtn")
@@ -751,6 +1109,7 @@ def mobile_flow(browser, base, bag):
     page.wait_for_timeout(900)
     ok, o = no_overflow(page)
     checks["mobile_brain_home_no_overflow"] = ok
+    checks["mobile_brain_random_pool_line"] = page.inner_text("#randomPoolLine").strip() == RANDOM_LINE and page.locator("#randomPoolLine").is_visible()
     shot(page, bag, "pg_mobile_02_brain_home.png")
 
     page.click("#startDailyBtn")
@@ -761,8 +1120,14 @@ def mobile_flow(browser, base, bag):
     checks["mobile_play_no_overflow"] = ok
     shot(page, bag, "pg_mobile_03_brain_play.png")
 
+    bg = banner_gap(page)
+    checks["mobile_banner_gap_ge_16_divider"] = (bg["gapStageBanner"] >= 16 and bg["gapCardBanner"] >= 16 and
+                                                 bg["borderTop"] >= 1 and bg["borderStyle"] not in ("none", "") and bg["bannerVisible"])
+
     q_i = 0
     zoom_shot = False
+    twist_chip_shot = False
+    hotspot_shot = False
     while True:
         snap = get_snapshot(page)
         if snap["screen"] != "play":
@@ -770,24 +1135,37 @@ def mobile_flow(browser, base, bag):
         lid = snap["levelId"]
         level = get_level(page, lid)
         mode = snap["mode"]
-        if mode == "zoomout" and not zoom_shot:
-            page.wait_for_timeout(1300)
-            shot(page, bag, "pg_mobile_04_zoomout.png")
-            zoom_shot = True
+        inter = snap["interaction"]
         ok, o = no_overflow(page)
         checks[f"mobile_q{q_i+1}_no_overflow"] = ok
-        if q_i == 0 and mode != "zoomout":
-            page.tap("#hintBtn")
-            page.wait_for_timeout(450)
-            if level["answer"].get("type") == "choice":
-                checks["mobile_hint_removes_2_choices_twist"] = page.locator("#choices .choice-btn:disabled").count() == 2
-            else:
-                checks["mobile_hint_spotlight"] = page.locator("#spotlightSvg circle").count() >= 1
-        play_current_correct(page, bag, level, snap, touch=True)
+        check_question_ui(page, level, snap, checks, f"mobile_q{q_i+1}")
+        if mode == "zoomout" and not zoom_shot:
+            page.wait_for_timeout(1300)
+            shot(page, bag, "pg_mobile_04_zoomout_chips.png")
+            g = chip_geometry(page)
+            checks["mobile_zoom_chips_fit_2x2"] = (len(g["btns"]) == 4 and len(set(round(b["cx"]) for b in g["btns"])) == 2 and
+                                                   len(set(round(b["cy"]) for b in g["btns"])) == 2 and
+                                                   all(b["left"] >= g["stage"]["left"] - 1 and b["right"] <= g["stage"]["right"] + 1 and
+                                                       b["h"] >= 40 for b in g["btns"]))
+            zoom_shot = True
+        if mode == "twist" and inter == "chip" and not twist_chip_shot:
+            shot(page, bag, "pg_mobile_05_twist_chips.png")
+            twist_chip_shot = True
+        if inter == "hotspot" and not hotspot_shot:
+            shot(page, bag, "pg_mobile_06_hotspot.png")
+            hotspot_shot = True
         if q_i == 0:
-            shot(page, bag, "pg_mobile_05_explain_modal.png", full_page=False)
+            page.tap("#hintBtn")
+            page.wait_for_timeout(280)
+            checks["mobile_hint_toast"] = page.locator("#hintToast").is_visible() and len(page.inner_text("#hintToast").strip()) <= 15
+        answer_current(page, level, touch=True)
+        s_ans = get_snapshot(page)
+        checks[f"mobile_q{q_i+1}_correct"] = s_ans["answered"] is True and s_ans["results"][-1]["correct"] is True
+        check_feedback(page, level, s_ans, checks, f"mobile_q{q_i+1}")
+        if q_i == 0:
+            shot(page, bag, "pg_mobile_07_feedback.png", full_page=False)
         page.tap("#nextBtn")
-        page.wait_for_timeout(420)
+        page.wait_for_timeout(450)
         q_i += 1
         if q_i > 7:
             break
@@ -796,9 +1174,8 @@ def mobile_flow(browser, base, bag):
     page.wait_for_timeout(500)
     ok, o = no_overflow(page)
     checks["mobile_result_no_overflow"] = ok
-    checks["_mobile_result_overflow"] = o
     checks["mobile_result_5_of_5"] = page.inner_text("#resCorrect").strip() == "5/5"
-    shot(page, bag, "pg_mobile_06_result.png")
+    shot(page, bag, "pg_mobile_08_result.png")
     card_data_url = page.evaluate("() => document.getElementById('resultCanvas').toDataURL('image/png')")
     png_bytes = base64.b64decode(card_data_url.split(",", 1)[1])
     im = Image.open(io.BytesIO(png_bytes))
@@ -807,9 +1184,67 @@ def mobile_flow(browser, base, bag):
     with open(mobile_card_path, "wb") as f:
         f.write(png_bytes)
     bag.screenshots.append("pg_mobile_result_card_1080x1350.png")
+
+    # ── 모바일 375px 오탭 방지: 300ms 리플 · 350ms 연타 잠금 · >12px 드래그 무시 ──
+    page.evaluate("() => window.Playground.addTickets(3, 'test')")
+    page.evaluate("() => window.__brainSnapDebug.startRunWith('daily', ['bs-01'])")
+    page.wait_for_timeout(450)
+    lv01 = get_level(page, "bs-01")
+    box = page.locator("#stage").bounding_box()
+    hx = box["x"] + (0.32 * 1280 / 1280) * box["width"]
+    hy = box["y"] + (0.70 * 960 / 960) * box["height"]
+    wx = box["x"] + (70 / 1280) * box["width"]
+    wy = box["y"] + (70 / 960) * box["height"]
+    # 드래그 >12px → 탭 무시
+    page.mouse.move(hx, hy); page.mouse.down(); page.mouse.move(hx + 40, hy + 12, steps=4); page.mouse.up()
+    page.wait_for_timeout(200)
+    s_drag = get_snapshot(page)
+    checks["mobile_drag_over_12px_ignored"] = (s_drag["answered"] is False and page.inner_text("#tapFeedback").strip() == "")
+    # 300ms 리플
+    page.mouse.move(wx, wy); page.mouse.down()
+    page.wait_for_timeout(30)
+    ripple = page.evaluate("""() => { const r=document.querySelector('.tap-ripple'); if(!r) return null; const cs=getComputedStyle(r); return {dur: cs.animationDuration, cls: r.className}; }""")
+    checks["mobile_ripple_300ms_shown"] = ripple is not None and ripple["dur"] == "0.3s" and "tap-ripple" in ripple["cls"]
+    page.mouse.up()
+    page.wait_for_timeout(120)
+    s_wrong = get_snapshot(page)
+    checks["mobile_wrong_tap_penalty"] = (s_wrong["answered"] is False and "아니에요" in page.inner_text("#tapFeedback"))
+    t1 = s_wrong["timeLeft"]
+    # 350ms 연타 잠금: 직후 두 번째 탭 → 무시
+    page.mouse.click(wx, wy)
+    page.wait_for_timeout(160)
+    s_dbl = get_snapshot(page)
+    checks["mobile_double_tap_350ms_locked"] = (t1 - s_dbl["timeLeft"]) < 1.2   # 3초 추가 차감이면 ~3.1초 감소
+    page.wait_for_timeout(450)
+    # 정답 탭
+    page.touchscreen.tap(hx, hy)
+    page.wait_for_timeout(520)
+    s_ok = get_snapshot(page)
+    checks["mobile_touch_tap_correct"] = s_ok["answered"] is True and s_ok["results"][-1]["correct"] is True
+    checks["mobile_touch_feedback_visible"] = page.locator("#feedbackPanel").is_visible() and page.locator("#fbKeyLine").inner_text().strip() == lv01["keyLine"]
+    checks["mobile_touch_pulse_ring"] = page.locator("#answerSvg .pulse-ring").count() == 1
+    shot(page, bag, "pg_mobile_09_feedback_tap.png", full_page=False)
+
+    # 모바일 핫스팟·칩 탭 동작
+    page.evaluate("() => window.__brainSnapDebug.startRunWith('daily', ['bs-21'])")
+    page.wait_for_timeout(450)
+    lv21 = get_level(page, "bs-21")
+    box = page.locator("#stage").bounding_box()
+    page.touchscreen.tap(box["x"] + 0.875 * box["width"], box["y"] + 0.87 * box["height"])
+    page.wait_for_timeout(520)
+    checks["mobile_hotspot_touch_correct"] = get_snapshot(page)["results"][-1]["correct"] is True
+    page.wait_for_timeout(300)
+    shot(page, bag, "pg_mobile_10_hotspot_feedback.png", full_page=False)
+    page.evaluate("() => window.__brainSnapDebug.startRunWith('daily', ['bs-11'])")
+    page.wait_for_timeout(450)
+    page.tap('#chipOverlay .chip-btn[data-idx="0"]')
+    page.wait_for_timeout(520)
+    checks["mobile_chip_touch_correct"] = get_snapshot(page)["results"][-1]["correct"] is True
+    checks["mobile_gesture_no_overflow"] = no_overflow(page)[0]
+
     checks["mobile_no_console_errors"] = len(bag.console_errors) == 0
     checks["mobile_no_page_errors"] = len(bag.page_errors) == 0
-    page.wait_for_timeout(2500)  # 마지막 이벤트 배치 flush
+    page.wait_for_timeout(2500)
     ctx.close()
     return checks
 
@@ -849,36 +1284,41 @@ def main():
         browser = p.chromium.launch(headless=True)
         dbag = Bag()
         dchecks = desktop_flow(browser, base, dbag)
+        ubag = Bag()
+        uchecks = ux_flow(browser, base, ubag)
         mbag = Bag()
         mchecks = mobile_flow(browser, base, mbag)
         browser.close()
 
     all_checks = {}
     all_checks.update(dchecks)
+    all_checks.update(uchecks)
     all_checks.update(mchecks)
     failed = [k for k, v in all_checks.items() if not k.startswith("_") and v is False]
     result["checks"] = all_checks
     result["failed_checks"] = failed
     result["all_passed"] = len(failed) == 0
-    ev_d = summarize_events(dbag)
-    ev_m = summarize_events(mbag)
+    ev_all = []
     combined_counts = {}
-    for src in (ev_d["event_counts"], ev_m["event_counts"]):
-        for k, v in src.items():
+    for src_bag in (dbag, ubag, mbag):
+        ev = summarize_events(src_bag)
+        ev_all.append(ev)
+        for k, v in ev["event_counts"].items():
             combined_counts[k] = combined_counts.get(k, 0) + v
     required = ["hub_view", "module_enter", "ticket_earn", "ticket_spend", "reward_ad_intent",
                 "brain_start", "brain_answer", "brain_complete", "share"]
     result["events"] = {
-        "desktop": ev_d,
-        "mobile": ev_m,
+        "desktop": ev_all[0],
+        "ux": ev_all[1],
+        "mobile": ev_all[2],
         "combined_event_counts": combined_counts,
         "required_events_present": {n: combined_counts.get(n, 0) > 0 for n in required},
-        "collect_204_all": ev_d["collect_204"] and ev_m["collect_204"],
+        "collect_204_all": all(e["collect_204"] for e in ev_all),
     }
-    result["screenshots"] = sorted(set(dbag.screenshots + mbag.screenshots))
-    result["downloads"] = dbag.downloads + mbag.downloads
-    result["console_errors"] = dbag.console_errors + mbag.console_errors
-    result["page_errors"] = dbag.page_errors + mbag.page_errors
+    result["screenshots"] = sorted(set(dbag.screenshots + ubag.screenshots + mbag.screenshots))
+    result["downloads"] = dbag.downloads + ubag.downloads + mbag.downloads
+    result["console_errors"] = dbag.console_errors + ubag.console_errors + mbag.console_errors
+    result["page_errors"] = dbag.page_errors + ubag.page_errors + mbag.page_errors
     result["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
 
     with open(OUT, "w", encoding="utf-8") as f:
@@ -886,7 +1326,7 @@ def main():
     print(json.dumps({
         "tag": TAG, "base_url": base, "all_passed": result["all_passed"], "failed_checks": failed,
         "event_counts": combined_counts,
-        "collect_statuses": {"desktop": ev_d["collect_http_statuses"], "mobile": ev_m["collect_http_statuses"]},
+        "collect_statuses": {"desktop": ev_all[0]["collect_http_statuses"], "ux": ev_all[1]["collect_http_statuses"], "mobile": ev_all[2]["collect_http_statuses"]},
         "collect_204": result["events"]["collect_204_all"],
         "required_events_present": result["events"]["required_events_present"],
         "screenshots": result["screenshots"], "console_errors": result["console_errors"], "page_errors": result["page_errors"],
