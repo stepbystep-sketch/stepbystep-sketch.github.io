@@ -133,15 +133,15 @@
           <button type="button" class="pg-btn ghost" id="freeAltBtn">🎁 오늘의 무료 티켓 1장</button>
         </div>
         <p class="w-note" id="walletNote">
-          광고 없이도 플레이로 적립: 정답 <b>+1</b> · 데일리 5문제 완주 <b>+2</b> · 지옥 3문제 완주 <b>+2</b> ·
-          힌트/시간 연장 <b>−1</b> · 지옥 3문제 해금 <b>−2</b>
+          광고 없이도 플레이로 적립: 코너1 정답 <b>+1</b> · 데일리 5문제 완주 <b>+2</b> · 지옥 3문제 완주 <b>+2</b> · 힌트/시간 연장 <b>−1</b> · 지옥 3문제 해금 <b>−2</b><br>
+          코너2 사다리 완주 <b>+1</b>(하루 3판) · 황금 카드 <b>+1</b>(하루 1회) · 한 번 더 뽑기 <b>−1</b> · 스킨 해금 <b>−1</b>
         </p>
       </div>
     </section>
 
     <div class="section-head">
       <h2>놀이터 코너</h2>
-      <span>3개 코너 · 1호 오픈!</span>
+      <span>3개 코너 · 2호 오픈!</span>
     </div>
 
     <nav class="corners" aria-label="놀이터 코너 목록">
@@ -165,23 +165,25 @@
         </div>
       </a>
 
-      <article class="corner soon" aria-disabled="true">
+      <a class="corner live" id="enterLadder" href="neon-ladder.html">
         <div class="media">
-          <img src="assets/brain-snap/thumb-corner2.webp" alt="네온빛 사다리와 파티클이 반짝이는 네온 비트 사다리 러시 미리보기" width="640" height="480" loading="lazy">
-          <span class="badge soon">COMING SOON</span>
+          <img src="assets/brain-snap/thumb-corner2.webp" alt="네온빛 사다리와 비트 링이 반짝이는 네온 비트 사다리 러시 대표 이미지" width="640" height="480">
+          <span class="badge live">LIVE</span>
           <span class="num" aria-hidden="true">2</span>
         </div>
         <div class="body">
           <h3>네온 비트 사다리 러시</h3>
-          <p>여러 명 이름으로 오늘의 점심·당번·커피 내기를 뽑는 파티 코너. 화려한 네온 사다리와 비트 연출, 결과는 100% 무료·공정 랜덤!</p>
+          <p>이름 2~6명을 넣고 떨어지는 네온 비트 링에 맞춰 탭! 128BPM 사다리 뽑기로 오늘의 점심 메뉴·커피 쏠 사람·행운이 정해져요. 결과는 순수 랜덤 시드로 공정하게, 같은 시드=같은 결과.</p>
           <ul class="chips">
-            <li>파티 뽑기</li>
-            <li>네온 사다리</li>
-            <li>결과 카드 공유</li>
+            <li>박자 탭</li>
+            <li>사다리 뽑기</li>
+            <li>점심·커피·행운 프리셋</li>
+            <li>결과 카드 PNG</li>
+            <li>시드 공유</li>
           </ul>
-          <span class="cta">준비 중이에요 · 곧 공개!</span>
+          <span class="cta">지금 뽑기 시작 →</span>
         </div>
-      </article>
+      </a>
 
       <article class="corner soon" aria-disabled="true">
         <div class="media">
@@ -338,7 +340,7 @@
     var tpl = $('houseBannerTpl');
     slot.appendChild(tpl.content.cloneNode(true));
     var link = $('bannerHouseLink');
-    if (link) link.addEventListener('click', function () { markModuleEnter('hub_banner'); });
+    if (link) link.addEventListener('click', function () { markModuleEnter('brain_snap', 'hub_banner'); });
   }
 
   function openInfo(title, body) {
@@ -382,11 +384,12 @@
     }
   });
 
-  // 코너1 진입: 이동 직후 뇌정지 페이지가 module_enter를 전송하도록 sessionStorage로 표식 전달
-  function markModuleEnter(source) {
-    try { sessionStorage.setItem('pg_pending_module_enter', JSON.stringify({ module: 'brain_snap', source: source, t: Date.now() })); } catch (e) {}
+  // 코너 진입: 이동 직후 모듈이 module_enter를 전송하도록 세션 표식 전달 (module: brain_snap | neon_ladder)
+  function markModuleEnter(module, source) {
+    try { sessionStorage.setItem('pg_pending_module_enter', JSON.stringify({ module: module, source: source, t: Date.now() })); } catch (e) {}
   }
-  $('enterBrain').addEventListener('click', function () { markModuleEnter('hub'); });
+  $('enterBrain').addEventListener('click', function () { markModuleEnter('brain_snap', 'hub'); });
+  $('enterLadder').addEventListener('click', function () { markModuleEnter('neon_ladder', 'hub'); });
 
   window.addEventListener('pg:tickets', renderWallet);
   renderWallet();
