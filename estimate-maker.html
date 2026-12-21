@@ -205,6 +205,24 @@
   .em .modal-fine{margin-top:10px;font-size:10.5px;color:var(--muted);line-height:1.5;text-align:center}
   body.em-modal-open{overflow:hidden}
 
+  /* ---------- 업종별 템플릿팩 fake-door 카드 (PDF 저장 완료 직후 노출) ---------- */
+  .em .template-pack{margin-bottom:12px;border:1.5px solid var(--brand);border-radius:18px;padding:14px 13px;background:linear-gradient(160deg, var(--brand-soft), var(--card) 62%);box-shadow:var(--shadow);animation:emPop .22s ease}
+  .em .tp-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--brand);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin-bottom:8px}
+  .em .template-pack h2{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .em .tp-sub{margin-top:6px;color:var(--muted);font-size:12.5px;line-height:1.55}
+  .em .tp-sub b{color:var(--brand);font-weight:700}
+  .em .tp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+  .em .tp-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:78px;padding:10px 11px;border:1.5px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s, transform .1s, filter .15s}
+  .em .tp-card:hover{border-color:var(--brand);transform:translateY(-1px)}
+  .em .tp-card:active{transform:translateY(0)}
+  .em .tp-ico{font-size:17px;line-height:1.3}
+  .em .tp-name{font-size:13px;font-weight:800}
+  .em .tp-desc{font-size:11px;color:var(--muted);line-height:1.4}
+  .em .tp-fine{margin-top:9px;font-size:10.5px;color:var(--muted);line-height:1.5}
+  .em .tp-selected{margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .em .tp-selected b{color:var(--brand);font-weight:800}
+  @media (max-width:359px){ .em .tp-grid{grid-template-columns:1fr} }
+
   /* ---------- ad slot / footer / toast ---------- */
   .em .ad-slot{margin:0 0 12px;min-height:80px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px;background:repeating-linear-gradient(45deg, transparent 0 12px, rgba(100,116,139,.05) 12px 24px);color:var(--muted)}
   .em .ad-slot .ad-label{font-size:10px;font-weight:800;letter-spacing:.12em;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
@@ -243,7 +261,9 @@
 
 <!-- ▼ GA4 연결 지점 (측정 ID 한 줄 입력) ▼
      행선 님이 GA4 관리자에서 발급받은 측정 ID(G-XXXXXXXXXX)를 아래 한 줄의 빈 따옴표 안에 넣으면
-     자동 page_view(방문자 수 집계)와 pro_button_click / pro_modal_open / pro_checkout_attempt / free_pdf_print 4개 이벤트가 GA4로 전송됩니다.
+     자동 page_view(방문자 수 집계)와 pro_button_click / pro_modal_open / pro_checkout_attempt / free_pdf_print 4개 이벤트,
+     그리고 PDF 저장 완료 직후 노출되는 업종별 템플릿팩 fake-door 이벤트(template_pack_impression / template_pack_click /
+     template_pack_modal_open / template_pack_checkout_attempt, 파라미터 pack_category·trigger)가 GA4로 전송됩니다.
      빈 값이면 gtag.js를 불러오지 않고 아무것도 전송하지 않습니다. 견적서 입력 내용·개인정보는 전송하지 않음. -->
 <script>
   window.ESTIMATE_MAKER_GA4_ID = 'G-958D5B9T8Y'; // ← 이 한 줄에 'G-XXXXXXXXXX' 입력 (비워두면 GA4 미연결·미전송)
@@ -382,6 +402,36 @@
         <button type="button" class="pro-btn" id="proBtnAction" data-pro-trigger><span class="lock" aria-hidden="true">🔓</span> 워터마크 제거 + 회사 로고 삽입 Pro 패스 ($9)</button>
       </section>
 
+      <!-- 업종별 템플릿팩 fake-door 카드 (PDF 저장 완료 직후 JS가 노출 · 실제 결제·가입 없음) -->
+      <section class="template-pack no-print" id="templatePackCard" aria-labelledby="templatePackTitle" hidden>
+        <span class="tp-badge">📦 TEMPLATE PACK · 준비 중</span>
+        <h2 id="templatePackTitle">업종별 템플릿팩</h2>
+        <p class="tp-sub">견적서를 저장하셨네요! 내 업종에 맞는 <b>품목·규격·문구 예시</b>를 미리 채워 둔 템플릿팩을 준비 중이에요. 어떤 업종 팩이 필요하신지 알려주세요.</p>
+        <div class="tp-grid" role="group" aria-label="업종별 템플릿팩 선택">
+          <button type="button" class="tp-card" data-template-pack="design">
+            <span class="tp-ico" aria-hidden="true">🎨</span>
+            <span class="tp-name">디자인·마케팅</span>
+            <span class="tp-desc">로고·전단지·카드뉴스·PPT</span>
+          </button>
+          <button type="button" class="tp-card" data-template-pack="interior">
+            <span class="tp-ico" aria-hidden="true">🏠</span>
+            <span class="tp-name">인테리어·시공</span>
+            <span class="tp-desc">도배·장판·욕실·전기</span>
+          </button>
+          <button type="button" class="tp-card" data-template-pack="cafe">
+            <span class="tp-ico" aria-hidden="true">☕</span>
+            <span class="tp-name">카페·요식업</span>
+            <span class="tp-desc">케이터링·음료·디저트</span>
+          </button>
+          <button type="button" class="tp-card" data-template-pack="store">
+            <span class="tp-ico" aria-hidden="true">🛍️</span>
+            <span class="tp-name">스마트스토어·쇼핑몰</span>
+            <span class="tp-desc">상세페이지·촬영·모델컷</span>
+          </button>
+        </div>
+        <p class="tp-fine">현재는 사전 수요 조사 단계로 실제 판매·결제는 이루어지지 않아요.</p>
+      </section>
+
       <p class="disclaimer">※ 입력한 내용은 이 브라우저(localStorage)에만 저장되며 어디에도 전송되지 않아요. 무료 버전 견적서에는 연한 ‘견적뚝딱 무료 버전’ 워터마크가 표시됩니다.</p>
 
       <details class="use-note">
@@ -490,18 +540,23 @@
 
   <!-- 이벤트 카운터 (우측 하단 · ?stats=1 디버그 패널)
        일반 방문자에게는 숨김(hidden). URL에 ?stats=1이 있을 때만 JS가 표시한다.
-       GA4 미연결(측정 ID 미입력) 상태: localStorage + 커스텀 이벤트(estimate-maker:event) + window.estimateMakerTrack 훅으로 기록 -->
+       localStorage + 커스텀 이벤트(estimate-maker:event) + window.estimateMakerTrack 훅으로 기록하며,
+       GA4 측정 ID가 있으면 기존 4개 이벤트 + 템플릿팩 4개 이벤트(template_pack_*)도 함께 전송된다. -->
   <div class="stats-widget no-print" id="statsWidget" hidden>
     <button type="button" class="stats-toggle" id="statsToggle" aria-expanded="false" aria-controls="statsPanel">📊 이벤트 카운터</button>
     <div class="stats-panel" id="statsPanel" role="region" aria-label="이벤트 카운터" hidden>
-      <h3><span>📊 Pro 패스 수요 카운터</span><button type="button" class="stats-x" id="statsClose" aria-label="카운터 닫기">✕</button></h3>
+      <h3><span>📊 수요 카운터</span><button type="button" class="stats-x" id="statsClose" aria-label="카운터 닫기">✕</button></h3>
       <ul class="stats-list">
         <li><code>pro_button_click</code><b id="statProButtonClick">0</b></li>
         <li><code>pro_modal_open</code><b id="statProModalOpen">0</b></li>
         <li><code>pro_checkout_attempt</code><b id="statProCheckoutAttempt">0</b></li>
         <li><code>free_pdf_print</code><b id="statFreePdfPrint">0</b></li>
+        <li><code>template_pack_impression</code><b id="statTemplatePackImpression">0</b></li>
+        <li><code>template_pack_click</code><b id="statTemplatePackClick">0</b></li>
+        <li><code>template_pack_modal_open</code><b id="statTemplatePackModalOpen">0</b></li>
+        <li><code>template_pack_checkout_attempt</code><b id="statTemplatePackCheckoutAttempt">0</b></li>
       </ul>
-      <p class="stats-note">이 브라우저(localStorage)에만 누적 저장돼요. GA4 미연결(측정 ID 미입력) 상태라 화면 이벤트 훅(<code>estimate-maker:event</code>)으로만 기록합니다. 측정 ID를 넣으면 자동 page_view(방문자 수)와 함께 이 4개 이벤트가 GA4로도 전송돼요.</p>
+      <p class="stats-note">이 브라우저(localStorage)에만 누적 저장돼요. GA4로는 자동 page_view와 위 이벤트 이름만 전송되고, 템플릿팩 이벤트는 pack_category·trigger(post_pdf)만 함께 전송돼요. 견적서 입력 내용·개인정보는 전송하지 않아요.</p>
       <p class="stats-note debug-only">최근 이벤트: <span id="statLastEvent">–</span><br>저장 키: <code>sb-estimate-maker-events-v1</code></p>
       <button type="button" class="stats-reset debug-only" id="statsReset">디버그: 카운터 초기화</button>
     </div>
@@ -528,6 +583,28 @@
     </div>
   </div>
 
+  <!-- 업종별 템플릿팩 fake-door 모달 (실제 결제 링크 미연결) -->
+  <div class="modal-backdrop no-print" id="templatePackModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="templatePackModalTitle" aria-describedby="templatePackModalDesc">
+      <button type="button" class="modal-x" id="templatePackClose" aria-label="템플릿팩 안내 닫기">✕</button>
+      <div class="modal-badge" id="templatePackModalBadge">📦 TEMPLATE PACK · 준비 중</div>
+      <h2 id="templatePackModalTitle">업종별 템플릿팩</h2>
+      <p class="modal-sub" id="templatePackModalDesc">내 업종에 맞는 품목명·규격·단가·비고 문구를 미리 채워 둔 견적 템플릿팩이에요. 출시되면 바로 불러와서 내 정보만 고쳐 쓸 수 있어요.</p>
+      <ul class="pro-benefits">
+        <li><span class="ico" aria-hidden="true">📋</span><div><b>업종별 견적 품목 세트</b>자주 쓰는 품목명·규격·단가 예시가 한 번에 채워져요.</div></li>
+        <li><span class="ico" aria-hidden="true">✍️</span><div><b>상황별 비고·계좌 문구</b>수정 횟수·작업 기간·입금 안내 문구까지 바로 쓸 수 있게.</div></li>
+        <li><span class="ico" aria-hidden="true">💡</span><div><b>견적 작성 체크리스트</b>빠지기 쉬운 항목과 작성 팁을 함께 넣어 드려요.</div></li>
+      </ul>
+      <p class="tp-selected">선택한 업종: <b id="templatePackModalCategory">–</b></p>
+      <button type="button" class="pro-buy" id="templatePackBuyBtn">사전 신청하기 (곧 출시)</button>
+      <div class="pro-notice" id="templatePackNotice" role="status" aria-live="polite" hidden>
+        현재 사전 수요 조사 중입니다 · 곧 오픈 알림을 받으실 수 있어요
+        <small>실제 결제는 이루어지지 않습니다. 지금 클릭은 오픈 알림 대상 집계에만 반영돼요.</small>
+      </div>
+      <p class="modal-fine">현재는 사전 수요 조사 단계로 결제 링크가 연결되어 있지 않아요.</p>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -539,6 +616,16 @@
   var EVENTS_KEY = 'sb-estimate-maker-events-v1';
   var VAT_RATE = 0.1;
   var EVENT_NAMES = ['pro_button_click', 'pro_modal_open', 'pro_checkout_attempt', 'free_pdf_print'];
+  // 업종별 템플릿팩 fake-door 이벤트 (PDF 저장 완료 직후 카드 노출 시점부터 측정 · pack_category·trigger 파라미터 포함)
+  var TEMPLATE_PACK_EVENTS = ['template_pack_impression', 'template_pack_click', 'template_pack_modal_open', 'template_pack_checkout_attempt'];
+  var ALL_EVENT_NAMES = EVENT_NAMES.concat(TEMPLATE_PACK_EVENTS);
+  var TEMPLATE_PACK_TRIGGER = 'post_pdf';
+  var TEMPLATE_PACKS = [
+    { id: 'design', name: '디자인·마케팅' },
+    { id: 'interior', name: '인테리어·시공' },
+    { id: 'cafe', name: '카페·요식업' },
+    { id: 'store', name: '스마트스토어·쇼핑몰' }
+  ];
   var DEBUG = false;
   try { DEBUG = new URLSearchParams(location.search).get('stats') === '1'; } catch (e) {}
 
@@ -630,20 +717,25 @@
 
   // ============================================================
   //  fake-door 이벤트 카운터 (localStorage + 이벤트 훅)
-  //  - pro_button_click      : Pro 패스 버튼 클릭
-  //  - pro_modal_open        : 모달 도달
-  //  - pro_checkout_attempt  : 모달 내 구매 시도 클릭
-  //  - free_pdf_print        : 무료 PDF 인쇄/저장 클릭
-  //  GA4: head의 ESTIMATE_MAKER_GA4_ID 한 줄에 측정 ID를 넣으면 자동 page_view(방문자 수) + 이 4개 이벤트만 전송한다(미입력 시 미전송).
-  //  전송하는 것은 이벤트 이름뿐 — props·견적서 입력 내용·개인정보는 절대 전송하지 않는다.
+  //  - pro_button_click             : Pro 패스 버튼 클릭
+  //  - pro_modal_open               : Pro 모달 도달
+  //  - pro_checkout_attempt         : Pro 모달 내 구매 시도 클릭
+  //  - free_pdf_print               : 무료 PDF 인쇄/저장 클릭
+  //  - template_pack_impression     : 업종별 템플릿팩 카드 노출(PDF 저장 완료 직후, pack_category별)
+  //  - template_pack_click          : 템플릿팩 업종 카드 클릭
+  //  - template_pack_modal_open     : 템플릿팩 모달 도달
+  //  - template_pack_checkout_attempt : 템플릿팩 모달 내 사전 신청 클릭
+  //  GA4: head의 ESTIMATE_MAKER_GA4_ID 한 줄에 측정 ID가 있으면 자동 page_view + 위 이벤트만 전송한다(없으면 미전송).
+  //  기존 4개 이벤트는 이벤트 이름만, 템플릿팩 이벤트는 pack_category·trigger("post_pdf") 파라미터만 추가 전송한다.
+  //  props·견적서 입력 내용·개인정보는 절대 전송하지 않는다.
   // ============================================================
-  function emptyStats() { var o = {}; EVENT_NAMES.forEach(function (n) { o[n] = 0; }); return o; }
+  function emptyStats() { var o = {}; ALL_EVENT_NAMES.forEach(function (n) { o[n] = 0; }); return o; }
   function loadStats() {
     var out = emptyStats();
     try {
       var raw = JSON.parse(localStorage.getItem(EVENTS_KEY) || 'null');
       if (raw && typeof raw === 'object') {
-        EVENT_NAMES.forEach(function (n) {
+        ALL_EVENT_NAMES.forEach(function (n) {
           var v = Math.floor(Number(raw[n]));
           if (Number.isFinite(v) && v > 0) out[n] = v;
         });
@@ -658,8 +750,8 @@
   function saveStats() { try { localStorage.setItem(EVENTS_KEY, JSON.stringify(stats)); } catch (e) {} }
   function renderStats() { if (typeof statsUI === 'function') statsUI(); }
 
-  function trackEvent(name, props) {
-    if (EVENT_NAMES.indexOf(name) < 0) return 0;
+  function trackEvent(name, props, gaParams) {
+    if (ALL_EVENT_NAMES.indexOf(name) < 0) return 0;
     stats[name] = (stats[name] || 0) + 1;
     saveStats();
     lastEvent = { name: name, at: new Date().toISOString(), count: stats[name] };
@@ -671,10 +763,15 @@
     if (typeof window.estimateMakerTrack === 'function') {
       try { window.estimateMakerTrack(name, detail); } catch (e) {}
     }
-    // ▼ GA4 전송: 측정 ID가 입력된 경우에만 이벤트 이름(name)만 전송 (props·견적 입력값·개인정보 미전송)
+    // ▼ GA4 전송: 측정 ID가 입력된 경우에만 전송 (props·견적 입력값·개인정보 미전송)
+    //    - 기존 4개 이벤트: 이벤트 이름(name)만
+    //    - 템플릿팩 이벤트: pack_category·trigger("post_pdf") 파라미터만 함께 전송
     //    (페이지 조회 시 자동 page_view는 head의 gtag('config', …, { send_page_view: true })에서 전송)
     if (typeof window.gtag === 'function') {
-      try { window.gtag('event', name); } catch (e) {}
+      try {
+        if (gaParams) window.gtag('event', name, gaParams);
+        else window.gtag('event', name);
+      } catch (e) {}
     }
     return stats[name];
   }
@@ -709,9 +806,17 @@
       statsWidget: $('statsWidget'), statsToggle: $('statsToggle'), statsPanel: $('statsPanel'), statsClose: $('statsClose'),
       statProButtonClick: $('statProButtonClick'), statProModalOpen: $('statProModalOpen'),
       statProCheckoutAttempt: $('statProCheckoutAttempt'), statFreePdfPrint: $('statFreePdfPrint'),
+      statTemplatePackImpression: $('statTemplatePackImpression'), statTemplatePackClick: $('statTemplatePackClick'),
+      statTemplatePackModalOpen: $('statTemplatePackModalOpen'), statTemplatePackCheckoutAttempt: $('statTemplatePackCheckoutAttempt'),
       statLastEvent: $('statLastEvent'), statsReset: $('statsReset'),
       // modal
       proModal: $('proModal'), proModalClose: $('proModalClose'), proBuyBtn: $('proBuyBtn'), proNotice: $('proNotice'),
+      // 업종별 템플릿팩 fake-door
+      templatePackCard: $('templatePackCard'),
+      templatePackCards: Array.prototype.slice.call(root.querySelectorAll('[data-template-pack]')),
+      templatePackModal: $('templatePackModal'), templatePackClose: $('templatePackClose'),
+      templatePackModalTitle: $('templatePackModalTitle'), templatePackModalCategory: $('templatePackModalCategory'),
+      templatePackBuyBtn: $('templatePackBuyBtn'), templatePackNotice: $('templatePackNotice'),
       toast: $('toast'),
       previewScroll: root.querySelector('.preview-scroll'), previewSheet: $('quoteSheet'), previewZoomBtn: $('previewZoomBtn')
     };
@@ -903,6 +1008,8 @@
 
     // ---------- print / PDF ----------
     var prevTitle = null;
+    var pendingPostPdf = false;
+    var templatePackShown = false;
     window.addEventListener('beforeprint', function () {
       prevTitle = document.title;
       var who = (state.clientCompany || '').trim() || (state.supplierName || '').trim() || '견적서';
@@ -910,10 +1017,13 @@
     });
     window.addEventListener('afterprint', function () {
       if (prevTitle !== null) { document.title = prevTitle; prevTitle = null; }
+      // 인쇄/PDF 저장 창이 닫힌 직후 업종별 템플릿팩 fake-door 카드를 노출한다
+      if (pendingPostPdf) { pendingPostPdf = false; showTemplatePackCard(); }
     });
     el.printBtn.addEventListener('click', function () {
       var t = computeTotals(state.items);
       trackEvent('free_pdf_print', { itemCount: state.items.length, grandTotal: t.grand, vatTotal: t.vat });
+      pendingPostPdf = true;
       // 카운터 저장이 끝난 뒤 인쇄 창을 연다
       setTimeout(function () { window.print(); }, 30);
     });
@@ -946,8 +1056,64 @@
     });
     el.proModalClose.addEventListener('click', closeProModal);
     el.proModal.addEventListener('click', function (e) { if (e.target === el.proModal) closeProModal(); });
+
+    // ---------- 업종별 템플릿팩 fake-door (PDF 저장 완료 직후 카드 노출 · 실제 결제·가입 없음) ----------
+    function templatePackGaParams(categoryId) {
+      return { pack_category: categoryId, trigger: TEMPLATE_PACK_TRIGGER };
+    }
+    function findTemplatePack(id) {
+      for (var i = 0; i < TEMPLATE_PACKS.length; i++) if (TEMPLATE_PACKS[i].id === id) return TEMPLATE_PACKS[i];
+      return null;
+    }
+    function showTemplatePackCard() {
+      if (!el.templatePackCard || templatePackShown) return;
+      templatePackShown = true;
+      el.templatePackCard.hidden = false;
+      // 카드 노출 impression: 노출된 업종 카드(pack_category)마다 1건, trigger는 post_pdf 고정
+      TEMPLATE_PACKS.forEach(function (pack) {
+        trackEvent('template_pack_impression', { pack_category: pack.id, trigger: TEMPLATE_PACK_TRIGGER }, templatePackGaParams(pack.id));
+      });
+      try { el.templatePackCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+    var activeTemplatePack = null;
+    var lastTemplatePackTrigger = null;
+    function openTemplatePackModal(pack, triggerBtn) {
+      activeTemplatePack = pack;
+      lastTemplatePackTrigger = triggerBtn || null;
+      el.templatePackNotice.hidden = true;
+      if (el.templatePackModalTitle) el.templatePackModalTitle.textContent = pack.name + ' 템플릿팩';
+      if (el.templatePackModalCategory) el.templatePackModalCategory.textContent = pack.name;
+      el.templatePackModal.hidden = false;
+      document.body.classList.add('em-modal-open');
+      trackEvent('template_pack_modal_open', { pack_category: pack.id, trigger: TEMPLATE_PACK_TRIGGER }, templatePackGaParams(pack.id));
+      setTimeout(function () { try { el.templatePackBuyBtn.focus(); } catch (e) {} }, 20);
+    }
+    function closeTemplatePackModal() {
+      if (el.templatePackModal.hidden) return;
+      el.templatePackModal.hidden = true;
+      document.body.classList.remove('em-modal-open');
+      if (lastTemplatePackTrigger && lastTemplatePackTrigger.focus) { try { lastTemplatePackTrigger.focus(); } catch (e) {} }
+    }
+    el.templatePackCards.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pack = findTemplatePack(btn.getAttribute('data-template-pack'));
+        if (!pack) return;
+        trackEvent('template_pack_click', { pack_category: pack.id, trigger: TEMPLATE_PACK_TRIGGER }, templatePackGaParams(pack.id));
+        openTemplatePackModal(pack, btn);
+      });
+    });
+    el.templatePackBuyBtn.addEventListener('click', function () {
+      if (!activeTemplatePack) return;
+      trackEvent('template_pack_checkout_attempt', { pack_category: activeTemplatePack.id, trigger: TEMPLATE_PACK_TRIGGER }, templatePackGaParams(activeTemplatePack.id));
+      el.templatePackNotice.hidden = false;
+    });
+    el.templatePackClose.addEventListener('click', closeTemplatePackModal);
+    el.templatePackModal.addEventListener('click', function (e) { if (e.target === el.templatePackModal) closeTemplatePackModal(); });
+
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !el.proModal.hidden) closeProModal();
+      if (e.key !== 'Escape') return;
+      if (el.templatePackModal && !el.templatePackModal.hidden) { closeTemplatePackModal(); return; }
+      if (!el.proModal.hidden) closeProModal();
     });
 
     // ---------- stats widget ----------
@@ -969,6 +1135,10 @@
       el.statProModalOpen.textContent = String(stats.pro_modal_open || 0);
       el.statProCheckoutAttempt.textContent = String(stats.pro_checkout_attempt || 0);
       el.statFreePdfPrint.textContent = String(stats.free_pdf_print || 0);
+      if (el.statTemplatePackImpression) el.statTemplatePackImpression.textContent = String(stats.template_pack_impression || 0);
+      if (el.statTemplatePackClick) el.statTemplatePackClick.textContent = String(stats.template_pack_click || 0);
+      if (el.statTemplatePackModalOpen) el.statTemplatePackModalOpen.textContent = String(stats.template_pack_modal_open || 0);
+      if (el.statTemplatePackCheckoutAttempt) el.statTemplatePackCheckoutAttempt.textContent = String(stats.template_pack_checkout_attempt || 0);
       if (el.statLastEvent) el.statLastEvent.textContent = lastEvent ? (lastEvent.name + ' · ' + lastEvent.at.slice(0, 19).replace('T', ' ') + ' UTC') : '–';
     };
     renderStats();
@@ -1038,6 +1208,10 @@
 
   var api = {
     EVENT_NAMES: EVENT_NAMES.slice(),
+    TEMPLATE_PACK_EVENTS: TEMPLATE_PACK_EVENTS.slice(),
+    ALL_EVENT_NAMES: ALL_EVENT_NAMES.slice(),
+    TEMPLATE_PACKS: TEMPLATE_PACKS.slice(),
+    TEMPLATE_PACK_TRIGGER: TEMPLATE_PACK_TRIGGER,
     VAT_RATE: VAT_RATE,
     computeItem: computeItem,
     computeTotals: computeTotals,
