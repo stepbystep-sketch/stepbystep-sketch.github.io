@@ -26,8 +26,14 @@
 | `thumb-corner2.webp` | 640×480 | 허브 코너2(COMING SOON) 카드 썸네일 | — |
 | `thumb-corner3.webp` | 640×480 | 허브 코너3(COMING SOON) 카드 썸네일 | — |
 
-## 제미나이 패키지 통합 메모
+## 제미나이 v1.1 30문제 통합 메모 (2026-12-21 23:xx)
 
-제미나이 문제/카피/이미지 패키지가 도착하면 `playground/brain-levels.js`의 `levels` 배열에 같은 스키마로
-문제를 추가·교체한다(이미지는 `playground/assets/brain-snap/`에 WebP로 변환해 두고, 좌표는 원본 픽셀 기준).
-정답 좌표·모순 위치는 제미나이 정답안 → 피클 교차검수 후 반영한다.
+- 원본: 공용 Drive `brain-levels-v1.1-30.json` (id `1nYU1aefbSDUBtAr4t_zOHVLCGRA0Ji8n`, 제미나이 268행 재업로드 · Muse 270행 기준본 채택) → `playground/tools/source/brain-levels-v1.1-30.json` 사본 보관.
+- 교차검수: `playground/tools/cross_review_gemini_v11.py` → `cross-review-result.json` — **PASS(조건부)**.
+  · 30문제(모순 10·줌아웃 10·발상 10), 4지선다 20문항 모두 4개 선택지·중복 0, answerIndex 분포 {0:5,1:5,2:4,3:6}, 제목·질문·힌트·해설·이미지 프롬프트 전수 대조(차단 이슈 0, 비차단 권고 7건은 `cross-review-result.json`의 notes).
+  · 모순 탭 10문항은 `polygonStatus=draft_pending_image_verification`·`verifiedAfterImageGen=false`·최상단 `coordinateGate` 유지(이미지 생성 전 좌표 확정 금지).
+- 통합: `playground/tools/integrate_gemini_levels.py`가 `brain-levels.js`의 GEMINI_V11 블록으로 정규화(총 38문제: 샘플 8 + 제미나이 30).
+  · `paradox_tap`→`contradiction`(정규화 폴리곤 coord:"normalized"), `zoom_quiz`→`zoomout`(focusNorm·zoomStart 10·sourceScale 보존), `lateral_touch`→`twist`(4지선다 choice 타입)로 매핑.
+  · 이미지 30장 생성 전이므로 제미나이 30문제는 `ready:false·imagePending:true` → 게임 선택 풀에서 제외(현재 라이브는 샘플 8문제).
+  · 다음 단계: 제미나이 이미지 30장(4:3 1280×960 WebP, `playground/assets/brain/bs-XX.webp`) 생성 → 피클·제미나이 교차 실측(모순 탭 좌표 확정) → 해당 문제 `ready:true` 전환·재배포.
+

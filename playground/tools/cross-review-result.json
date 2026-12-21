@@ -1,0 +1,362 @@
+{
+  "source_file": "brain-levels-v1.1-30.json",
+  "version": "1.1.0-revised",
+  "checks": {
+    "total_30": true,
+    "mode_10_each": true,
+    "bonus_hell_3": true,
+    "ids_unique_30": true,
+    "ids_pattern": true,
+    "quiz_choices_valid": true,
+    "answerIndex_distribution": true,
+    "answerIndex_balanced": true,
+    "imgPrompt_zero_text_all": true,
+    "copy_no_90pct_or_iq_claim": true,
+    "coordinateGate_present": true,
+    "paradox_10_gate_held": true,
+    "answer_matches_explanation_heuristic": true
+  },
+  "issues": [],
+  "notes": [
+    {
+      "id": "bs-03",
+      "level": "pass_with_note",
+      "blocking": false,
+      "note": "imgPrompt의 'while staying dry underneath'는 뒤집힌 우산(빗물을 받는 상태)과 논리 충돌. 이미지 생성 시 이 구절은 빼고 '고양이가 뒤집힌 우산을 들고 비를 맞으며 서 있는' 장면으로 그릴 것(제목·질문·해설은 정합)."
+    },
+    {
+      "id": "bs-24",
+      "level": "pass_with_note",
+      "blocking": false,
+      "note": "오답 선택지 '처마 밑으로만 걸어서'가 정답처럼 보일 소지. 질문에 '우산도 모자도 없이 빗속을 그대로 걸었다'처럼 빗속 노출을 명확히 하거나 선택지를 '머리카락을 모두 묶어서' 등으로 바꾸는 후속 보완 권장(현재 정답·해설은 명확)."
+    },
+    {
+      "id": "bs-28",
+      "level": "pass_with_note",
+      "blocking": false,
+      "note": "'스마트 전구라서'·'손전등을 켜서'도 그럴듯한 오답. '낮 시간이라서' 정답·해설은 정합. 이미지 프롬프트가 환한 낮 침실이므로 시각 단서로 납득 가능."
+    },
+    {
+      "id": "bs-27",
+      "level": "pass_with_note",
+      "blocking": false,
+      "note": "정답 선택지 문구 '100원 + 10원 (나머지 하나가 100원)'이 다소 어색함 — '100원 + 10원 (10원짜리가 100원이 아님)'이 더 명확. 현재 정답 인덱스(1)·해설은 정합."
+    },
+    {
+      "id": "bs-01..bs-10 (paradox_tap)",
+      "level": "gate_held",
+      "blocking": false,
+      "note": "10문항 모두 answerPolygon이 0~1 정규화 초안 좌표(draft_pending_image_verification, verifiedAfterImageGen=false). 이미지 생성 후 피클·제미나이 교차 실측 전까지 좌표 확정 금지 — 통합 시에도 ready:false·imagePending:true 유지."
+    },
+    {
+      "id": "bs-09, bs-10, bs-20 (hell)",
+      "level": "pass_with_note",
+      "blocking": false,
+      "note": "지옥 3문제 구성이 모순 탭 2(bs-09·bs-10)+줌아웃 1(bs-20)로 발상 전환 없음. 차단 사유는 아니며 발상 전환 지옥은 현재 자체 샘플 bs-h3(창밖 바다)가 보완."
+    },
+    {
+      "id": "all",
+      "level": "pass_with_note",
+      "blocking": false,
+      "note": "이미지 규격은 엔진 컨테이너(4:3)와 좌표 매핑을 위해 1280×960(4:3) WebP 권장, 경로는 playground/assets/brain/bs-XX.webp 그대로. zoom_quiz의 zoomFocus.scale(4.2~5.0)은 통합 시 '10% 초근접' 카피와 맞추기 위해 엔진 zoomStart=10으로 정규화하고 sourceScale로 보존."
+    }
+  ],
+  "per_level": {
+    "bs-01": {
+      "id": "bs-01",
+      "mode": "paradox_tap",
+      "title": "한겨울 눈밭의 선풍기",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-02": {
+      "id": "bs-02",
+      "mode": "paradox_tap",
+      "title": "반대로 진 그림자",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-03": {
+      "id": "bs-03",
+      "mode": "paradox_tap",
+      "title": "빗속의 거꾸로 우산",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-04": {
+      "id": "bs-04",
+      "mode": "paradox_tap",
+      "title": "시침이 이상한 벽시계",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-05": {
+      "id": "bs-05",
+      "mode": "paradox_tap",
+      "title": "어항 바닥의 모닥불",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-06": {
+      "id": "bs-06",
+      "mode": "paradox_tap",
+      "title": "거꾸로 솟는 찻물",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-07": {
+      "id": "bs-07",
+      "mode": "paradox_tap",
+      "title": "사막 오아시스의 빙산",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-08": {
+      "id": "bs-08",
+      "mode": "paradox_tap",
+      "title": "거울 속 다른 포즈",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-09": {
+      "id": "bs-09",
+      "mode": "paradox_tap",
+      "title": "[지옥 1] 덜컹덜컹 네모 바퀴 기차",
+      "errors": [],
+      "warnings": []
+    },
+    "bs-10": {
+      "id": "bs-10",
+      "mode": "paradox_tap",
+      "title": "[지옥 2] 한여름 방 안의 눈 쌓인 화분",
+      "errors": [],
+      "warnings": []
+    },
+    "bs-11": {
+      "id": "bs-11",
+      "mode": "zoom_quiz",
+      "title": "주황색 엠보싱의 정체",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-12": {
+      "id": "bs-12",
+      "mode": "zoom_quiz",
+      "title": "보랏빛 동심원의 정체",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-13": {
+      "id": "bs-13",
+      "mode": "zoom_quiz",
+      "title": "갈색 점박이 노란 표면",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-14": {
+      "id": "bs-14",
+      "mode": "zoom_quiz",
+      "title": "초록색 육각형 패턴",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-15": {
+      "id": "bs-15",
+      "mode": "zoom_quiz",
+      "title": "검정과 흰색의 줄무늬",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-16": {
+      "id": "bs-16",
+      "mode": "zoom_quiz",
+      "title": "빨간 바탕에 콕콕 박힌 씨",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-17": {
+      "id": "bs-17",
+      "mode": "zoom_quiz",
+      "title": "은빛 금속 톱니",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-18": {
+      "id": "bs-18",
+      "mode": "zoom_quiz",
+      "title": "초록 물결 줄무늬",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-19": {
+      "id": "bs-19",
+      "mode": "zoom_quiz",
+      "title": "동그란 구멍 송송",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-20": {
+      "id": "bs-20",
+      "mode": "zoom_quiz",
+      "title": "[지옥 3] 알록달록 부채꼴 격자",
+      "errors": [],
+      "warnings": []
+    },
+    "bs-21": {
+      "id": "bs-21",
+      "mode": "lateral_touch",
+      "title": "실제로 가장 큰 과일",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-22": {
+      "id": "bs-22",
+      "mode": "lateral_touch",
+      "title": "2등을 제치면 몇 등?",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-23": {
+      "id": "bs-23",
+      "mode": "lateral_touch",
+      "title": "어두운 방의 성냥 1개",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-24": {
+      "id": "bs-24",
+      "mode": "lateral_touch",
+      "title": "비가 와도 안 젖는 머리카락",
+      "errors": [],
+      "warnings": []
+    },
+    "bs-25": {
+      "id": "bs-25",
+      "mode": "lateral_touch",
+      "title": "5층에서 떨어진 달걀",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-26": {
+      "id": "bs-26",
+      "mode": "lateral_touch",
+      "title": "28일이 들어 있는 달",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-27": {
+      "id": "bs-27",
+      "mode": "lateral_touch",
+      "title": "동전 2개로 110원",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-28": {
+      "id": "bs-28",
+      "mode": "lateral_touch",
+      "title": "어둡지 않은 침실",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    },
+    "bs-29": {
+      "id": "bs-29",
+      "mode": "lateral_touch",
+      "title": "사과 3개 중 2개를 가져가면",
+      "errors": [],
+      "warnings": []
+    },
+    "bs-30": {
+      "id": "bs-30",
+      "mode": "lateral_touch",
+      "title": "물컵 1개만 움직이기",
+      "errors": [],
+      "warnings": [
+        "title length"
+      ]
+    }
+  },
+  "_hell_ids": [
+    "bs-09",
+    "bs-10",
+    "bs-20"
+  ],
+  "_answerIndex_distribution": {
+    "0": 5,
+    "1": 5,
+    "2": 4,
+    "3": 6
+  },
+  "_answer_explanation_spot_warn": [],
+  "passed": true,
+  "failed_checks": [],
+  "summary": {
+    "total": 30,
+    "by_mode": {
+      "paradox_tap": 10,
+      "zoom_quiz": 10,
+      "lateral_touch": 10
+    },
+    "hell_ids": [
+      "bs-09",
+      "bs-10",
+      "bs-20"
+    ],
+    "answerIndex_distribution": {
+      "0": 5,
+      "1": 5,
+      "2": 4,
+      "3": 6
+    },
+    "blocking_issues": 0,
+    "nonblocking_notes": 7,
+    "verdict": "PASS(조건부 — 이미지 30장 생성 후 좌표 실측 재확정 게이트 유지)"
+  }
+}

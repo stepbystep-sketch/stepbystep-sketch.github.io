@@ -210,6 +210,7 @@
           <li><b>제한 시간</b> 15~20초 · 문제를 맞히면 <b>티켓 +1</b>, 데일리 5문제 완주 <b>+2</b>, 지옥 3문제 완주 <b>+2</b>.</li>
           <li><b>힌트</b>는 정답 구역 스포트라이트(티켓 1장), <b>시간 연장</b>은 +10초(티켓 1장).</li>
           <li>광고가 없어도 <b>오늘의 무료 티켓 1장</b>과 플레이 적립으로 같은 티켓을 받을 수 있어요.</li>
+          <li>새 문제 30개(제미나이 기획)는 이미지 준비가 끝나는 대로 순차 공개돼요. 지금은 자체 제작 8문제로 놀 수 있어요.</li>
           <li>기록·티켓은 이 브라우저(localStorage)에만 저장돼요. <b>개인정보 수집·외부 전송·가입·결제 0건</b>.</li>
         </ul>
       </section>
@@ -351,9 +352,25 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var STATE_KEY = 'pg_brain_state_v1';
-  var MODE_LABEL = { contradiction: 'ⓐ 모순 1곳 탭', zoomout: 'ⓑ 10% 줌아웃 4지선다', twist: 'ⓒ 발상 전환 터치' };
+  var MODE_LABEL = { contradiction: 'ⓐ 모순 1곳 탭', zoomout: 'ⓑ 10% 줌아웃 4지선다', twist: 'ⓒ 발상 전환' };
   var MODE_SHORT = { contradiction: '모순 탭', zoomout: '줌아웃', twist: '발상 전환' };
   var HINT_COST = 1, EXTEND_COST = 1, HELL_COST = 2, EXTEND_SEC = 10, WRONG_PENALTY_SEC = 3;
+
+  /* ───────────── 레벨 형식 헬퍼 (자체 샘플 + 제미나이 v1.1 정규화 공용) ───────────── */
+  function isChoiceMode(level) { return !!(level && level.answer && level.answer.type === 'choice'); }
+  function isPlayable(level) { return !!level && level.ready !== false && !level.imagePending; }
+  function polygonPointsPx(level) {
+    var a = level.answer || {};
+    var pts = a.points || [];
+    if (a.coord === 'normalized') return pts.map(function (p) { return [p[0] * level.imgW, p[1] * level.imgH]; });
+    return pts;
+  }
+  function focusOf(level) {
+    var a = level.answer || {};
+    if (a.focus) return a.focus;
+    if (a.focusNorm) return [a.focusNorm[0] * level.imgW, a.focusNorm[1] * level.imgH];
+    return [level.imgW / 2, level.imgH / 2];
+  }
 
   /* ───────────── 상태 저장 ───────────── */
   function defaultState() {
@@ -449,7 +466,7 @@
 
   /* ───────────── 문제 선택 (날짜 시드) ───────────── */
   function pickDaily() {
-    var pool = LEVELS.filter(function (l) { return l.set !== 'hell'; });
+    var pool = LEVELS.filter(function (l) { return l.set !== 'hell' && isPlayable(l); });
     var seed = PG.todayKey();
     var byMode = {};
     pool.forEach(function (l) { (byMode[l.mode] = byMode[l.mode] || []).push(l); });
@@ -467,7 +484,7 @@
     return PG.shuffleWithSeed(picked, seed + ':order');
   }
   function pickHell() {
-    var pool = LEVELS.filter(function (l) { return l.set === 'hell'; });
+    var pool = LEVELS.filter(function (l) { return l.set === 'hell' && isPlayable(l); });
     return PG.shuffleWithSeed(pool, PG.todayKey() + ':hell').slice(0, 3);
   }
 
@@ -533,13 +550,17 @@
     $('choices').hidden = true;
     $('choices').innerHTML = '';
 
-    if (level.mode === 'zoomout') {
+    if (isChoiceMode(level)) {
       stage.className = 'stage';
-      $('zoomLabel').hidden = false;
       $('stageTip').hidden = true;
-      cur.focus = level.answer.focus || [level.imgW / 2, level.imgH / 2];
-      cur.zoomStart = level.answer.zoomStart || 10;
-      cur.zoom = cur.zoomStart;
+      if (level.mode === 'zoomout') {
+        $('zoomLabel').hidden = false;
+        cur.focus = focusOf(level);
+        cur.zoomStart = level.answer.zoomStart || 10;
+        cur.zoom = cur.zoomStart;
+      } else {
+        $('zoomLabel').hidden = true;
+      }
       var ch = $('choices');
       ch.hidden = false;
       (level.answer.choices || []).forEach(function (text, i) {
@@ -633,14 +654,18 @@
       var dx = ix - a.cx, dy = iy - a.cy;
       return (dx * dx + dy * dy) <= a.r * a.r;
     }
-    if (a.type === 'polygon') return pointInPolygon(ix, iy, a.points || []);
+    if (a.type === 'polygon') {
+      var pts = a.points || [];
+      if (a.coord === 'normalized') return pointInPolygon(ix / level.imgW, iy / level.imgH, pts);
+      return pointInPolygon(ix, iy, pts);
+    }
     return false;
   }
   function answerCenter(level) {
     var a = level.answer;
     if (a.type === 'circle') return { x: a.cx, y: a.cy, r: a.r };
     if (a.type === 'polygon') {
-      var pts = a.points || [];
+      var pts = polygonPointsPx(level);
       var sx = 0, sy = 0;
       pts.forEach(function (p) { sx += p[0]; sy += p[1]; });
       var cx = sx / pts.length, cy = sy / pts.length;
@@ -653,7 +678,7 @@
   }
 
   function stageTap(e) {
-    if (!cur || cur.answered || cur.level.mode === 'zoomout') return;
+    if (!cur || cur.answered || isChoiceMode(cur.level)) return;
     var level = cur.level;
     var rect = $('stage').getBoundingClientRect();
     var ix = (e.clientX - rect.left) / rect.width * level.imgW;
@@ -700,7 +725,7 @@
       el.setAttribute('cx', a.cx); el.setAttribute('cy', a.cy); el.setAttribute('r', a.r);
     } else if (a.type === 'polygon') {
       el = document.createElementNS(ns, 'polygon');
-      el.setAttribute('points', (a.points || []).map(function (p) { return p[0] + ',' + p[1]; }).join(' '));
+      el.setAttribute('points', polygonPointsPx(level).map(function (p) { return p[0] + ',' + p[1]; }).join(' '));
     } else { return; }
     el.setAttribute('fill', 'rgba(52,211,153,.22)');
     el.setAttribute('stroke', '#34d399');
@@ -723,10 +748,12 @@
     $('extendBtn').disabled = true;
 
     var level = cur.level;
-    if (level.mode === 'zoomout') {
-      cur.zoom = 1;
-      applyZoom(1);
-      $('zoomLabel').textContent = '보이는 범위 100%';
+    if (isChoiceMode(level)) {
+      if (level.mode === 'zoomout') {
+        cur.zoom = 1;
+        applyZoom(1);
+        $('zoomLabel').textContent = '보이는 범위 100%';
+      }
       if (!correct) {
         var right = $('choices').querySelector('[data-idx="' + level.answer.correctIndex + '"]');
         if (right) right.classList.add('is-correct');
@@ -758,7 +785,7 @@
     run.results.push({
       id: level.id, mode: level.mode, title: level.title, correct: correct, reason: reason,
       timeLeft: cur.timeLeftAtAnswer, points: pts, awarded: awarded, explanation: level.explanation,
-      correctText: level.mode === 'zoomout' ? (level.answer.choices || [])[level.answer.correctIndex] : null
+      correctText: isChoiceMode(level) ? (level.answer.choices || [])[level.answer.correctIndex] : null
     });
 
     PG.track('brain_answer', {
@@ -776,10 +803,10 @@
       icon.textContent = reason === 'timeout' ? '⏰' : '❌'; icon.className = 'explain-icon bad';
       $('explainTitle').textContent = reason === 'timeout' ? '시간 초과!' : '아쉬워요!';
     }
-    if (level.mode === 'zoomout' && !correct) {
+    if (isChoiceMode(level) && !correct) {
       $('explainAnswer').textContent = '정답은 "' + (level.answer.choices || [])[level.answer.correctIndex] + '" 이에요.';
       $('explainAnswer').hidden = false;
-    } else if (level.mode === 'zoomout' && correct) {
+    } else if (isChoiceMode(level) && correct) {
       $('explainAnswer').textContent = '"' + (level.answer.choices || [])[level.answer.correctIndex] + '" 정답!';
       $('explainAnswer').hidden = false;
     } else {
@@ -820,8 +847,8 @@
     $('hintBtn').disabled = true;
     $('hintBtn').textContent = '💡 힌트 사용 완료';
     $('hintText').textContent = '힌트: ' + (cur.level.hint || '정답 구역을 잘 살펴보세요.');
-    if (cur.level.mode === 'zoomout') {
-      // 오답 2개 제거
+    if (isChoiceMode(cur.level)) {
+      // 4지선다(줌아웃·발상 전환): 오답 2개 제거
       var wrongs = [];
       (cur.level.answer.choices || []).forEach(function (_, i) { if (i !== cur.level.answer.correctIndex) wrongs.push(i); });
       wrongs = wrongs.slice(0, 2);
@@ -1195,7 +1222,13 @@
         results: run ? run.results.map(function (r) { return { id: r.id, mode: r.mode, correct: r.correct }; }) : []
       };
     },
-    levelById: function (id) { return LEVELS.filter(function (l) { return l.id === id; })[0] || null; }
+    levelById: function (id) { return LEVELS.filter(function (l) { return l.id === id; })[0] || null; },
+    catalog: function () {
+      return LEVELS.map(function (l) {
+        return { id: l.id, set: l.set, mode: l.mode, source: l.source || 'sample', ready: isPlayable(l),
+          imagePending: !!l.imagePending, hasChoices: isChoiceMode(l), img: l.img };
+      });
+    }
   };
 })();
 </script>
