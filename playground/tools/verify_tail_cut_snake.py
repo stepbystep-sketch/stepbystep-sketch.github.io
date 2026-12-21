@@ -354,11 +354,11 @@ def desktop_flow(browser, base, bag):
     checks["play_seed_6char"] = bool(SEED_RE.match(s0["seed"] or ""))
     checks["countin_cut_btn_disabled"] = page.locator("#cutBtn").is_disabled()
     checks["canvas_touch_action_manipulation"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction") == "manipulation"
-    shot(page, bag, "pg3_desktop_04_countin.png")
 
     # 실시간 루프 검증 중 봇·먹이 간섭을 제거하고 왼쪽 끝에서 긴 주행로 확보(충돌 없이 시계·이동만 확인)
     page.evaluate("""() => { const D = window.__tailSnakeDebug; D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
       D.teleportPlayer([{x:3,y:11},{x:2,y:11},{x:1,y:11},{x:0,y:11}], {x:1,y:0}); }""")
+    shot(page, bag, "pg3_desktop_04_countin.png")
 
     # 실시간 루프(manual 아님): 카운트인 종료 후 t가 실제 시간으로 증가해야 함
     s_rt = snap(page)
@@ -517,14 +517,17 @@ def desktop_flow(browser, base, bag):
     # ── 7. 다시 도전 → 역전 성공 후 시간 종료 완주: 완주 +1 · 역전 +1 티켓 ──
     n_start = len(bag.events("snake_start"))
     page.click("#playAgainBtn")
-    page.wait_for_timeout(150)
-    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    page.wait_for_timeout(100)
+    page.evaluate("""() => { const D = window.__tailSnakeDebug; D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]); }""")
     s_re = snap(page)
     checks["play_again_new_seed"] = (s_re["screen"] == "play" and s_re["phase"] == "countin" and s_re["mode"] == "battle" and
                                      s_re["score"] == 0 and s_re["len"] == 4 and s_re["seed"] != s0["seed"])
-    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
     checks["event_snake_start_second"] = wait_event(page, bag, "snake_start", n_start + 1)
-    page.evaluate("() => window.__tailSnakeDebug.advance(1900)")
+    deadline = time.time() + 8
+    while s_re["phase"] == "countin" and time.time() < deadline:
+        page.evaluate("() => window.__tailSnakeDebug.advance(200)")
+        s_re = snap(page)
+    checks["run2_countin_to_play"] = s_re["phase"] == "play"
     st2 = page.evaluate("""() => { const D = window.__tailSnakeDebug;
       D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
       D.teleportPlayer([{x:5,y:10},{x:4,y:10},{x:3,y:10},{x:2,y:10}], {x:1,y:0});
@@ -675,6 +678,7 @@ def mobile_flow(browser, base, bag):
     page.wait_for_timeout(200)
     s0 = snap(page)
     checks["mobile_sprint_started"] = s0["screen"] == "play" and s0["mode"] == "sprint" and s0["total"] == 9 and s0["phase"] == "countin"
+    page.evaluate("() => { const D = window.__tailSnakeDebug; D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]); }")
     ok, o = no_overflow(page)
     checks["mobile_play_no_overflow"] = ok
     checks["mobile_dpad_visible"] = page.locator(".dpad").is_visible() and page.locator(".dpad-btn").count() == 4
@@ -689,11 +693,13 @@ def mobile_flow(browser, base, bag):
                                                  bg["borderStyle"] not in ("none", "") and bg["bannerVisible"])
     shot(page, bag, "pg3_mobile_03_countin.png")
 
-    page.evaluate("() => { const D = window.__tailSnakeDebug; D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]); }")
     page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
     checks["mobile_event_snake_start_sprint"] = wait_event(page, bag, "snake_start", 1, pred=lambda p: p.get("mode") == "sprint")
-    page.evaluate("() => window.__tailSnakeDebug.advance(1900)")
     s_play = snap(page)
+    deadline = time.time() + 8
+    while s_play["phase"] == "countin" and time.time() < deadline:
+        page.evaluate("() => window.__tailSnakeDebug.advance(200)")
+        s_play = snap(page)
     checks["mobile_phase_play"] = s_play["phase"] == "play"
 
     # D-pad 터치: 위 → 실제 이동 방향 반영
