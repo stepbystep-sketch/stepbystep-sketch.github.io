@@ -384,7 +384,9 @@
 <!-- ▼ GA4 연결 지점 (스텝바이스텝 GA4 속성 G-958D5B9T8Y)
      자동 page_view(방문자 수 집계) + golf_settle_calc / card_download / kakao_copy / coupang_cta_click / card_share /
      round_save / season_view / share_card / pro_modal_open / pro_waitlist_click 이벤트가 전송됩니다.
-     파라미터는 plan_tier(monthly·yearly·lifetime)·source·method 같은 비식별 구분값만 쓰며,
+     + 하단 섹션 8 트래커 fake-door: tracker_card_impression / tracker_card_click / tracker_card_modal_open /
+       tracker_card_waitlist_click (placement=settlement_bottom 고정, 비식별).
+     파라미터는 plan_tier(monthly·yearly·lifetime)·source·method·placement 같은 비식별 구분값만 쓰며,
      참가자 이름·스코어·금액·모임명·OB/3퍼팅 등 입력 내용은 절대 전송하지 않습니다. -->
 <script>
   window.GOLF_SETTLE_GA4_ID = 'G-958D5B9T8Y';
@@ -699,6 +701,13 @@
       <p class="disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </section>
 
+    <!-- 8. 2027 골프 90일 연습·스코어 트래커 fake-door (사전 수요조사 전용 · 결제·개인정보 입력 없음) -->
+    <section class="card tracker-card" aria-labelledby="trackerTitle" id="trackerCard">
+      <div class="card-head"><h2 id="trackerTitle"><span class="num">8</span> 📅 2027 골프 90일 연습·스코어 트래커 (보기왕)</h2><span class="pill">곧 출시 · 사전 수요조사</span></div>
+      <p class="aff-sub">겨울 실내 연습·스크린골프 기록부터 90일 동안 연습·스코어 변화를 쌓는 보기왕 트래커 — 곧 출시 준비 중이에요. 관심만 알려주세요(결제·개인정보 없음).</p>
+      <button type="button" class="btn primary block" id="trackerOpenBtn">관심 등록·미리보기 (곧 출시 · 결제 없음)</button>
+    </section>
+
     <details class="use-note" id="rulesNote">
       <summary>이렇게 계산해요 · 정산 규칙과 참고 사항</summary>
       <div class="note-body">
@@ -752,6 +761,27 @@
       <p class="pm-fine">가격은 가설이며 선호도 측정용입니다. 아직 출시 전이라 실제 결제·가입·개인정보 입력 기능은 없어요. 버튼 클릭은 어떤 플랜이 있는지 확인하는 수요조사 용도로만 익명 집계됩니다.</p>
     </div>
   </div>
+
+  <!-- 2027 골프 90일 트래커 fake-door 모달 (사전 수요조사 전용 · 결제·개인정보 입력 없음) -->
+  <div class="modal-back hide" id="trackerModal" role="dialog" aria-modal="true" aria-labelledby="trackerModalTitle">
+    <div class="modal-backdrop" data-tracker-close></div>
+    <div class="modal-panel">
+      <button type="button" class="modal-x" data-tracker-close aria-label="트래커 미리보기 닫기">✕</button>
+      <div class="pm-badge">🚧 곧 출시 · 사전 수요조사</div>
+      <h2 id="trackerModalTitle">2027 골프 90일 연습·스코어 트래커 (보기왕)</h2>
+      <p class="pm-sub">겨울 실내 연습·스크린골프 기록부터 90일 동안 연습·스코어 변화를 쌓는 보기왕 트래커예요. 실제 결제·개인정보 수집은 없고 관심 의향만 익명으로 집계돼요.</p>
+      <ul class="pm-features">
+        <li><span>📅</span><span><b>90일 연습 캘린더</b> — 겨울 실내 연습·스크린골프 라운드까지 날짜별로 기록하고 90일 동안의 연습 일수를 쌓아요</span></li>
+        <li><span>📉</span><span><b>스코어 변화 그래프</b> — 라운드·연습 스코어와 타수 변화를 한눈에 보고 목표 타수까지의 흐름을 보여줘요</span></li>
+        <li><span>🔥</span><span><b>연습 스트릭·보기왕 배지</b> — 연속 연습일, OB·3퍼팅 개선 추이, 90일 완주 배지를 골프 성장 센터와 이어서 보여줘요</span></li>
+      </ul>
+      <div class="pm-label">가격 가설 (수요조사용 · 곧 출시)</div>
+      <div class="pm-note">가격 가설: 월 2,900원~4,900원 구독 또는 1회 19,000원대 평생 이용 — 출시 전 가설이며 실제 결제는 없어요.</div>
+      <button type="button" class="btn primary block" id="trackerWaitlistBtn" style="margin-top:13px;min-height:52px;font-size:15.5px">사전 신청하기(곧 출시) · 결제 없음</button>
+      <p class="pm-note hide" id="trackerSurveyNote" role="status" aria-live="polite"></p>
+      <p class="pm-fine">가격은 가설이며 선호도 측정용입니다. 아직 출시 전이라 실제 결제·가입·개인정보 입력 기능은 없어요. 버튼 클릭은 관심 의향만 익명으로 집계됩니다.</p>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -765,7 +795,7 @@
   var CURRENCIES = { KRW: { symbol: '₩', word: '원' }, JPY: { symbol: '¥', word: '¥' } };
   var DEFAULT_PARS = [4,4,3,5,4,4,4,3,5,4,4,3,5,4,4,4,3,5];
   var MIN_PLAYERS = 2, MAX_PLAYERS = 6, MAX_BONUSES = 8;
-  var EVENT_NAMES = ['golf_settle_calc', 'card_download', 'kakao_copy', 'coupang_cta_click', 'card_share', 'round_save', 'season_view', 'share_card', 'pro_modal_open', 'pro_waitlist_click'];
+  var EVENT_NAMES = ['golf_settle_calc', 'card_download', 'kakao_copy', 'coupang_cta_click', 'card_share', 'round_save', 'season_view', 'share_card', 'pro_modal_open', 'pro_waitlist_click', 'tracker_card_impression', 'tracker_card_click', 'tracker_card_modal_open', 'tracker_card_waitlist_click'];
   var BONUS_TYPES = ['니어', '버디', '롱기', '기타'];
   var LEVELS = [
     { lv: 0, name: '보기왕 지망생', minRounds: 0 },
@@ -1905,6 +1935,78 @@
     showToast('사전 수요조사에 반영됐어요 · 실제 결제는 아직 없어요');
   }
 
+  // ---------- 2027 골프 90일 트래커 fake-door (사전 수요조사만 · 결제·개인정보 입력 없음) ----------
+  var TRACKER_PLACEMENT = 'settlement_bottom';
+  var trackerImpressionSent = false;
+  function trackTrackerEvent(name) {
+    return trackEvent(name, { placement: TRACKER_PLACEMENT });
+  }
+  function openTrackerModal() {
+    if (!el.trackerModal) return;
+    el.trackerModal.classList.remove('hide');
+    if (el.trackerSurveyNote) { el.trackerSurveyNote.classList.add('hide'); el.trackerSurveyNote.textContent = ''; }
+    trackTrackerEvent('tracker_card_modal_open');
+  }
+  function closeTrackerModal() {
+    if (!el.trackerModal) return;
+    el.trackerModal.classList.add('hide');
+  }
+  function trackerOpenClick() {
+    trackTrackerEvent('tracker_card_click');
+    openTrackerModal();
+  }
+  function trackerWaitlistClick() {
+    trackTrackerEvent('tracker_card_waitlist_click');
+    if (el.trackerSurveyNote) {
+      el.trackerSurveyNote.textContent = '관심 감사합니다! 현재는 사전 수요조사 단계로 실제 결제나 개인정보 수집은 진행되지 않아요. 출시 준비가 되면 가장 먼저 알려드릴게요.';
+      el.trackerSurveyNote.classList.remove('hide');
+    }
+    showToast('관심 등록에 반영됐어요 · 실제 결제는 아직 없어요');
+  }
+  function trackerCardVisibleEnough() {
+    if (!el.trackerCard) return false;
+    var r = el.trackerCard.getBoundingClientRect();
+    if (!r || r.height <= 0) return false;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var visible = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+    if (visible <= 0) return false;
+    return (visible / r.height) >= 0.5;
+  }
+  function sendTrackerImpressionOnce() {
+    if (trackerImpressionSent) return;
+    trackerImpressionSent = true;
+    trackTrackerEvent('tracker_card_impression');
+  }
+  function initTrackerImpressionObserver() {
+    if (!el.trackerCard) return;
+    if (trackerCardVisibleEnough()) { sendTrackerImpressionOnce(); return; }
+    if (typeof IntersectionObserver === 'function') {
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var en = entries[i];
+          if (en.isIntersecting && en.intersectionRatio >= 0.5) {
+            sendTrackerImpressionOnce();
+            try { io.unobserve(el.trackerCard); } catch (e) {}
+            try { io.disconnect(); } catch (e) {}
+            return;
+          }
+        }
+      }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+      io.observe(el.trackerCard);
+    } else {
+      var onScroll = function () {
+        if (trackerImpressionSent) return;
+        if (trackerCardVisibleEnough()) {
+          sendTrackerImpressionOnce();
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+    }
+  }
+
   function showToast(msg) {
     if (!el.toast) return;
     el.toast.textContent = msg;
@@ -2440,7 +2542,8 @@
       saveMsg: $('saveMsg'), saveLimitNote: $('saveLimitNote'),
       growthSection: $('growthSection'), lvCard: $('lvCard'), questBox: $('questBox'), badgeGrid: $('badgeGrid'), gstats: $('gstats'),
       roundsBox: $('roundsBox'), roundsCountLabel: $('roundsCountLabel'), gpanelMe: $('gpanelMe'), gpanelSeason: $('gpanelSeason'), gpanelCompanions: $('gpanelCompanions'),
-      proModal: $('proModal'), proTiers: $('proTiers'), proWaitlistBtn: $('proWaitlistBtn'), proSurveyNote: $('proSurveyNote')
+      proModal: $('proModal'), proTiers: $('proTiers'), proWaitlistBtn: $('proWaitlistBtn'), proSurveyNote: $('proSurveyNote'),
+      trackerCard: $('trackerCard'), trackerOpenBtn: $('trackerOpenBtn'), trackerModal: $('trackerModal'), trackerWaitlistBtn: $('trackerWaitlistBtn'), trackerSurveyNote: $('trackerSurveyNote')
     };
 
     stats = loadStats();
@@ -2486,6 +2589,20 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && el.proModal && !el.proModal.classList.contains('hide')) closeProModal();
     });
+
+    // 2027 골프 90일 트래커 fake-door (사전 수요조사만 · 결제·개인정보 입력 없음)
+    if (el.trackerOpenBtn) el.trackerOpenBtn.addEventListener('click', trackerOpenClick);
+    if (el.trackerModal) {
+      el.trackerModal.addEventListener('click', function (e) {
+        var tClose = e.target.closest ? e.target.closest('[data-tracker-close]') : null;
+        if (tClose) { closeTrackerModal(); return; }
+      });
+    }
+    if (el.trackerWaitlistBtn) el.trackerWaitlistBtn.addEventListener('click', trackerWaitlistClick);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && el.trackerModal && !el.trackerModal.classList.contains('hide')) closeTrackerModal();
+    });
+    initTrackerImpressionObserver();
 
     // participants
     el.addMember.addEventListener('click', addMember);
@@ -2700,6 +2817,8 @@
     MAX_ROUNDS_FREE: MAX_ROUNDS_FREE, computeGrowth: computeGrowth, getRounds: function () { return rounds.slice(); },
     saveCurrentRound: saveCurrentRound, deleteRound: deleteRound, applyOnboardingSample: applyOnboardingSample,
     openProModal: openProModal, closeProModal: closeProModal, selectPlan: selectPlan,
+    openTrackerModal: openTrackerModal, closeTrackerModal: closeTrackerModal,
+    isTrackerImpressionSent: function () { return trackerImpressionSent; }, TRACKER_PLACEMENT: TRACKER_PLACEMENT,
     getSelectedPlan: function () { return selectedPlan; }, renderGrowth: renderGrowth, switchGTab: switchGTab,
     loadRounds: loadRounds
   };
