@@ -8,7 +8,7 @@
 **1등 거대 지렁이를 절단하면 역전 보너스 +150점**, 4.5초 안에 연속 명중하면 배율 **×2 → ×3**.
 봇 **15마리 60초 역전 배틀** + **봇 8마리 30초 스프린트**, 티켓 지갑·보상형 의향·결과 카드 PNG 1080×1350·GA4(`G-958D5B9T8Y`) 통합.
 
-- 커밋: `2f4382f` (2026-12-22 02:29 KST push, 배포 보고서 커밋은 그 다음 커밋)
+- 커밋: `2f4382f` (2026-12-22 02:29 KST push) → 보고서 `5cffb04`
 - 라이브 반영 확인: **2026-12-22 02:30:01 KST** — `https://stepbystep-sketch.github.io/playground/tail-cut-snake.html` HTTP 200(로컬 sha256 앞16자 `5224b9140cf63fa3` = 라이브 동일), 허브 카드 LIVE·`assets/playground-home-data.js` 라이브 sha256 일치(`e26cf730b09d6594`).
 - 모듈 7일 측정 시작 기준: **2026-12-22 02:30:01 KST** (모듈1 3구간·모듈2 7일 컷오프·허브 01:49:56 전환율 측정과 분리 집계).
 
@@ -133,7 +133,7 @@
 - 보고서: `TAIL_CUT_SNAKE_v1.0_CHANGES.md`(Google Doc 변환 업로드)
 - 검증 JSON: `verify-snake-local.json` · `verify-snake-live.json`
 - 스크린샷 19장(라이브 실물): 데스크톱 11(`pg3_desktop_01_hub` · `02_hub_arcade` · `03_home` · `04_countin` · `05_cut_bomb` · `06_combo_hit` · `07_crash_revive_modal` · `08_result_crash` · `09_result_timeup` · `10_home_sunset_skin` · `11_play_bots`) + 결과 카드 PNG 2(`pg3_desktop_result_card_crash` · `pg3_desktop_result_card_timeup`, 1080×1350) + 모바일 5(`pg3_mobile_01_hub` · `02_home` · `03_countin` · `04_cut` · `05_result`) + 모바일 결과 카드 PNG 1(`pg3_mobile_result_card`, 1080×1350).
-- 데이터 탭에 각 링크 기록(아래 표 참조).
+- 데이터 탭 199~227행(29행)에 각 링크·설명 기록.
 
 ## 6. 측정 후 폴리싱 백로그 (측정 동결 유지 — 코드 미수정)
 1. `neon-ladder.html` ① 결과 카드 PNG 하단 URL 텍스트가 내부 카드 라운드 테두리 선과 겹침(비차단, Muse 325행).
