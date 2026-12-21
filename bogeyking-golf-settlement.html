@@ -342,8 +342,8 @@
   .bk .skin-card{border-radius:13px;padding:10px 8px 9px;color:#fff;font-size:11.5px;font-weight:800;text-align:center;line-height:1.35;border:1.5px solid transparent;position:relative;min-height:78px;display:flex;flex-direction:column;justify-content:flex-end}
   .bk .skin-card small{display:block;font-weight:600;font-size:10.5px;opacity:.85}
   .bk .skin-card.s1{background:linear-gradient(135deg,#064e3b,#14a37a)}
-  .bk .skin-card.s2{background:linear-gradient(135deg,#7a5200,#f5c445);color:#2b1c00}
-  .bk .skin-card.s3{background:linear-gradient(135deg,#0f172a,#334155)}
+  .bk .skin-card.s2{background:linear-gradient(135deg,#9d174d,#f9a8d4);color:#fff}
+  .bk .skin-card.s3{background:linear-gradient(135deg,#0f2a43,#4a90c2);color:#fff}
   .bk .skin-card .lock{position:absolute;top:7px;right:8px;font-size:10.5px;background:rgba(0,0,0,.3);color:#fff;border-radius:999px;padding:2px 6px}
   .bk .pro-teaser{margin-top:14px;border:1.5px solid #f0cf7a;background:linear-gradient(135deg,rgba(245,196,69,.16),rgba(14,124,91,.08));border-radius:16px;padding:13px 14px}
   .bk .pro-teaser b{display:block;font-size:14.5px;font-weight:800}
@@ -423,8 +423,8 @@
     <!-- 0. 체험형 온보딩 -->
     <section class="card onb" id="onboarding" aria-labelledby="onbTitle">
       <div class="onb-badge">⚡ 3초 체험 · 설치 없음</div>
-      <h2 id="onbTitle">1클릭 샘플 라운드로<br>내 보기왕 정산카드·레벨/칭호 받아보기</h2>
-      <p class="onb-sub">이름만 넣고 누르면 샘플 라운드의 정산 결과와 오늘의 보기왕 카드, 보기왕 레벨·칭호가 바로 나와요.</p>
+      <h2 id="onbTitle">오늘 라운드, 누가 기부천사였지?<br>3초 만에 보기왕 정산 카드 뽑기</h2>
+      <p class="onb-sub">앱 설치·로그인 없이 타당·배판·그린피 N빵 한 번에 계산! 이름만 넣고 누르면 내 이름 보기왕 카드·레벨·칭호까지 바로 나와요.</p>
       <div class="onb-row">
         <input id="onbName" type="text" maxlength="12" placeholder="내 이름 (예: 행선)" autocomplete="off" aria-label="내 이름">
         <button type="button" class="btn primary" id="onbTryBtn">⛳ 1클릭 샘플 라운드 체험하기</button>
@@ -675,8 +675,8 @@
 
       <div class="pro-teaser">
         <b>✨ 보기왕 Pro (곧 출시 예정)</b>
-        <p>무제한 라운드 기록 · 동반자별 승률/기부액 통계 확장 · 보기왕 시즌 코스튬/카드 스킨을 미리 만나보세요. 지금은 사전 수요조사만 받고 있어요.</p>
-        <button type="button" class="btn primary" data-pro-source="growth_teaser">Pro 사전 신청하기(곧 출시)</button>
+        <p>무제한 라운드 백업 &amp; 100타 깨기 퀘스트 · 동반자별 승률·누적 기부금 랭킹 · 봄 벚꽃·겨울 방한 시즌 한정 카드 스킨을 미리 만나보세요. 지금은 사전 수요조사만 받고 있어요.</p>
+        <button type="button" class="btn primary" data-pro-source="growth_teaser">보기왕 Pro 미리보기 (동반자 승률·시즌 스킨)</button>
       </div>
     </section>
 
@@ -709,10 +709,11 @@
           <li><b>니어·버디 고정 보너스</b>: 지정한 홀의 수령자는 다른 참가자 각각에게서 입력한 금액을 받아요.</li>
           <li><b>실비 N빵</b>: 항목마다 나눌 사람을 체크하면 그 사람들에게만 똑같이 나뉘고, 결제한 금액과 부담액의 차이를 정산해요. 카드 수수료율을 넣으면 모든 지출에 가산돼요. 나누어떨어지지 않는 1원 차이는 앞선 참가자가 더 부담해요.</li>
           <li><b>최종 합산</b>: 내기 손익 + 실비 정산(결제 − 부담)을 합치고, 보내는 사람 기준으로 묶어 '모아서 보내기'를 만들어요.</li>
-          <li><b>오늘의 수상</b>: 오늘의 보기왕 = 스코어를 입력한 참가자 중 총타수가 가장 많은 분 · 버디왕 = 버디(파보다 1타 이상 적은 홀)가 가장 많은 분(없으면 최저 타수) · 기부천사 = 최종 정산금이 가장 마이너스인 분. 동률이면 함께 표시해요.</li>
+          <li><b>오늘의 수상 (배지 4종)</b>: 오늘의 보기왕 = 스코어를 입력한 참가자 중 총타수가 가장 많은 분 · 버디 사냥꾼 = 버디(파보다 1타 이상 적은 홀)가 가장 많은 분 · 오늘의 기부천사 = 최종 정산금이 가장 마이너스인 분 · 역전의 배판왕 = 버디 배판으로 가장 많이 받은 분. 동률이면 함께 표시해요.</li>
+          <li><b>보기왕 성장 센터</b>: 라운드를 저장하면 레벨(1R 양파 새싹 → 3R 100타 도전자 → 6R 보기왕 수습 → 10R 주말 싱글 지망생 → 15R+ 동반자 지갑 수호자), 100타 깨기 퀘스트, 최근 30라운드 기록(무료 한도, 초과 시 오래된 기록부터 교체), 동반자별 승률·기부액, 이번 달 시즌 현황이 이 브라우저(localStorage)에 쌓여요. Pro 기능과 가격은 출시 전 가설·수요조사용이며 실제 결제는 없어요.</li>
           <li><b>1차 범위 제외</b>: 후핸디(핸디캡 적용)·변칙 룰은 이 계산기에 넣지 않았어요.</li>
           <li>건전한 골프 모임 정산용 참고 계산기이며 실제 금전 거래를 중개하지 않습니다. 실제 송금 전 금액을 한 번 더 확인하세요.</li>
-          <li>입력한 내용은 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. GA4에는 이벤트 이름만 전송돼요.</li>
+          <li>입력한 내용과 저장한 라운드 기록은 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. GA4에는 이벤트 이름과 비식별 구분값(플랜·유입 위치 등)만 전송돼요.</li>
         </ul>
       </div>
     </details>
@@ -727,28 +728,28 @@
     <div class="modal-panel">
       <button type="button" class="modal-x" data-pro-close aria-label="Pro 미리보기 닫기">✕</button>
       <div class="pm-badge">🚧 곧 출시 · 사전 수요조사</div>
-      <h2 id="proModalTitle">보기왕 Pro 미리보기</h2>
-      <p class="pm-sub">라운드가 쌓일수록 더 재미있게! Pro에서 준비 중인 기능과 가격 가설을 먼저 보여드려요.</p>
+      <h2 id="proModalTitle">보기왕 Pro — 단톡방 전설을 기록하세요</h2>
+      <p class="pm-sub">라운드가 쌓일수록 더 재미있게! Pro에서 준비 중인 기능과 가격 가설(수요조사용)을 먼저 보여드려요. 실제 결제·개인정보 수집은 없어요.</p>
       <ul class="pm-features">
-        <li><span>♾️</span><span><b>무제한 라운드 기록</b> — 무료 최근 30라운드 한도 없이 모든 라운드를 보관·통계</span></li>
-        <li><span>📊</span><span><b>동반자 통계 확장</b> — 동반자별 승률·기부액·평균 타수 트렌드와 최다 승리 동반자 분석</span></li>
-        <li><span>🎨</span><span><b>시즌 코스튬 · 카드 스킨</b> — 시즌마다 새 보기왕 코스튬과 정산 카드 스킨 적용</span></li>
+        <li><span>♾️</span><span><b>무제한 라운드 백업 &amp; 100타 깨기 퀘스트</b> — 무료 최근 30라운드 한도 없이 모든 라운드를 보관하고 도전을 이어가요</span></li>
+        <li><span>📊</span><span><b>동반자별 승률·누적 기부금 랭킹</b> — 함께한 동반자별 승률·기부액·최다 승리 동반자 분석</span></li>
+        <li><span>🎨</span><span><b>시즌 한정 보기왕 카드 스킨</b> — 봄 벚꽃·겨울 방한 등 시즌마다 새 카드 스킨과 코스튬 적용</span></li>
       </ul>
-      <div class="pm-label">시즌 코스튬 · 카드 스킨 미리보기 (Pro 예정)</div>
+      <div class="pm-label">시즌 한정 카드 스킨 미리보기 (Pro 예정)</div>
       <div class="skin-preview">
         <div class="skin-card s1"><span class="lock">무료</span>클래식 그린<small>기본 카드 스킨</small></div>
-        <div class="skin-card s2"><span class="lock">Pro</span>챔피언 골드<small>시즌 1 예정</small></div>
-        <div class="skin-card s3"><span class="lock">Pro</span>미드나잇 네이비<small>시즌 2 예정</small></div>
+        <div class="skin-card s2"><span class="lock">Pro</span>봄 벚꽃<small>시즌 1 예정</small></div>
+        <div class="skin-card s3"><span class="lock">Pro</span>겨울 방한<small>시즌 2 예정</small></div>
       </div>
-      <div class="pm-label">가격 가설 · 원하는 플랜을 골라 보세요</div>
+      <div class="pm-label">가격 가설 · 선호 플랜 선택 (수요조사용)</div>
       <div class="tiers" id="proTiers" role="radiogroup" aria-label="Pro 가격 플랜">
-        <button type="button" class="tier" data-plan="monthly" role="radio" aria-checked="false"><b>월간</b><strong>월 4,900원</strong><small>가설 범위 3,900~4,900원 · 언제든 해지</small></button>
-        <button type="button" class="tier hot sel" data-plan="yearly" role="radio" aria-checked="true"><span class="hot-tag">인기</span><b>연간</b><strong>연 29,000원</strong><small>월 2,417원꼴 · 연 1회 결제</small></button>
-        <button type="button" class="tier" data-plan="lifetime" role="radio" aria-checked="false"><b>평생</b><strong>평생 59,000원</strong><small>1회 결제 · 영구 이용</small></button>
+        <button type="button" class="tier" data-plan="monthly" role="radio" aria-checked="false"><b>월간</b><strong>월 3,900원</strong><small>가설 범위 3,900~4,900원 · 언제든 해지</small></button>
+        <button type="button" class="tier hot sel" data-plan="yearly" role="radio" aria-checked="true"><span class="hot-tag">인기</span><b>연간</b><strong>연 29,000원</strong><small>월 2,400원꼴 · 연 1회 결제</small></button>
+        <button type="button" class="tier" data-plan="lifetime" role="radio" aria-checked="false"><b>평생</b><strong>평생 59,000원</strong><small>구독 피로 끝 · 1회 결제</small></button>
       </div>
-      <button type="button" class="btn primary block" id="proWaitlistBtn">Pro 사전 신청하기(곧 출시)</button>
+      <button type="button" class="btn primary block" id="proWaitlistBtn">Pro 사전 신청하기(곧 출시) · 결제 없음</button>
       <p class="pm-note hide" id="proSurveyNote" role="status" aria-live="polite"></p>
-      <p class="pm-fine">아직 출시 전이라 실제 결제·가입·개인정보 입력 기능은 없어요. 버튼 클릭은 어떤 플랜이 있는지 확인하는 수요조사 용도로만 익명 집계됩니다.</p>
+      <p class="pm-fine">가격은 가설이며 선호도 측정용입니다. 아직 출시 전이라 실제 결제·가입·개인정보 입력 기능은 없어요. 버튼 클릭은 어떤 플랜이 있는지 확인하는 수요조사 용도로만 익명 집계됩니다.</p>
     </div>
   </div>
 </div>
@@ -767,12 +768,12 @@
   var EVENT_NAMES = ['golf_settle_calc', 'card_download', 'kakao_copy', 'coupang_cta_click', 'card_share', 'round_save', 'season_view', 'share_card', 'pro_modal_open', 'pro_waitlist_click'];
   var BONUS_TYPES = ['니어', '버디', '롱기', '기타'];
   var LEVELS = [
-    { lv: 1, name: '루키 보기왕', min: 0 },
-    { lv: 2, name: '주말 골퍼', min: 120 },
-    { lv: 3, name: '보기왕 도전자', min: 300 },
-    { lv: 4, name: '100타 브레이커', min: 560 },
-    { lv: 5, name: '싱글 도전자', min: 900 },
-    { lv: 6, name: '전설의 보기왕', min: 1400 }
+    { lv: 0, name: '보기왕 지망생', minRounds: 0 },
+    { lv: 1, name: '양파 새싹', minRounds: 1 },
+    { lv: 2, name: '100타 도전자', minRounds: 3 },
+    { lv: 3, name: '보기왕 수습', minRounds: 6 },
+    { lv: 4, name: '주말 싱글 지망생', minRounds: 10 },
+    { lv: 5, name: '동반자 지갑 수호자', minRounds: 15 }
   ];
   var ACHIEVEMENTS = [
     { id: 'first', icon: '🥇', name: '견습 보기왕', desc: '첫 라운드 저장', test: function (s) { return s.rounds >= 1; } },
@@ -782,7 +783,7 @@
     { id: 'clean', icon: '✨', name: '노 OB 라운드', desc: 'OB·3퍼팅 0인 라운드 저장', test: function (s) { return s.cleanRounds >= 1; } },
     { id: 'rival', icon: '🏆', name: '동반자 킬러', desc: '3라운드 이상 동반자 상대 승률 70%+', test: function (s) { return s.bestRivalWin; } },
     { id: 'routine', icon: '📅', name: '시즌 루틴러', desc: '이번 달 4라운드 저장', test: function (s) { return s.seasonRounds >= 4; } },
-    { id: 'master', icon: '👑', name: '보기왕 마스터', desc: 'XP 560 달성', test: function (s) { return s.xp >= 560; } }
+    { id: 'master', icon: '👑', name: '동반자 지갑 수호자', desc: 'Lv.5 달성 (15라운드)', test: function (s) { return s.level && s.level.lv >= 5; } }
   ];
 
   function uid(prefix) { return prefix + '_' + Math.random().toString(36).slice(2, 9); }
@@ -864,8 +865,8 @@
     var n = state.holeCount === 9 ? 9 : 18;
     var unit = Math.max(0, Math.round(num(state.unit, 0)));
     var bp = Math.max(0, Math.round(num(state.baepanAmount, 0)));
-    var game = {};
-    players.forEach(function (p) { game[p.id] = 0; });
+    var game = {}, baepan = {};
+    players.forEach(function (p) { game[p.id] = 0; baepan[p.id] = 0; });
     var holes = [];
 
     for (var h = 0; h < n; h++) {
@@ -904,7 +905,7 @@
         players.forEach(function (p) {
           var s = strokes[p.id];
           if (s != null && s <= par - 1) {
-            players.forEach(function (q) { if (q.id !== p.id) { delta[p.id] += bp; delta[q.id] -= bp; } });
+            players.forEach(function (q) { if (q.id !== p.id) { delta[p.id] += bp; delta[q.id] -= bp; baepan[p.id] += bp; baepan[q.id] -= bp; } });
             events.push({ kind: 'birdie', pid: p.id });
           }
         });
@@ -913,7 +914,7 @@
         players.forEach(function (p) {
           var s = strokes[p.id];
           if (s != null && s >= par + 3) {
-            players.forEach(function (q) { if (q.id !== p.id) { delta[p.id] -= bp; delta[q.id] += bp; } });
+            players.forEach(function (q) { if (q.id !== p.id) { delta[p.id] -= bp; delta[q.id] += bp; baepan[p.id] -= bp; baepan[q.id] += bp; } });
             events.push({ kind: 'triple', pid: p.id });
           }
         });
@@ -941,7 +942,7 @@
       bonusList.push({ id: b.id, type: BONUS_TYPES.indexOf(b.type) >= 0 ? b.type : '니어', hole: clampHole(b.hole, n), toId: to.id, toName: to.name, amount: amt, total: amt * (players.length - 1) });
     });
 
-    return { game: game, holes: holes, bonuses: bonusList };
+    return { game: game, holes: holes, bonuses: bonusList, baepan: baepan };
   }
 
   // ---------- real expenses (실비 N빵) ----------
@@ -1020,7 +1021,7 @@
   }
 
   // ---------- badges (오늘의 보기왕 / 버디왕 / 기부천사) ----------
-  function computeBadges(state, finalRows) {
+  function computeBadges(state, finalRows, baepanMap) {
     var cur = state.currency;
     var n = state.holeCount === 9 ? 9 : 18;
     var list = state.players.map(function (p) {
@@ -1035,7 +1036,7 @@
       return { id: p.id, name: p.name, total: total, holes: holes, birdies: birdies };
     });
     var withData = list.filter(function (x) { return x.holes > 0; });
-    var king, buddy, angel;
+    var king, buddy, angel, bpKing;
     if (withData.length) {
       var maxT = Math.max.apply(null, withData.map(function (x) { return x.total; }));
       var ks = withData.filter(function (x) { return x.total === maxT; });
@@ -1045,9 +1046,7 @@
         var bs = withData.filter(function (x) { return x.birdies === maxB; });
         buddy = { names: bs.map(function (x) { return x.name; }), sub: '버디 ' + maxB + '개' };
       } else {
-        var minT = Math.min.apply(null, withData.map(function (x) { return x.total; }));
-        var bt = withData.filter(function (x) { return x.total === minT; });
-        buddy = { names: bt.map(function (x) { return x.name; }), sub: '최저 타수 ' + minT + '타' };
+        buddy = { names: [], sub: '버디 없음' };
       }
     } else {
       king = { names: [], sub: '스코어 입력 전' };
@@ -1060,7 +1059,16 @@
     } else {
       angel = { names: [], sub: '정산 없음' };
     }
-    return { king: king, buddy: buddy, angel: angel };
+    var bpm = baepanMap || (computeGame(state).baepan || {});
+    var bpMax = 0;
+    state.players.forEach(function (p) { var v = num(bpm[p.id], 0); if (v > bpMax) bpMax = v; });
+    if (bpMax > 0) {
+      var bps = state.players.filter(function (p) { return num(bpm[p.id], 0) === bpMax; });
+      bpKing = { names: bps.map(function (p) { return p.name; }), sub: '배판 ' + signedMoney(bpMax, cur) };
+    } else {
+      bpKing = { names: [], sub: '배판 획득 없음' };
+    }
+    return { king: king, buddy: buddy, angel: angel, baepan: bpKing };
   }
 
   function computeAll(state) {
@@ -1074,7 +1082,7 @@
       return { id: p.id, name: p.name, gameNet: gn, expenseNet: e.net, expensePaid: e.paid, expenseOwed: e.owed, net: gn + e.net };
     });
     var tr = settleTransfers(finalRows);
-    var badges = computeBadges(state, finalRows);
+    var badges = computeBadges(state, finalRows, g.baepan);
     return { game: g, exp: ex, final: finalRows, transfers: tr.transfers, bySender: tr.bySender, badges: badges };
   }
 
@@ -1125,8 +1133,9 @@
     L.push('');
     L.push('[오늘의 수상]');
     L.push('· 오늘의 보기왕: ' + badgeText(res.badges.king));
-    L.push('· 버디왕: ' + badgeText(res.badges.buddy));
-    L.push('· 기부천사: ' + badgeText(res.badges.angel));
+    L.push('· 버디 사냥꾼: ' + badgeText(res.badges.buddy));
+    L.push('· 오늘의 기부천사: ' + badgeText(res.badges.angel));
+    L.push('· 역전의 배판왕: ' + badgeText(res.badges.baepan));
     L.push('');
     L.push('건전한 골프 모임 정산용 참고 계산기 · 실제 송금 전 금액을 다시 확인해 주세요.');
     return L.join('\n');
@@ -1218,7 +1227,8 @@
   var CARD_IMG_SRC = {
     king: './assets/bogeyking/bogeyking-king.webp',
     buddy: './assets/bogeyking/bogeyking-buddy.webp',
-    angel: './assets/bogeyking/bogeyking-angel.webp'
+    angel: './assets/bogeyking/bogeyking-angel.webp',
+    baepan: './assets/bogeyking/bogeyking-main.webp'
   };
   var CARD_FONT = '"Pretendard Variable",Pretendard,"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Nanum Gothic","Noto Sans",sans-serif';
   var cardImages = {};
@@ -1322,44 +1332,45 @@
     setFont(ctx, '600', 28); ctx.fillStyle = '#64748b';
     ctx.fillText(subParts.join('   ·   '), x0, 250);
 
-    // badges row
+    // badges row (4종: 오늘의 보기왕 · 버디 사냥꾼 · 오늘의 기부천사 · 역전의 배판왕)
     var cols = [
       { key: 'king', label: '오늘의 보기왕', bg: '#fff6dc', border: '#f0cf7a', pillBg: '#f6c445', pillInk: '#4a2c00', data: res.badges.king },
-      { key: 'buddy', label: '버디왕', bg: '#e6f6ee', border: '#8ed0b0', pillBg: '#0e7c5b', pillInk: '#ffffff', data: res.badges.buddy },
-      { key: 'angel', label: '기부천사', bg: '#ffecef', border: '#f3a6b4', pillBg: '#d6336c', pillInk: '#ffffff', data: res.badges.angel }
+      { key: 'buddy', label: '버디 사냥꾼', bg: '#e6f6ee', border: '#8ed0b0', pillBg: '#0e7c5b', pillInk: '#ffffff', data: res.badges.buddy },
+      { key: 'angel', label: '오늘의 기부천사', bg: '#ffecef', border: '#f3a6b4', pillBg: '#d6336c', pillInk: '#ffffff', data: res.badges.angel },
+      { key: 'baepan', label: '역전의 배판왕', bg: '#eef2ff', border: '#a5b4fc', pillBg: '#4f46e5', pillInk: '#ffffff', data: res.badges.baepan || { names: [], sub: '배판 획득 없음' } }
     ];
-    var gap = 20, colW = (innerW - 2 * gap) / 3, colY = 282, colH = 292;
+    var gap = 12, colW = (innerW - 3 * gap) / 4, colY = 282, colH = 292;
     cols.forEach(function (c, i) {
       var cx = x0 + i * (colW + gap);
-      roundRectPath(ctx, cx, colY, colW, colH, 30); ctx.fillStyle = c.bg; ctx.fill();
+      roundRectPath(ctx, cx, colY, colW, colH, 26); ctx.fillStyle = c.bg; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = c.border; ctx.stroke();
 
-      setFont(ctx, '800', 24);
-      var lw = ctx.measureText(c.label).width + 36;
-      roundRectPath(ctx, cx + (colW - lw) / 2, colY + 16, lw, 42, 21); ctx.fillStyle = c.pillBg; ctx.fill();
+      setFont(ctx, '800', 22); fitFont(ctx, c.label, colW - 26, '800', 22, 14);
+      var lw = Math.min(colW - 10, ctx.measureText(c.label).width + 28);
+      roundRectPath(ctx, cx + (colW - lw) / 2, colY + 16, lw, 40, 20); ctx.fillStyle = c.pillBg; ctx.fill();
       ctx.fillStyle = c.pillInk; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(c.label, cx + colW / 2, colY + 16 + 22);
+      ctx.fillText(c.label, cx + colW / 2, colY + 16 + 21);
 
-      var icx = cx + colW / 2, icy = colY + 144;
-      ctx.beginPath(); ctx.arc(icx, icy, 62, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.86)'; ctx.fill();
+      var icx = cx + colW / 2, icy = colY + 140;
+      ctx.beginPath(); ctx.arc(icx, icy, 52, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.86)'; ctx.fill();
       var img = cardImages[c.key];
       if (imgReady(img)) {
-        var isz = 136;
+        var isz = 114;
         ctx.drawImage(img, icx - isz / 2, icy - isz / 2, isz, isz);
       } else {
-        setFont(ctx, '800', 40); ctx.fillStyle = '#0e7c5b';
+        setFont(ctx, '800', 32); ctx.fillStyle = '#0e7c5b';
         ctx.fillText('GOLF', icx, icy + 2);
       }
 
       var namesTxt = (c.data.names && c.data.names.length) ? c.data.names.join(' · ') : '–';
-      setFont(ctx, '800', 34); fitFont(ctx, namesTxt, colW - 28, '800', 34, 20);
+      setFont(ctx, '800', 31); fitFont(ctx, namesTxt, colW - 20, '800', 31, 17);
       ctx.fillStyle = (c.data.names && c.data.names.length) ? '#0f172a' : '#94a3b8';
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.fillText(ellipsis(ctx, namesTxt, colW - 28), icx, colY + 252);
+      ctx.fillText(ellipsis(ctx, namesTxt, colW - 20), icx, colY + 244);
 
-      setFont(ctx, '600', 21); fitFont(ctx, c.data.sub, colW - 24, '600', 21, 14);
+      setFont(ctx, '600', 19); fitFont(ctx, c.data.sub, colW - 18, '600', 19, 13);
       ctx.fillStyle = '#64748b';
-      ctx.fillText(ellipsis(ctx, c.data.sub, colW - 24), icx, colY + 281);
+      ctx.fillText(ellipsis(ctx, c.data.sub, colW - 18), icx, colY + 274);
     });
 
     // final table
@@ -1430,7 +1441,9 @@
     setFont(ctx, '600', 21); ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
     ctx.fillText('친목 회비 정산용 참고 카드 · 실제 송금 전 금액을 다시 확인해 주세요', W / 2, H - 108);
     setFont(ctx, '800', 23); ctx.fillStyle = '#0e7c5b';
-    ctx.fillText('stepbystep-sketch.github.io  ·  스텝바이스텝 미니 도구', W / 2, H - 72);
+    var viral = gb ? ('보기왕 ' + gb + ' · 다음 라운드도 3초 정산 → stepbystep-sketch.github.io') : 'stepbystep-sketch.github.io  ·  스텝바이스텝 미니 도구';
+    fitFont(ctx, viral, innerW, '800', 23, 16);
+    ctx.fillText(ellipsis(ctx, viral, innerW), W / 2, H - 72);
   }
 
   var cardDrawTimer = null;
@@ -1523,7 +1536,7 @@
       myName: String(r.myName).slice(0, 12), myScore: n(r.myScore, 0, 500), holesPlayed: n(r.holesPlayed, 0, 18), myPar: n(r.myPar, 0, 200),
       birdies: n(r.birdies, 0, 20), triplePlus: n(r.triplePlus, 0, 20), ob: n(r.ob, 0, 30), threePutts: n(r.threePutts, 0, 30),
       gameNet: n(r.gameNet, -1e9, 1e9), expenseNet: n(r.expenseNet, -1e9, 1e9), net: n(r.net, -1e9, 1e9),
-      badges: { king: arr(b.king), buddy: arr(b.buddy), angel: arr(b.angel) },
+      badges: { king: arr(b.king), buddy: arr(b.buddy), angel: arr(b.angel), baepan: arr(b.baepan) },
       players: players
     };
   }
@@ -1564,7 +1577,7 @@
       myName: String(myT.name || '나').slice(0, 12), myScore: myT.total, holesPlayed: myT.holes, myPar: totalPar(),
       birdies: myT.birdies, triplePlus: myT.triplePlus, ob: ob, threePutts: tp,
       gameNet: Math.round(num(myRow.gameNet, 0)), expenseNet: Math.round(num(myRow.expenseNet, 0)), net: Math.round(num(myRow.net, 0)),
-      badges: { king: (res.badges.king.names || []).slice(0, 4), buddy: (res.badges.buddy.names || []).slice(0, 4), angel: (res.badges.angel.names || []).slice(0, 4) },
+      badges: { king: (res.badges.king.names || []).slice(0, 4), buddy: (res.badges.buddy.names || []).slice(0, 4), angel: (res.badges.angel.names || []).slice(0, 4), baepan: ((res.badges.baepan && res.badges.baepan.names) || []).slice(0, 4) },
       players: res.final.map(function (f, i) {
         var t = totals[i] || { total: 0, holes: 0, birdies: 0 };
         return { name: String(f.name).slice(0, 12), total: t.total, holes: t.holes, birdies: t.birdies, gameNet: Math.round(num(f.gameNet, 0)), expenseNet: Math.round(num(f.expenseNet, 0)), net: Math.round(num(f.net, 0)) };
@@ -1646,9 +1659,9 @@
     s.winRate = (s.wins + s.losses) ? Math.round(s.wins / (s.wins + s.losses) * 100) : null;
     s.xp = s.rounds * 20 + s.birdies * 5 + s.breakingRounds * 30;
     var lvIdx = 0;
-    for (var i = 0; i < LEVELS.length; i++) { if (s.xp >= LEVELS[i].min) lvIdx = i; }
+    for (var i = 0; i < LEVELS.length; i++) { if (s.rounds >= LEVELS[i].minRounds) lvIdx = i; }
     s.level = LEVELS[lvIdx]; s.nextLevel = LEVELS[lvIdx + 1] || null;
-    s.lvProgress = s.nextLevel ? Math.max(2, Math.min(100, Math.round((s.xp - s.level.min) / (s.nextLevel.min - s.level.min) * 100))) : 100;
+    s.lvProgress = s.nextLevel ? Math.max(4, Math.min(100, Math.round((s.rounds - s.level.minRounds) / (s.nextLevel.minRounds - s.level.minRounds) * 100))) : 100;
     if (!s.rounds) s.lvProgress = 0;
     s.companions = Object.keys(compMap).map(function (k) {
       var c = compMap[k];
@@ -1670,8 +1683,8 @@
   function skinsHtml() {
     return '<div class="skin-preview">' +
       '<div class="skin-card s1"><span class="lock">무료</span>클래식 그린<small>기본 카드 스킨</small></div>' +
-      '<div class="skin-card s2"><span class="lock">Pro</span>챔피언 골드<small>시즌 1 예정</small></div>' +
-      '<div class="skin-card s3"><span class="lock">Pro</span>미드나잇 네이비<small>시즌 2 예정</small></div>' +
+      '<div class="skin-card s2"><span class="lock">Pro</span>봄 벚꽃<small>시즌 1 예정</small></div>' +
+      '<div class="skin-card s3"><span class="lock">Pro</span>겨울 방한<small>시즌 2 예정</small></div>' +
     '</div>';
   }
   function renderGrowth() {
@@ -1684,9 +1697,9 @@
     el.lvCard.innerHTML = '<div class="lv-card"><div class="lv-top">' +
         '<span class="lv-ava"><img src="./assets/bogeyking/bogeyking-main.webp" alt=""></span>' +
         '<div class="lv-info"><div class="lv-name"><span>Lv.' + g.level.lv + ' ' + esc(g.level.name) + '</span></div>' +
-        '<small>XP ' + g.xp + (g.nextLevel ? ' · 다음 레벨까지 ' + (g.nextLevel.min - g.xp) + ' XP' : ' · 최고 레벨 달성!') + '</small></div></div>' +
+        '<small>' + (g.nextLevel ? '다음 레벨 Lv.' + g.nextLevel.lv + ' ' + esc(g.nextLevel.name) + '까지 ' + (g.nextLevel.minRounds - g.rounds) + '라운드 남음' : '최고 레벨 달성! 15R+ · 동반자 지갑 수호자') + '</small></div></div>' +
         '<div class="xpbar"><i style="width:' + g.lvProgress + '%"></i></div>' +
-        '<div class="xp-meta"><span>' + (g.rounds ? '라운드 ' + g.rounds + ' · 버디 ' + g.birdies + ' · 100타 이하 ' + g.breakingRounds : '아직 저장한 라운드가 없어요') + '</span><span>' + (g.nextLevel ? 'Lv.' + g.nextLevel.lv + ' ' + esc(g.nextLevel.name) : 'MAX') + '</span></div>' +
+        '<div class="xp-meta"><span>' + (g.rounds ? '성장 포인트 XP ' + g.xp + ' · 라운드 ' + g.rounds + ' · 버디 ' + g.birdies + ' · 100타 이하 ' + g.breakingRounds : '아직 저장한 라운드가 없어요 (1R부터 Lv.1 양파 새싹)') + '</span><span>' + (g.nextLevel ? g.rounds + '/' + g.nextLevel.minRounds + 'R' : '15R+') + '</span></div>' +
       '</div>';
     // 2) 100타 깨기 퀘스트
     if (!g.rounds) {
@@ -1723,8 +1736,9 @@
         var diff = num(r.myScore, 0) - num(r.myPar, 0);
         var marks = [];
         if ((r.badges.king || []).indexOf(r.myName) >= 0) marks.push('👑 오늘의 보기왕');
-        if ((r.badges.buddy || []).indexOf(r.myName) >= 0) marks.push('🐦 버디왕');
-        if ((r.badges.angel || []).indexOf(r.myName) >= 0) marks.push('💸 기부천사');
+        if ((r.badges.buddy || []).indexOf(r.myName) >= 0) marks.push('🐦 버디 사냥꾼');
+        if ((r.badges.angel || []).indexOf(r.myName) >= 0) marks.push('💸 오늘의 기부천사');
+        if ((r.badges.baepan || []).indexOf(r.myName) >= 0) marks.push('⚡ 역전의 배판왕');
         return '<li class="round-item"><div class="r-main"><b>' + esc(formatDateDot(r.date) || r.date) + ' · ' + esc(r.meeting || '골프 라운드') + '</b>' +
           '<small>' + num(r.holeCount, 18) + '홀 · ' + esc(r.myName) + ' ' + num(r.myScore, 0) + '타(' + (diff >= 0 ? '+' : '') + diff + ') · 버디 ' + num(r.birdies, 0) + ' · OB ' + num(r.ob, 0) + ' · 3퍼팅 ' + num(r.threePutts, 0) + (marks.length ? ' · ' + marks.join(' ') : '') + '</small></div>' +
           '<span class="r-net ' + (num(r.net, 0) > 0 ? 'pos' : (num(r.net, 0) < 0 ? 'neg' : 'zero')) + '">' + esc(signedMoney(r.net, 'KRW')) + '</span>' +
@@ -1735,7 +1749,7 @@
     // 6) season panel
     var curMonth = todayISO().slice(0, 7);
     el.gpanelSeason.innerHTML = '<div class="season-box"><h3>📅 ' + curMonth.replace('-', '년 ') + '월 시즌 현황</h3>' +
-      '<p class="sb-sub">이번 달 저장한 라운드 기준 · 무료 티어는 기본 시즌 요약만 제공됩니다.</p>' +
+      '<p class="sb-sub">이번 달 저장한 라운드 기준 · 무료 티어는 기본 시즌 요약만 제공됩니다. 시즌 한정 카드 스킨은 Pro 예정이에요.</p>' +
       '<div class="gstats">' +
         '<div class="gstat"><span>시즌 라운드</span><strong>' + g.seasonRounds + '회</strong><small>이번 달</small></div>' +
         '<div class="gstat"><span>시즌 평균 타수</span><strong>' + (g.seasonAvg != null ? g.seasonAvg + '타' : '–') + '</strong><small>18홀 기준</small></div>' +
@@ -1883,9 +1897,9 @@
   }
   function proWaitlistClick() {
     trackEvent('pro_waitlist_click', { plan_tier: selectedPlan });
-    var labels = { monthly: '월간(월 4,900원)', yearly: '연간(연 29,000원)', lifetime: '평생(평생 59,000원)' };
+    var labels = { monthly: '월 3,900원', yearly: '연 29,000원 (월 2,400원꼴)', lifetime: '평생 59,000원' };
     if (el.proSurveyNote) {
-      el.proSurveyNote.textContent = '고마워요! ' + (labels[selectedPlan] || selectedPlan) + ' 플랜에 관심을 확인했어요. 지금은 출시 전 수요조사 단계라 결제·개인정보 입력 없이 클릭만 익명 집계돼요. 출시가 준비되면 이 화면에서 다시 안내해 드릴게요.';
+      el.proSurveyNote.textContent = '관심 감사드립니다! 현재 수요 조사 단계로 실제 결제나 개인정보 수집은 진행되지 않습니다. 선택하신 플랜: ' + (labels[selectedPlan] || selectedPlan) + ' — 골퍼분들 의견이 모이면 가장 먼저 오픈할게요.';
       el.proSurveyNote.classList.remove('hide');
     }
     showToast('사전 수요조사에 반영됐어요 · 실제 결제는 아직 없어요');
