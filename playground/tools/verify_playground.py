@@ -192,6 +192,8 @@ def hit_point(level):
     if a["type"] == "circle":
         return a["cx"], a["cy"]
     pts = a["points"]
+    if a.get("coord") == "normalized":
+        pts = [[p[0] * level["imgW"], p[1] * level["imgH"]] for p in pts]
     cx = sum(p[0] for p in pts) / len(pts)
     cy = sum(p[1] for p in pts) / len(pts)
     if pip(cx, cy, pts):
@@ -227,8 +229,7 @@ def get_level(page, lid):
 
 def play_current_correct(page, bag, level, snap, touch=False):
     """현재 문제를 정답으로 맞힌다."""
-    mode = snap["mode"]
-    if mode == "zoomout":
+    if level["answer"].get("type") == "choice":
         idx = level["answer"]["correctIndex"]
         page.click(f'#choices .choice-btn[data-idx="{idx}"]')
     else:
@@ -318,12 +319,39 @@ def desktop_flow(browser, base, bag):
     checks["brain_ad_mode_own"] = page.evaluate("() => window.Playground.config.adMode") == "own"
     shot(page, bag, "pg_desktop_02_brain_home.png")
 
+    # ── 2b. 제미나이 v1.1 30문제 통합 상태 (정규화 · ready:false 게이트) ──
+    catalog = page.evaluate("window.__brainSnapDebug.catalog()")
+    gem = [c for c in catalog if c["source"] == "gemini-v1.1"]
+    sample = [c for c in catalog if c["source"] == "sample"]
+    checks["integrated_total_38"] = len(catalog) == 38 and len(gem) == 30 and len(sample) == 8
+    checks["gemini_30_pending_ready_false"] = len(gem) == 30 and all(not c["ready"] and c["imagePending"] for c in gem)
+    checks["gemini_modes_10_each"] = all(sum(1 for c in gem if c["mode"] == m) == 10 for m in ("contradiction", "zoomout", "twist"))
+    checks["gemini_choice_modes_ok"] = (all(c["hasChoices"] for c in gem if c["mode"] in ("zoomout", "twist")) and
+                                        all(not c["hasChoices"] for c in gem if c["mode"] == "contradiction"))
+    checks["sample_8_playable"] = all(c["ready"] for c in sample)
+    checks["gemini_hell_ids"] = set(c["id"] for c in gem if c["set"] == "hell") == {"bs-09", "bs-10", "bs-20"}
+    lv01 = page.evaluate("(id) => window.__brainSnapDebug.levelById(id)", "bs-01")
+    checks["gemini_bs01_polygon_norm_gate"] = (lv01["mode"] == "contradiction" and lv01["answer"].get("type") == "polygon" and
+                                                lv01["answer"].get("coord") == "normalized" and len(lv01["answer"].get("points", [])) == 4 and
+                                                lv01.get("ready") is False and lv01.get("polygonStatus") == "draft_pending_image_verification" and
+                                                lv01.get("verifiedAfterImageGen") is False and lv01.get("img") == "assets/brain/bs-01.webp")
+    lv11 = page.evaluate("(id) => window.__brainSnapDebug.levelById(id)", "bs-11")
+    checks["gemini_bs11_zoom_norm"] = (lv11["mode"] == "zoomout" and lv11["answer"]["type"] == "choice" and
+                                        lv11["answer"]["focusNorm"] == [0.5, 0.5] and lv11["answer"]["zoomStart"] == 10 and
+                                        len(lv11["answer"]["choices"]) == 4 and lv11["answer"]["correctIndex"] == 0 and
+                                        lv11["timeLimit"] == 15 and lv11["prompt"] == "이 초근접 10% 조각은 무엇일까요?")
+    lv21 = page.evaluate("(id) => window.__brainSnapDebug.levelById(id)", "bs-21")
+    checks["gemini_bs21_twist_choice"] = (lv21["mode"] == "twist" and lv21["answer"]["type"] == "choice" and
+                                           len(lv21["answer"]["choices"]) == 4 and lv21["answer"]["correctIndex"] == 2 and
+                                           lv21.get("ready") is False)
+
     # ── 3. 데일리 5문제 플레이 ──
     page.click("#startDailyBtn")
     page.wait_for_timeout(300)
     checks["brain_start_event"] = wait_event(page, bag, "brain_start", 1, pred=lambda p: p.get("run") == "daily")
     snap = get_snapshot(page)
     checks["daily_started"] = snap["screen"] == "play" and len(snap["runIds"]) == 5 and snap["runType"] == "daily"
+    checks["daily_uses_only_ready_samples"] = all(lid.startswith("bs-d") for lid in snap["runIds"])
     daily_modes = [get_level(page, lid)["mode"] for lid in snap["runIds"]]
     checks["daily_has_all_3_modes"] = set(daily_modes) == {"contradiction", "zoomout", "twist"}
     checks["_daily_order"] = snap["runIds"]
@@ -553,6 +581,54 @@ def desktop_flow(browser, base, bag):
     checks["brain_answer_3_modes_correct"] = ans_modes == {"contradiction", "zoomout", "twist"}
     checks["no_console_errors"] = len(bag.console_errors) == 0
     checks["no_page_errors"] = len(bag.page_errors) == 0
+
+    # ── 7. 제미나이 v1.1 정규화 30문제 통합 스모크 ──
+    # (페이지 메모리에서만 ready=true·샘플 이미지로 임시 치환 → 3모드 렌더·판정 경로를 실제 플레이로 확인. 파일·서버 상태 무변경)
+    page2 = ctx.new_page()
+    bag.attach(page2)
+    page2.goto(base + "brain-snap.html", wait_until="load")
+    page2.wait_for_timeout(700)
+    page2.evaluate("""() => {
+      const map = { contradiction: 'assets/brain-snap/bs-d2.webp', zoomout: 'assets/brain-snap/bs-d3.webp', twist: 'assets/brain-snap/bs-d5.webp' };
+      (window.BRAIN_LEVELS.levels || []).forEach(function (l) {
+        if (l.source === 'gemini-v1.1') { l.ready = true; l.imagePending = false; l.img = map[l.mode]; }
+      });
+    }""")
+    page2.click("#startDailyBtn")
+    page2.wait_for_timeout(500)
+    snap2 = get_snapshot(page2)
+    checks["integration_smoke_started"] = snap2["screen"] == "play" and len(snap2["runIds"]) == 5
+    gem_ids = set(c["id"] for c in gem)
+    checks["integration_smoke_uses_gemini_questions"] = any(i in gem_ids for i in snap2["runIds"])
+    checks["_integration_smoke_ids"] = snap2["runIds"]
+    modes_seen = set()
+    smoke_i = 0
+    while True:
+        s2 = get_snapshot(page2)
+        if s2["screen"] != "play":
+            break
+        level2 = get_level(page2, s2["levelId"])
+        modes_seen.add(s2["mode"])
+        if level2.get("source") == "gemini-v1.1" and level2["mode"] == "twist":
+            checks["integration_twist_choice_ui"] = (page2.locator("#choices .choice-btn").count() == 4 and
+                                                      page2.locator("#choices").is_visible() and
+                                                      page2.locator("#stage.tappable").count() == 0)
+        if level2.get("source") == "gemini-v1.1" and level2["mode"] == "zoomout":
+            checks["integration_zoom_label_visible"] = (page2.locator("#zoomLabel").is_visible() and
+                                                         "보이는 범위" in page2.inner_text("#zoomLabel") and
+                                                         page2.locator("#choices .choice-btn").count() == 4)
+        play_current_correct(page2, bag, level2, s2)
+        page2.click("#nextBtn")
+        page2.wait_for_timeout(420)
+        smoke_i += 1
+        if smoke_i > 7:
+            break
+    page2.wait_for_selector("#screenResult:not([hidden])", timeout=4000)
+    checks["integration_smoke_completed_5"] = page2.inner_text("#resCorrect").strip() == "5/5"
+    checks["integration_smoke_3_modes"] = modes_seen == {"contradiction", "zoomout", "twist"}
+    shot(page2, bag, "pg_desktop_08_integration_result.png")
+    page2.close()
+
     page.wait_for_timeout(2500)  # 마지막 이벤트 배치 flush
     ctx.close()
     return checks
