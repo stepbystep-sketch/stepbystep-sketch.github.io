@@ -9,12 +9,14 @@
   · 동결: brain-snap.html·brain-levels.js·neon-ladder.html·playground-shared.js·playground-shared.css = git HEAD와 바이트 동일
   · 모듈 홈: 모드 2종(역전 배틀 60초·봇 15 / 30초 스프린트·봇 8), 스킨 3종(네온 기본·선셋/골드 티켓 1장 해금), 음소거,
     문구 정책(무료 오락용·유료 결제 없음·현금/상품/경품 없음·개인정보 수집·외부 전송 없음 / 잭팟·꽝·x5 등 사행성 0)
-  · 플레이: 3·2·1 카운트인 → 실시간 루프 진행 → 키보드(방향·Space)·D-pad·스와이프·✂️ 버튼
+  · 플레이: 3·2·1 카운트인 → 실시간 루프 진행 → 키보드(방향·WASD·Space)·마우스 드래그·✂️ 버튼
+  · v1.1.2: D-pad 제거 → 캔버스·하단 드래그 패드 연속 상대 터치 드래그(14~18px 데드존 16px·지배축·anchor 갱신·180° 차단·
+    플로팅 조이스틱 인디케이터·pointerId 분리 멀티터치 ✂️·touch-action:none 스크롤 차단·카운트인 1줄 안내)
   · 꼬리 절단: 길이 4↑ 가능, 꼬리 절단 → 1.1초 퓨즈 폭탄 → 1등 거대 지렁이 절단 시 역전 보너스 +150·역전 배율,
     연속 명중 배율 ×2, 먹이(+10·+1)·황금(+30·+2)·파편(+15), 가두기(+30)
   · 충돌 → 티켓 1장 부활(무적 2.2초·가속 4초) → 재충돌 시 게임오버 결과, 시간 종료 완주 결과 + 티켓 적립(완주 +1·역전 +1)
   · 결과 카드 PNG 1080×1350 저장(다운로드)·공유(share) · TOP 5 순위표 · 스킨 해금(티켓 −1) · 보상형 의향(reward_ad_intent purpose=snake)
-  · 모바일 375px: body.touch · D-pad 표시·44px+ · ✂️ 엄지 버튼 90px+ · touch-action manipulation · 300ms 리플 ·
+  · 모바일 375px: body.touch · D-pad 없음 · 드래그 패드 표시 · ✂️ 엄지 버튼 90px+ · touch-action none · 조이스틱 인디케이터 ·
     하단 배너 16px+구분선 · 가로 스크롤 0
   · GA4(G-958D5B9T8Y): hub_view/module_enter/snake_start/snake_eat/snake_tail_cut/snake_cut_hit/snake_crash/snake_revive/
     snake_complete/ticket_earn/ticket_spend/reward_ad_intent/share/snake_skin_unlock → collect HTTP 204
@@ -52,10 +54,13 @@ EV_WAIT = 7000
 
 BAD_COPY = ["잭팟", "꽝", "x5", "X5", "현금 보상", "환전", "도박"]
 REQ_COPY = ["무료 오락용", "유료 결제 없음", "현금/상품/경품 없음", "개인정보 수집·외부 전송 없음"]
-# v1.1: 사다리(neon-ladder.html)는 2026-12-22 밤 v1.1로 함께 수정되었으므로 동결 목록에서 제외(모듈1·공용만 동결)
+# v1.1.2: 사다리·모듈1·허브·공용 파일은 무변경(동결) — 스네이크만 변경
 FROZEN_FILES = [
     "playground/brain-snap.html",
     "playground/brain-levels.js",
+    "playground/neon-ladder.html",
+    "playground/index.html",
+    "playground/assets/playground-home-data.js",
     "playground/assets/playground-shared.js",
     "playground/assets/playground-shared.css",
 ]
@@ -353,7 +358,17 @@ def desktop_flow(browser, base, bag):
     checks["play_start_total_7_wave6"] = s0["total"] == 7 and s0["len"] == 4 and sum(1 for b in s0["bots"] if b["deployed"]) == 6
     checks["play_seed_6char"] = bool(SEED_RE.match(s0["seed"] or ""))
     checks["countin_cut_btn_disabled"] = page.locator("#cutBtn").is_disabled()
-    checks["canvas_touch_action_manipulation"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction") == "manipulation"
+    checks["desktop_canvas_touch_action_none"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction") == "none"
+    checks["desktop_dpad_removed"] = page.locator(".dpad, .dpad-btn").count() == 0
+    checks["desktop_drag_pad_hidden"] = not page.locator("#dragPad").is_visible()
+    checks["v112_version_footer"] = "v1.1.2" in page.inner_text("footer")
+    checks["v112_version_debug"] = page.evaluate("() => window.__tailSnakeDebug.constants.VERSION") == "v1.1.2"
+    checks["v112_deadzone_16"] = page.evaluate("() => window.__tailSnakeDebug.constants.DRAG_DEADZONE") == 16
+    checks["v112_countin_tip_visible"] = page.locator("#countinTip").is_visible()
+    checks["v112_countin_tip_text"] = page.inner_text("#countinTip").strip() == "화면을 드래그해 방향 전환 · ✂️ 꼬리 절단"
+    _tip_box = page.locator("#countinTip").bounding_box()
+    checks["v112_countin_tip_single_line"] = _tip_box is not None and _tip_box["height"] <= 34
+    checks["v112_home_notice_drag_copy"] = "화면을 드래그" in page.inner_text(".notice-line") and "D-pad" not in home_text
 
     # 실시간 루프 검증 중 봇·먹이 간섭을 제거하고 왼쪽 끝에서 긴 주행로 확보(충돌 없이 시계·이동만 확인)
     page.evaluate("""() => { const D = window.__tailSnakeDebug; D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
@@ -388,13 +403,36 @@ def desktop_flow(browser, base, bag):
       return D.advance(1); }""")
     checks["scenario_leader_is_giant_bot"] = st["leader"]["id"] == "bot0" and st["leader"]["score"] == 500 and st["rank"] == 2
     checks["scenario_bomb_ready_len4"] = st["len"] == 4 and st["cutReady"] is True and not page.locator("#cutBtn").is_disabled()
-    # 키보드 방향 전환: nextDir만 먼저 확인(우→하→우)
+    # 키보드 방향 전환: nextDir만 먼저 확인(WASD → 우·하 → 우)
+    page.keyboard.press("w")
+    checks["keyboard_w_nextdir_up"] = snap(page)["playerNextDir"] == {"x": 0, "y": -1}
+    page.keyboard.press("d")
+    checks["keyboard_d_nextdir_right"] = snap(page)["playerNextDir"] == {"x": 1, "y": 0}
     page.keyboard.press("ArrowDown")
     s_dir = snap(page)
     checks["keyboard_arrowdown_nextdir"] = s_dir["playerNextDir"] == {"x": 0, "y": 1}
     page.keyboard.press("ArrowRight")
     s_dir2 = snap(page)
     checks["keyboard_arrowright_nextdir"] = s_dir2["playerNextDir"] == {"x": 1, "y": 0}
+
+    # 데스크톱 마우스 드래그 포인터 호환: 캔버스 중앙에서 위로 → 오른쪽 연속 90° 턴
+    # (현재 p.dir=right라서 180° 반대인 left는 차단되므로 right로 90° 턴을 확인)
+    cbox = page.locator("#gameCanvas").bounding_box()
+    mcx, mcy = cbox["x"] + cbox["width"] * 0.5, cbox["y"] + cbox["height"] * 0.5
+    page.mouse.move(mcx, mcy)
+    page.mouse.down()
+    page.mouse.move(mcx, mcy - 30)
+    s_md1 = snap(page)
+    checks["v112_mouse_drag_up"] = s_md1["playerNextDir"] == {"x": 0, "y": -1} and s_md1["drag"] is not None
+    page.mouse.move(mcx + 30, mcy - 30)
+    s_md2 = snap(page)
+    checks["v112_mouse_drag_continuous_right"] = s_md2["playerNextDir"] == {"x": 1, "y": 0} and s_md2["drag"] is not None and s_md2["drag"]["dir"] == {"x": 1, "y": 0}
+    page.mouse.up()
+    s_md3 = snap(page)
+    checks["v112_mouse_drag_released"] = s_md3["drag"] is None
+    checks["v112_mouse_drag_stick_hidden"] = page.evaluate("() => !document.getElementById('dragStick').classList.contains('on')")
+    page.keyboard.press("ArrowRight")
+    checks["keyboard_arrowright_restore"] = snap(page)["playerNextDir"] == {"x": 1, "y": 0}
 
     n_cut_before = len(bag.events("snake_tail_cut"))
     page.keyboard.press("Space")
@@ -784,13 +822,24 @@ def mobile_flow(browser, base, bag):
     page.evaluate("() => { const D = window.__tailSnakeDebug; D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]); }")
     ok, o = no_overflow(page)
     checks["mobile_play_no_overflow"] = ok
-    checks["mobile_dpad_visible"] = page.locator(".dpad").is_visible() and page.locator(".dpad-btn").count() == 4
-    dpad_box = page.locator(".dpad-btn").first.bounding_box()
-    checks["mobile_dpad_target_44"] = dpad_box["width"] >= 44 and dpad_box["height"] >= 44
+    checks["mobile_dpad_removed"] = page.locator(".dpad, .dpad-btn").count() == 0
+    checks["mobile_drag_pad_visible"] = page.locator("#dragPad").is_visible()
+    _pad_box0 = page.locator("#dragPad").bounding_box()
+    checks["mobile_drag_pad_target"] = _pad_box0["width"] >= 100 and _pad_box0["height"] >= 72
+    checks["mobile_drag_pad_label"] = "드래그" in page.inner_text("#dragPad")
     cut_box = page.locator("#cutBtn").bounding_box()
     checks["mobile_cut_btn_big_thumb"] = cut_box["height"] >= 90 and cut_box["width"] >= 120
     checks["mobile_cut_btn_visible"] = page.locator("#cutBtn").is_visible()
-    checks["mobile_touch_action_manipulation"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction === 'manipulation' && getComputedStyle(document.getElementById('cutBtn')).touchAction === 'manipulation'")
+    checks["mobile_touch_action_none"] = page.evaluate("""() => {
+      const ta = id => getComputedStyle(document.getElementById(id)).touchAction;
+      return ta('gameCanvas') === 'none' && ta('dragPad') === 'none' && ta('stageWrap') === 'none' && getComputedStyle(document.getElementById('cutBtn')).touchAction === 'manipulation';
+    }""")
+    checks["mobile_overscroll_contain"] = page.evaluate("() => { const cs = getComputedStyle(document.body); return cs.overscrollBehaviorY === 'contain' || cs.overscrollBehavior === 'contain'; }")
+    checks["mobile_play_hint_drag"] = "화면 드래그" in page.inner_text("#playHint") and "D-pad" not in page.inner_text("#playHint")
+    checks["mobile_countin_tip_visible"] = page.locator("#countinTip").is_visible()
+    checks["mobile_countin_tip_text"] = page.inner_text("#countinTip").strip() == "화면을 드래그해 방향 전환 · ✂️ 꼬리 절단"
+    _tip_box_m = page.locator("#countinTip").bounding_box()
+    checks["mobile_countin_tip_single_line"] = _tip_box_m is not None and _tip_box_m["height"] <= 34 and _tip_box_m["width"] <= 375
     bg = play_banner_gap(page)
     checks["mobile_banner_gap_ge_16_divider"] = (bg["gapStageBanner"] >= 16 and bg["borderTop"] >= 1 and
                                                  bg["borderStyle"] not in ("none", "") and bg["bannerVisible"])
@@ -805,55 +854,156 @@ def mobile_flow(browser, base, bag):
         s_play = snap(page)
     checks["mobile_phase_play"] = s_play["phase"] == "play"
 
-    # D-pad 터치: 위 → 실제 이동 방향 반영
-    page.tap(".dpad-btn[data-dir='up']")
-    page.wait_for_timeout(60)
-    s_dp = snap(page)
-    checks["mobile_dpad_sets_nextdir"] = s_dp["playerNextDir"] == {"x": 0, "y": -1}
-    page.evaluate("() => window.__tailSnakeDebug.advance(260)")
-    s_dp2 = snap(page)
-    checks["mobile_dpad_dir_applied"] = s_dp2["playerDir"] == {"x": 0, "y": -1}
+    # ── v1.1.2 모바일 터치 드래그 QA (실제 CDP 터치 이벤트, 375px) ──
+    cdp = ctx.new_cdp_session(page)
+    def _touch(kind, pts):
+        cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [
+            {"x": float(x), "y": float(y), "id": int(i), "radiusX": 8, "radiusY": 8, "force": 1} for (i, x, y) in pts]})
 
-    # 스와이프(왼쪽) → 리플 300ms + 방향 전환
     box = page.locator("#gameCanvas").bounding_box()
     cx, cy = box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5
-    page.evaluate("""([x1, y1, x2, y2]) => {
-      const c = document.getElementById('gameCanvas');
-      c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 31, isPrimary: true, clientX: x1, clientY: y1 }));
-      c.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 31, isPrimary: true, clientX: x2, clientY: y2 }));
-    }""", [cx + 60, cy, cx - 60, cy])
-    ripple = page.evaluate("""() => { const r = document.querySelector('.tap-ripple'); if (!r) return null; const cs = getComputedStyle(r); return {dur: cs.animationDuration}; }""")
-    checks["mobile_ripple_300ms"] = ripple is not None and ripple["dur"] == "0.3s"
-    s_sw = snap(page)
-    checks["mobile_swipe_sets_nextdir_left"] = s_sw["playerNextDir"] == {"x": -1, "y": 0}
-    page.evaluate("() => window.__tailSnakeDebug.advance(260)")
-    checks["mobile_swipe_dir_applied"] = snap(page)["playerDir"] == {"x": -1, "y": 0}
+    _pb = page.locator("#dragPad").bounding_box()
+    px, py = _pb["x"] + _pb["width"] * 0.5, _pb["y"] + _pb["height"] * 0.5
 
-    # 작은 드래그(9px)는 무시
-    s_before = snap(page)["playerNextDir"]
-    page.evaluate("""([x1, y1, x2, y2]) => {
-      const c = document.getElementById('gameCanvas');
-      c.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 32, isPrimary: true, clientX: x1, clientY: y1 }));
-      c.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 32, isPrimary: true, clientX: x2, clientY: y2 }));
-    }""", [cx, cy, cx, cy + 9])
-    s_after = snap(page)["playerNextDir"]
-    checks["mobile_small_drag_ignored"] = s_before == s_after
+    # 1) 상·하·좌·우 4방향 드래그 전환 (누른 채 30px 이동)
+    checks["mobile_start_dir_right"] = snap(page)["playerDir"] == {"x": 1, "y": 0}
+    dir_exp = {"right": {"x": 1, "y": 0}, "up": {"x": 0, "y": -1}, "left": {"x": -1, "y": 0}, "down": {"x": 0, "y": 1}}
+    for name, ddx, ddy in (("right", 30, 0), ("up", 0, -30), ("left", -30, 0), ("down", 0, 30)):
+        _touch("touchStart", [(1, cx, cy)])
+        _touch("touchMove", [(1, cx + ddx, cy + ddy)])
+        page.wait_for_timeout(40)
+        s_dr = snap(page)
+        _stick = page.evaluate("() => ({on: document.getElementById('dragStick').classList.contains('on'), dir: document.getElementById('dragStick').dataset.dir, pe: getComputedStyle(document.getElementById('dragStick')).pointerEvents})")
+        checks["mobile_drag4_" + name + "_nextdir"] = s_dr["playerNextDir"] == dir_exp[name]
+        checks["mobile_drag4_" + name + "_stick"] = s_dr["drag"] is not None and _stick["on"] and _stick["dir"] == name and _stick["pe"] == "none"
+        _touch("touchEnd", [])
+        page.wait_for_timeout(40)
+        checks["mobile_drag4_" + name + "_released"] = snap(page)["drag"] is None and page.evaluate("() => !document.getElementById('dragStick').classList.contains('on')")
+        page.evaluate("() => window.__tailSnakeDebug.advance(210)")
+    checks["mobile_drag4_applied_down"] = snap(page)["playerDir"] == {"x": 0, "y": 1}
 
-    # ✂️ 엄지 버튼 터치 → 꼬리 절단(길이 4)
-    s_precut = snap(page)
-    checks["mobile_precut_len4"] = s_precut["len"] == 4 and not page.locator("#cutBtn").is_disabled()
-    n_cut = len(bag.events("snake_tail_cut"))
-    page.tap("#cutBtn")
-    page.wait_for_timeout(120)
-    s_cut = snap(page)
-    checks["mobile_cut_btn_triggers_cut"] = s_cut["cuts"] == 1 and s_cut["len"] < s_precut["len"] and len(s_cut["bombs"]) == 1
-    checks["mobile_event_snake_tail_cut"] = wait_event(page, bag, "snake_tail_cut", n_cut + 1)
-    shot(page, bag, "pg3_mobile_04_cut.png")
+    # 2) 손 떼지 않고 연속 90° 턴 (anchor 갱신)
+    _touch("touchStart", [(2, cx, cy)])
+    cont = []
+    for (mx, my, name) in ((cx + 30, cy, "right"), (cx + 30, cy + 30, "down"), (cx, cy + 30, "left"), (cx, cy, "up")):
+        _touch("touchMove", [(2, mx, my)])
+        page.wait_for_timeout(40)
+        s_c = snap(page)
+        cont.append({"name": name, "nextDir": s_c["playerNextDir"],
+                     "anchor": [s_c["drag"]["anchorX"], s_c["drag"]["anchorY"]] if s_c["drag"] else None,
+                     "expectedAnchor": [round(mx), round(my)], "pid": s_c["drag"]["pointerId"] if s_c["drag"] else None,
+                     "stickDir": page.evaluate("() => document.getElementById('dragStick').dataset.dir")})
+        page.evaluate("() => window.__tailSnakeDebug.advance(210)")
+    checks["mobile_continuous_hold_same_pointer"] = all(c["pid"] is not None and c["pid"] == cont[0]["pid"] for c in cont)
+    checks["mobile_continuous_90_right_down_left_up"] = [c["nextDir"] for c in cont] == [{"x": 1, "y": 0}, {"x": 0, "y": 1}, {"x": -1, "y": 0}, {"x": 0, "y": -1}]
+    checks["mobile_continuous_anchor_follows_pointer"] = all(abs(c["anchor"][0] - c["expectedAnchor"][0]) <= 1 and abs(c["anchor"][1] - c["expectedAnchor"][1]) <= 1 for c in cont if c["anchor"])
+    checks["mobile_continuous_stick_dirs"] = [c["stickDir"] for c in cont] == ["right", "down", "left", "up"]
+    _touch("touchEnd", [])
+    page.wait_for_timeout(40)
+    checks["mobile_continuous_applied_up"] = snap(page)["playerDir"] == {"x": 0, "y": -1}
 
-    # 폭발 후 시간 종료 → 완주 결과(벽 충돌 방지를 위해 D-pad 아래로 주행 방향 전환)
-    page.tap(".dpad-btn[data-dir='down']")
+    # 3) 데드존(16px) 미만 무시: 15px 무시 → 17px 인식 · 짧은 탭(0px) 무시
+    before15 = snap(page)["playerNextDir"]
+    _touch("touchStart", [(3, cx, cy)])
+    _touch("touchMove", [(3, cx - 15, cy)])
+    page.wait_for_timeout(40)
+    checks["mobile_deadzone_15px_ignored"] = snap(page)["playerNextDir"] == before15
+    _touch("touchMove", [(3, cx - 17, cy)])
+    page.wait_for_timeout(40)
+    checks["mobile_deadzone_17px_triggers_left"] = snap(page)["playerNextDir"] == {"x": -1, "y": 0}
+    _touch("touchEnd", [])
+    page.wait_for_timeout(40)
+    before_tap = snap(page)["playerNextDir"]
+    _touch("touchStart", [(4, cx, cy)])
+    _touch("touchEnd", [])
+    page.wait_for_timeout(40)
+    checks["mobile_short_tap_ignored"] = snap(page)["playerNextDir"] == before_tap
+    _touch("touchStart", [(5, cx, cy)])
+    _touch("touchMove", [(5, cx, cy - 30)])
+    _touch("touchEnd", [])
+    page.wait_for_timeout(40)
+    checks["mobile_dir_restored_up"] = snap(page)["playerNextDir"] == {"x": 0, "y": -1}
+
+    # 4) 정반대 방향(180°) 급반전 차단: 현재 up에서 아래로 드래그해도 무시
+    s_180a = snap(page)
+    _touch("touchStart", [(6, cx, cy)])
+    _touch("touchMove", [(6, cx, cy + 40)])
+    page.wait_for_timeout(40)
+    s_180b = snap(page)
+    checks["mobile_reverse_180_blocked"] = (s_180a["playerNextDir"] == {"x": 0, "y": -1} and s_180b["playerNextDir"] == {"x": 0, "y": -1} and s_180b["playerDir"] == {"x": 0, "y": -1})
+    checks["mobile_reverse_180_no_crash"] = s_180b["phase"] == "play"
+    _touch("touchEnd", [])
+    page.wait_for_timeout(40)
+
+    # 5) 하단 드래그 패드에서도 드래그 전환 + active 표시
+    _touch("touchStart", [(7, px, py)])
+    pad_active0 = page.evaluate("() => document.getElementById('dragPad').classList.contains('active')")
+    _touch("touchMove", [(7, px + 30, py)])
+    page.wait_for_timeout(40)
+    s_pad = snap(page)
+    checks["mobile_drag_pad_drag_right"] = s_pad["playerNextDir"] == {"x": 1, "y": 0}
+    checks["mobile_drag_pad_active_class"] = pad_active0 and page.evaluate("() => document.getElementById('dragPad').classList.contains('active')")
+    checks["mobile_drag_pad_stick_on"] = page.evaluate("() => document.getElementById('dragStick').classList.contains('on') && document.getElementById('dragStick').dataset.dir === 'right'")
+    _touch("touchEnd", [])
+    page.wait_for_timeout(40)
+    checks["mobile_drag_pad_released"] = snap(page)["drag"] is None and page.evaluate("() => !document.getElementById('dragPad').classList.contains('active')")
+    page.evaluate("() => window.__tailSnakeDebug.advance(210)")
+    checks["mobile_drag_pad_dir_applied_right"] = snap(page)["playerDir"] == {"x": 1, "y": 0}
+
+    # 6) 드래그 중 스크롤·pull-to-refresh 충돌 없음 (touch-action:none + overscroll-behavior:contain)
+    checks["mobile_scroll_surface_exists"] = page.evaluate("() => document.documentElement.scrollHeight > window.innerHeight + 30")
+    page.evaluate("() => window.scrollTo(0, 80)")
     page.wait_for_timeout(60)
-    page.evaluate("() => window.__tailSnakeDebug.advance(1200)")
+    y0 = page.evaluate("() => window.scrollY")
+    _touch("touchStart", [(8, cx, cy)])
+    for _k in range(1, 5):
+        _touch("touchMove", [(8, cx, cy - 20 * _k)])
+    page.wait_for_timeout(60)
+    s_sc = snap(page)
+    y1 = page.evaluate("() => window.scrollY")
+    _touch("touchEnd", [])
+    page.wait_for_timeout(40)
+    checks["mobile_drag_no_scroll"] = y0 == 80 and y1 == 80
+    checks["mobile_drag_up_during_scroll_test"] = s_sc["playerNextDir"] == {"x": 0, "y": -1} and s_sc["drag"] is not None
+    page.evaluate("() => window.scrollTo(0, 0)")
+    page.wait_for_timeout(60)
+
+    # 7) 왼손 드래그 중 오른손 ✂️ 멀티터치(pointerId 분리) 동시 동작
+    s_precut = snap(page)
+    checks["mobile_precut_len4"] = s_precut["len"] == 4 and s_precut["phase"] == "play" and s_precut["playerDir"] == {"x": 1, "y": 0}
+    checks["mobile_precut_not_disabled"] = not page.locator("#cutBtn").is_disabled()
+    box = page.locator("#gameCanvas").bounding_box()
+    cx, cy = box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5
+    cut_box = page.locator("#cutBtn").bounding_box()
+    bx, by = cut_box["x"] + cut_box["width"] * 0.5, cut_box["y"] + cut_box["height"] * 0.5
+    n_cut = len(bag.events("snake_tail_cut"))
+    _touch("touchStart", [(11, cx, cy)])
+    _touch("touchMove", [(11, cx + 30, cy)])
+    page.wait_for_timeout(40)
+    s_mt0 = snap(page)
+    checks["mobile_multitouch_drag_started"] = s_mt0["drag"] is not None and s_mt0["playerNextDir"] == {"x": 1, "y": 0}
+    pid_a = s_mt0["drag"]["pointerId"] if s_mt0["drag"] else None
+    _touch("touchStart", [(11, cx + 30, cy), (12, bx, by)])   # 두 번째 손가락으로 ✂️ 탭
+    page.wait_for_timeout(80)
+    s_mt1 = snap(page)
+    checks["mobile_multitouch_cut_works"] = s_mt1["cuts"] == 1 and s_mt1["len"] == 3 and len(s_mt1["bombs"]) == 1
+    checks["mobile_multitouch_drag_survives"] = s_mt1["drag"] is not None and pid_a is not None and s_mt1["drag"]["pointerId"] == pid_a
+    checks["mobile_multitouch_stick_still_on"] = page.evaluate("() => document.getElementById('dragStick').classList.contains('on')")
+    checks["mobile_event_snake_tail_cut"] = wait_event(page, bag, "snake_tail_cut", n_cut + 1)
+    _touch("touchEnd", [(12, bx, by)])   # ✂️ 손가락만 떼고 드래그 손가락은 유지
+    page.wait_for_timeout(60)
+    s_mt1b = snap(page)
+    checks["mobile_multitouch_drag_persists_after_cut_finger_up"] = s_mt1b["drag"] is not None and s_mt1b["drag"]["pointerId"] == pid_a
+    _touch("touchMove", [(11, cx + 30, cy - 30)])   # 같은 드래그 손가락으로 연속 90° 위로
+    page.wait_for_timeout(40)
+    s_mt2 = snap(page)
+    checks["mobile_multitouch_continuous_turn_after_cut"] = s_mt2["playerNextDir"] == {"x": 0, "y": -1} and s_mt2["drag"] is not None
+    shot(page, bag, "pg3_mobile_04_cut.png")
+    _touch("touchEnd", [])
+    page.wait_for_timeout(40)
+    checks["mobile_multitouch_released"] = snap(page)["drag"] is None and page.evaluate("() => !document.getElementById('dragStick').classList.contains('on')")
+
+    # 시간 종료 → 완주 결과
     page.evaluate("() => window.__tailSnakeDebug.finishTime()")
     page.wait_for_timeout(350)
     s_res = snap(page)
