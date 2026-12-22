@@ -2,9 +2,9 @@
 
 ## 0. 한 줄 요약
 Chae 피드백(`"핀볼은 너무 빠르게 끝나. 끝에서는 극적인 연출을 가미해줘"`)과 추가 확정 지시(`"횟수제한은 필요 없지 않을까? 많이 하는게 이득이잖아"`)에 따라 `playground/neon-ladder.html`(URL 유지)을 **v1.2 — 쫄깃한 페이싱 & 초극적 막판 피날레 & 무제한 플레이**로 업그레이드했다. 관문 페이싱을 2.3~2.6배 늘리고 진입 예고·충돌 텐션 정지와 범퍼 추가 바운스로 리듬을 살렸으며, 마지막 결정 페그에서 **어둠+스포트라이트(후보 2칸+구슬 추적 빔) · 2.02× 초근접 클로즈업 · 0.32× 초슬로모션 · 아슬아슬 리액션(잘못된 쪽으로 살짝 기웠다 꽂힘, 시각화 전용) · 심박/드럼롤 빌드업 · 도착 히트스톱 0.12초+화이트 플래시 · 줌아웃과 함께 4단계 대폭발 불꽃놀이/컨페티+강화 팡파르**가 터진다. 동시에 플레이·한 판 더의 **횟수 제한과 티켓 소모 차단을 제거**(무료·무제한, 완주할 때마다 티켓 +1 무제한 적립 — 티켓은 스킨 해금에만 사용)했다. 시드 기반 1/N 균등·`decideWinner`(v1.0과 완전 동일)·2~10명·미션 4종·스킨 3종·결과 카드 1080×1350·시드 링크·미니맵·전체보기/추적 토글·GA4 13종(이름 미전송)·AdSense head·`/privacy.html`·`adMode='own'`은 그대로 유지했다.
-- **배포: 코드 커밋 `PENDING` → push → 라이브 반영 확인 `PENDING`** (`https://stepbystep-sketch.github.io/playground/neon-ladder.html`)
-- **검증: 로컬 330/330 PASS (08:38:44~08:41:08) · 라이브 `LIVE_PENDING`** — 기존 268체크 유지(타이밍 기대값만 v1.2 계약으로 갱신) + 신규 62체크
-- **7일 측정 기준선**: 핀볼 v1.1 구간(12-23 06:58~?) 종료·분리 보관 → **v1.2 구간 라이브 반영 시각 ~ 12-30 같은 시각 KST** (`PENDING`)
+- **배포: 코드 커밋 `baa1851` (2026-12-23 08:42 KST) → push → 라이브 반영 08:42:37 KST** (Last-Modified `Tue, 22 Dec 2026 23:42:37 GMT`, 라이브 HTML sha256 앞16 `306d6a3c70b66f45` = 로컬과 동일) — `https://stepbystep-sketch.github.io/playground/neon-ladder.html`
+- **검증: 로컬 330/330 PASS (08:38:44~08:41:08) · 라이브 330/330 PASS (08:43:01~08:45:27)** — 기존 268체크 유지(타이밍 기대값만 v1.2 계약으로 갱신) + 신규 62체크
+- **7일 측정 기준선**: 핀볼 v1.1 구간(12-23 06:58~08:42, 약 1시간 44분) 종료·분리 보관 → **v1.2 구간 2026-12-23 08:42:37 ~ 12-30 08:42:37 KST**
 
 ## 1. 변경 파일
 | 파일 | 변경 |
@@ -64,7 +64,7 @@ Chae 피드백(`"핀볼은 너무 빠르게 끝나. 끝에서는 극적인 연�
 | 구분 | 결과 | 시각 (KST) | 비고 |
 |---|---|---|---|
 | 로컬 (`127.0.0.1:8787/playground/`) | **330 / 330 PASS** · 실패 0 | 08:38:44 ~ 08:41:08 | 콘솔 0 · 페이지 에러 0 · 같은 출처 4xx 0 · GA4 collect 전부 204 · 이름 유출 0 |
-| 라이브 (`https://stepbystep-sketch.github.io/playground/`) | `LIVE_PENDING` | `PENDING` | 커밋 `PENDING` · 동일 검사 세트 |
+| 라이브 (`https://stepbystep-sketch.github.io/playground/`) | **330 / 330 PASS** · 실패 0 | 08:43:01 ~ 08:45:27 | 커밋 `baa1851` · 동일 검사 세트 · 5명 실측 12.10초 · `dim_lead 3.481초` · 콘솔/페이지 에러 0 · 4xx 0 · GA4 204 |
 
 - 결과 파일: `playground/tools/verify-pinball-local.json` · `verify-pinball-live.json` (상세 지표 `_v12_compute_metrics`·`_v12_runtime_metrics`·`_mobile_camera_metrics`·`_reduced_metrics`).
 - **구성: 기존 268체크 유지 + 신규 62 = 330.** 기존 이름·의도는 그대로 두고 v1.2 계약에 따라 기대값만 갱신한 항목: `compute_total_ms_range`·`fx_compute_total_ms_range`(→10~14초)·`fx_compute_slow_scale_constant`(→0.28~0.35)·`fx_camera_zoomin_max`(→1.8~2.12)·데스크톱/모바일/시드뷰/리롤 대기 타임아웃(8~15초→16~22초)·`reroll_started_new_seed`·`reroll_spend_event`(→리롤 ticket_spend 0건)·`second_round_earned_balance`·`onemore_started`·`home_stats_after_2_rounds`·`mobile_onemore_starts_round`·`mobile_home_today_1`(무제한 정책)·허브 카드 수 2건(병렬 classic-snake 추가로 LIVE 4·25장 → LIVE+준비중=카드 일관성). 병렬 작업으로 바뀐 허브의 실패 2건은 내 코드 문제가 아니라 classic-snake 커밋(`3b6b9c3`)으로 카드가 25장이 된 것 — 고정 숫자 대신 일관성 검사로 바꿔 통과시켰고 허브 파일은 지갑 규칙 1줄 외 미수정.
@@ -79,14 +79,14 @@ Chae 피드백(`"핀볼은 너무 빠르게 끝나. 끝에서는 극적인 연�
 - **reduced-motion**: flag on · 셰이크 0.0 · 파티클 최대 117(≤150) · 줌 0.222~2.02 · `max_dim 1` · 당첨 일치 · 음소거 `played_max 0`·큐 49 · 오류 0.
 
 ## 4. 스크린샷 (375×812@2x, 라이브) — 직접 눈 확인
-- `downloads/pin_v12_climax_spotlight.png`: **STAGE 4/4 · 막판 어둠+스포트라이트(초근접 2.02×)** — 보드 주변이 어두워지고 구슬 헤일로·구슬 추적 빔·후보 2칸 콘 빔이 켜지며 구슬이 결정 페그에서 옆 칸 쪽으로 아슬아슬 기운 순간(`FINAL!`·`아슬아슬…!`).
-- `downloads/pin_v12_finale.png`: **4단계 피날레 줌아웃(0.62×)** — 당첨 칸(지훈) 금색 강조+골드 라이트 빔·좌우 불꽃 폭발·컨페티·LED win 체이스·`🎉 도착!`.
+- `downloads/pin_v12_climax_spotlight.png`: **STAGE 4/4 · 막판 어둠+스포트라이트(초근접 2.02×)** — 보드 주변이 어두워지고 구슬 헤일로·구슬 추적 빔·후보 2칸 콘 빔이 켜지며 구슬이 결정 페그에서 옆 칸 쪽으로 아슬아슬 기운 순간(`FINAL!`·`아슬아슬…!`). (라이브 캡처, 시드 4WZ8L8, 750×1624 PNG)
+- `downloads/pin_v12_finale.png`: **4단계 피날레 줌아웃(0.62×)** — 당첨 칸(도윤) 금색 강조+골드 라이트 빔·불꽃 폭발·컨페티·LED win 체이스·`🎉 도착!`. (라이브 캡처, 750×1624 PNG)
 - 그 외 라이브 `screenshots/playground-pinball-live/`: `v12_tease_spotlight_desktop.png` · `pin_v12_*.png` · `flashy_01~04` · `pin_01~12`.
 
 ## 5. 배포·측정
-- 코드 커밋 **`PENDING`** (`playground/neon-ladder.html`·`playground/tools/verify_neon_pinball.py`·`playground/index.html` 지갑 문구 1줄·`NEON_PINBALL_v1.2_CHANGES.md` 만 스테이징 — 병렬 작업의 `tail-cut-snake.html`·`verify_tail_cut_snake.py` 작업트리 변경은 건드리지 않음) → push.
-- 라이브 반영: `PENDING` (라이브 HTML sha256 앞16 = 로컬 일치 확인).
-- **측정 기준선**: 핀볼 v1.1 구간 종료·분리 보관 → **v1.2 구간 라이브 반영 시각 ~ 12-30 같은 시각 KST**. 스네이크·클래식 스네이크·모듈1·허브 측정은 각 담당 기록 유지.
+- 코드 커밋 **`baa1851`** (2026-12-23 08:42 KST, `playground/neon-ladder.html`·`playground/tools/verify_neon_pinball.py`·`playground/index.html` 지갑 문구 1줄·`NEON_PINBALL_v1.2_CHANGES.md` 만 스테이징 — 병렬 작업의 `tail-cut-snake.html`·`verify_tail_cut_snake.py` 작업트리 변경은 건드리지 않음) → push(`aee5e34..baa1851`).
+- 라이브 반영 **08:42:37 KST** (08:42:54 폴링에서 sha256 앞16 `306d6a3c70b66f45` 로컬=라이브 일치 확인).
+- **측정 기준선**: 핀볼 v1.1 구간(12-23 06:58~08:42) 종료·분리 보관 → **v1.2 구간 2026-12-23 08:42:37 ~ 12-30 08:42:37 KST**. 스네이크·클래식 스네이크·모듈1·허브 측정은 각 담당 기록 유지.
 
 ## 6. 남는 것 / 다음
 1. **허브 쪽 문구**: `playground/assets/playground-home-data.js`·카드 설명에는 티켓 한도 문구 없음(확인). 허브 25장(LIVE 4)은 classic-snake 병렬 커밋분 — 내 커밋은 허브 지갑 규칙 1줄만.
