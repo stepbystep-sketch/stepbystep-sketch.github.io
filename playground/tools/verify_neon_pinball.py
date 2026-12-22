@@ -65,6 +65,45 @@ FROZEN_FILES = [
 # 참고: playground/tail-cut-snake.html·verify_tail_cut_snake.py는 병렬 작업(지렁이 리스킨)이 수정 중이라 동결 비교에서 제외한다.
 
 
+PIXEL_JS = """(opts) => {
+  const c = document.getElementById('gameCanvas');
+  const g = c.getContext('2d');
+  const k = c.width / 360;
+  function region(x0, y0, x1, y1) {
+    const sx = Math.max(0, Math.round(x0 * k)), sy = Math.max(0, Math.round(y0 * k));
+    const sw = Math.max(1, Math.min(c.width - sx, Math.round((x1 - x0) * k)));
+    const sh = Math.max(1, Math.min(c.height - sy, Math.round((y1 - y0) * k)));
+    const d = g.getImageData(sx, sy, sw, sh).data;
+    let bright = 0, saturated = 0, sumR = 0, sumG = 0, sumB = 0, sig = 0;
+    const hues = new Set();
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], gg = d[i + 1], b = d[i + 2];
+      const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+      const lum = 0.299 * r + 0.587 * gg + 0.114 * b;
+      sumR += r; sumG += gg; sumB += b;
+      if (lum > 110) bright++;
+      if (mx - mn > 70 && mx > 140) {
+        saturated++;
+        let h;
+        if (mx === r) h = ((gg - b) / (mx - mn)) % 6;
+        else if (mx === gg) h = (b - r) / (mx - mn) + 2;
+        else h = (r - gg) / (mx - mn) + 4;
+        hues.add(Math.round((((h * 60) + 360) % 360) / 30) % 12);
+      }
+      if (i % 64 === 0) sig = (sig * 31 + r * 3 + gg * 5 + b * 7) % 1000000007;
+    }
+    const n = d.length / 4;
+    return { n, bright, saturated, hueBins: hues.size, sig,
+             avg: [Math.round(sumR / n), Math.round(sumG / n), Math.round(sumB / n)] };
+  }
+  const out = {};
+  for (const key of Object.keys(opts)) out[key] = region.apply(null, opts[key]);
+  return out;
+}"""
+
+
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -741,6 +780,10 @@ def mobile_flow(browser, base, bag):
     page.tap("#startBtn")
     page.wait_for_timeout(220)
     s0 = snap(page)
+    wide = {"zoomout": False, "zoomin": False, "landed": False}
+    if (s0.get("camera") or {}).get("phase") == "preview":
+        shot(page, bag, "pin_wide_zoomout.png", full_page=False)
+        wide["zoomout"] = True
     checks["mobile_play_started"] = s0["screen"] == "play" and s0["running"] is True and s0["N"] == 5
     ok, o = no_overflow(page)
     checks["mobile_play_no_overflow"] = ok
@@ -754,11 +797,45 @@ def mobile_flow(browser, base, bag):
     checks["mobile_play_banner_gap_ge_16_divider"] = (bg["gapStageBanner"] >= 16 and bg["borderTop"] >= 1 and
                                                       bg["borderStyle"] not in ("none", "") and bg["bannerVisible"])
     checks["mobile_play_pills_visible"] = page.locator("#seedPill").is_visible() and page.locator("#playersPill").is_visible()
-    page.wait_for_timeout(1100)
-    shot(page, bag, "pin_10_mobile_play.png", full_page=False)
     exp = page.evaluate("(sd) => window.__neonPinballDebug.compute(sd, 'coffee', 5, ['민지','지훈','수아','태현','도윤'])", s0["seed"])
-    s_land, ok_land = poll_until(page, lambda x: x["landed"] is True, timeout_s=9.0, step_ms=60)
-    checks["mobile_landed_ok"] = ok_land and s_land["landedSlot"] == exp["winner"] and s_land["hits"] == 4
+    checks["mobile_cam_toggle_visible"] = page.locator("#camToggleBtn").is_visible()
+    pin10_done = False
+    zmin, zmax = 9.0, 0.0
+    s_land, ok_land = None, False
+    t_loop = time.time()
+    while time.time() - t_loop < 10.0:
+        s = snap(page)
+        el = time.time() - t_loop
+        cam = s.get("camera") or {}
+        fx = s.get("fx") or {}
+        z = cam.get("zoom") or 0
+        if s["screen"] == "play" and z > 0:
+            zmin = min(zmin, z)
+            zmax = max(zmax, z)
+        if s["screen"] == "play" and not wide["zoomout"] and cam.get("phase") == "preview":
+            shot(page, bag, "pin_wide_zoomout.png", full_page=False)
+            wide["zoomout"] = True
+        if s["screen"] == "play" and not pin10_done and el >= 0.8:
+            shot(page, bag, "pin_10_mobile_play.png", full_page=False)
+            pin10_done = True
+        if s["screen"] == "play" and not wide["zoomin"] and cam.get("phase") == "follow" and z >= 1.35:
+            shot(page, bag, "pin_wide_branch_zoomin.png", full_page=False)
+            wide["zoomin"] = True
+        if s["screen"] == "play" and s["landed"] and (fx.get("finaleStage") or 0) >= 2 and not wide["landed"]:
+            shot(page, bag, "pin_wide_landed.png", full_page=False)
+            wide["landed"] = True
+        if s["landed"] and s_land is None:
+            s_land = s
+            ok_land = (s["landedSlot"] == exp["winner"] and s["hits"] == 4)
+        if s["landed"] and wide["landed"]:
+            break
+        page.wait_for_timeout(40)
+    checks["mobile_wide_shot_zoomout"] = wide["zoomout"]
+    checks["mobile_wide_shot_branch_zoomin"] = wide["zoomin"]
+    checks["mobile_wide_shot_landed"] = wide["landed"]
+    checks["mobile_camera_zoom_range"] = (zmin <= 0.30 and zmax >= 1.35)
+    checks["_mobile_camera_metrics"] = {"zoom_min": round(zmin, 3), "zoom_max": round(zmax, 3)}
+    checks["mobile_landed_ok"] = (s_land is not None and ok_land)
     shot(page, bag, "pin_11_mobile_landed.png", full_page=False)
     sr, ok_res = wait_result(page, 10.0)
     checks["mobile_result_shown"] = ok_res and sr["result"] is not None and sr["result"]["winner"] == exp["winner"]
@@ -787,7 +864,263 @@ def mobile_flow(browser, base, bag):
     return checks
 
 
-# ─────────────────────────────── 정적 검사 ───────────────────────────────
+# ─────────────────── 화려한 연출 v1.1 + 넓은 코스·카메라·갈래길 검증 ───────────────────
+def flashy_flow(browser, base, bag):
+    checks = {}
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    bag.attach(page)
+    names = ["서연", "지민", "민수", "행선", "영희"]
+    q = urllib.parse.urlencode({"seed": "ABC234", "p": "coffee", "n": "5", "names": "|".join(names)})
+    page.goto(base + "neon-ladder.html?" + q, wait_until="load")
+    page.wait_for_timeout(700)
+    exp = page.evaluate("(nm) => window.__neonPinballDebug.compute('ABC234', 'coffee', 5, nm)", names)
+    course = page.evaluate("() => window.__neonPinballDebug.course(5)")
+    defs = page.evaluate("() => window.__neonPinballDebug.stageDefs()")
+    consts = page.evaluate("() => window.__neonPinballDebug.constants")
+    types = [s["type"] for s in course["stages"]]
+    checks["fx_world_wide_consts"] = (720 <= consts["WORLD_W"] <= 900 and 2200 <= consts["WORLD_H"] <= 2600)
+    checks["fx_stage_types_4kinds"] = (types == ["gate", "bumper", "rail", "pyramid"] and sorted(defs) == ["bumper", "gate", "pyramid", "rail"])
+    checks["fx_compute_stage_types"] = exp["stageTypes"] == types
+    checks["fx_compute_bumper_events"] = exp["bumperEvents"] >= 3
+    checks["fx_compute_slow_extra"] = exp["slowExtraMs"] >= 300
+    checks["fx_compute_slow_scale_constant"] = 0.45 <= consts["SLOW_SCALE"] <= 0.55
+    checks["fx_compute_total_ms_range"] = 2500 <= exp["totalMs"] <= 7000
+
+    page.click("#playSeedBtn")
+    t0 = time.time()
+    samples = []
+    marks = {}
+    shots = {"preview": False, "zoomin": False, "finale": False, "pinned": False}
+    led_sig_a = None
+    led_sig_b = None
+    trail_pix = None
+    toggle1_done = False
+    toggle1_at = None
+    toggle2_done = False
+    toggle2_at = None
+    result_snap = None
+
+    while time.time() - t0 < 18.0:
+        s = snap(page)
+        el = time.time() - t0
+        cam = s.get("camera") or {}
+        fx = s.get("fx") or {}
+        samples.append({"el": el, "screen": s["screen"], "phase": s["phase"], "zoom": cam.get("zoom"), "camPhase": cam.get("phase"),
+                        "mode": cam.get("mode"), "pinned": cam.get("pinned"), "stage": fx.get("stageIdx"), "hits": s["hits"],
+                        "timeScale": fx.get("timeScale"), "climax": fx.get("climax"), "shake": fx.get("shake"), "landed": s["landed"],
+                        "finale": fx.get("finaleStage"), "trail": fx.get("trailPoints"), "ledMode": fx.get("ledMode"),
+                        "bump": fx.get("bumperHits"), "particles": fx.get("particles"), "popups": list(fx.get("popupLog") or []),
+                        "stageLog": list(fx.get("stageLog") or []), "minimap": s.get("minimap"), "landedSlot": s.get("landedSlot")})
+        if s["screen"] == "play":
+            if not shots["preview"] and cam.get("phase") == "preview":
+                shot(page, bag, "flashy_01_preview_zoomout.png", full_page=False)
+                shots["preview"] = True
+                pxs = page.evaluate(PIXEL_JS, {"led": [20, 0.5, 340, 11]})
+                marks["led_pixels"] = pxs["led"]
+                led_sig_a = pxs["led"]["sig"]
+                mm0 = s.get("minimap") or {}
+                if mm0.get("w"):
+                    marks["minimap_pixels"] = page.evaluate(PIXEL_JS, {"mm": [mm0["x"], mm0["y"], mm0["x"] + mm0["w"], mm0["y"] + mm0["h"]]})["mm"]
+            if led_sig_a is not None and led_sig_b is None and el > 0.5 and cam.get("phase") == "preview":
+                led_sig_b = page.evaluate(PIXEL_JS, {"led": [20, 0.5, 340, 11]})["led"]["sig"]
+            if (not toggle1_done) and cam.get("phase") == "follow" and el > 0.9:
+                page.click("#camToggleBtn")
+                toggle1_done = True
+                toggle1_at = time.time()
+                marks["toggle1_text"] = page.inner_text("#camToggleBtn").strip()
+                marks["toggle1_aria"] = page.get_attribute("#camToggleBtn", "aria-pressed")
+            elif toggle1_done and not toggle2_done and (time.time() - toggle1_at) >= 0.45:
+                sp = snap(page)
+                cp = sp.get("camera") or {}
+                marks["pinned"] = {"mode": cp.get("mode"), "phase": cp.get("phase"), "zoom": cp.get("zoom"), "pinned": cp.get("pinned")}
+                if not shots["pinned"] and sp.get("screen") == "play":
+                    shot(page, bag, "flashy_04_pinned_overview.png", full_page=False)
+                    shots["pinned"] = True
+                page.click("#camToggleBtn")
+                toggle2_done = True
+                toggle2_at = time.time()
+                marks["toggle2_text"] = page.inner_text("#camToggleBtn").strip()
+                marks["toggle2_aria"] = page.get_attribute("#camToggleBtn", "aria-pressed")
+            elif toggle2_done and "resumed" not in marks and (time.time() - toggle2_at) >= 0.5:
+                sr = snap(page)
+                cr = sr.get("camera") or {}
+                marks["resumed"] = {"mode": cr.get("mode"), "phase": cr.get("phase"), "zoom": cr.get("zoom"), "pinned": cr.get("pinned")}
+            if (not shots["zoomin"]) and cam.get("phase") == "follow" and (cam.get("zoom") or 0) >= 1.35 and not cam.get("pinned"):
+                if s.get("ball") and not trail_pix:
+                    bx = (s["ball"]["x"] - cam["x"]) * cam["zoom"] + 180
+                    by = (s["ball"]["y"] - cam["y"]) * cam["zoom"] + 270
+                    trail_pix = page.evaluate(PIXEL_JS, {"trail": [bx - 90, by - 90, bx + 90, by + 90]})["trail"]
+                shot(page, bag, "flashy_02_zoomin.png", full_page=False)
+                shots["zoomin"] = True
+            if (not shots["finale"]) and s["landed"] and (fx.get("finaleStage") or 0) >= 2:
+                shot(page, bag, "flashy_03_finale.png", full_page=False)
+                shots["finale"] = True
+                marks["led_win_pixels"] = page.evaluate(PIXEL_JS, {"led": [20, 0.5, 340, 11]})["led"]
+        if s["screen"] == "result":
+            result_snap = s
+            break
+        page.wait_for_timeout(40)
+
+    play_samples = [x for x in samples if x["screen"] == "play"]
+    preview_zs = [x["zoom"] for x in play_samples if x["camPhase"] == "preview" and x["zoom"] is not None]
+    follow_zs = [x["zoom"] for x in play_samples if x["camPhase"] == "follow" and x["zoom"] is not None and not x.get("pinned")]
+    finale_zs = [x["zoom"] for x in play_samples if x["camPhase"] == "finale" and x["zoom"] is not None and not x.get("pinned")]
+    checks["fx_camera_preview_zoomout"] = bool(preview_zs) and min(preview_zs) <= 0.30
+    checks["fx_camera_zoomin_max"] = bool(follow_zs) and max(follow_zs) >= 1.35
+    checks["fx_camera_finale_zoomout"] = bool(finale_zs) and min(finale_zs) <= 0.70
+    checks["fx_camera_zoom_range"] = (max(follow_zs) - min(preview_zs) >= 1.0) if (follow_zs and preview_zs) else False
+    zoom_out_ok = False
+    peak = 0.0
+    for x in play_samples:
+        z = x["zoom"]
+        if z is None or x.get("pinned"):
+            continue
+        if z >= 1.4:
+            peak = max(peak, z)
+        elif peak >= 1.4 and z <= 1.3:
+            zoom_out_ok = True
+    checks["fx_camera_zoom_out_after_zoomin"] = zoom_out_ok
+    p = marks.get("pinned") or {}
+    r = marks.get("resumed") or {}
+    checks["fx_cam_toggle_to_overview"] = (p.get("mode") == "overview" and p.get("pinned") is True and p.get("phase") == "overview-pinned"
+                                           and p.get("zoom") is not None and p.get("zoom") < 0.5)
+    checks["fx_cam_toggle_aria_and_text"] = (marks.get("toggle1_aria") == "true" and "추적" in (marks.get("toggle1_text") or ""))
+    checks["fx_cam_toggle_back_to_follow"] = (r.get("mode") == "follow" and r.get("pinned") is False and r.get("zoom") is not None and r.get("zoom") > 0.9)
+    checks["fx_cam_toggle_back_aria_text"] = (marks.get("toggle2_aria") == "false" and "전체보기" in (marks.get("toggle2_text") or ""))
+
+    mm = next((x["minimap"] for x in samples if x.get("minimap")), None)
+    dots = [x["minimap"].get("dot") for x in samples if x.get("minimap") and x["minimap"].get("dot")]
+    checks["fx_minimap_shown"] = mm is not None and mm.get("shown") is True and mm.get("w", 0) >= 8 and mm.get("h", 0) >= 150
+    checks["fx_minimap_dot_tracks_ball"] = (len(dots) >= 5 and any(d["y"] > dots[0]["y"] + 20 for d in dots)
+                                            and all(mm["x"] <= d["x"] <= mm["x"] + mm["w"] + 1 and mm["y"] <= d["y"] <= mm["y"] + mm["h"] + 1 for d in dots))
+
+    all_popups = []
+    for x in samples:
+        for t in (x["popups"] or []):
+            if t not in all_popups:
+                all_popups.append(t)
+    checks["fx_popup_hit"] = "HIT!" in all_popups
+    checks["fx_popup_combo"] = any(t.startswith("+COMBO") for t in all_popups)
+    checks["fx_popup_boost"] = "BOOST!" in all_popups
+    checks["fx_popup_final"] = "FINAL!" in all_popups
+    checks["fx_popup_arrival"] = any("도착" in t for t in all_popups)
+    checks["fx_bumper_hits"] = max((x["bump"] or 0) for x in play_samples) >= 3
+    checks["fx_climax_and_slowmo"] = (max((x["climax"] or 0) for x in play_samples) >= 0.8
+                                      and any((x["timeScale"] or 1) <= 0.60 for x in play_samples if x["phase"] == "drop"))
+    checks["fx_shake_observed"] = max((x["shake"] or 0) for x in play_samples) >= 2
+    checks["fx_finale_stages_3"] = max((x["finale"] or 0) for x in samples) >= 3
+    checks["fx_particles_burst"] = max((x["particles"] or 0) for x in samples) >= 60
+    checks["fx_led_win_mode"] = any(x["ledMode"] == "win" for x in samples if x["landed"])
+    checks["fx_trail_points"] = max((x["trail"] or 0) for x in play_samples) >= 8
+    hues = set()
+    for x in play_samples:
+        if x.get("trail") and x["trail"] > 2 and x.get("stage") is not None:
+            pass
+    stage_log = next((x["stageLog"] for x in samples if len(x.get("stageLog") or []) == 4), [])
+    side_expect = ["R" if d else "L" for d in exp["dirs"]]
+    checks["fx_stage_log_all_segments"] = ([g["type"] for g in stage_log] == ["gate", "bumper", "rail", "pyramid"]
+                                           and [g["side"] for g in stage_log] == side_expect)
+    checks["fx_landed_equals_compute_winner"] = (result_snap is not None and result_snap["result"]["winner"] == exp["winner"]
+                                                 and any(x["landedSlot"] == exp["winner"] for x in samples if x["landed"]))
+    checks["fx_landed_hits_4"] = any(x["hits"] == 4 and x["landed"] for x in samples)
+
+    lp = marks.get("led_pixels") or {}
+    checks["fx_led_pixels_colorful"] = lp.get("saturated", 0) >= 20 and lp.get("hueBins", 0) >= 4
+    checks["fx_led_chase_animates"] = led_sig_a is not None and led_sig_b is not None and led_sig_a != led_sig_b
+    lw = marks.get("led_win_pixels") or {}
+    checks["fx_led_win_flash_pixels"] = lw.get("saturated", 0) >= 20 and lw.get("bright", 0) >= 30
+    tp = trail_pix or {}
+    checks["fx_trail_pixels_rainbow"] = tp.get("saturated", 0) >= 40 and tp.get("hueBins", 0) >= 4
+    mmp = marks.get("minimap_pixels") or {}
+    checks["fx_minimap_pixels"] = mmp.get("bright", 0) >= 6
+    ts_min = None
+    for x in play_samples:
+        if x["phase"] == "drop" and x["timeScale"] is not None:
+            ts_min = x["timeScale"] if ts_min is None else min(ts_min, x["timeScale"])
+    zoom_tl = []
+    last_t = -1.0
+    for x in play_samples:
+        if x["zoom"] is not None and x["el"] - last_t >= 0.15:
+            last_t = x["el"]
+            zoom_tl.append([round(x["el"], 2), x["zoom"], x["camPhase"]])
+    checks["_fx_metrics"] = {
+        "samples": len(samples),
+        "preview_zoom_min": min(preview_zs) if preview_zs else None,
+        "follow_zoom_max": max(follow_zs) if follow_zs else None,
+        "finale_zoom_min": min(finale_zs) if finale_zs else None,
+        "zoom_out_after_zoomin": zoom_out_ok,
+        "zoom_timeline": zoom_tl,
+        "led_pixels": lp, "led_win_pixels": lw, "trail_pixels": tp, "minimap_pixels": mmp,
+        "popups": all_popups, "stage_log": stage_log,
+        "pinned_mark": p, "resumed_mark": r,
+        "max_particles": max((x["particles"] or 0) for x in samples),
+        "max_trail_points": max((x["trail"] or 0) for x in play_samples),
+        "climax_max": max((x["climax"] or 0) for x in play_samples),
+        "timeScale_min": ts_min,
+        "shake_max": max((x["shake"] or 0) for x in play_samples),
+        "bumper_hits_max": max((x["bump"] or 0) for x in play_samples)
+    }
+    checks["fx_shots_saved"] = all(shots.values())
+    checks["fx_round_completed"] = result_snap is not None
+    checks["flashy_no_console_errors"] = len(bag.console_errors) == 0
+    checks["flashy_no_page_errors"] = len(bag.page_errors) == 0
+    checks["flashy_no_4xx_same_origin"] = len(bag.bad_responses) == 0
+    checks["_flashy_samples"] = len(samples)
+    ctx.close()
+    return checks
+
+
+def reduced_flow(browser, base, bag):
+    checks = {}
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+    page = ctx.new_page()
+    bag.attach(page)
+    names = ["서연", "지민", "민수", "행선"]
+    q = urllib.parse.urlencode({"seed": "ABC234", "p": "coffee", "n": "4", "names": "|".join(names)})
+    page.goto(base + "neon-ladder.html?" + q, wait_until="load")
+    page.wait_for_timeout(600)
+    exp = page.evaluate("(nm) => window.__neonPinballDebug.compute('ABC234', 'coffee', 4, nm)", names)
+    page.click("#playSeedBtn")
+    t0 = time.time()
+    max_particles = 0
+    max_shake = 0.0
+    reduced_flags = []
+    landed_slot = -1
+    res = None
+    max_zoom = 0.0
+    min_zoom = 9.0
+    while time.time() - t0 < 16.0:
+        s = snap(page)
+        fx = s.get("fx") or {}
+        if s["screen"] == "play" and fx:
+            reduced_flags.append(bool(fx.get("reducedMotion")))
+            max_particles = max(max_particles, fx.get("particles") or 0)
+            max_shake = max(max_shake, fx.get("shake") or 0.0)
+            z = (s.get("camera") or {}).get("zoom") or 0
+            if z > 0:
+                max_zoom = max(max_zoom, z)
+                min_zoom = min(min_zoom, z)
+            if s["landed"] and landed_slot < 0:
+                landed_slot = s["landedSlot"]
+        if s["screen"] == "result":
+            res = s
+            break
+        page.wait_for_timeout(45)
+    checks["reduced_flag_on"] = bool(reduced_flags) and all(reduced_flags)
+    checks["reduced_no_shake"] = max_shake <= 0.01
+    checks["reduced_particles_capped"] = max_particles <= 150
+    checks["reduced_landed_winner_ok"] = (res is not None and landed_slot == exp["winner"])
+    checks["reduced_result_shown"] = res is not None and res["result"]["mode"] == "complete"
+    checks["reduced_zoom_still_works"] = max_zoom >= 1.2 and min_zoom <= 0.3
+    checks["reduced_no_console_errors"] = len(bag.console_errors) == 0
+    checks["reduced_no_page_errors"] = len(bag.page_errors) == 0
+    checks["_reduced_metrics"] = {"samples": len(reduced_flags), "max_particles": max_particles, "max_shake": max_shake,
+                                  "zoom_min": min_zoom, "zoom_max": max_zoom, "landed_slot": landed_slot, "winner": exp["winner"]}
+    ctx.close()
+    return checks
+
+
 def static_checks():
     checks = {}
     html = file_text("playground/neon-ladder.html")
@@ -804,6 +1137,12 @@ def static_checks():
     checks["static_home_data_pinball"] = ("title: '네온 핀볼 드롭'" in data and "thumb-corner2-pinball.webp" in data
                                           and "moduleKey: 'neon_ladder'" in data and "href: 'neon-ladder.html'" in data)
     checks["static_pinball_thumb_exists"] = os.path.exists(os.path.join(REPO_ROOT, "playground/assets/brain-snap/thumb-corner2-pinball.webp"))
+    checks["static_html_wide_world"] = ("WORLD_W = 800" in html and "WORLD_H = 2400" in html
+                                         and "STAGE_TOP_Y" in html and "SLOT_TOP_Y = 2040" in html)
+    checks["static_html_stage_copy_4kinds"] = all(x in html for x in ["분기 게이트", "범퍼 콤보 존", "부스터 레일", "페그 피라미드"])
+    checks["static_html_cam_toggle_and_minimap"] = ('id="camToggleBtn"' in html and "MINIMAP" in html and "LED_BULBS" in html)
+    checks["static_html_camera_copy"] = all(x in html for x in ["전체보기", "branchZoomFor", "overviewZoom", "cameraTargets"])
+    checks["static_html_reduced_motion_guard"] = html.count("reducedMotion()") >= 6
     # 동결 파일: git HEAD와 바이트 동일 (로컬 작업트리 기준)
     rc, out = git_quiet(["diff", "--quiet", "HEAD", "--"] + FROZEN_FILES)
     st_rc, st_out = git_quiet(["status", "--porcelain", "--"] + FROZEN_FILES)
@@ -864,6 +1203,10 @@ def main():
         schecks2 = seedlink_flow(browser, base, sb)
         mbag = Bag(origin_host)
         mchecks = mobile_flow(browser, base, mbag)
+        fbag = Bag(origin_host)
+        fchecks = flashy_flow(browser, base, fbag)
+        rbag = Bag(origin_host)
+        rchecks = reduced_flow(browser, base, rbag)
         browser.close()
 
     all_checks = {}
@@ -871,13 +1214,15 @@ def main():
     all_checks.update(dchecks)
     all_checks.update(schecks2)
     all_checks.update(mchecks)
+    all_checks.update(fchecks)
+    all_checks.update(rchecks)
     failed = [k for k, v in all_checks.items() if not k.startswith("_") and v is False]
     result["checks"] = all_checks
     result["failed_checks"] = failed
     result["all_passed"] = len(failed) == 0
     ev_all = []
     combined_counts = {}
-    for src_bag in (dbag, sb, mbag):
+    for src_bag in (dbag, sb, mbag, fbag, rbag):
         ev = summarize_events(src_bag)
         ev_all.append(ev)
         for k, v in ev["event_counts"].items():
@@ -888,16 +1233,18 @@ def main():
         "desktop": ev_all[0],
         "seedlink": ev_all[1],
         "mobile": ev_all[2],
+        "flashy": ev_all[3],
+        "reduced": ev_all[4],
         "combined_event_counts": combined_counts,
         "required_events_present": {n: combined_counts.get(n, 0) > 0 for n in required},
         "collect_204_all": all(e["collect_204"] for e in ev_all),
         "names_leaked_to_ga4": any(e["names_leaked_to_ga4"] for e in ev_all),
     }
-    result["screenshots"] = sorted(set(dbag.screenshots + sb.screenshots + mbag.screenshots))
-    result["downloads"] = dbag.downloads + sb.downloads + mbag.downloads
-    result["console_errors"] = dbag.console_errors + sb.console_errors + mbag.console_errors
-    result["page_errors"] = dbag.page_errors + sb.page_errors + mbag.page_errors
-    result["bad_responses"] = dbag.bad_responses + sb.bad_responses + mbag.bad_responses
+    result["screenshots"] = sorted(set(dbag.screenshots + sb.screenshots + mbag.screenshots + fbag.screenshots + rbag.screenshots))
+    result["downloads"] = dbag.downloads + sb.downloads + mbag.downloads + fbag.downloads + rbag.downloads
+    result["console_errors"] = dbag.console_errors + sb.console_errors + mbag.console_errors + fbag.console_errors + rbag.console_errors
+    result["page_errors"] = dbag.page_errors + sb.page_errors + mbag.page_errors + fbag.page_errors + rbag.page_errors
+    result["bad_responses"] = dbag.bad_responses + sb.bad_responses + mbag.bad_responses + fbag.bad_responses + rbag.bad_responses
     result["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
 
     with open(OUT, "w", encoding="utf-8") as f:
