@@ -19,7 +19,7 @@
  */
 window.PLAYGROUND_HOME = {
   version: '1.0',
-  updated: '2026-12-22',
+  updated: '2026-12-23',
   // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
   categories: [
     {
@@ -30,7 +30,7 @@ window.PLAYGROUND_HOME = {
     {
       id: 'bet', icon: '🎲', name: '내기·뽑기',
       tagline: '점심·커피·당번을 공정하게 정하는 내기와 뽑기',
-      short: '사다리·추첨'
+      short: '핀볼·추첨'
     },
     {
       id: 'arcade', icon: '🕹️', name: '아케이드',
@@ -85,13 +85,13 @@ window.PLAYGROUND_HOME = {
 
     /* ───── 내기·뽑기 ───── */
     {
-      id: 'neon-ladder', category: 'bet', status: 'live', title: '네온 비트 사다리 러시',
-      hook: '이름 2~6명을 넣고 떨어지는 네온 비트 링에 맞춰 탭! 128BPM 사다리 뽑기로 오늘의 점심 메뉴·커피 쏠 사람·행운이 정해져요. 결과는 순수 랜덤 시드로 공정하게, 같은 시드=같은 결과.',
-      chips: ['박자 탭', '사다리 뽑기', '점심·커피·행운 프리셋', '결과 카드 PNG', '시드 공유'],
-      img: 'assets/brain-snap/thumb-corner2.webp',
-      alt: '네온빛 사다리와 비트 링이 반짝이는 네온 비트 사다리 러시 대표 이미지',
+      id: 'neon-ladder', category: 'bet', status: 'live', title: '네온 핀볼 드롭',
+      hook: '이름 2~10명을 넣고 핀볼 공을 떨어뜨리세요! 핀 사이를 통통 튕기며 내려가 하단 이름 칸에 도착한 사람이 커피 담당·1등·벌칙 당첨. 결과는 순수 랜덤 시드로 공정하게, 같은 시드=같은 결과.',
+      chips: ['핀볼 드롭', '핀 튕김 물리', '커피·1등·벌칙 프리셋', '결과 카드 PNG', '시드 공유'],
+      img: 'assets/brain-snap/thumb-corner2-pinball.webp',
+      alt: '네온 핀 사이를 튕기며 하단 참가자 칸에 도착한 핀볼 공이 반짝이는 네온 핀볼 드롭 대표 이미지',
       href: 'neon-ladder.html', moduleKey: 'neon_ladder',
-      cta: '지금 뽑기 시작 →'
+      cta: '지금 공 떨어뜨리기 →'
     },
     {
       id: 'bomb-timer', category: 'bet', status: 'soon', title: '폭탄 돌리기 타이머',
@@ -115,7 +115,7 @@ window.PLAYGROUND_HOME = {
     /* ───── 아케이드 ───── */
     {
       id: 'tail-snake', category: 'arcade', status: 'live', title: '꼬리 절단 스네이크',
-      hook: '길어질수록 위험하지만, 꼬리를 자르면 역전된다! 꼬리 절단 폭탄으로 1등 거대 지렁이를 한 방에 역전 — 봇 15마리 60초 배틀, 30초 스프린트까지.',
+      hook: '동글동글 귀여운 실물형 지렁이로 태어났다! 길어질수록 위험하지만 꼬리를 자르면 역전된다 — 꼬리 절단 폭탄으로 1등 거대 지렁이를 한 방에 역전, 봇 15마리 60초 배틀·30초 스프린트까지.',
       chips: ['꼬리 절단', '봇 15마리', '60초 역전 배틀', '결과 카드 PNG'],
       img: 'assets/home/thumb-tail-snake.webp', alt: '꼬리를 잘라 폭탄으로 던지는 꼬리 절단 스네이크 대표 이미지',
       href: 'tail-cut-snake.html', moduleKey: 'tail_cut_snake',
