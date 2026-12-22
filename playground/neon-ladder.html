@@ -1246,15 +1246,22 @@
     run.raf = requestAnimationFrame(loop);
   }
 
-  function markMiss(n) {
+  function markMiss(n, laneErr) {
     if (n.judged) return;
     n.judged = true; n.judgement = 'miss';
     run.miss++; run.combo = 0;
-    pushFloater('MISS', view.laneX[n.lane] || view.W / 2, view.hitY - 46, '#f87171', false);
+    pushFloater(laneErr ? 'LANE MISS' : 'MISS', view.laneX[n.lane] || view.W / 2, view.hitY - 46, '#f87171', false);
     hitSound('miss');
     updatePlayHud();
   }
 
+  // v1.1.1(Muse 502행): 포인터·터치는 탭 X좌표가 노트 레인 안이어야 그 노트와 일치. 키보드(스페이스, clientX null)는 레인 무관.
+  function laneFromClientX(clientX) {
+    if (clientX === null || clientX === undefined || isNaN(clientX)) return -1;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return -1;
+    return Math.max(0, Math.min(run.N - 1, Math.floor((clientX - rect.left) / (rect.width / run.N))));
+  }
   function onTap(clientX, clientY) {
     if (!run || !run.running) return;
     var now = performance.now() - run.startPerf;
@@ -1270,6 +1277,8 @@
     }
     if (best < 0) return;
     var note = run.notes[best];
+    var tapLane = laneFromClientX(clientX);
+    if (tapLane >= 0 && note.lane !== tapLane) { markMiss(note, true); return; }   // 레인 오류는 MISS(콤보만 끊고 판은 계속)
     var judgement = bestDelta <= note.perfectMs ? 'perfect' : 'good';
     note.judged = true; note.judgement = judgement;
     if (judgement === 'perfect') run.perfect++; else run.good++;
@@ -1829,6 +1838,7 @@
       var mode = opts.mode || 'pointer';
       var skip = Number(opts.skipFirst) || 0;
       var limit = Number(opts.onlyFirst) || 0;
+      var laneShift = Number(opts.laneShift) || 0;   // v1.1.1: 다른 레인 탭(lane 오류) 검증용
       var scheduled = 0;
       for (var i = 0; i < run.notes.length; i++) {
         if (i < skip) continue;
@@ -1846,10 +1856,12 @@
               document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
             } else {
               var r = canvas.getBoundingClientRect();
+              var tlane = (run.notes[noteIdx] && run.notes[noteIdx].lane !== undefined) ? run.notes[noteIdx].lane : 0;
+              tlane = (tlane + laneShift + run.N) % run.N;
               var ev = new PointerEvent('pointerdown', {
                 bubbles: true, cancelable: true, pointerType: mode === 'touch' ? 'touch' : 'mouse',
                 pointerId: 10 + noteIdx, isPrimary: true, button: 0,
-                clientX: r.left + r.width / 2, clientY: r.top + Math.min(r.height - 10, view.hitY)
+                clientX: r.left + ((tlane + 0.5) / run.N) * r.width, clientY: r.top + Math.min(r.height - 10, view.hitY)
               });
               canvas.dispatchEvent(ev);
             }

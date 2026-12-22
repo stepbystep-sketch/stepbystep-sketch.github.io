@@ -403,6 +403,7 @@ def desktop_flow(browser, base, bag):
     checks["cut_bomb_geometry"] = (s1["bombs"][0]["x"] == 2 and s1["bombs"][0]["y"] == 10 and s1["bombs"][0]["r"] == 1 and
                                   900 <= s1["bombs"][0]["fuseLeft"] <= 1100)
     checks["cut_speed_boost_active"] = s1["boost"] is True
+    page.wait_for_timeout(80)   # rAF(updateHud) 반영 대기
     checks["cut_btn_disabled_after_cut"] = page.locator("#cutBtn").is_disabled()
     checks["event_snake_tail_cut"] = wait_event(page, bag, "snake_tail_cut", n_cut_before + 1,
                                                 pred=lambda p: p.get("len_before") == "4" and p.get("cut_cells") == "1" and p.get("radius") == "1")
@@ -642,7 +643,33 @@ def desktop_flow(browser, base, bag):
     checks["quit_no_complete_no_ticket"] = (len(bag.events("snake_complete")) == n_complete2 and
                                             len(bag.events("ticket_earn")) == n_ticket_earn2)
 
-    # ── 10. v1.1 초반 완화: 3초 무적(벽/자기충돌 면역 후 해제) · 15초 슬로우 가속 · 봇 웨이브 ──
+    # ── 10. v1.1 초반 완화: 3초 무적(벽/자기충돌 면제 후 해제) · 15초 슬로우 가속 · 봇 웨이브 · 첫 먹이 보장 ──
+    starter = page.evaluate("""() => {
+      const D = window.__tailSnakeDebug;
+      const out = [];
+      const seeds = ['FOOD01','FOOD02','FOOD03','FOOD04','FOOD05','FOOD06','FOOD07','FOOD08'];
+      seeds.forEach(seed => {
+        const s = D.start('battle', seed);
+        const hp = s.playerCells[0], dir = s.playerDir;
+        let dist = -1;
+        s.foods.forEach(f => {
+          if (f.kind !== 'orb') return;
+          const dx = f.x - hp.x, dy = f.y - hp.y;
+          const fwd = dx * dir.x + dy * dir.y, lat = Math.abs(dx * dir.y - dy * dir.x);
+          if (lat === 0 && fwd >= 5 && fwd <= 8) dist = fwd;
+        });
+        out.push({ seed, dist, orbs: s.foods.filter(f => f.kind === 'orb').length });
+      });
+      const sp = D.start('sprint', 'FOOD09');
+      const h2 = sp.playerCells[0], d2 = sp.playerDir;
+      let sdist = -1;
+      sp.foods.forEach(f => { if (f.kind === 'orb') { const dx = f.x - h2.x, dy = f.y - h2.y; const fwd = dx * d2.x + dy * d2.y, lat = Math.abs(dx * d2.y - dy * d2.x); if (lat === 0 && fwd >= 5 && fwd <= 8) sdist = fwd; } });
+      return { out, sprint: { dist: sdist, orbs: sp.foods.filter(f => f.kind === 'orb').length } };
+    }""")
+    checks["v11_starter_food_5to8_8seeds"] = (all(5 <= x["dist"] <= 8 for x in starter["out"])
+                                               and all(x["orbs"] == 10 for x in starter["out"]))
+    checks["v11_starter_food_sprint"] = 5 <= starter["sprint"]["dist"] <= 8 and starter["sprint"]["orbs"] == 7
+
     wave = page.evaluate("""() => {
       const D = window.__tailSnakeDebug;
       D.start('battle', 'WAVE01'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]);
@@ -713,6 +740,7 @@ def desktop_flow(browser, base, bag):
     checks["v11_wall_crash_after_shield"] = shield["wallAfter"]["phase"] == "crashed" and shield["wallAfter"]["crashCause"] == "wall"
     checks["v11_shield_blocks_self_crash"] = shield["selfDuring"]["phase"] == "play" and shield["selfDuring"]["invuln"] is True
     checks["v11_self_crash_after_shield"] = shield["selfAfter"]["phase"] == "crashed" and shield["selfAfter"]["crashCause"] == "self"
+    page.wait_for_timeout(800)   # 마지막 GA4 collect 응답이 도착할 시간 확보(테스트 종료 직전 요청의 상태 누락 방지)
 
     checks["desktop_no_console_errors"] = len(bag.console_errors) == 0
     checks["desktop_no_page_errors"] = len(bag.page_errors) == 0
@@ -845,6 +873,7 @@ def mobile_flow(browser, base, bag):
     page.wait_for_timeout(900)
     checks["mobile_share_event"] = wait_event(page, bag, "share", 1, pred=lambda p: p.get("content") == "result_card")
     checks["mobile_share_download_fallback"] = len(bag.downloads) > n_dl
+    page.wait_for_timeout(600)   # 마지막 GA4 collect 응답 대기
 
     checks["mobile_no_console_errors"] = len(bag.console_errors) == 0
     checks["mobile_no_page_errors"] = len(bag.page_errors) == 0

@@ -523,6 +523,37 @@ def desktop_flow(browser, base, bag):
     checks["quit_returns_home"] = s_q["screen"] == "home" and s_q["balance"] == 2
     checks["quit_no_ladder_complete_for_second"] = len(bag.events("ladder_complete")) == 1
 
+    # v1.1.1(Muse 502행) 레인 일치 판정(포인터·새 판): 노트0 다른 레인 → LANE MISS · 노트1 맞는 레인 정시 → PERFECT · 노트2 맞는 레인 GOOD 창 → GOOD
+    page.click("#startBtn")
+    page.wait_for_timeout(150)
+    lane = page.evaluate("""() => new Promise(resolve => {
+      const D = window.__neonLadderDebug;
+      const s = D.snapshot();
+      const notes = s.notes, N = s.N, now = s.nowMs;
+      const cv = document.getElementById('gameCanvas');
+      function fire(noteIdx, lane, when) {
+        setTimeout(() => {
+          const rr = cv.getBoundingClientRect();
+          cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, cancelable:true, pointerType:'mouse', pointerId: 800 + noteIdx, isPrimary:true, button:0,
+            clientX: rr.left + ((lane + 0.5) / N) * rr.width, clientY: rr.top + rr.height * 0.8 }));
+        }, Math.max(0, when - now));
+      }
+      const n0 = notes[0], n1 = notes[1], n2 = notes[2];
+      fire(0, (n0.lane + 1) % N, n0.t);
+      fire(1, n1.lane, n1.t);
+      fire(2, n2.lane, n2.t + (n2.goodMs - 20));
+      setTimeout(() => resolve(D.snapshot()), Math.max(0, n2.t + n2.goodMs + 80 - now));
+    })""")
+    checks["v11_lane_wrong_pointer_miss"] = (lane["miss"] == 1 and lane["notes"][0]["judgement"] == "miss" and lane["perfect"] == 1
+                                             and lane["notes"][1]["judgement"] == "perfect")
+    checks["v11_lane_right_pointer_good"] = (lane["notes"][2]["judgement"] == "good" and lane["good"] == 1
+                                             and lane["combo"] == 2 and lane["maxCombo"] == 2)
+    checks["v11_lane_pointer_no_eliminate"] = lane["screen"] == "play" and lane["running"] is True
+    page.click("#quitBtn")
+    page.wait_for_timeout(200)
+    page.click("#quitConfirmBtn")
+    page.wait_for_timeout(200)
+
     # ── 6. 스킨 해금(티켓 −1) · 음소거 토글 ──
     page.click(".skin-btn[data-skin='aurora']")
     page.wait_for_timeout(200)
@@ -672,6 +703,39 @@ def mobile_flow(browser, base, bag):
     page.wait_for_timeout(900)
     checks["mobile_share_event"] = wait_event(page, bag, "share", 1, pred=lambda p: p.get("content") == "result_card")
     checks["mobile_share_download_fallback"] = len(bag.downloads) > n_dl
+
+    # ── v1.1.1(Muse 502행) 375px 실탁 레인 일치 판정 QA: 다른 레인 → MISS·맞는 레인 → 판정·탈출 없음 ──
+    page.tap("#resultHomeBtn")
+    page.wait_for_timeout(250)
+    page.tap("#startBtn")
+    page.wait_for_timeout(150)
+    lane = page.evaluate("""() => new Promise(resolve => {
+      const D = window.__neonLadderDebug;
+      const s = D.snapshot();
+      const notes = s.notes, N = s.N, now = s.nowMs;
+      const cv = document.getElementById('gameCanvas');
+      function fire(noteIdx, lane, when) {
+        setTimeout(() => {
+          const rr = cv.getBoundingClientRect();
+          cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, cancelable:true, pointerType:'touch', pointerId: 900 + noteIdx, isPrimary:true,
+            clientX: rr.left + ((lane + 0.5) / N) * rr.width, clientY: rr.top + rr.height * 0.8 }));
+        }, Math.max(0, when - now));
+      }
+      const n0 = notes[0], n1 = notes[1], n2 = notes[2];
+      fire(0, (n0.lane + 1) % N, n0.t);              // 다른 레인 실탁 → 레인 오류 MISS
+      fire(1, n1.lane, n1.t);                         // 맞는 레인·정시 → PERFECT
+      fire(2, n2.lane, n2.t + (n2.goodMs - 20));      // 맞는 레인·GOOD 창 안쪽 → GOOD
+      setTimeout(() => resolve(D.snapshot()), Math.max(0, n2.t + n2.goodMs + 80 - now));
+    })""")
+    checks["v11_mobile_lane_wrong_touch_miss"] = (lane["miss"] == 1 and lane["notes"][0]["judgement"] == "miss"
+                                                  and lane["notes"][1]["judgement"] == "perfect" and lane["perfect"] == 1)
+    checks["v11_mobile_lane_right_touch_good"] = (lane["notes"][2]["judgement"] == "good" and lane["good"] == 1
+                                                  and lane["combo"] == 2 and lane["maxCombo"] == 2)
+    checks["v11_mobile_lane_no_eliminate"] = lane["screen"] == "play" and lane["running"] is True
+    page.tap("#quitBtn")
+    page.wait_for_timeout(200)
+    page.tap("#quitConfirmBtn")
+    page.wait_for_timeout(200)
 
     checks["mobile_no_console_errors"] = len(bag.console_errors) == 0
     checks["mobile_no_page_errors"] = len(bag.page_errors) == 0
