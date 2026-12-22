@@ -418,6 +418,8 @@ def desktop_flow(browser, base, bag):
     shot(page, bag, "pg2_desktop_03_play_countin.png")
     combo_shot = False
     s_mid = None
+    fever_cap = None
+    slow_cap = None
     loop_t0 = time.time()
     while time.time() - loop_t0 < 30:
         s = snap(page)
@@ -428,6 +430,15 @@ def desktop_flow(browser, base, bag):
             bag.screenshots.append("pg2_desktop_04_play_combo.png")
             combo_shot = True
             s_mid = s
+        if fever_cap is None and s.get("fever"):
+            fever_cap = s
+            page.screenshot(path=os.path.join(SHOT_DIR, "pg2_desktop_04b_fever.png"), full_page=True)
+            bag.screenshots.append("pg2_desktop_04b_fever.png")
+        if slow_cap is None and s.get("slowmo"):
+            page.wait_for_timeout(350)
+            slow_cap = snap(page)
+            page.screenshot(path=os.path.join(SHOT_DIR, "pg2_desktop_04c_slowmo.png"), full_page=True)
+            bag.screenshots.append("pg2_desktop_04c_slowmo.png")
         page.wait_for_timeout(120)
     try:
         page.wait_for_selector("#screenResult:not([hidden])", timeout=8000)
@@ -444,6 +455,17 @@ def desktop_flow(browser, base, bag):
     checks["round_perfect_29_grade_S"] = (r["perfect"] == 29 and r["good"] == 0 and r["miss"] == 0 and r["accuracy"] == 100
                                           and r["maxCombo"] == 29 and r["grade"] == "S" and r["gradeName"] == "황금 카드")
     checks["round_special_branch_10_20"] = sr["special10"] is True and sr["special20"] is True
+    # v1.2(재미 MVP) 안전 1배 기본 판정: 운명·픽 기본값이 결과를 바꾸지 않음
+    checks["v12_safe_default_fate_pick"] = (r["fate"] == "safe" and r["multiplier"] == 1 and r["pick"] == -1
+                                            and r["points"] == 58 and r["score"] == 58)
+    checks["v12_fever_at_combo8_blind_reveal"] = (fever_cap is not None and fever_cap.get("fever") is True
+                                                   and fever_cap.get("feverEver") is True and fever_cap.get("combo", 0) >= 8
+                                                   and 1 <= len(fever_cap.get("blindRows", [])) <= 2 and fever_cap.get("blindLit") is True)
+    checks["v12_slowmo_04x_heartbeat"] = (slow_cap is not None and slow_cap.get("slowmo") is True
+                                           and slow_cap.get("traceSpeed") == 0.4 and slow_cap.get("slowmoMs") == 2500
+                                           and slow_cap.get("heartbeatPulses", 0) >= 1 and slow_cap.get("phase") == "trace")
+    checks["v12_clean_round_drama_badge"] = (r["drama"] is not None and r["drama"]["kind"] == "cleanS"
+                                               and "황금 카드" in page.inner_text("#dramaBadge") and page.locator("#oneMoreBtn").is_visible())
     checks["round_tickets_earned_1_plus_golden_bonus"] = r["earned"] == 1 and r["bonus"] == 1
     checks["round_balance_3"] = sr["balance"] == 3
     checks["results_match_seed_mapping"] = ([x["label"] for x in r["results"]] == [x["label"] for x in exp_round]
@@ -651,6 +673,11 @@ def mobile_flow(browser, base, bag):
     ok, o = no_overflow(page)
     checks["mobile_home_coffee6_no_overflow"] = ok
     shot(page, bag, "pg2_mobile_03_home_coffee.png")
+    # v1.2(재미 MVP) 375px 홈: 운명 선택·내 픽 UI가 넘치지 않고 보이는지
+    checks["mobile_fate_buttons_2"] = page.locator(".fate-btn").count() == 2 and page.locator(".fate-btn[data-fate='gamble']").is_visible()
+    checks["mobile_pick_buttons_7"] = page.locator("#pickBtns .pick-btn").count() == 7
+    ok, o = no_overflow(page)
+    checks["mobile_fate_pick_no_overflow"] = ok
 
     page.tap("#startBtn")
     page.wait_for_timeout(230)
@@ -672,13 +699,30 @@ def mobile_flow(browser, base, bag):
     s_tap = snap(page)
     checks["mobile_countin_tap_ignored"] = (s_tap["perfect"] + s_tap["good"] + s_tap["miss"]) == 0
 
+    # ── v1.2(재미 MVP) 375px: 피버/슬로모션 관측 ──
     page.wait_for_timeout(450)
     shot(page, bag, "pg2_mobile_04_play.png")
     # 구간별 GOOD 창 안쪽(창−20ms)에 터치 탭 → 29노트 중 2개 스킵 후 27 GOOD 검증(구간별 판정창이 실제로 쓰이는지 확인)
     at = page.evaluate("() => window.__neonLadderDebug.autoTap({relGoodMs: 20, mode: 'touch', skipFirst: 2})")
     checks["mobile_autotap_27_good"] = at["scheduled"] == 27
-    page.wait_for_selector("#screenResult:not([hidden])", timeout=26000)
+    fever_m = None
+    slow_m = None
+    t0 = time.time()
+    sm = s_tap
+    while time.time() - t0 < 27:
+        sm = snap(page)
+        if sm["screen"] == "result":
+            break
+        if fever_m is None and sm.get("fever"):
+            fever_m = sm
+        if slow_m is None and sm.get("slowmo") and sm.get("slowmoT", 0) > 400:
+            slow_m = sm
+        page.wait_for_timeout(120)
     page.wait_for_timeout(450)
+    checks["mobile_fever_combo8_375"] = (fever_m is not None and fever_m.get("fever") is True
+                                         and 1 <= len(fever_m.get("blindRows", [])) <= 2 and fever_m.get("blindLit") is True)
+    checks["mobile_slowmo_heartbeat_375"] = (slow_m is not None and slow_m.get("slowmo") is True
+                                             and slow_m.get("traceSpeed") == 0.4 and slow_m.get("heartbeatPulses", 0) >= 1)
     sr = snap(page)
     r = sr["result"]
     checks["mobile_round_completed"] = sr["screen"] == "result" and r is not None and r["mode"] == "complete"
@@ -743,6 +787,159 @@ def mobile_flow(browser, base, bag):
     return checks
 
 
+def v12_flow(browser, base, bag):
+    """v1.2(재미 MVP, Muse 530행) 전용 신선한 컨텍스트: 운명 선택(안전 1배/도박 2배)·내 픽·피버/블라인드 투시·슬로모션/심장박동·near-miss/한끗차/한판더."""
+    checks = {}
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True)
+    page = ctx.new_page()
+    bag.attach(page)
+    page.goto(base + "neon-ladder.html", wait_until="load")
+    page.wait_for_timeout(800)
+
+    # 홈: 운명 선택·내 픽 UI
+    checks["v12_fate_buttons_2_default_safe"] = (page.locator(".fate-btn").count() == 2 and
+        page.get_attribute(".fate-btn[data-fate='safe']", "aria-checked") == "true" and
+        page.get_attribute(".fate-btn[data-fate='gamble']", "aria-checked") == "false")
+    checks["v12_pick_buttons_none_plus_4"] = page.locator("#pickBtns .pick-btn").count() == 5
+    checks["v12_pick_default_none"] = page.get_attribute("#pickBtns .pick-btn[data-pick='-1']", "aria-checked") == "true"
+    checks["v12_home_fate_ui_no_overflow"] = no_overflow(page)[0]
+    page.click(".fate-btn[data-fate='gamble']")
+    page.click("#pickBtns .pick-btn[data-pick='1']")
+    page.wait_for_timeout(140)
+    s_sel = snap(page)
+    checks["v12_fate_gamble_selected"] = (s_sel["input"].get("fate") == "gamble" and
+        page.get_attribute(".fate-btn[data-fate='gamble']", "aria-checked") == "true" and
+        page.get_attribute(".fate-btn[data-fate='safe']", "aria-checked") == "false")
+    checks["v12_pick_lane1_selected"] = (s_sel["input"].get("pick") == 1 and
+        page.get_attribute("#pickBtns .pick-btn[data-pick='1']", "aria-checked") == "true")
+    checks["v12_fate_pick_localstorage"] = page.evaluate(
+        "() => { const s = JSON.parse(localStorage.getItem('pg_ladder_input_v1') || '{}'); return s.fate === 'gamble' && s.pick === 1; }")
+    shot(page, bag, "pg2_desktop_08_fate_pick.png")
+
+    # G1: 도박 2배 + 내 픽 룬 → 29 PERFECT(미스 0) → 2배 유지·S·황금 보너스 +2
+    page.click("#startBtn")
+    page.wait_for_timeout(200)
+    s_g = snap(page)
+    checks["v12_gamble_run_fields"] = (s_g["screen"] == "play" and s_g["fate"] == "gamble" and s_g["pick"] == 1
+                                       and s_g["multiplier"] == 2 and s_g["fever"] is False and s_g["slowmo"] is False)
+    checks["v12_play_fate_pick_pills"] = "도박 2배" in page.inner_text("#fatePill") and "둘" in page.inner_text("#pickPill")
+    at = page.evaluate("() => window.__neonLadderDebug.autoTap({offsetMs: 0, mode: 'pointer'})")
+    checks["v12_gamble_autotap_29"] = at["scheduled"] == 29
+    fever_cap = None
+    slow_cap = None
+    s = s_g
+    t0 = time.time()
+    while time.time() - t0 < 30:
+        s = snap(page)
+        if s["screen"] == "result":
+            break
+        if fever_cap is None and s.get("fever"):
+            fever_cap = s
+            page.screenshot(path=os.path.join(SHOT_DIR, "pg2_desktop_09_fever.png"), full_page=True)
+            bag.screenshots.append("pg2_desktop_09_fever.png")
+        if slow_cap is None and s.get("slowmo"):
+            page.wait_for_timeout(350)
+            slow_cap = snap(page)
+            page.screenshot(path=os.path.join(SHOT_DIR, "pg2_desktop_10_slowmo.png"), full_page=True)
+            bag.screenshots.append("pg2_desktop_10_slowmo.png")
+        page.wait_for_timeout(120)
+    page.wait_for_timeout(400)
+    sr = snap(page)
+    r = sr["result"]
+    exp = page.evaluate("(seed) => window.__neonLadderDebug.compute(seed, 'lunch', 4, ['하나','둘','셋','넷']).dests", sr["seed"])
+    checks["v12_gamble_fever_combo8_blind_lit"] = (fever_cap is not None and fever_cap.get("fever") is True
+        and fever_cap.get("feverEver") is True and fever_cap.get("combo", 0) >= 8
+        and 1 <= len(fever_cap.get("blindRows", [])) <= 2 and fever_cap.get("blindLit") is True)
+    checks["v12_gamble_slowmo_04x_heartbeat"] = (slow_cap is not None and slow_cap.get("slowmo") is True
+        and slow_cap.get("traceSpeed") == 0.4 and slow_cap.get("slowmoMs") == 2500 and slow_cap.get("heartbeatPulses", 0) >= 1)
+    checks["v12_gamble_win_grade_S_score2x"] = (sr["screen"] == "result" and r is not None and r["mode"] == "complete"
+        and r["fate"] == "gamble" and r["pick"] == 1 and r["multiplier"] == 2 and r["points"] == 58 and r["score"] == 116
+        and r["grade"] == "S" and r["accuracy"] == 100 and r["maxCombo"] == 29)
+    checks["v12_gamble_result_independent_of_fate_pick"] = (sr["dests"] == exp and r["dests"] == exp)
+    checks["v12_gamble_win_bonus2_balance3"] = r["earned"] == 1 and r["bonus"] == 2 and sr["balance"] == 3
+    checks["v12_gamble_win_drama_banner"] = (r["drama"] is not None and r["drama"]["kind"] == "gamble_win"
+        and "도박 2배 성공" in page.inner_text("#dramaBadge") and page.locator("#dramaBanner").is_visible()
+        and page.locator("#oneMoreBtn").is_visible())
+    checks["v12_gamble_card_1080x1350"] = save_card(page, bag, "pg2_desktop_v12_gamble_card.png")[0] == (1080, 1350)
+    checks["v12_event_ladder_complete_gamble"] = wait_event(page, bag, "ladder_complete", 1,
+        pred=lambda p: p.get("fate") == "gamble" and p.get("multiplier") == "2" and p.get("score") == "116")
+
+    # 한 판 더(oneMoreBtn) → 동일 설정·새 시드·티켓 −1 → 도박 중 MISS → 2배 소멸
+    seed_g = sr["seed"]
+    bal_g = sr["balance"]
+    page.click("#oneMoreBtn")
+    page.wait_for_timeout(350)
+    s_om = snap(page)
+    checks["v12_onemore_new_seed_same_cfg"] = (s_om["screen"] == "play" and s_om["running"] is True and s_om["seed"] != seed_g
+        and s_om["N"] == 4 and s_om["fate"] == "gamble" and s_om["pick"] == 1 and s_om["balance"] == bal_g - 1)
+    checks["v12_onemore_spend_event"] = wait_event(page, bag, "ticket_spend", 1, pred=lambda p: p.get("reason") == "ladder_reroll")
+    page.evaluate("() => window.__neonLadderDebug.autoTap({offsetMs: 0, mode: 'pointer', skipFirst: 1, onlyFirst: 5})")
+    s_br, ok_br = poll_until(page, lambda x: x["miss"] >= 1 and x["multiplier"] == 1, timeout_s=8.0, step_ms=80)
+    checks["v12_gamble_break_on_miss"] = (ok_br and s_br["miss"] >= 1 and s_br["multiplier"] == 1
+                                           and s_br["gambleBroken"] is True and s_br["fate"] == "gamble")
+    page.click("#quitBtn")
+    page.wait_for_timeout(200)
+    page.click("#quitConfirmBtn")
+    page.wait_for_timeout(250)
+
+    # G2: 안전 1배·픽 없음 → note0을 GOOD 창 +30ms 늦게 탭(한 끗 차) + 나머지 PERFECT → 28P·1MISS·97%·A
+    page.click(".fate-btn[data-fate='safe']")
+    page.click("#pickBtns .pick-btn[data-pick='-1']")
+    page.wait_for_timeout(140)
+    s_safe = snap(page)
+    checks["v12_safe_pick_none_selected"] = s_safe["input"].get("fate") == "safe" and s_safe["input"].get("pick") == -1
+    page.click("#startBtn")
+    page.wait_for_timeout(140)
+    page.evaluate("""() => new Promise(resolve => {
+        const D = window.__neonLadderDebug;
+        const s = D.snapshot();
+        const n0 = s.notes[0]; const now = s.nowMs; const cv = document.getElementById('gameCanvas'); const N = s.N;
+        setTimeout(() => {
+          const rr = cv.getBoundingClientRect();
+          cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, cancelable:true, pointerType:'mouse', pointerId: 77, isPrimary:true, button:0,
+            clientX: rr.left + ((n0.lane + 0.5) / N) * rr.width, clientY: rr.top + rr.height * 0.8 }));
+        }, Math.max(0, n0.t + n0.goodMs + 30 - now));
+        setTimeout(() => { D.autoTap({ offsetMs: 0, mode: 'pointer', skipFirst: 1 }); resolve(true); }, Math.max(0, n0.t + n0.goodMs + 60 - now));
+    })""")
+    page.wait_for_selector("#screenResult:not([hidden])", timeout=30000)
+    page.wait_for_timeout(400)
+    sr2 = snap(page)
+    r2 = sr2["result"]
+    checks["v12_nearmiss_late_recorded"] = (r2["nearMiss"] is not None and r2["nearMiss"]["type"] == "late"
+                                            and 15 <= r2["nearMiss"]["ms"] <= 60)
+    checks["v12_nearmiss_stats_gradeA"] = (r2["perfect"] == 28 and r2["miss"] == 1 and r2["accuracy"] == 97
+                                           and r2["maxCombo"] == 28 and r2["grade"] == "A" and r2["fate"] == "safe" and r2["multiplier"] == 1)
+    checks["v12_nearmiss_drama_badge"] = (r2["drama"] is not None and r2["drama"]["kind"] == "nearmiss_nearS"
+        and "한 끗 차" in page.inner_text("#dramaBadge") and page.locator("#dramaBanner").is_visible())
+    checks["v12_nearmiss_oneMore_visible"] = page.locator("#oneMoreBtn").is_visible() and "한 판 더" in page.inner_text("#oneMoreBtn")
+    checks["v12_nearmiss_card_1080x1350"] = save_card(page, bag, "pg2_desktop_v12_nearmiss_card.png")[0] == (1080, 1350)
+    checks["v12_event_nearmiss_props"] = wait_event(page, bag, "ladder_complete", 1,
+        pred=lambda p: p.get("fate") == "safe" and p.get("drama") == "nearmiss_nearS" and p.get("near_miss") == "late")
+    b2 = sr2["balance"]
+    page.click("#oneMoreBtn")
+    page.wait_for_timeout(350)
+    s3 = snap(page)
+    checks["v12_onemore_after_nearmiss"] = (s3["screen"] == "play" and s3["running"] is True and s3["seed"] != sr2["seed"]
+                                             and s3["balance"] == b2 - 1 and s3["fate"] == "safe" and s3["pick"] == -1)
+    fair = page.evaluate("""() => {
+      const D = window.__neonLadderDebug;
+      const a = D.compute('ABC234', 'lunch', 4, ['서연','지민','민수','행선']);
+      const sv = D.buildSeedView('ABC234', 'lunch', 4, ['서연','지민','민수','행선']);
+      return { dests: a.dests, sv: sv.results.map(x => x.destLane), blind: a.blindRows, totalMs: a.totalMs };
+    }""")
+    checks["v12_seed_fairness_unchanged"] = (fair["dests"] == fair["sv"] and sorted(fair["dests"]) == [0, 1, 2, 3]
+                                              and 1 <= len(fair["blind"]) <= 2 and 15000 <= fair["totalMs"] <= 25000)
+    page.click("#quitBtn")
+    page.wait_for_timeout(200)
+    page.click("#quitConfirmBtn")
+    page.wait_for_timeout(200)
+
+    checks["v12_no_console_errors"] = len(bag.console_errors) == 0
+    checks["v12_no_page_errors"] = len(bag.page_errors) == 0
+    ctx.close()
+    return checks
+
+
 def summarize_events(bag):
     entries = bag.all_entries()
     names = {}
@@ -791,18 +988,21 @@ def main():
         dchecks = desktop_flow(browser, base, dbag)
         mbag = Bag()
         mchecks = mobile_flow(browser, base, mbag)
+        vbag = Bag()
+        vchecks = v12_flow(browser, base, vbag)
         browser.close()
 
     all_checks = {}
     all_checks.update(dchecks)
     all_checks.update(mchecks)
+    all_checks.update(vchecks)
     failed = [k for k, v in all_checks.items() if not k.startswith("_") and v is False]
     result["checks"] = all_checks
     result["failed_checks"] = failed
     result["all_passed"] = len(failed) == 0
     ev_all = []
     combined_counts = {}
-    for src_bag in (dbag, mbag):
+    for src_bag in (dbag, mbag, vbag):
         ev = summarize_events(src_bag)
         ev_all.append(ev)
         for k, v in ev["event_counts"].items():
@@ -819,10 +1019,10 @@ def main():
         "collect_204_all": all(e["collect_204"] for e in ev_all),
         "names_leaked_to_ga4": any(e["names_leaked_to_ga4"] for e in ev_all),
     }
-    result["screenshots"] = sorted(set(dbag.screenshots + mbag.screenshots))
-    result["downloads"] = dbag.downloads + mbag.downloads
-    result["console_errors"] = dbag.console_errors + mbag.console_errors
-    result["page_errors"] = dbag.page_errors + mbag.page_errors
+    result["screenshots"] = sorted(set(dbag.screenshots + mbag.screenshots + vbag.screenshots))
+    result["downloads"] = dbag.downloads + mbag.downloads + vbag.downloads
+    result["console_errors"] = dbag.console_errors + mbag.console_errors + vbag.console_errors
+    result["page_errors"] = dbag.page_errors + mbag.page_errors + vbag.page_errors
     result["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
 
     with open(OUT, "w", encoding="utf-8") as f:
