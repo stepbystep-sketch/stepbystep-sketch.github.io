@@ -103,6 +103,9 @@
   .mtt .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (prefers-color-scheme:dark){.mtt .toast{background:#e7eef8;color:#0b1220}}
 </style>
+<!-- Google AdSense 확인용 스니펫 (사이트 심사 대비 · 광고 슬롯은 심사 통과 전까지 미호출) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
+     crossorigin="anonymous"></script>
 </head>
 <body class="mtt-page">
 <div class="mtt" id="divTaxApp">
@@ -294,13 +297,13 @@
           <li><b>배당소득세 15.4%</b>: 소득세 14% + 지방소득세 1.4%. 금융소득종합과세 대상(연 2,000만원 초과)이거나 ISA·연금저축 등 세제혜택 계좌라면 실제 세금이 달라집니다.</li>
           <li><b>해외주식 양도세</b>: 해외주식(해외 상장 ETF 포함) 매도차익에서 연 250만원을 공제한 금액에 22%(소득세 20% + 지방세 2%)를 적용한 간편식입니다. 국내 상장주식은 대주주가 아니면 양도소득세가 없습니다.</li>
           <li><b>금융소득종합과세</b>: 이자·배당 합계가 연 2,000만원을 초과하면 종합과세 대상이 됩니다. 초과분만이 아니라 금융소득 전액이 다른 소득과 합산됩니다.</li>
-          <li>입력값은 브라우저에만 저장되며 어디에도 전송되지 않습니다.</li>
+          <li>입력값은 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 광고 쿠키(Google AdSense) 등 자세한 내용은 <a href="privacy.html" style="color:var(--brand);font-weight:700">개인정보처리방침</a>을 참고하세요.</li>
         </ul>
       </div>
     </details>
   </main>
 
-  <footer>© 스텝바이스텝 · 배당·세금 10초 계산기<br>참고용 계산기입니다. 투자·세무 판단의 책임은 본인에게 있습니다.</footer>
+  <footer>© 스텝바이스텝 · 배당·세금 10초 계산기 · <a href="privacy.html" style="color:inherit;text-decoration:underline;text-underline-offset:2px">개인정보처리방침</a><br>참고용 계산기입니다. 투자·세무 판단의 책임은 본인에게 있습니다.</footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 

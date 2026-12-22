@@ -145,6 +145,9 @@
   .mtt .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (prefers-color-scheme:dark){.mtt .toast{background:#e7eef8;color:#0b1220}}
 </style>
+<!-- Google AdSense 확인용 스니펫 (사이트 심사 대비 · 광고 슬롯은 심사 통과 전까지 미호출) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
+     crossorigin="anonymous"></script>
 </head>
 <body class="mtt-page">
 <div class="mtt" id="tripApp">
@@ -309,13 +312,13 @@
           <li><b>환율</b>: 입력한 '100엔당 원' 환율로 모든 금액을 환산합니다. 실제 카드 결제 환율·수수료와는 차이가 있어요.</li>
           <li><b>경비 계산식</b>: 항공권은 1인 왕복 × 인원, 숙박은 1박·1인 × 박수 × 인원, 그린피는 1라운드·1인 × 라운드 × 인원, 식비는 1일·1인 × 여행 일수(박수+1) × 인원, 기타는 1인 총액 × 인원입니다. 렌터카는 1일·1대 × 여행 일수(박수+1) × 대수로 전체 금액을 구한 뒤 인원수로 나눠요.</li>
           <li><b>지역 프리셋</b>: 시즌·환율·항공권에 따라 변동하는 대략적인 평균치입니다. 실제 예약 가격을 확인해 직접 수정하세요.</li>
-          <li>입력값과 체크리스트는 이 브라우저에만 저장되며 서버로 전송되지 않습니다.</li>
+          <li>입력값과 체크리스트는 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 광고 쿠키(Google AdSense) 등 자세한 내용은 <a href="privacy.html" style="color:var(--brand);font-weight:700">개인정보처리방침</a>을 참고하세요.</li>
         </ul>
       </div>
     </details>
   </main>
 
-  <footer>© 스텝바이스텝 · 일본 골프·여행 1분 견적 계산기<br>참고용 예상 견적입니다. 실제 예약 전 가격을 꼭 확인하세요.</footer>
+  <footer>© 스텝바이스텝 · 일본 골프·여행 1분 견적 계산기 · <a href="privacy.html" style="color:inherit;text-decoration:underline;text-underline-offset:2px">개인정보처리방침</a><br>참고용 예상 견적입니다. 실제 예약 전 가격을 꼭 확인하세요.</footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 

@@ -144,6 +144,9 @@
   .mtt .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (prefers-color-scheme:dark){.mtt .toast{background:#e7eef8;color:#0b1220}}
 </style>
+<!-- Google AdSense 확인용 스니펫 (사이트 심사 대비 · 광고 슬롯은 심사 통과 전까지 미호출) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
+     crossorigin="anonymous"></script>
 </head>
 <body class="mtt-page">
 <div class="mtt" id="nbbangApp">
@@ -267,13 +270,13 @@
           <li><b>카드 수수료</b>: 입력한 수수료율(%)을 모든 지출 금액에 가산한 뒤 나눠요. 예를 들어 2%면 100,000원 → 102,000원으로 계산됩니다.</li>
           <li><b>나누어떨어지지 않는 금액</b>: 1원(1엔) 단위 반올림 차이는 시간이 빠른 참여자에게 1원씩 더해 총액과 정확히 맞춥니다.</li>
           <li><b>모아서 보내기</b>: 결제한 사람보다 부담액이 적은 사람이 차액을 내는 사람에게 보내는 구조로, 보내는 사람 기준으로 묶어서 안내합니다.</li>
-          <li>입력한 내용은 이 브라우저에만 저장돼요. 서버로 전송되지 않습니다.</li>
+          <li>입력한 내용은 이 브라우저(localStorage)에만 저장돼요. 서버로 전송되지 않으며, 광고 쿠키(Google AdSense) 등 자세한 내용은 <a href="privacy.html" style="color:var(--brand);font-weight:700">개인정보처리방침</a>을 참고하세요.</li>
         </ul>
       </div>
     </details>
   </main>
 
-  <footer>© 스텝바이스텝 · 골프·모임 N빵 정산기<br>참고용 계산기입니다. 실제 정산 전 금액을 한 번 더 확인하세요.</footer>
+  <footer>© 스텝바이스텝 · 골프·모임 N빵 정산기 · <a href="privacy.html" style="color:inherit;text-decoration:underline;text-underline-offset:2px">개인정보처리방침</a><br>참고용 계산기입니다. 실제 정산 전 금액을 한 번 더 확인하세요.</footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 

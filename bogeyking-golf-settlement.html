@@ -405,6 +405,9 @@
   window.gtag('config', id, { send_page_view: true });
 })();
 </script>
+<!-- Google AdSense 확인용 스니펫 (사이트 심사 대비 · 광고 슬롯은 심사 통과 전까지 미호출) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
+     crossorigin="anonymous"></script>
 </head>
 <body class="bk-page">
 <div class="bk" id="bogeykingApp">
@@ -722,13 +725,13 @@
           <li><b>보기왕 성장 센터</b>: 라운드를 저장하면 레벨(1R 양파 새싹 → 3R 100타 도전자 → 6R 보기왕 수습 → 10R 주말 싱글 지망생 → 15R+ 동반자 지갑 수호자), 100타 깨기 퀘스트, 최근 30라운드 기록(무료 한도, 초과 시 오래된 기록부터 교체), 동반자별 승률·기부액, 이번 달 시즌 현황이 이 브라우저(localStorage)에 쌓여요. Pro 기능과 가격은 출시 전 가설·수요조사용이며 실제 결제는 없어요.</li>
           <li><b>1차 범위 제외</b>: 후핸디(핸디캡 적용)·변칙 룰은 이 계산기에 넣지 않았어요.</li>
           <li>건전한 골프 모임 정산용 참고 계산기이며 실제 금전 거래를 중개하지 않습니다. 실제 송금 전 금액을 한 번 더 확인하세요.</li>
-          <li>입력한 내용과 저장한 라운드 기록은 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. GA4에는 이벤트 이름과 비식별 구분값(플랜·유입 위치 등)만 전송돼요.</li>
+          <li>입력한 내용과 저장한 라운드 기록은 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않아요. GA4에는 이벤트 이름과 비식별 구분값(플랜·유입 위치 등)만 전송되며, 광고 쿠키(Google AdSense) 등 자세한 내용은 <a href="privacy.html" style="color:var(--brand);font-weight:700">개인정보처리방침</a>을 참고하세요.</li>
         </ul>
       </div>
     </details>
   </main>
 
-  <footer>© 스텝바이스텝 · 보기왕 골프 정산기<br>건전한 골프 모임 정산용 참고 계산기입니다. 실제 금전 거래를 중개하지 않습니다.</footer>
+  <footer>© 스텝바이스텝 · 보기왕 골프 정산기 · <a href="privacy.html" style="color:inherit;text-decoration:underline;text-underline-offset:2px">개인정보처리방침</a><br>건전한 골프 모임 정산용 참고 계산기입니다. 실제 금전 거래를 중개하지 않습니다.</footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Pro fake-door 모달 (사전 수요조사 전용 · 결제·개인정보 입력 없음) -->

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 | 스텝바이스텝 미니 도구</title>
+<meta name="description" content="스텝바이스텝 미니 도구(stepbystep-sketch.github.io) 개인정보처리방침 — Google Analytics 4(GA4) 이용 통계, Google AdSense 등 제3자 광고 쿠키, localStorage 저장, 맞춤형 광고 거부 방법, 문의처 안내.">
+<meta name="theme-color" content="#0e7c5b">
+<link rel="canonical" href="https://stepbystep-sketch.github.io/privacy.html">
+<meta property="og:title" content="개인정보처리방침 | 스텝바이스텝 미니 도구">
+<meta property="og:description" content="스텝바이스텝 미니 도구의 개인정보처리방침 — GA4 이용 통계, Google AdSense 광고 쿠키, localStorage 저장, 맞춤형 광고 거부 방법 안내.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stepbystep-sketch.github.io/privacy.html">
+<meta property="og:locale" content="ko_KR">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
+     crossorigin="anonymous"></script>
+<style>
+  :root{
+    --bg:#f2f5f7;--card:#ffffff;--card2:#f7f9fb;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+    --brand:#0e7c5b;--brand2:#0a5f45;--brand-soft:#e5f4ee;--accent:#d97706;
+    --shadow:0 10px 30px rgba(15,23,42,.07);
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0b1220;--card:#111a2b;--card2:#0f1829;--ink:#e8eef7;--muted:#94a3b8;--line:#1e2a3f;
+      --brand:#34c793;--brand2:#1e9e72;--brand-soft:#0e3325;--accent:#fbbf24;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;padding:0;background:
+      radial-gradient(900px 420px at 50% -120px, rgba(14,124,91,.16), transparent 70%),
+      var(--bg);
+    color:var(--ink);min-height:100vh;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+    -webkit-text-size-adjust:100%;line-height:1.65;
+  }
+  a{color:inherit}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 14px 44px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 14px}
+  .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;text-decoration:none;font-size:15px}
+  .brand .mark{
+    width:34px;height:34px;display:grid;place-items:center;border-radius:11px;
+    background:var(--brand);color:#fff;font-size:18px;box-shadow:var(--shadow)
+  }
+  .blog-link{
+    font-size:13px;font-weight:700;text-decoration:none;color:var(--brand);
+    border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;white-space:nowrap
+  }
+  .hero{padding:10px 4px 16px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;
+    color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:5px 10px;margin-bottom:10px
+  }
+  h1{font-size:26px;line-height:1.25;letter-spacing:-.02em;font-weight:800;margin:0 0 8px}
+  .hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+  .meta{margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;
+    margin-bottom:14px;box-shadow:var(--shadow)
+  }
+  h2{font-size:16.5px;font-weight:800;letter-spacing:-.01em;margin:0 0 10px;display:flex;gap:8px;align-items:baseline}
+  h2 .n{
+    flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;
+    background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:800
+  }
+  p{margin:0 0 8px;font-size:14px;line-height:1.7}
+  p:last-child{margin-bottom:0}
+  ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.75}
+  li{margin-bottom:4px}
+  li:last-child{margin-bottom:0}
+  li b{font-weight:700}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+    background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;word-break:break-all
+  }
+  a.inline{color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+  .note{
+    background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;
+    font-size:13px;color:var(--muted);line-height:1.65;margin-top:10px
+  }
+  footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8;padding:0 4px}
+  footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+  @media (min-width:640px){
+    .wrap{padding:24px 20px 52px}
+    h1{font-size:30px}
+    .card{padding:22px 22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="스텝바이스텝 미니 도구 홈">
+      <span class="mark" aria-hidden="true">⛳</span>
+      <span>스텝바이스텝 <span style="color:var(--muted);font-weight:600">· 미니 도구</span></span>
+    </a>
+    <a class="blog-link" href="https://chaera.tistory.com" target="_blank" rel="noopener">블로그 가기 ↗</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">PRIVACY POLICY</div>
+      <h1>개인정보처리방침</h1>
+      <p>스텝바이스텝 미니 도구(<code>stepbystep-sketch.github.io</code>, 이하 “사이트”)는 이용자의 개인정보를 소중히 다루며, 「개인정보 보호법」 등 관련 법령을 준수합니다. 이 방침은 사이트가 어떤 정보를 수집·이용하는지, 쿠키와 제3자 광고·통계 도구를 어떻게 사용하는지 안내합니다.</p>
+      <div class="meta">시행일: 2026-12-23 · 문의처: <a class="inline" href="mailto:chaehaengseon@gmail.com">chaehaengseon@gmail.com</a></div>
+    </section>
+
+    <section class="card" aria-labelledby="s1">
+      <h2 id="s1"><span class="n">1</span>수집·이용하는 정보</h2>
+      <p>사이트는 회원가입·로그인 없이 누구나 이용할 수 있으며, 이름·전화번호·주소·이메일 등 <b>이용자를 직접 식별하는 개인정보를 입력받지 않습니다.</b> 다만 서비스 운영과 광고 제공을 위해 아래 정보가 자동으로 수집·이용될 수 있습니다.</p>
+      <ul>
+        <li><b>서비스 이용 통계(Google Analytics 4)</b>: Google Analytics 4(GA4, 측정 ID <code>G-958D5B9T8Y</code>)를 사용하여 방문한 페이지, 기기·브라우저 종류, 대략적인 접속 지역, 페이지 체류·클릭·게임 시작 같은 이벤트 이름과 익명 사용 통계를 수집합니다. 계산기 입력값이나 견적서 내용 등 이용자가 입력한 값은 전송하지 않습니다.</li>
+        <li><b>제3자 광고 제공업체의 쿠키·광고 식별자</b>: Google AdSense 등 제3자 광고 제공업체가 광고 게재와 성과 측정을 위해 쿠키(Cookie) 또는 광고 식별자를 사용할 수 있습니다.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="s2">
+      <h2 id="s2"><span class="n">2</span>제3자 광고 및 쿠키 안내</h2>
+      <p>사이트는 Google AdSense를 포함한 제3자 광고 서비스를 이용할 수 있습니다. 이 경우 아래와 같이 쿠키가 사용됩니다.</p>
+      <ul>
+        <li>Google을 포함한 제3자 공급업체는 <b>쿠키를 사용하여 이용자의 이전 방문 기록을 바탕으로 광고를 게재</b>할 수 있습니다.</li>
+        <li>Google은 광고 쿠키를 사용하여 이용자가 이 사이트 또는 다른 사이트를 방문한 기록을 바탕으로 맞춤형 광고를 게재할 수 있습니다.</li>
+        <li>이용자는 <b>맞춤형 광고를 원하지 않는 경우</b> 아래에서 사용을 중지(옵트아웃)할 수 있습니다.
+          <ul>
+            <li>Google 광고 설정: <a class="inline" href="https://adssettings.google.com" target="_blank" rel="noopener">https://adssettings.google.com</a></li>
+            <li>AboutAds(맞춤형 광고 거부): <a class="inline" href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">https://www.aboutads.info/choices/</a></li>
+          </ul>
+        </li>
+        <li>맞춤형 광고를 사용 중지하더라도 맞춤형이 아닌 일반 광고는 표시될 수 있습니다.</li>
+        <li>브라우저 설정에서 쿠키 저장을 거부하거나 저장된 쿠키를 삭제할 수 있습니다. 다만 쿠키를 차단하면 일부 기능이나 광고 표시가 달라질 수 있습니다.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="s3">
+      <h2 id="s3"><span class="n">3</span>브라우저 로컬 저장소(localStorage)</h2>
+      <p>게임 설정, 최고 점수·기록, 티켓 지갑, 운명/픽 선택, 계산기·견적서 입력값 등은 <b>이용자 브라우저의 로컬 저장소(localStorage)에만 저장</b>되며 서버로 전송되지 않습니다.</p>
+      <ul>
+        <li>이 값들은 이용자 기기에만 남으며, 브라우저의 사이트 데이터 삭제 기능으로 언제든 직접 지울 수 있습니다.</li>
+        <li>견적서 등 입력 내용과 개인정보는 GA4나 광고 서비스로 전송하지 않습니다.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="s4">
+      <h2 id="s4"><span class="n">4</span>정보의 이용·보유·파기</h2>
+      <ul>
+        <li>수집된 이용 통계는 서비스 품질 개선과 이용 현황 파악 목적으로만 이용하며, 광고 식별자는 광고 게재·성과 측정 목적으로만 이용됩니다.</li>
+        <li>사이트는 회원 데이터베이스를 운영하지 않으며, 이용자의 개인정보를 별도로 보관하지 않습니다.</li>
+        <li>브라우저에 저장된 값(localStorage, 쿠키)은 이용자가 브라우저 설정에서 삭제할 수 있으며, 삭제 시 즉시 파기됩니다.</li>
+        <li>Google Analytics 등 외부 서비스가 처리하는 데이터의 보관·파기에 관한 사항은 해당 서비스(Google)의 정책에 따릅니다.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="s5">
+      <h2 id="s5"><span class="n">5</span>이용자의 권리</h2>
+      <ul>
+        <li>이용자는 Google 광고 설정이나 AboutAds에서 맞춤형 광고를 거부할 수 있고, 브라우저 설정에서 쿠키·localStorage를 삭제할 수 있습니다.</li>
+        <li>Google Analytics의 수집 차단이 필요하면 Google Analytics 차단 브라우저 부가기능(opt-out)을 사용할 수 있습니다.</li>
+        <li>기타 개인정보 관련 문의는 아래 문의처로 연락해 주세요.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="s6">
+      <h2 id="s6"><span class="n">6</span>문의처</h2>
+      <p>이 방침이나 사이트가 수집·이용하는 정보에 관한 문의는 아래로 연락해 주세요.</p>
+      <ul>
+        <li>이메일: <a class="inline" href="mailto:chaehaengseon@gmail.com">chaehaengseon@gmail.com</a></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="s7">
+      <h2 id="s7"><span class="n">7</span>방침의 변경</h2>
+      <p>이 방침은 법령·서비스 변경에 따라 수정될 수 있으며, 변경 시 이 페이지에 게시합니다. 중요한 변경이 있는 경우 시행일을 갱신해 알립니다.</p>
+      <div class="note">본 방침은 <b>2026-12-23</b>부터 적용됩니다. (최초 제정: 2026-12-23)</div>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year">2026</span> 스텝바이스텝 · 미니 도구 모음 ·
+    <a href="./">미니 도구 홈</a> ·
+    <a href="playground/">놀이터</a> ·
+    <a href="https://chaera.tistory.com" target="_blank" rel="noopener">블로그</a><br>
+    각 도구는 참고용입니다. 실제 정산·예약·세금 신고 전 금액을 한 번 더 확인하세요.
+  </footer>
+</div>
+<script>
+  (function(){ var y = document.getElementById('year'); if (y) y.textContent = String(new Date().getFullYear()); })();
+</script>
+</body>
+</html>
