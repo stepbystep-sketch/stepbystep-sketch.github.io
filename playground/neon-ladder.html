@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>네온 비트 사다리 러시 — 박자 맞춰 사다리 뽑기 | 놀이터</title>
-<meta name="description" content="이름 2~6명을 넣고 떨어지는 네온 비트 링에 맞춰 탭! 128BPM 사다리 뽑기로 오늘의 점심 메뉴·커피 쏠 사람·행운이 정해져요. 결과는 순수 랜덤 시드(같은 시드=같은 결과), 결과 카드 PNG 저장·공유. 무료 오락용·결제 없음.">
+<meta name="description" content="이름 2~6명을 넣고 떨어지는 네온 비트 링에 맞춰 탭! 120→152BPM 3단 가속 사다리 뽑기로 오늘의 점심 메뉴·커피 쏠 사람·행운이 정해져요. 결과는 순수 랜덤 시드(같은 시드=같은 결과), 결과 카드 PNG 저장·공유. 무료 오락용·결제 없음.">
 <meta name="theme-color" content="#190f3d">
 <meta property="og:title" content="네온 비트 사다리 러시 — 박자 맞춰 사다리 뽑기">
-<meta property="og:description" content="이름 2~6명 넣고, 떨어지는 네온 비트에 맞춰 탭! 128BPM 사다리 뽑기로 점심·커피 당번·행운이 정해져요. 같은 시드 = 같은 결과, 결과 카드 PNG 공유!">
+<meta property="og:description" content="이름 2~6명 넣고, 떨어지는 네온 비트에 맞춰 탭! 120→152BPM 3단 가속 사다리 뽑기로 점심·커피 당번·행운이 정해져요. 같은 시드 = 같은 결과, 결과 카드 PNG 공유!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stepbystep-sketch.github.io/playground/neon-ladder.html">
 <meta property="og:locale" content="ko_KR">
@@ -187,7 +187,7 @@
         <span class="pg-kicker">코너 2 · LIVE · 빠른 1판 15~25초</span>
         <h1 id="nlTitle">네온 비트 <span class="grad">사다리 러시</span></h1>
         <p>이름 2~6명을 넣고 <strong>떨어지는 네온 비트 링</strong>이 히트 라인에 닿을 때 탭!<br>
-          128BPM 사다리가 달리면 <strong>점심 메뉴·커피 쏠 사람·오늘의 행운</strong>이 정해져요.</p>
+          120→152BPM 3단 가속 사다리가 달리면 <strong>점심 메뉴·커피 쏠 사람·오늘의 행운</strong>이 정해져요.</p>
         <p class="notice-line">결과는 시작 시 만든 <strong>6자리 시드</strong>의 순수 랜덤 — 같은 시드 = 같은 결과. 박자 콤보는 <strong>연출·카드 등급</strong>만 올려요.</p>
         <p class="notice-line safe">무료 오락용 · 현금/상품/경품/유료 결제 없음 · 확률형 아이템 아님 · 항목 1/N 동일 확률 · 이름은 이 기기에서만(서버 전송 없음)</p>
       </div>
@@ -265,7 +265,7 @@
         <h3>🎮 이렇게 놀아요</h3>
         <ul>
           <li><b>① 설정</b>: 뽑기 프리셋(점심 메뉴·커피 쏘기·행운·직접 입력)과 참가자 2~6명을 정해요.</li>
-          <li><b>② 박자</b>: 128BPM 네온 비트 링이 히트 라인에 닿을 때 <b>화면 탭</b>(PC는 <b>스페이스바</b>)! PERFECT/GOOD 콤보가 카드 등급을 올려요.</li>
+          <li><b>② 박자</b>: 120→136→152BPM 3단 가속 네온 비트 링이 히트 라인에 닿을 때 <b>화면 탭</b>(PC는 <b>스페이스바</b>)! 후반은 8분음 2연타·엇박까지 내려와요. PERFECT/GOOD 콤보가 카드 등급을 올려요(황금 카드 S는 미스 0·GOOD 1개 이하).</li>
           <li><b>③ 공정 랜덤</b>: 사다리 경로와 결과는 시작 시 6자리 시드로 확정돼요. <b>같은 시드 = 같은 결과</b> — 시드 링크로 친구와 같은 결과를 볼 수 있어요.</li>
           <li><b>④ 보상</b>: 완주하면 티켓 +1(하루 3판까지), 황금 카드(S 등급) 달성 시 +1(하루 1회). 결과 카드 PNG(1080×1350)로 저장·공유!</li>
           <li><b>안내</b>: 무료 오락용이며 현금·상품·경품·유료 결제·확률형 아이템이 없어요. 모든 항목은 1/N 동일 확률이고 이름은 기기에서만 처리돼요.</li>
@@ -394,11 +394,21 @@
   var STATE_KEY = 'pg_ladder_state_v1';
   var INPUT_KEY = 'pg_ladder_input_v1';
   var MUTE_KEY = 'pg_ladder_muted_v1';
-  var BPM = 128, BEAT_MS = 60000 / BPM;                 // 468.75ms
-  var COUNT_IN_BEATS = 4, COUNT_IN_MS = BEAT_MS * COUNT_IN_BEATS; // 1875ms
-  var NOTE_COUNT = 24;
+  // v1.1 (2026-12-22, Muse 495행 안A 채택): 3단계 가속 커브 + 구간별 판정창 + 8분음 2연타/엇박
+  //  1구간 120BPM ±70/±135ms → 2구간 136BPM ±55/±110ms(8분음 2연타 2회) → 3구간 152BPM ±45/±90ms(엇박/더블 3회)
+  var SEGMENTS = [
+    { bpm: 120, perfectMs: 70, goodMs: 135, beats: 8, doubles: [] },
+    { bpm: 136, perfectMs: 55, goodMs: 110, beats: 8, doubles: [2, 6] },
+    { bpm: 152, perfectMs: 45, goodMs: 90, beats: 8, doubles: [1, 4, 7] }
+  ];
+  var BPM = SEGMENTS[0].bpm, BEAT_MS = 60000 / BPM;     // 120BPM 500ms (1구간·카운트인 기준)
+  var COUNT_IN_BEATS = 4, COUNT_IN_MS = BEAT_MS * COUNT_IN_BEATS; // 2000ms
+  var NOTE_COUNT = 0;
+  for (var _si = 0; _si < SEGMENTS.length; _si++) NOTE_COUNT += SEGMENTS[_si].beats + SEGMENTS[_si].doubles.length; // 29
+  var MAX_GOOD_MS = 0;
+  for (var _sj = 0; _sj < SEGMENTS.length; _sj++) if (SEGMENTS[_sj].goodMs > MAX_GOOD_MS) MAX_GOOD_MS = SEGMENTS[_sj].goodMs; // 135
   var TRAVEL_MS = 1050;
-  var PERFECT_MS = 75, GOOD_MS = 150;
+  var PERFECT_MS = SEGMENTS[0].perfectMs, GOOD_MS = SEGMENTS[0].goodMs; // 1구간 값(호환 노출)
   var TRACE_PER_MS = 420, REVEAL_MS = 650;
   var ROWS = 8;
   var MAX_PARTICLES = 300;
@@ -586,15 +596,32 @@
     rows.forEach(function (rr) { totalRungs += rr.length; });
     return { rows: rows, dests: dests, totalRungs: totalRungs };
   }
+  function makeTimeline() {
+    // 구간별 BPM/판정창을 노트별 값으로 생성. doubles의 박 인덱스는 그 박을 8분음 2연타(정박+엇박)로 쪼갠다.
+    var events = [], t = COUNT_IN_MS, beatGlobal = 0;
+    for (var s = 0; s < SEGMENTS.length; s++) {
+      var sg = SEGMENTS[s], beatMs = 60000 / sg.bpm;
+      for (var b = 0; b < sg.beats; b++) {
+        var isDouble = sg.doubles.indexOf(b) >= 0;
+        events.push({ t: t, beatMs: beatMs, perfectMs: sg.perfectMs, goodMs: sg.goodMs, seg: s + 1, accent: (beatGlobal % 4) === 0, double: isDouble ? 1 : 0 });
+        if (isDouble) events.push({ t: t + beatMs / 2, beatMs: beatMs, perfectMs: sg.perfectMs, goodMs: sg.goodMs, seg: s + 1, accent: false, double: 2 });
+        t += beatMs; beatGlobal++;
+      }
+    }
+    return { events: events, beatEnd: Math.round(t) };
+  }
   function makeNotes(rnd, N) {
+    var tl = makeTimeline();
     var notes = [], lastLane = -1, streak = 0;
-    for (var i = 0; i < NOTE_COUNT; i++) {
+    for (var i = 0; i < tl.events.length; i++) {
+      var e = tl.events[i];
       var lane = Math.floor(rnd() * N);
       if (lane === lastLane && streak >= 2) lane = (lane + 1 + Math.floor(rnd() * (N - 1))) % N;
       if (lane === lastLane) streak++; else { streak = 1; lastLane = lane; }
-      notes.push({ t: Math.round(COUNT_IN_MS + i * BEAT_MS), lane: lane, accent: (i % 4) === 0, judged: false, judgement: '' });
+      notes.push({ t: Math.round(e.t), lane: lane, accent: !!e.accent, seg: e.seg, beatMs: Math.round(e.beatMs),
+                   perfectMs: e.perfectMs, goodMs: e.goodMs, double: e.double, judged: false, judgement: '' });
     }
-    return notes;
+    return { notes: notes, beatEnd: tl.beatEnd };
   }
 
   function makeConfig(preset, n, names, slotLabels) {
@@ -622,10 +649,11 @@
     var key = 'neon-ladder-v1|' + seedStr + '|' + cfg.preset + '|' + cfg.N + '|' + cfg.slots.map(function (s) { return s.label; }).join(',');
     var rnd = mulberry32(PG.hashSeed(key));
     var ladder = makeLadder(rnd, cfg.N);
-    var notes = makeNotes(rnd, cfg.N);
+    var made = makeNotes(rnd, cfg.N);
+    var notes = made.notes;
     var melody = [];
-    for (var i = 0; i < NOTE_COUNT; i++) melody.push(Math.floor(rnd() * 5));
-    var beatEnd = COUNT_IN_MS + NOTE_COUNT * BEAT_MS;
+    for (var i = 0; i < notes.length; i++) melody.push(Math.floor(rnd() * 5));
+    var beatEnd = made.beatEnd;
     var traceEnd = beatEnd + TRACE_PER_MS * cfg.N;
     return {
       cfg: cfg, preset: cfg.preset, N: cfg.N, players: cfg.players.slice(), slots: cfg.slots.slice(),
@@ -837,8 +865,9 @@
     setMaster(0.24);
     var base = audioCtx.currentTime + 0.08;
     r.audioOn = true;
+    var ciBeat = COUNT_IN_MS / COUNT_IN_BEATS;
     for (var b = 0; b < COUNT_IN_BEATS; b++) {
-      tone(b === 3 ? 1320 : 880, base + (b * BEAT_MS) / 1000, 0.08, 'square', 0.2);
+      tone(b === 3 ? 1320 : 880, base + (b * ciBeat) / 1000, 0.08, 'square', 0.2);
     }
     var PENT = [0, 2, 4, 7, 9];
     var root = 220;
@@ -846,7 +875,7 @@
       var n = r.notes[i];
       var tSec = base + n.t / 1000;
       tone(140, tSec, 0.15, 'sine', 0.5, 46);
-      noiseBurst(tSec + (BEAT_MS / 2) / 1000, 0.045, 0.06);
+      noiseBurst(tSec + (n.beatMs / 2) / 1000, 0.045, 0.06);
       if (i % 4 === 0) tone(root / 2, tSec, 0.30, 'triangle', 0.2);
       var deg = PENT[r.melody[i] % PENT.length];
       var f = root * Math.pow(2, (deg + (i % 8 >= 4 ? 12 : 0)) / 12);
@@ -962,6 +991,12 @@
   }
 
   /* ───────────── 캔버스 그리기 ───────────── */
+  function beatMsAt(now) {
+    if (!run) return BEAT_MS;
+    if (now < COUNT_IN_MS) return COUNT_IN_MS / COUNT_IN_BEATS;
+    for (var i = run.notes.length - 1; i >= 0; i--) if (now >= run.notes[i].t) return run.notes[i].beatMs;
+    return run.notes.length ? run.notes[0].beatMs : BEAT_MS;
+  }
   function draw(now) {
     if (!run || !view.ctx) return;
     var c = view.ctx, W = view.W, H = view.H, sk = SKINS[currentSkin()] || SKINS.neon;
@@ -974,7 +1009,8 @@
     drawBlob(c, W * 0.9, H * 0.86, W * 0.66, sk.lanes[2], 0.14);
 
     var tracing = now >= run.beatEnd;
-    var beatPulse = Math.max(0, 1 - ((now % BEAT_MS) / BEAT_MS));
+    var pulseMs = beatMsAt(now);
+    var beatPulse = Math.max(0, 1 - ((now % pulseMs) / pulseMs));
 
     // 레인 세로줄
     for (var i = 0; i < run.N; i++) {
@@ -1085,9 +1121,10 @@
     }
   }
   function drawCountIn(c, sk, now) {
-    var idx = Math.floor(now / BEAT_MS); if (idx < 0) idx = 0; if (idx > 3) idx = 3;
+    var ciBeat = COUNT_IN_MS / COUNT_IN_BEATS;
+    var idx = Math.floor(now / ciBeat); if (idx < 0) idx = 0; if (idx > 3) idx = 3;
     var labels = ['3', '2', '1', 'GO!'];
-    var frac = (now % BEAT_MS) / BEAT_MS;
+    var frac = (now % ciBeat) / ciBeat;
     var scale = 1 + 0.28 * (1 - frac);
     c.save();
     c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -1197,7 +1234,7 @@
       while (run.noteIdx < run.notes.length) {
         var n = run.notes[run.noteIdx];
         if (n.judged) { run.noteIdx++; continue; }
-        if (n.t + GOOD_MS < now) { markMiss(n); run.noteIdx++; continue; }
+        if (n.t + n.goodMs < now) { markMiss(n); run.noteIdx++; continue; }
         break;
       }
     }
@@ -1221,18 +1258,19 @@
   function onTap(clientX, clientY) {
     if (!run || !run.running) return;
     var now = performance.now() - run.startPerf;
-    if (now < COUNT_IN_MS - GOOD_MS) return;
+    var firstNote = run.notes[0];
+    if (now < firstNote.t - firstNote.goodMs) return;
     var best = -1, bestDelta = Infinity;
     for (var i = 0; i < run.notes.length; i++) {
       var n = run.notes[i];
       if (n.judged) continue;
-      if (n.t - now > GOOD_MS) break;
+      if (n.t - now > MAX_GOOD_MS) break;
       var d = Math.abs(now - n.t);
-      if (d < bestDelta) { bestDelta = d; best = i; }
+      if (d <= n.goodMs && d < bestDelta) { bestDelta = d; best = i; }
     }
-    if (best < 0 || bestDelta > GOOD_MS) return;
+    if (best < 0) return;
     var note = run.notes[best];
-    var judgement = bestDelta <= PERFECT_MS ? 'perfect' : 'good';
+    var judgement = bestDelta <= note.perfectMs ? 'perfect' : 'good';
     note.judged = true; note.judgement = judgement;
     if (judgement === 'perfect') run.perfect++; else run.good++;
     run.combo++;
@@ -1255,7 +1293,7 @@
   }
 
   function gradeOf(accuracy, maxCombo) {
-    if (accuracy >= 92 && maxCombo >= 20) return 'S';
+    if (accuracy >= 98 && maxCombo >= 24) return 'S';   // v1.1: 29노트 기준 MISS 0 + GOOD 1개 이하
     if (accuracy >= 78) return 'A';
     if (accuracy >= 55) return 'B';
     return 'C';
@@ -1267,7 +1305,7 @@
     r.running = false; r.phaseId = 'done';
     if (r.raf) { try { cancelAnimationFrame(r.raf); } catch (e) {} }
     r.raf = null;
-    var acc = Math.round(((r.perfect * 2 + r.good) / (NOTE_COUNT * 2)) * 100);
+    var acc = Math.round(((r.perfect * 2 + r.good) / (r.notes.length * 2)) * 100);
     var grade = gradeOf(acc, r.maxCombo);
     r.accuracy = acc; r.grade = grade;
     setMaster(0);
@@ -1747,7 +1785,8 @@
     constants: {
       BPM: BPM, BEAT_MS: BEAT_MS, COUNT_IN_MS: COUNT_IN_MS, NOTE_COUNT: NOTE_COUNT, TRAVEL_MS: TRAVEL_MS,
       PERFECT_MS: PERFECT_MS, GOOD_MS: GOOD_MS, TRACE_PER_MS: TRACE_PER_MS, REVEAL_MS: REVEAL_MS, ROWS: ROWS,
-      MAX_PARTICLES: MAX_PARTICLES, DAILY_TICKET_CAP: DAILY_TICKET_CAP, SKIN_UNLOCK_COST: SKIN_UNLOCK_COST, REROLL_COST: REROLL_COST
+      MAX_PARTICLES: MAX_PARTICLES, DAILY_TICKET_CAP: DAILY_TICKET_CAP, SKIN_UNLOCK_COST: SKIN_UNLOCK_COST, REROLL_COST: REROLL_COST,
+      MAX_GOOD_MS: MAX_GOOD_MS, SEGMENTS: SEGMENTS
     },
     snapshot: function () {
       var now = run ? Math.round(performance.now() - run.startPerf) : 0;
@@ -1765,7 +1804,7 @@
         running: !!(run && run.running), phase: phase, nowMs: now,
         seed: run ? run.seed : null, N: run ? run.N : 0, totalMs: run ? run.totalMs : 0,
         beatEnd: run ? run.beatEnd : 0, traceEnd: run ? run.traceEnd : 0,
-        notes: run ? run.notes.map(function (n) { return { t: n.t, lane: n.lane, accent: n.accent, judged: !!n.judged, judgement: n.judgement || '' }; }) : [],
+        notes: run ? run.notes.map(function (n) { return { t: n.t, lane: n.lane, accent: n.accent, seg: n.seg, beatMs: n.beatMs, perfectMs: n.perfectMs, goodMs: n.goodMs, double: n.double, judged: !!n.judged, judgement: n.judgement || '' }; }) : [],
         perfect: run ? run.perfect : 0, good: run ? run.good : 0, miss: run ? run.miss : 0,
         combo: run ? run.combo : 0, maxCombo: run ? run.maxCombo : 0,
         special10: run ? !!run.special10 : false, special20: run ? !!run.special20 : false,
@@ -1796,7 +1835,9 @@
         if (limit && scheduled >= limit) break;
         var note = run.notes[i];
         if (note.judged) continue;
-        var delay = run.startPerf + note.t + offset - performance.now();
+        // relGoodMs: 구간별 GOOD 창 안쪽(창−relGoodMs)에 맞춰 탭 → 항상 GOOD 판정 검증용 (v1.1)
+        var delta = (typeof opts.relGoodMs === 'number') ? Math.max(0, note.goodMs - opts.relGoodMs) : offset;
+        var delay = run.startPerf + note.t + delta - performance.now();
         if (delay < 0) delay = 0;
         (function (noteIdx, delayMs) {
           setTimeout(function () {
@@ -1824,7 +1865,7 @@
       return {
         dests: r.ladder.dests.slice(), rows: r.ladder.rows, totalMs: r.totalMs,
         results: r.players.map(function (nm, i) { var d = r.ladder.dests[i]; return { name: nm, destLane: d, label: r.slots[d].label, special: !!r.slots[d].special }; }),
-        notes: r.notes.map(function (x) { return { t: x.t, lane: x.lane, accent: x.accent }; })
+        notes: r.notes.map(function (x) { return { t: x.t, lane: x.lane, accent: x.accent, seg: x.seg, beatMs: x.beatMs, perfectMs: x.perfectMs, goodMs: x.goodMs, double: x.double }; })
       };
     },
     gradeFor: function (perfect, good, maxCombo) {

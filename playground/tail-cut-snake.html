@@ -208,12 +208,12 @@
           <button type="button" class="mode-btn active" data-mode="battle" role="radio" aria-checked="true">
             <span class="p-emoji" aria-hidden="true">🏟️</span>
             <b>역전 배틀</b>
-            <small>60초 · 봇 15마리와 1위 경쟁</small>
+            <small>60초 · 봇 15마리(6→11→15)와 1위 경쟁</small>
           </button>
           <button type="button" class="mode-btn" data-mode="sprint" role="radio" aria-checked="false">
             <span class="p-emoji" aria-hidden="true">⚡</span>
             <b>30초 스프린트</b>
-            <small>30초 · 봇 8마리 초단타 역전</small>
+            <small>30초 · 봇 8마리(4→8) 초단타 역전</small>
           </button>
         </div>
         <div class="start-row">
@@ -256,6 +256,7 @@
           <li><b>✂️ 꼬리 절단</b>(Space / 엄지 버튼): 길이 4 이상이면 꼬리 절반을 떼어내 <b>꼬리 폭탄</b>으로 남겨요. 잘린 만큼 가벼워져 5초간 빨라져요.</li>
           <li><b>꼬리 폭탄</b>은 1.1초 뒤 폭발! 반경 안의 봇 지렁이를 절단하고 점수를 터뜨려요. 4.5초 안에 연속 명중시키면 <b>배율 ×2 → ×3</b>!</li>
           <li><b>1등 거대 지렁이</b>를 폭탄으로 절단하면 <b>역전 보너스 +150점</b>! 순위는 점수로 정해져요(나 vs 봇 15마리).</li>
+          <li><b>초반 안전</b>: 시작 <b>3초 무적 실드</b> · 첫 15초는 이동 간격 195→150ms 슬로우 스타트! 봇은 <b>웨이브</b>로 합류해요(역전 배틀 6→11→15마리, 30초 스프린트 4→8마리, 1등 거대 지렁이는 마지막 웨이브).</li>
           <li>내 몸으로 봇을 가두면 <b>+30 가두기 보너스</b>. 벽·내 몸·봇 몸·봇 머리에 부딪히면 충돌 — 한 판에 1번 <b>티켓 1장으로 부활</b>할 수 있어요.</li>
           <li>티켓: 시간 종료까지 <b>완주 +1</b>(하루 3판) · <b>역전 성공(1위 또는 역전 보너스) +1</b>(하루 1회) · 부활 −1 · 스킨 해금 −1.</li>
         </ul>
@@ -411,6 +412,9 @@
   var CELL = 32;
   var SIZE = GRID * CELL;                       // 704
   var COUNTIN_MS = 1800;
+  var START_INVULN_MS = 3000;                   // v1.1: 시작 3초 무적 실드
+  var WARMUP_MS = 15000;                        // v1.1: 첫 15초 슬로우 스타트(195→150ms)
+  var WARMUP_START_MS = 195, WARMUP_END_MS = 150;
   var CUT_COOLDOWN_MS = 1400;
   var CUT_FUSE_MS = 1100;
   var BOOST_MS = 5000;
@@ -424,8 +428,10 @@
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   var MODES = {
-    battle: { id: 'battle', name: '역전 배틀', emoji: '🏟️', desc: '60초 · 봇 15마리와 1위 경쟁', duration: 60000, bots: 15, orbs: 10, botTickMin: 190, botTickMax: 250 },
-    sprint: { id: 'sprint', name: '30초 스프린트', emoji: '⚡', desc: '30초 · 봇 8마리 초단타 역전', duration: 30000, bots: 8, orbs: 7, botTickMin: 180, botTickMax: 235 }
+    battle: { id: 'battle', name: '역전 배틀', emoji: '🏟️', desc: '60초 · 봇 15마리(6→11→15)와 1위 경쟁', duration: 60000, bots: 15, orbs: 10, botTickMin: 190, botTickMax: 250,
+      waves: [{ at: 0, count: 6 }, { at: 15000, count: 11 }, { at: 30000, count: 15 }] },
+    sprint: { id: 'sprint', name: '30초 스프린트', emoji: '⚡', desc: '30초 · 봇 8마리(4→8) 초단타 역전', duration: 30000, bots: 8, orbs: 7, botTickMin: 180, botTickMax: 235,
+      waves: [{ at: 0, count: 4 }, { at: 15000, count: 8 }] }
   };
   var DIRS = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];
   var SKINS = {
@@ -657,7 +663,7 @@
       phase: 'countin', countin: COUNTIN_MS, lastCount: 3,
       t: 0, duration: mode.duration, manual: false,
       score: 0, comboHits: 0, comboUntil: 0, maxCombo: 0,
-      cutReadyAt: 0, boostUntil: 0, invulnUntil: 0,
+      cutReadyAt: 0, boostUntil: 0, invulnUntil: 0, invulnSpan: 0,
       cuts: 0, hits: 0, ko: 0, severed: 0, blocks: 0, reversal: false, crashCause: '',
       revivesLeft: 1,
       player: { cells: [{ x: 6, y: 11 }, { x: 5, y: 11 }, { x: 4, y: 11 }, { x: 3, y: 11 }], dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 }, nextMoveAt: 0 },
@@ -665,16 +671,25 @@
       goldNextAt: 0, noFood: false, autoSteer: false
     };
     var i;
+    // v1.1 봇 웨이브: 비거대 봇부터 투입하고 거대 봇(bot0)은 마지막 웨이브에서 활성화
+    var order = [];
+    for (i = 1; i < mode.bots; i++) order.push(i);
+    order.push(0);
     for (i = 0; i < mode.bots; i++) {
       var bot = {
         id: 'bot' + i, idx: i, name: BOT_NAMES[i % BOT_NAMES.length], color: BOT_COLORS[i % BOT_COLORS.length],
         cells: [], dir: { x: 1, y: 0 }, alive: false, score: 0,
         tickMs: mode.botTickMin + Math.floor(rng() * (mode.botTickMax - mode.botTickMin)),
-        nextMoveAt: 0, respawnAt: 0
+        nextMoveAt: 0, respawnAt: 0, deployAt: 0, deployed: false
       };
       var isGiant = (i === 0);
       if (isGiant) bot.score = 120;
-      placeBot(bot, true, isGiant ? 8 : 3);
+      var pos = order.indexOf(i);
+      var deployAt = 0;
+      for (var w = 0; w < mode.waves.length; w++) { if (pos < mode.waves[w].count) { deployAt = mode.waves[w].at; break; } }
+      bot.deployAt = deployAt;
+      bot.deployed = (deployAt === 0);
+      if (bot.deployed) placeBot(bot, true, isGiant ? 8 : 3);
       if (isGiant) bot.score = 120;
       G.bots.push(bot);
     }
@@ -699,6 +714,7 @@
     var arr = [{ id: 'player', name: '나', score: G.score, len: G.player.cells.length, isPlayer: true }];
     for (var i = 0; i < G.bots.length; i++) {
       var b = G.bots[i];
+      if (!b.deployed) continue;   // v1.1: 웨이브 투입 전 봇은 순위에서 제외
       arr.push({ id: b.id, name: b.name, score: b.score, len: b.alive ? b.cells.length : 0, isPlayer: false, color: b.color, alive: b.alive });
     }
     arr.sort(function (a, b) {
@@ -746,7 +762,15 @@
   /* ───────────── 플레이어 동작 ───────────── */
   function playerTickMs() {
     var len = G.player.cells.length;
-    var ms = 148 + Math.min(70, Math.max(0, len - 4) * 5);
+    var lenCorr = Math.min(70, Math.max(0, len - 4) * 5);
+    var ms;
+    if (G.t < WARMUP_MS) {
+      // v1.1 슬로우 스타트: 195ms에서 15초간 150ms까지 선형 가속(길이 보정은 동일 적용)
+      var k = Math.max(0, G.t) / WARMUP_MS;
+      ms = WARMUP_START_MS + (WARMUP_END_MS - WARMUP_START_MS) * k + lenCorr;
+    } else {
+      ms = 148 + lenCorr;
+    }
     if (G.t < G.boostUntil) ms *= 0.72;
     return Math.round(ms);
   }
@@ -823,6 +847,7 @@
     G.player.cells = pos.cells; G.player.dir = { x: pos.dir.x, y: pos.dir.y }; G.player.nextDir = { x: pos.dir.x, y: pos.dir.y };
     G.player.nextMoveAt = G.t + 320;
     G.invulnUntil = G.t + 2200;
+    G.invulnSpan = 2200;
     G.boostUntil = G.t + 4000;
     G.comboHits = 0;
     G.phase = 'play';
@@ -1030,6 +1055,8 @@
       if (G.countin <= 0) {
         G.phase = 'play';
         G.t = 0;
+        G.invulnUntil = START_INVULN_MS;   // v1.1: 시작 3초 무적 실드
+        G.invulnSpan = START_INVULN_MS;
         G.player.nextMoveAt = 120;
         for (var i = 0; i < G.bots.length; i++) { var b = G.bots[i]; if (b.alive) b.nextMoveAt = G.t + 200 + Math.floor(G.rng() * 320); }
         sfx.go();
@@ -1053,7 +1080,9 @@
     for (var bi = 0; bi < G.bots.length; bi++) {
       var bot = G.bots[bi];
       if (!bot.alive) {
-        if (G.t >= bot.respawnAt) placeBot(bot, false, 3);
+        if (!bot.deployed) {
+          if (G.t >= bot.deployAt) { bot.deployed = true; placeBot(bot, false, bot.idx === 0 ? 8 : 3); }   // v1.1 웨이브 투입
+        } else if (G.t >= bot.respawnAt) placeBot(bot, false, 3);
         continue;
       }
       var g2 = 0;
@@ -1243,6 +1272,22 @@
       if (G.t < G.invulnUntil && Math.floor(nowMs / 110) % 2 === 0) alpha = 0.45;
       var isLeaderMe = leaderId === 'player';
       drawSnake(G.player.cells, { body: sk.body, body2: sk.body2, head: sk.head, glow: sk.glow }, true, isLeaderMe, alpha, nowMs);
+    }
+    // v1.1 무적 실드 링 (시작 3초 · 부활 2.2초)
+    if (G.player.cells.length && G.t < G.invulnUntil) {
+      var hp = G.player.cells[0];
+      var hpx = (hp.x + 0.5) * CELL, hpy = (hp.y + 0.5) * CELL;
+      var invLeft = Math.max(0, G.invulnUntil - G.t);
+      var invSpan = Math.max(1, G.invulnSpan || START_INVULN_MS);
+      c.save();
+      c.beginPath();
+      c.arc(hpx, hpy, CELL * 0.66 + Math.sin(nowMs / 140) * 2.5, 0, Math.PI * 2);
+      c.strokeStyle = '#67e8f9'; c.lineWidth = 4; c.shadowColor = '#67e8f9'; c.shadowBlur = 16;
+      c.globalAlpha = 0.9; c.stroke();
+      c.beginPath();
+      c.arc(hpx, hpy, CELL * 0.84, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, invLeft / invSpan));
+      c.strokeStyle = '#a5f3fc'; c.lineWidth = 2.5; c.globalAlpha = 0.7; c.stroke();
+      c.restore();
     }
     // 파티클
     for (i = 0; i < G.particles.length; i++) {
@@ -1844,11 +1889,12 @@
       playerDir: { x: G.player.dir.x, y: G.player.dir.y },
       playerNextDir: { x: G.player.nextDir.x, y: G.player.nextDir.y },
       playerCells: G.player.cells.map(copyCell),
-      boost: G.t < G.boostUntil, invuln: G.t < G.invulnUntil, cutReady: G.t >= G.cutReadyAt,
+      boost: G.t < G.boostUntil, invuln: G.t < G.invulnUntil, invulnLeft: Math.max(0, Math.round(G.invulnUntil - G.t)),
+      invulnSpan: G.invulnSpan, tickMs: (G.phase === 'play' ? playerTickMs() : null), cutReady: G.t >= G.cutReadyAt,
       revivesLeft: G.revivesLeft, crashCause: G.crashCause,
       comboHits: G.comboHits, comboMult: 1 + Math.min(2, G.comboHits), comboUntil: Math.round(G.comboUntil), maxCombo: G.maxCombo,
       cuts: G.cuts, hits: G.hits, ko: G.ko, severed: G.severed, blocks: G.blocks, reversal: G.reversal,
-      bots: G.bots.map(function (b) { return { id: b.id, name: b.name, alive: b.alive, len: b.alive ? b.cells.length : 0, score: b.score, tickMs: b.tickMs, cells: b.cells.map(copyCell), dir: { x: b.dir.x, y: b.dir.y } }; }),
+      bots: G.bots.map(function (b) { return { id: b.id, name: b.name, alive: b.alive, deployed: !!b.deployed, deployAt: b.deployAt, len: b.alive ? b.cells.length : 0, score: b.score, tickMs: b.tickMs, cells: b.cells.map(copyCell), dir: { x: b.dir.x, y: b.dir.y } }; }),
       foods: G.foods.map(function (f) { return { x: f.x, y: f.y, kind: f.kind }; }),
       shards: G.shards.map(function (s) { return { x: s.x, y: s.y }; }),
       bombs: G.bombs.map(function (b) { return { x: b.x, y: b.y, r: b.r, fuseEnd: Math.round(b.fuseEnd), fuseLeft: Math.max(0, Math.round(b.fuseEnd - G.t)), born: b.born }; }),
@@ -1867,10 +1913,11 @@
   window.__tailSnakeDebug = {
     constants: {
       GRID: GRID, CELL: CELL, SIZE: SIZE, COUNTIN_MS: COUNTIN_MS, CUT_FUSE_MS: CUT_FUSE_MS, CUT_COOLDOWN_MS: CUT_COOLDOWN_MS,
+      START_INVULN_MS: START_INVULN_MS, WARMUP_MS: WARMUP_MS, WARMUP_START_MS: WARMUP_START_MS, WARMUP_END_MS: WARMUP_END_MS,
       BOOST_MS: BOOST_MS, COMBO_WINDOW_MS: COMBO_WINDOW_MS, MIN_CUT_LEN: MIN_CUT_LEN, DAILY_TICKET_CAP: DAILY_TICKET_CAP,
       SKIN_UNLOCK_COST: SKIN_UNLOCK_COST, REVIVE_COST: REVIVE_COST
     },
-    modes: function () { return Object.keys(MODES).map(function (k) { return { id: k, name: MODES[k].name, duration: MODES[k].duration, bots: MODES[k].bots }; }); },
+    modes: function () { return Object.keys(MODES).map(function (k) { return { id: k, name: MODES[k].name, duration: MODES[k].duration, bots: MODES[k].bots, waves: MODES[k].waves }; }); },
     skins: function () { return Object.keys(SKINS); },
     snapshot: snapshot,
     setManual: function (on) { if (G) { G.manual = !!on; } return G ? G.manual : false; },
@@ -1898,7 +1945,8 @@
       return snapshot();
     },
     setBotScore: function (idx, score) { if (G && G.bots[idx]) G.bots[idx].score = Number(score) || 0; return snapshot(); },
-    clearBots: function () { if (!G) return null; G.bots.forEach(function (b) { b.alive = false; b.respawnAt = 1e9; }); return snapshot(); },
+    clearBots: function () { if (!G) return null; G.bots.forEach(function (b) { b.alive = false; b.deployed = true; b.respawnAt = 1e9; }); return snapshot(); },   // v1.1: 테스트용 — 웨이브까지 정지
+    setInvuln: function (ms) { if (G) { G.invulnUntil = G.t + Math.max(0, Number(ms) || 0); G.invulnSpan = Math.max(1, Number(ms) || 0); } return snapshot(); },
     setFoods: function (list) { if (!G) return null; G.foods = (list || []).map(function (f) { return { x: f.x, y: f.y, kind: f.kind || 'orb' }; }); G.goldNextAt = 1e9; return snapshot(); },
     suppressFood: function (on) { if (G) G.noFood = !!on; return G ? G.noFood : false; },
     autoSteer: function (on) { if (G) G.autoSteer = !!on; return G ? G.autoSteer : false; },

@@ -249,8 +249,9 @@ def desktop_flow(browser, base, bag):
     hub_text = page.inner_text("body")
     checks["hub_policy_text_clean"] = (len(policy_issues(hub_text)) == 0)
     checks["hub_view_event"] = wait_event(page, bag, "hub_view", 1)
-    cards = page.locator(".corner")
-    checks["hub_three_corners"] = cards.count() == 3
+    # 허브는 2026-12-22 01:49 6대 카테고리형 홈으로 전환됨(모듈 24 · LIVE 3 · 준비중 21) — 현재 허브 구조 기준 검증
+    checks["hub_cards_24_live3_soon21"] = (page.locator(".mcard").count() == 24 and page.locator(".mcard.live").count() == 3
+                                           and page.locator(".mcard.soon").count() == 21)
     checks["corner1_still_live_brain_snap"] = (page.locator("#enterBrain .badge.live").count() == 1 and
                                                page.get_attribute("#enterBrain", "href") == "brain-snap.html" and
                                                "뇌정지 1초 컷" in page.inner_text("#enterBrain"))
@@ -262,8 +263,8 @@ def desktop_flow(browser, base, bag):
     ladder_card_text = page.inner_text("#enterLadder")
     checks["corner2_live_copy"] = ("네온 비트 사다리 러시" in ladder_card_text and "COMING SOON" not in ladder_card_text.upper()
                                    and "준비 중" not in ladder_card_text and "지금 뽑기 시작" in ladder_card_text)
-    checks["corner3_still_soon"] = page.locator(".corner .badge.soon").count() == 1 and "COMING SOON" in page.inner_text(".corner .badge.soon").upper()
-    checks["hub_section_head_2ho"] = "2호 오픈" in page.inner_text(".section-head")
+    checks["hub_summary_live3_soon21"] = ("LIVE 3" in page.inner_text("#homeSummary") and "준비중 21" in page.inner_text("#homeSummary"))
+    checks["hub_six_categories"] = "6개 카테고리" in hub_text
     checks["hub_wallet_note_has_ladder_rule"] = "코너2 사다리 완주" in page.inner_text("#walletNote")
     checks["hub_ad_mode_own"] = page.evaluate("() => window.Playground.config.adMode") == "own"
     checks["hub_ticket_initial_zero"] = page.inner_text("#ticketBalance").strip() == "0"
@@ -361,11 +362,31 @@ def desktop_flow(browser, base, bag):
     checks["different_seeds_vary"] = det["uniq"] >= 8
     d = det["a"]["dests"]
     checks["dests_is_permutation_4"] = sorted(d) == [0, 1, 2, 3]
-    checks["notes_24_deterministic"] = len(det["a"]["notes"]) == 24 and det["a"]["notes"] == page.evaluate("() => window.__neonLadderDebug.compute('ABC234','lunch',4,['서연','지민','민수','행선']).notes")
+    checks["notes_29_deterministic"] = len(det["a"]["notes"]) == 29 and det["a"]["notes"] == page.evaluate("() => window.__neonLadderDebug.compute('ABC234','lunch',4,['서연','지민','민수','행선']).notes")
     checks["total_ms_15_25s"] = 15000 <= det["a"]["totalMs"] <= 25000
-    # 등급 규칙(정확도·콤보만 사용)
-    g = page.evaluate("() => [window.__neonLadderDebug.gradeFor(24,0,24), window.__neonLadderDebug.gradeFor(22,0,22), window.__neonLadderDebug.gradeFor(20,0,20), window.__neonLadderDebug.gradeFor(10,0,10), window.__neonLadderDebug.gradeFor(0,0,0)]")
-    checks["grade_rule"] = ([x["grade"] for x in g] == ["S", "S", "A", "C", "C"])
+    # v1.1 3단계 가속 커브(120→136→152BPM · 구간별 판정창 · 8분음 2연타/엇박) 타임라인 실측
+    v11 = page.evaluate("""() => {
+      const D = window.__neonLadderDebug;
+      const notes = D.compute('ABC234', 'lunch', 4, ['서연','지민','민수','행선']).notes;
+      const bySeg = {}; notes.forEach(n => { (bySeg[n.seg] = bySeg[n.seg] || []).push(n); });
+      const uniqWin = {}; notes.forEach(n => { uniqWin[n.seg] = [n.perfectMs, n.goodMs]; });
+      const d1 = notes.filter(n => n.double === 1).length, d2 = notes.filter(n => n.double === 2).length;
+      const gaps = notes.slice(1).map((n, i) => n.t - notes[i].t);
+      return { counts: [bySeg[1].length, bySeg[2].length, bySeg[3].length], uniqWin,
+               d1, d2, minGap: Math.min.apply(null, gaps),
+               firstT: notes[0].t, seg1Step: bySeg[1][1].t - bySeg[1][0].t,
+               seg2Step: bySeg[2][1].t - bySeg[2][0].t, seg3Step: bySeg[3][4].t - bySeg[3][3].t,
+               beatMs: [bySeg[1][0].beatMs, bySeg[2][0].beatMs, bySeg[3][0].beatMs],
+               countInMs: D.constants.COUNT_IN_MS, segs: D.constants.SEGMENTS.length };
+    }""")
+    checks["v11_timeline_segments"] = (v11["counts"] == [8, 10, 11] and v11["segs"] == 3 and v11["d1"] == 5 and v11["d2"] == 5)
+    checks["v11_windows_by_segment"] = (v11["uniqWin"] == {"1": [70, 135], "2": [55, 110], "3": [45, 90]})
+    checks["v11_bpm_steps"] = (v11["beatMs"] == [500, 441, 395] and v11["seg1Step"] == 500 and v11["seg2Step"] == 441 and v11["seg3Step"] == 395)
+    checks["v11_double_min_gap"] = v11["minGap"] >= 197   # 152BPM 8분음 197~198ms(판정창 겹침 없음)
+    checks["v11_countin_2000"] = v11["countInMs"] == 2000 and v11["firstT"] == 2000
+    # 등급 규칙(정확도·콤보만 사용) — v1.1 S: 29노트 기준 정확도 98%+콤보 24+ (MISS 0·GOOD 1개 이하)
+    g = page.evaluate("() => [window.__neonLadderDebug.gradeFor(29,0,29), window.__neonLadderDebug.gradeFor(28,1,29), window.__neonLadderDebug.gradeFor(27,2,29), window.__neonLadderDebug.gradeFor(28,0,28), window.__neonLadderDebug.gradeFor(20,0,20), window.__neonLadderDebug.gradeFor(10,0,10), window.__neonLadderDebug.gradeFor(0,0,0)]")
+    checks["grade_rule"] = ([x["grade"] for x in g] == ["S", "S", "A", "A", "B", "C", "C"])
 
     # ── 4. 1판 완주 (점심 메뉴 내기 · 4명 · 전부 PERFECT) ──
     page.click("#startBtn")
@@ -393,7 +414,7 @@ def desktop_flow(browser, base, bag):
 
     # 전체 노트 PERFECT 자동 탭(실제 pointerdown 이벤트) — 카운트인 안에 미리 예약
     at = page.evaluate("() => window.__neonLadderDebug.autoTap({offsetMs: 0, mode: 'pointer'})")
-    checks["autotap_scheduled_24"] = at["scheduled"] == 24
+    checks["autotap_scheduled_29"] = at["scheduled"] == 29
     shot(page, bag, "pg2_desktop_03_play_countin.png")
     combo_shot = False
     s_mid = None
@@ -420,8 +441,8 @@ def desktop_flow(browser, base, bag):
     sr = snap(page)
     r = sr["result"]
     checks["round_completed"] = sr["screen"] == "result" and r is not None and r["mode"] == "complete"
-    checks["round_perfect_24_grade_S"] = (r["perfect"] == 24 and r["good"] == 0 and r["miss"] == 0 and r["accuracy"] == 100
-                                          and r["maxCombo"] == 24 and r["grade"] == "S" and r["gradeName"] == "황금 카드")
+    checks["round_perfect_29_grade_S"] = (r["perfect"] == 29 and r["good"] == 0 and r["miss"] == 0 and r["accuracy"] == 100
+                                          and r["maxCombo"] == 29 and r["grade"] == "S" and r["gradeName"] == "황금 카드")
     checks["round_special_branch_10_20"] = sr["special10"] is True and sr["special20"] is True
     checks["round_tickets_earned_1_plus_golden_bonus"] = r["earned"] == 1 and r["bonus"] == 1
     checks["round_balance_3"] = sr["balance"] == 3
@@ -429,9 +450,9 @@ def desktop_flow(browser, base, bag):
                                              and [x["name"] for x in r["results"]] == [x["name"] for x in exp_round]
                                              and r["dests"] == sr["dests"])
 
-    checks["events_beat_hit_perfect_24"] = wait_event(page, bag, "ladder_beat_hit", 24, pred=lambda p: p.get("judgement") == "perfect")
+    checks["events_beat_hit_perfect_29"] = wait_event(page, bag, "ladder_beat_hit", 29, pred=lambda p: p.get("judgement") == "perfect")
     checks["event_ladder_complete_S"] = wait_event(page, bag, "ladder_complete", 1,
-                                                    pred=lambda p: p.get("grade") == "S" and p.get("perfect") == "24" and p.get("accuracy") == "100")
+                                                    pred=lambda p: p.get("grade") == "S" and p.get("perfect") == "29" and p.get("accuracy") == "100")
     checks["event_ticket_earn_ladder_complete"] = wait_event(page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "ladder_complete" and p.get("amount") == "1")
     checks["event_ticket_earn_ladder_golden"] = wait_event(page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "ladder_golden" and p.get("amount") == "1")
 
@@ -603,7 +624,7 @@ def mobile_flow(browser, base, bag):
     page.tap("#startBtn")
     page.wait_for_timeout(230)
     s0 = snap(page)
-    checks["mobile_play_started_6lanes"] = s0["screen"] == "play" and s0["running"] is True and s0["N"] == 6 and len(s0["notes"]) == 24
+    checks["mobile_play_started_6lanes"] = s0["screen"] == "play" and s0["running"] is True and s0["N"] == 6 and len(s0["notes"]) == 29
     checks["mobile_play_total_ms_15_25s"] = 15000 <= s0["totalMs"] <= 25000
     ok, o = no_overflow(page)
     checks["mobile_play_no_overflow"] = ok
@@ -622,18 +643,19 @@ def mobile_flow(browser, base, bag):
 
     page.wait_for_timeout(450)
     shot(page, bag, "pg2_mobile_04_play.png")
-    at = page.evaluate("() => window.__neonLadderDebug.autoTap({offsetMs: 90, mode: 'touch', skipFirst: 2})")
-    checks["mobile_autotap_22_good"] = at["scheduled"] == 22
+    # 구간별 GOOD 창 안쪽(창−20ms)에 터치 탭 → 29노트 중 2개 스킵 후 27 GOOD 검증(구간별 판정창이 실제로 쓰이는지 확인)
+    at = page.evaluate("() => window.__neonLadderDebug.autoTap({relGoodMs: 20, mode: 'touch', skipFirst: 2})")
+    checks["mobile_autotap_27_good"] = at["scheduled"] == 27
     page.wait_for_selector("#screenResult:not([hidden])", timeout=26000)
     page.wait_for_timeout(450)
     sr = snap(page)
     r = sr["result"]
     checks["mobile_round_completed"] = sr["screen"] == "result" and r is not None and r["mode"] == "complete"
-    checks["mobile_round_good22_miss2_grade_C"] = (r["perfect"] == 0 and r["good"] == 22 and r["miss"] == 2 and r["accuracy"] == 46
-                                                   and r["maxCombo"] == 22 and r["grade"] == "C" and r["gradeName"] == "비트 카드")
+    checks["mobile_round_good27_miss2_grade_C"] = (r["perfect"] == 0 and r["good"] == 27 and r["miss"] == 2 and r["accuracy"] == 47
+                                                   and r["maxCombo"] == 27 and r["grade"] == "C" and r["gradeName"] == "비트 카드")
     checks["mobile_round_earned_1_no_bonus"] = r["earned"] == 1 and r["bonus"] == 0 and sr["balance"] == 1
     checks["mobile_event_beat_hit_good"] = wait_event(page, bag, "ladder_beat_hit", 1, pred=lambda p: p.get("judgement") == "good")
-    checks["mobile_event_ladder_complete"] = wait_event(page, bag, "ladder_complete", 1, pred=lambda p: p.get("grade") == "C" and p.get("good") == "22" and p.get("miss") == "2")
+    checks["mobile_event_ladder_complete"] = wait_event(page, bag, "ladder_complete", 1, pred=lambda p: p.get("grade") == "C" and p.get("good") == "27" and p.get("miss") == "2")
     checks["mobile_event_ticket_earn"] = wait_event(page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "ladder_complete")
     ok, o = no_overflow(page)
     checks["mobile_result_no_overflow"] = ok

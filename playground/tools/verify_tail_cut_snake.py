@@ -52,10 +52,10 @@ EV_WAIT = 7000
 
 BAD_COPY = ["잭팟", "꽝", "x5", "X5", "현금 보상", "환전", "도박"]
 REQ_COPY = ["무료 오락용", "유료 결제 없음", "현금/상품/경품 없음", "개인정보 수집·외부 전송 없음"]
+# v1.1: 사다리(neon-ladder.html)는 2026-12-22 밤 v1.1로 함께 수정되었으므로 동결 목록에서 제외(모듈1·공용만 동결)
 FROZEN_FILES = [
     "playground/brain-snap.html",
     "playground/brain-levels.js",
-    "playground/neon-ladder.html",
     "playground/assets/playground-shared.js",
     "playground/assets/playground-shared.css",
 ]
@@ -350,7 +350,7 @@ def desktop_flow(browser, base, bag):
     page.wait_for_timeout(120)
     s0 = snap(page)
     checks["play_started_screen"] = s0["screen"] == "play" and s0["phase"] == "countin" and s0["mode"] == "battle"
-    checks["play_total_16"] = s0["total"] == 16 and s0["len"] == 4
+    checks["play_start_total_7_wave6"] = s0["total"] == 7 and s0["len"] == 4 and sum(1 for b in s0["bots"] if b["deployed"]) == 6
     checks["play_seed_6char"] = bool(SEED_RE.match(s0["seed"] or ""))
     checks["countin_cut_btn_disabled"] = page.locator("#cutBtn").is_disabled()
     checks["canvas_touch_action_manipulation"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction") == "manipulation"
@@ -367,6 +367,8 @@ def desktop_flow(browser, base, bag):
         page.wait_for_timeout(100)
         s_rt = snap(page)
     checks["realtime_phase_play"] = s_rt["phase"] == "play"
+    checks["v11_start_invuln_3s"] = (s_rt["invuln"] is True and 2400 <= s_rt["invulnLeft"] <= 3000 and s_rt["invulnSpan"] == 3000)
+    checks["v11_warmup_tick_start_195"] = s_rt["tickMs"] is not None and 185 <= s_rt["tickMs"] <= 195
     t_a = s_rt["t"]
     page.wait_for_timeout(350)
     s_rt2 = snap(page)
@@ -615,7 +617,8 @@ def desktop_flow(browser, base, bag):
     page.evaluate("() => window.__tailSnakeDebug.advance(1850)")
     s_show = page.evaluate("() => { const D = window.__tailSnakeDebug; D.autoSteer(true); return D.advance(3500); }")
     checks["showcase_autosteer_survives"] = s_show["phase"] == "play" and s_show["t"] >= 3400 and s_show["len"] >= 4
-    checks["showcase_bots_and_foods"] = sum(1 for b in s_show["bots"] if b["alive"]) >= 10 and len(s_show["foods"]) >= 5
+    checks["showcase_bots_and_foods"] = (sum(1 for b in s_show["bots"] if b["alive"]) >= 4 and
+                                         sum(1 for b in s_show["bots"] if b["deployed"]) == 6 and len(s_show["foods"]) >= 5)
     shot(page, bag, "pg3_desktop_11_play_bots.png")
     page.evaluate("() => window.__tailSnakeDebug.autoSteer(false)")
     page.click("#quitBtn")
@@ -638,6 +641,78 @@ def desktop_flow(browser, base, bag):
     checks["quit_returns_home"] = snap(page)["screen"] == "home"
     checks["quit_no_complete_no_ticket"] = (len(bag.events("snake_complete")) == n_complete2 and
                                             len(bag.events("ticket_earn")) == n_ticket_earn2)
+
+    # ── 10. v1.1 초반 완화: 3초 무적(벽/자기충돌 면역 후 해제) · 15초 슬로우 가속 · 봇 웨이브 ──
+    wave = page.evaluate("""() => {
+      const D = window.__tailSnakeDebug;
+      D.start('battle', 'WAVE01'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      let s = D.advance(1801);
+      const p = s.playerCells[0];
+      let minD = 999;
+      s.bots.forEach(b => { if (b.deployed && b.cells.length) { const d = Math.abs(b.cells[0].x - p.x) + Math.abs(b.cells[0].y - p.y); if (d < minD) minD = d; } });
+      const out = { t0: { t: s.t, phase: s.phase, invuln: s.invuln, invulnLeft: s.invulnLeft, invulnSpan: s.invulnSpan, tickMs: s.tickMs,
+                          total: s.total, deployed: s.bots.filter(b => b.deployed).length, giant: s.bots[0].deployed, minSpawnDist: minD } };
+      D.teleportPlayer([{x:2,y:11},{x:1,y:11},{x:0,y:11}], {x:1,y:0}, 99999);   // 안전 고정(이동·충돌 없음)
+      s = D.advance(3100 - s.t);
+      out.t31 = { t: s.t, invuln: s.invuln, tickMs: s.tickMs, deployed: s.bots.filter(b => b.deployed).length };
+      s = D.advance(14900 - s.t);
+      out.t149 = { t: s.t, tickMs: s.tickMs, deployed: s.bots.filter(b => b.deployed).length, total: s.total };
+      s = D.advance(200);
+      out.t151 = { t: s.t, tickMs: s.tickMs, deployed: s.bots.filter(b => b.deployed).length, total: s.total };
+      s = D.advance(15000);
+      out.t301 = { t: s.t, tickMs: s.tickMs, deployed: s.bots.filter(b => b.deployed).length, total: s.total,
+                   giant: s.bots[0].deployed, giantScore: s.bots[0].score };
+      return out;
+    }""")
+    checks["v11_wave_start6"] = (wave["t0"]["deployed"] == 6 and wave["t0"]["total"] == 7 and
+                                 wave["t0"]["giant"] is False and wave["t0"]["phase"] == "play")
+    checks["v11_wave_start_invuln"] = (wave["t0"]["invuln"] is True and wave["t0"]["invulnSpan"] == 3000 and
+                                       wave["t0"]["invulnLeft"] >= 2900)
+    checks["v11_wave_start_tick195"] = wave["t0"]["tickMs"] == 195
+    checks["v11_spawn_distance_ge5"] = wave["t0"]["minSpawnDist"] >= 5
+    checks["v11_invuln_expires_3s"] = (wave["t31"]["invuln"] is False and 184 <= wave["t31"]["tickMs"] <= 186 and
+                                       wave["t31"]["deployed"] == 6)
+    checks["v11_slow_start_149s_tick150"] = wave["t149"]["tickMs"] == 150 and wave["t149"]["deployed"] == 6
+    checks["v11_wave_11_at_15s"] = (wave["t151"]["deployed"] == 11 and wave["t151"]["total"] == 12 and
+                                    wave["t151"]["tickMs"] == 148)
+    checks["v11_wave_15_giant_at_30s"] = (wave["t301"]["deployed"] == 15 and wave["t301"]["total"] == 16 and
+                                          wave["t301"]["giant"] is True and wave["t301"]["giantScore"] == 120)
+
+    wvs = page.evaluate("""() => {
+      const D = window.__tailSnakeDebug;
+      D.start('sprint', 'WAVE02'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      let s = D.advance(1801);
+      D.teleportPlayer([{x:2,y:11},{x:1,y:11},{x:0,y:11}], {x:1,y:0}, 99999);
+      const a = { deployed: s.bots.filter(b => b.deployed).length, total: s.total };
+      s = D.advance(15000 - s.t + 100);
+      const b = { deployed: s.bots.filter(b => b.deployed).length, total: s.total, giant: s.bots[0].deployed };
+      return {a, b};
+    }""")
+    checks["v11_sprint_wave_4to8"] = (wvs["a"]["deployed"] == 4 and wvs["a"]["total"] == 5 and
+                                     wvs["b"]["deployed"] == 8 and wvs["b"]["total"] == 9 and wvs["b"]["giant"] is True)
+
+    shield = page.evaluate("""() => {
+      const D = window.__tailSnakeDebug;
+      D.start('battle', 'SHLD01'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]); D.clearBots();
+      let s = D.advance(1801);
+      D.teleportPlayer([{x:21,y:11},{x:20,y:11},{x:19,y:11},{x:18,y:11}], {x:1,y:0}, 50);
+      s = D.advance(500);
+      const wallDuring = { phase: s.phase, invuln: s.invuln, crashCause: s.crashCause };
+      s = D.advance(3000);
+      const wallAfter = { phase: s.phase, invuln: s.invuln, crashCause: s.crashCause };
+      D.start('battle', 'SHLD02'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]); D.clearBots();
+      s = D.advance(1801);
+      D.teleportPlayer([{x:5,y:5},{x:5,y:6},{x:4,y:6},{x:4,y:5},{x:4,y:4}], {x:-1,y:0}, 50);
+      s = D.advance(500);
+      const selfDuring = { phase: s.phase, invuln: s.invuln, crashCause: s.crashCause };
+      s = D.advance(3000);
+      const selfAfter = { phase: s.phase, invuln: s.invuln, crashCause: s.crashCause };
+      return {wallDuring, wallAfter, selfDuring, selfAfter};
+    }""")
+    checks["v11_shield_blocks_wall_crash"] = shield["wallDuring"]["phase"] == "play" and shield["wallDuring"]["invuln"] is True
+    checks["v11_wall_crash_after_shield"] = shield["wallAfter"]["phase"] == "crashed" and shield["wallAfter"]["crashCause"] == "wall"
+    checks["v11_shield_blocks_self_crash"] = shield["selfDuring"]["phase"] == "play" and shield["selfDuring"]["invuln"] is True
+    checks["v11_self_crash_after_shield"] = shield["selfAfter"]["phase"] == "crashed" and shield["selfAfter"]["crashCause"] == "self"
 
     checks["desktop_no_console_errors"] = len(bag.console_errors) == 0
     checks["desktop_no_page_errors"] = len(bag.page_errors) == 0
@@ -677,7 +752,7 @@ def mobile_flow(browser, base, bag):
     page.tap("#startBtn")
     page.wait_for_timeout(200)
     s0 = snap(page)
-    checks["mobile_sprint_started"] = s0["screen"] == "play" and s0["mode"] == "sprint" and s0["total"] == 9 and s0["phase"] == "countin"
+    checks["mobile_sprint_started"] = s0["screen"] == "play" and s0["mode"] == "sprint" and s0["total"] == 5 and s0["phase"] == "countin"
     page.evaluate("() => { const D = window.__tailSnakeDebug; D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]); }")
     ok, o = no_overflow(page)
     checks["mobile_play_no_overflow"] = ok
