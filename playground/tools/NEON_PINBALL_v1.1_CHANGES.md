@@ -73,7 +73,7 @@ Chae 피드백(`"핀볼은 좀 화려하거안돼?"`)과 추가 지시(`"핀볼�
 | 라이브 (`https://stepbystep-sketch.github.io/playground/`) | **268 / 268 PASS** · 실패 0 | 06:58:49 ~ 07:00:28 | 커밋 `8b1c24a` · 동일 0-에러 |
 
 - 결과 파일: `playground/tools/verify-pinball-local.json` · `verify-pinball-live.json` (상세 지표 `_fx_metrics`·`_reduced_metrics`·`_mobile_camera_metrics`).
-- **체크 구성: 기존 207 전부 유지 + 신규 61 = 268** — 정적 15(신규 5) · 데스크톱 153 · 시드링크 17 · 모바일 33(신규 5) · **화려함/카메라 40(`fx_*`)** · flashy 오류가드 3 · reduced 8.
+- **체크 구성: 기존 207 전부 유지 + 신규 61 = 268** — 정적 15(신규 5) · 데스크톱 152 · 시드링크 17 · 모바일 33(신규 5) · **화려함/카메라 40(`fx_*`)** · flashy 오류가드 3 · reduced 8.
 - 신규 핵심 체크:
   - **월드·갈래길**: `WORLD_W=800·WORLD_H=2400`, `course(5)` = `[gate,bumper,rail,pyramid]`, 경계/결정 페그 이벤트·슬로모션 추가 ≥300ms·`SLOW_SCALE` 0.45~0.55.
   - **카메라(줌 값 변화)**: `fx_camera_preview_zoomout`(≤0.30) · `fx_camera_zoomin_max`(≥1.35) · `fx_camera_finale_zoomout`(≤0.70) · `fx_camera_zoom_range`(≥1.0) · `fx_camera_zoom_out_after_zoomin`(고배율→저배율 실측) · `_fx_metrics.zoom_timeline` 기록.
