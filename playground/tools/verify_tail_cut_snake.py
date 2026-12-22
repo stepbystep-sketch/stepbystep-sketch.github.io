@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""놀이터 허브(아케이드 '꼬리 절단 스네이크' LIVE 전환) + 코너 「꼬리 절단 스네이크」(tail-cut-snake.html) 로컬·라이브 전수 검증 (Playwright, 2026-12-22 · v2.0.0 귀여운 3D 아기 뱀·넓은 아레나·시야 안개·미니맵·머리 제외 절단 갱신 2026-12-23)
+"""놀이터 허브(아케이드 '꼬리 절단 스네이크' LIVE 전환) + 코너 「꼬리 절단 스네이크」(tail-cut-snake.html) 로컬·라이브 전수 검증 (Playwright, 2026-12-22 · v2.1.0 사냥꾼 봇 꼬리 추격 AI·꼬리 끝(tip) 위험·역습 보너스 갱신 2026-12-23)
+
+v2.1.0 신규 검증
+  · 사냥꾼 봇(시드 결정적 절반·거대 봇0)이 12칸 안에서 공격 모드(주황빛 경고 글로우·미니맵 위협 링)·18칸에서 해제,
+    공격 속도(간격×0.82)·꼬리 끝 추격·가로채기(BFS), 꼬리 물림(길이 감소·별가루·봇 점수), 치명타(꼬리 끝·머리 뒤·머리 정면)
+  · 플레이어가 적 꼬리 끝(tip) 충돌 시 위험(게임오버/부활), 끝 바로 앞(index len-2)은 절단 가능·중간 몸통 절단 점수 상승
+  · 내 꼬리 끝 충돌 위험 · 공격 중 봇 절단 역습 보너스 +60(충돌·폭탄) · 먹이 길이+1/점수+10·황금 +2/+30
+  · 3D 픽셀(공격 봇 머리 붉은-주황 글로우·눈 발광 vs 평온한 봇 / 꼬리 끝 붉은 링·가시), 2D 폴백 동일 확인", 
 
 검증 항목
   · JS 콘솔·페이지 에러 0 / 데스크톱 1280 · 모바일 375 가로 스크롤 0 / 같은 출처 4xx 0
@@ -227,7 +234,7 @@ def region_metrics(im, cx, cy, w, h):
     x0 = max(0, int(round(cx - w / 2))); y0 = max(0, int(round(cy - h / 2)))
     x1 = min(im.width, x0 + int(w)); y1 = min(im.height, y0 + int(h))
     px = list(im.crop((x0, y0, x1, y1)).getdata())
-    out = {"n": len(px), "white": 0, "dark": 0, "pink": 0, "red": 0, "yellow": 0, "green": 0, "r": 0, "g": 0, "b": 0}
+    out = {"n": len(px), "white": 0, "dark": 0, "pink": 0, "red": 0, "yellow": 0, "green": 0, "orange": 0, "r": 0, "g": 0, "b": 0}
     for r, g, b in px:
         out["r"] += r; out["g"] += g; out["b"] += b
         if r >= 225 and g >= 215 and b >= 195: out["white"] += 1
@@ -236,6 +243,7 @@ def region_metrics(im, cx, cy, w, h):
         if r > 165 and g < 125 and b < 135: out["red"] += 1
         if r > 205 and g > 155 and b < 140: out["yellow"] += 1
         if g > r + 15 and g > 60: out["green"] += 1
+        if r >= 200 and 60 <= g <= 185 and b <= 125 and (r - g) >= 45: out["orange"] += 1   # v2.1.0: 주황-빨강 경고 글로우
     n = max(1, out["n"])
     out["r"] = round(out["r"] / n); out["g"] = round(out["g"] / n); out["b"] = round(out["b"] / n)
     return out
@@ -300,6 +308,39 @@ def fallback_flow(browser, base, bag):
     checks["fb_no_webgl_no_errors"] = len(ferr2) == 0
     checks["fb_no_webgl_3d_canvas_absent"] = page2.evaluate("() => !document.getElementById('gameCanvas3d')")
     ctx2.close()
+    # (3) v2.1.0 2D 폴백 — 공격 봇 주황-빨강 경고 글로우·꼬리 끝 붉은 표식·미니맵 위협 링 (force-2d)
+    ctx3 = browser.new_context(viewport={"width": 1280, "height": 900})
+    page3 = ctx3.new_page()
+    ferr3 = []
+    page3.on("pageerror", lambda e: ferr3.append("PE:" + str(e)[:200]))
+    page3.on("console", lambda m: ferr3.append(m.text[:200]) if m.type == "error" else None)
+    page3.goto(base + "tail-cut-snake.html?r=2d", wait_until="load")
+    page3.wait_for_timeout(1000)
+    r3v = page3.evaluate("() => { const r = window.__tailSnakeDebug.render(); return { mode: r.mode, reason: r.reason }; }")
+    checks["fb_v210_force2d_mode"] = r3v["mode"] == "2d" and r3v["reason"] == "force-2d"
+    page3.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'SNAKE2'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setShards([]);
+      D.setFoods([{x:13,y:14,kind:'orb'}]); D.advance(1900);
+      D.teleportPlayer([{x:9,y:14},{x:8,y:14},{x:7,y:14},{x:6,y:14},{x:5,y:14},{x:4,y:14},{x:3,y:14},{x:2,y:14}], {x:1,y:0}, 99999);
+      D.teleportBot(1, [{x:9,y:10},{x:8,y:10},{x:7,y:10}], {x:1,y:0}, 99999);
+      D.teleportBot(3, [{x:6,y:18},{x:5,y:18},{x:4,y:18}], {x:1,y:0}, 99999);
+      D.forceAttackBot(1, true); D.setInvuln(0); D.advance(16); D.repaint(); }""")
+    px2d21 = page3.evaluate("""() => { const cv = document.getElementById('gameCanvas'); const c = cv.getContext('2d'); const sx = cv.width / 704, sy = cv.height / 704;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const tx = clamp((9 + 0.5) * 32 - 352, 0, 1536 - 704), ty = clamp((14 + 0.5) * 32 - 352, 0, 1536 - 704);
+      function reg(cx, cy, w, h) { const wx = (cx + 0.5) * 32 - tx, wy = (cy + 0.5) * 32 - ty; const x0 = Math.round((wx - w / 2) * sx), y0 = Math.round((wy - h / 2) * sy); const d = c.getImageData(x0, y0, Math.round(w * sx), Math.round(h * sy)).data; let o = 0, red = 0, pink = 0, dark = 0;
+        for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2]; if (r >= 200 && g >= 60 && g <= 190 && b <= 140 && r - g >= 40) o++; if (r > 165 && g < 115 && b < 140 && r - g > 70) red++; if (r > 185 && g > 90 && g < 200 && b > 110 && r - g > 25) pink++; if (r < 80 && g < 70 && b < 85) dark++; }
+        return { orange: Math.round(o / (sx * sy)), red: Math.round(red / (sx * sy)), pink: Math.round(pink / (sx * sy)), dark: Math.round(dark / (sx * sy)) }; }
+      return { atkhead: reg(9, 10, 46, 46), calmhead: reg(6, 18, 46, 46), ptip: reg(2, 14, 40, 40), pbody: reg(5, 14, 40, 40),
+               calmtip: reg(4, 18, 40, 40), threats: window.__tailSnakeDebug.minimapInfo().threats, hud: document.getElementById('leaderLine').textContent }; }""")
+    checks["_fb_v210_px2d_measure"] = px2d21
+    checks["fb_v210_2d_attack_glow_orange"] = px2d21["atkhead"]["orange"] >= 150 and px2d21["atkhead"]["orange"] - px2d21["calmhead"]["orange"] >= 60
+    checks["fb_v210_2d_attack_eye_red"] = px2d21["atkhead"]["red"] >= 30 and px2d21["atkhead"]["dark"] <= 2 and px2d21["calmhead"]["dark"] >= 8
+    checks["fb_v210_2d_tip_red_marker"] = px2d21["ptip"]["red"] >= 150 and px2d21["ptip"]["red"] - px2d21["pbody"]["red"] >= 100
+    checks["fb_v210_2d_bot_tip_red_marker"] = px2d21["calmtip"]["red"] >= 120
+    checks["fb_v210_2d_minimap_threat_hud"] = px2d21["threats"] == 1 and "⚠ 추격 봇 1마리" in px2d21["hud"]
+    checks["fb_v210_2d_no_errors"] = len(ferr3) == 0
+    ctx3.close()
     return checks
 
 
@@ -345,11 +386,12 @@ def desktop_flow(browser, base, bag):
     checks["hub_view_event"] = wait_event(page, bag, "hub_view", 1)
 
     cards = page.locator(".mcard")
-    checks["hub_cards_24"] = cards.count() == 24
-    checks["hub_live_3"] = page.locator(".mcard.live").count() == 3
+    # 2026-12-23: 병렬 작업으로 '클래식 스네이크' LIVE 합류(허브 25장·LIVE 4·아케이드 LIVE 2)에 맞춰 갱신
+    checks["hub_cards_25"] = cards.count() == 25
+    checks["hub_live_4"] = page.locator(".mcard.live").count() == 4
     checks["hub_soon_21"] = page.locator(".mcard.soon").count() == 21
-    checks["hub_summary_live3"] = ("LIVE 3" in page.inner_text("#homeSummary") and "준비중 21" in page.inner_text("#homeSummary"))
-    checks["hub_arcade_count_live1"] = page.inner_text("#cat-arcade .cat-counts .lc").strip() == "LIVE 1"
+    checks["hub_summary_live4"] = ("LIVE 4" in page.inner_text("#homeSummary") and "준비중 21" in page.inner_text("#homeSummary"))
+    checks["hub_arcade_count_live2"] = page.inner_text("#cat-arcade .cat-counts .lc").strip() == "LIVE 2"
 
     snake = page.locator("#enter-tail-snake")
     checks["hub_tail_snake_live_anchor"] = (snake.count() == 1 and snake.evaluate("e => e.tagName") == "A" and
@@ -382,7 +424,7 @@ def desktop_flow(browser, base, bag):
     page.click(".cat-chip[data-category='arcade']")
     page.wait_for_timeout(350)
     checks["hub_arcade_filter_only_arcade"] = page.evaluate("() => Array.from(document.querySelectorAll('.cat-block')).filter(s => !s.classList.contains('hidden')).map(s => s.id)") == ["cat-arcade"]
-    checks["hub_arcade_filter_hint_live"] = "지금 바로 1종" in page.inner_text("#catHint")
+    checks["hub_arcade_filter_hint_live"] = "지금 바로 2종" in page.inner_text("#catHint")
     shot(page, bag, "pg3_desktop_02_hub_arcade.png")
     page.click(".cat-chip[data-category='all']")
     page.wait_for_timeout(250)
@@ -431,7 +473,7 @@ def desktop_flow(browser, base, bag):
     checks["snake_mute_default_off"] = page.get_attribute("#muteBtn", "aria-pressed") == "false"
     checks["snake_rules_list"] = page.locator(".rules li").count() >= 5
     # v1.2.0 귀여운 실물형 지렁이 리스킨 — 홈 문구·스킨·광고/개인정보 유지
-    checks["v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v2.0.0"
+    checks["v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v2.1.0"
     checks["v120_hero_worm_copy"] = "3D 아기 뱀" in page.inner_text(".sn-hero")
     checks["v120_skin_panel_title"] = "아기 뱀 스킨" in home_text
     checks["v200_no_worm_wording"] = ("지렁이" not in home_text and "지렁이" not in page.inner_text(".sn-hero"))
@@ -441,6 +483,16 @@ def desktop_flow(browser, base, bag):
     checks["v120_rules_food_copy"] = ("사과·딸기·나뭇잎" in home_text and "황금 사과" in home_text)
     checks["v120_adsense_head_snippet"] = page.locator("head script[src*='adsbygoogle.js?client=ca-pub-3391503365418430']").count() == 1
     checks["v120_privacy_footer_link"] = page.locator("footer a[href='../privacy.html']").count() == 1
+    # v2.1.0 문구 — 사냥꾼 봇 추격·꼬리 끝(붉은 가시) 위험·역습 보너스·먹이=길이/점수 상승
+    rules_text = page.inner_text(".rules")
+    hero_text = page.inner_text(".sn-hero")
+    checks["v210_rules_hunter_and_tip_copy"] = ("사냥꾼" in rules_text and "꼬리 끝" in rules_text and "붉은 가시" in rules_text and
+                                               "12칸" in rules_text and "주황빛" in rules_text and "미니맵 위협 링" in rules_text)
+    checks["v210_rules_food_len_score_copy"] = ("길이 +1" in rules_text and "점수 +10" in rules_text and "길이 +2" in rules_text and "점수 +30" in rules_text)
+    checks["v210_rules_cut_score_copy"] = ("칸당 +8점" in rules_text and "역전 +150" in rules_text and "역습 보너스" in rules_text and "+60점" in rules_text)
+    checks["v210_hero_copy_hunter_tip"] = ("사냥꾼 봇" in hero_text and "꼬리 끝" in hero_text and "역습" in hero_text and "3D 아기 뱀" in hero_text)
+    checks["v210_rules_unlimited_play_copy"] = ("무료·무제한" in rules_text and "횟수 제한 없이" in rules_text and "많이 할수록 이득" in rules_text and
+                                               "플레이·재도전 횟수 제한 없음" in rules_text and "하루 3판" not in rules_text and "하루 1회" not in rules_text)
     shot(page, bag, "pg3_desktop_03_home.png")
 
     # 모드 전환 UI
@@ -463,8 +515,8 @@ def desktop_flow(browser, base, bag):
     checks["desktop_canvas_touch_action_none"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction") == "none"
     checks["desktop_dpad_removed"] = page.locator(".dpad, .dpad-btn").count() == 0
     checks["desktop_drag_pad_hidden"] = not page.locator("#dragPad").is_visible()
-    checks["v120_version_footer"] = "v2.0.0" in page.inner_text("footer")
-    checks["v120_version_debug"] = page.evaluate("() => window.__tailSnakeDebug.constants.VERSION") == "v2.0.0"
+    checks["v120_version_footer"] = "v2.1.0" in page.inner_text("footer")
+    checks["v120_version_debug"] = page.evaluate("() => window.__tailSnakeDebug.constants.VERSION") == "v2.1.0"
     checks["v112_deadzone_16"] = page.evaluate("() => window.__tailSnakeDebug.constants.DRAG_DEADZONE") == 16
     checks["v112_countin_tip_visible"] = page.locator("#countinTip").is_visible()
     checks["v112_countin_tip_text"] = page.inner_text("#countinTip").strip() == "화면을 드래그해 방향 전환 · ✂️ 꼬리 절단"
@@ -605,32 +657,52 @@ def desktop_flow(browser, base, bag):
                                                       pred=lambda p: p.get("mult") == "2" and p.get("bots_hit") == "1" and p.get("score") == "64")
     shot(page, bag, "pg3_desktop_06_combo_hit.png")
 
-    # ── 6. 충돌 → 티켓 1장 부활 → 재충돌 게임오버 ──
+    # ── 6. 충돌 → 무료·무제한 부활(티켓 소모 0) → 재충돌에도 또 무료 부활 → 포기 시 게임오버 결과 ──
     s_crash = page.evaluate("""() => { const D = window.__tailSnakeDebug;
       D.teleportPlayer([{x:0,y:15},{x:1,y:15},{x:2,y:15},{x:3,y:15}], {x:-1,y:0});
       return D.advance(400); }""")
     checks["wall_crash_pauses"] = s_crash["phase"] == "crashed" and s_crash["crashCause"] == "wall"
     checks["revive_modal_open"] = page.locator("#reviveModal.open").count() == 1
+    checks["revive_btn_free_unlimited_label"] = "무료" in page.inner_text("#reviveBtn") and "0장" in page.inner_text("#reviveBtn") and "무제한" in page.inner_text("#reviveBtn")
+    checks["revive_msg_unlimited_copy"] = "무료" in page.inner_text("#reviveMsg") and "무제한" in page.inner_text("#reviveMsg")
     checks["event_snake_crash_wall"] = wait_event(page, bag, "snake_crash", 1, pred=lambda p: p.get("cause") == "wall")
     shot(page, bag, "pg3_desktop_07_crash_revive_modal.png")
     page.click("#reviveBtn")
     page.wait_for_timeout(300)
     s_rev = snap(page)
-    checks["revive_ticket_spend_event"] = wait_event(page, bag, "ticket_spend", 1,
-                                                     pred=lambda p: p.get("reason") == "snake_revive" and p.get("amount") == "1")
-    checks["revive_state"] = (s_rev["phase"] == "play" and s_rev["len"] == 3 and s_rev["balance"] == 0 and
-                              s_rev["revivesLeft"] == 0 and s_rev["invuln"] is True and s_rev["boost"] is True)
+    checks["revive_no_ticket_spend"] = len(bag.events("ticket_spend", pred=lambda p: p.get("reason") == "snake_revive")) == 0
+    checks["revive_state"] = (s_rev["phase"] == "play" and s_rev["len"] == 3 and s_rev["balance"] == 1 and
+                              s_rev["reviveFree"] is True and s_rev["unlimitedPlay"] is True and s_rev["revivesLeft"] == -1 and
+                              s_rev["reviveCount"] == 1 and s_rev["invuln"] is True and s_rev["boost"] is True)
     checks["event_snake_revive"] = wait_event(page, bag, "snake_revive", 1)
+    checks["event_snake_revive_free_param"] = wait_event(page, bag, "snake_revive", 1, pred=lambda p: p.get("tickets") == "0" and p.get("free") == "1")
     checks["revive_modal_closed"] = page.locator("#reviveModal.open").count() == 0
 
-    # 재충돌(부활 소진): 무적 2.2초 경과 후 벽 충돌 → 게임오버 결과
-    n_complete = len(bag.events("snake_complete"))
+    # 재충돌 — 부활은 무제한이라 또 부활 가능(2번째도 무료) · 무적 2.2초 경과 후 벽 충돌
     s_crash2 = page.evaluate("""() => { const D = window.__tailSnakeDebug;
       D.teleportPlayer([{x:0,y:18},{x:1,y:18},{x:2,y:18},{x:3,y:18}], {x:-1,y:0});
       return D.advance(2600); }""")
+    page.wait_for_timeout(200)
+    checks["second_crash_modal_again_unlimited"] = (s_crash2["phase"] == "crashed" and page.locator("#reviveModal.open").count() == 1)
+    page.click("#reviveBtn")
     page.wait_for_timeout(300)
+    s_rev2 = snap(page)
+    checks["v210_revive_twice_free_unlimited"] = (s_rev2["phase"] == "play" and s_rev2["reviveCount"] == 2 and s_rev2["balance"] == 1 and
+                                                  s_rev2["revivesLeft"] == -1 and s_rev2["reviveFree"] is True and
+                                                  len(bag.events("ticket_spend", pred=lambda p: p.get("reason") == "snake_revive")) == 0)
+    checks["event_snake_revive_twice"] = wait_event(page, bag, "snake_revive", 2)
+
+    # 3번째 충돌 → 이번엔 '포기하고 결과 보기' → 게임오버 결과
+    n_complete = len(bag.events("snake_complete"))
+    s_crash3 = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.teleportPlayer([{x:0,y:21},{x:1,y:21},{x:2,y:21},{x:3,y:21}], {x:-1,y:0});
+      return D.advance(2600); }""")
+    page.wait_for_timeout(200)
+    checks["third_crash_modal_still_open"] = s_crash3["phase"] == "crashed" and page.locator("#reviveModal.open").count() == 1
+    page.click("#giveUpBtn")
+    page.wait_for_timeout(350)
     s_res1 = snap(page)
-    checks["second_crash_ends_round"] = s_crash2["phase"] == "done" and s_res1["screen"] == "result"
+    checks["give_up_ends_round_crash"] = s_res1["screen"] == "result" and s_res1["result"]["result"] == "crash"
     checks["result_crash_view"] = s_res1["result"]["result"] == "crash" and s_res1["result"]["rank"] == 2 and s_res1["result"]["score"] == 278
     checks["event_snake_complete_crash"] = wait_event(page, bag, "snake_complete", n_complete + 1,
                                                       pred=lambda p: p.get("result") == "crash")
@@ -689,7 +761,7 @@ def desktop_flow(browser, base, bag):
     s_res2 = snap(page)
     checks["timeup_ends_round"] = s_res2["screen"] == "result" and s_res2["result"]["result"] == "timeup"
     checks["timeup_rank2_of_16"] = s_res2["result"]["rank"] == 2 and s_res2["result"]["total"] == 16
-    checks["timeup_tickets_earned_1_plus_bonus_1"] = s_res2["result"]["earned"] == 1 and s_res2["result"]["bonus"] == 1 and s_res2["balance"] == 2
+    checks["timeup_tickets_earned_1_plus_bonus_1"] = s_res2["result"]["earned"] == 1 and s_res2["result"]["bonus"] == 1 and s_res2["balance"] == 3
     checks["event_snake_complete_timeup"] = wait_event(page, bag, "snake_complete", 1,
                                                        pred=lambda p: p.get("result") == "timeup" and p.get("reversal") == "1" and p.get("score") == "174" and p.get("tickets") == "2")
     checks["event_ticket_earn_snake_complete"] = wait_event(page, bag, "ticket_earn", 1, pred=lambda p: p.get("reason") == "snake_complete" and p.get("amount") == "1")
@@ -713,9 +785,11 @@ def desktop_flow(browser, base, bag):
     page.click("#resultHomeBtn")
     page.wait_for_timeout(300)
     checks["home_after_result_screen"] = snap(page)["screen"] == "home"
-    checks["home_ticket_chip_2"] = page.inner_text("#ticketChip").strip() == "2"
+    checks["home_ticket_chip_3"] = page.inner_text("#ticketChip").strip() == "3"
     checks["home_stats_updated"] = (page.inner_text("#statBestScore").strip() == "278" and page.inner_text("#statBestRank").strip() == "2위" and
-                                    page.inner_text("#statCuts").strip() == "3" and page.inner_text("#statToday").strip() == "1/3")
+                                    page.inner_text("#statCuts").strip() == "3" and page.inner_text("#statToday").strip() == "1판")
+    checks["v210_stat_today_no_cap_label"] = (page.inner_text("#statToday").strip() == "1판" and "/3" not in page.inner_text("#statToday") and
+                                              "오늘 완주" in page.inner_text(".today-row") and "적립" not in page.inner_text(".today-row"))
     page.click(".skin-btn[data-skin='sunset']")
     page.wait_for_timeout(200)
     checks["skin_modal_open"] = page.locator("#skinModal.open").count() == 1
@@ -724,7 +798,7 @@ def desktop_flow(browser, base, bag):
     checks["skin_unlock_ticket_spend_event"] = wait_event(page, bag, "ticket_spend", 1,
                                                           pred=lambda p: p.get("reason") == "snake_skin_sunset" and p.get("amount") == "1")
     s_sk = snap(page)
-    checks["skin_sunset_unlocked_selected"] = (s_sk["skin"] == "sunset" and "sunset" in s_sk["skins"] and s_sk["balance"] == 1 and
+    checks["skin_sunset_unlocked_selected"] = (s_sk["skin"] == "sunset" and "sunset" in s_sk["skins"] and s_sk["balance"] == 2 and
                                                page.evaluate("() => document.body.getAttribute('data-skin')") == "sunset" and
                                                page.locator(".skin-btn[data-skin='sunset'].locked").count() == 0 and
                                                page.get_attribute(".skin-btn[data-skin='sunset']", "aria-pressed") == "true")
@@ -739,10 +813,12 @@ def desktop_flow(browser, base, bag):
     checks["module_reward_ad_intent_snake"] = wait_event(page, bag, "reward_ad_intent", 1,
                                                          pred=lambda p: p.get("purpose") == "snake" and p.get("ad_mode") == "own")
     checks["module_reward_ad_msg_ko"] = "준비 중" in page.inner_text("#ticketModalMsg")
-    checks["module_reward_ad_no_grant"] = snap(page)["balance"] == 1
+    checks["module_reward_ad_no_grant"] = snap(page)["balance"] == 2
     page.click("#tmFreeBtn")
     page.wait_for_timeout(250)
-    checks["module_free_alt_already_claimed"] = "이미" in page.inner_text("#ticketModalMsg") and snap(page)["balance"] == 1
+    checks["module_free_alt_already_claimed"] = "이미" in page.inner_text("#ticketModalMsg") and snap(page)["balance"] == 2
+    checks["v210_ticket_modal_skin_only_unlimited_copy"] = ("스킨" in page.inner_text("#ticketModalBody") and "무제한" in page.inner_text("#ticketModalBody") and
+                                                             "티켓 없이" in page.inner_text("#ticketModalBody") and "부활" in page.inner_text("#ticketModalBody"))
     page.click("#tmCloseBtn")
 
     page.click("#muteBtn")
@@ -813,7 +889,7 @@ def desktop_flow(browser, base, bag):
 
     wave = page.evaluate("""() => {
       const D = window.__tailSnakeDebug;
-      D.start('battle', 'WAVE01'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.start('battle', 'WAVE01'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]); D.setHunters(false);   // v2.1.0: 웨이브·시간 타이밍 격리(공격 AI 별도 검증)
       let s = D.advance(1801);
       const p = s.playerCells[0];
       let minD = 999;
@@ -848,7 +924,7 @@ def desktop_flow(browser, base, bag):
 
     wvs = page.evaluate("""() => {
       const D = window.__tailSnakeDebug;
-      D.start('sprint', 'WAVE02'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.start('sprint', 'WAVE02'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]); D.setHunters(false);   // v2.1.0: 웨이브 타이밍 격리
       let s = D.advance(1801);
       D.teleportPlayer([{x:2,y:11},{x:1,y:11},{x:0,y:11}], {x:1,y:0}, 99999);
       const a = { deployed: s.bots.filter(b => b.deployed).length, total: s.total };
@@ -998,7 +1074,7 @@ def desktop_flow(browser, base, bag):
 
     # ── 13. v2.0.0 넓은 아레나(48×48): 시야 밖 봇도 살아 움직인다 ──
     wide = page.evaluate("""() => { const D = window.__tailSnakeDebug;
-      D.start('battle', 'WIDE01'); D.setManual(true); D.suppressFood(false); D.setShards([]); D.setFoods([]);
+      D.start('battle', 'WIDE01'); D.setManual(true); D.suppressFood(false); D.setShards([]); D.setFoods([]); D.setHunters(false);   // v2.1.0: 넓은 아레나 봇 탐험 격리
       D.advance(1801);
       D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24}], {x:1,y:0}, 99999);
       let s = D.advance(4000);
@@ -1084,6 +1160,279 @@ def desktop_flow(browser, base, bag):
     checks["v200_head_collision_ends_result"] = snap(page)["screen"] == "result"
     page.wait_for_timeout(400)
 
+    # ═══════ 16. v2.1.0 사냥꾼 봇 꼬리 추격 AI · 꼬리 끝(tip) 위험 · 역습 보너스 · 먹이/절단 점수 ═══════
+    ai_c = page.evaluate("() => window.__tailSnakeDebug.constants")
+    checks["v210_constants_version"] = (ai_c["VERSION"] == "v2.1.0" and ai_c["RENDER"] == "baby-snake-v2.1.0" and
+                                        ai_c["RENDER_2D"] == "cute-worm-v1.2.0" and ai_c["SNAKE_STYLE"] == "cute-3d-baby-snake")
+    checks["v210_attack_constants"] = (ai_c["ATTACK_RANGE"] == 12 and ai_c["ATTACK_LEASH"] == 18 and
+                                       abs(ai_c["ATTACK_SPEED_MULT"] - 0.82) < 1e-9 and abs(ai_c["HUNTER_RATIO"] - 0.5) < 1e-9 and
+                                       ai_c["ATTACK_REVENGE_BONUS"] == 60 and ai_c["BITE_FATAL_KEEP"] == 2)
+    ai_info = page.evaluate("() => window.__tailSnakeDebug.attackInfo()")
+    checks["v210_attack_info_api"] = (ai_info["range"] == 12 and ai_info["leash"] == 18 and abs(ai_info["speedMult"] - 0.82) < 1e-9 and
+                                      abs(ai_info["ratio"] - 0.5) < 1e-9 and ai_info["revengeBonus"] == 60 and ai_info["fatalKeep"] == 2)
+
+    # 16-1) 사냥꾼 배정 — 시드 결정적 · 거대 봇0 포함 · 절반가량 · 첫 틱 전엔 공격 0
+    hb = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'ATK001'); D.setManual(true); D.advance(1810);
+      const s = D.snapshot(); const dep = s.bots.filter(b => b.deployed);
+      return { hunters: s.hunters, giantHunter: s.bots[0].hunter, attackers: s.attackers,
+               depHunters: dep.filter(b => b.hunter).length, depCalm: dep.filter(b => !b.hunter).length, deployed: dep.length }; }""")
+    checks["v210_hunters_half_assigned"] = 5 <= hb["hunters"] <= 12 and hb["giantHunter"] is True
+    checks["v210_deployed_mix_hunters_and_calm"] = hb["deployed"] == 6 and hb["depHunters"] >= 1 and hb["depCalm"] >= 1
+    checks["v210_no_attackers_before_first_tick"] = hb["attackers"] == 0
+
+    # 16-2) 공격 모드 전환(12칸) · 비사냥꾼 미전환 · 꼬리 추격 · 공격 속도×0.82 · 꼬리 끝(tip) 물기 → 치명상
+    ai = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'ATK002'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24},{x:21,y:24}], {x:1,y:0}, 99999);
+      const s0 = D.snapshot();
+      const hi = Number(s0.bots.find(b => b.hunter && b.id !== 'bot0').id.replace('bot', ''));
+      const ci = Number(s0.bots.find(b => !b.hunter).id.replace('bot', ''));
+      D.teleportBot(hi, [{x:24,y:37},{x:24,y:38},{x:24,y:39}], {x:0,y:-1}, 0);
+      let s = D.advance(40);
+      const far = { att: s.bots[hi].attacking, head: s.bots[hi].cells[0] };
+      D.teleportBot(ci, [{x:30,y:24},{x:31,y:24},{x:32,y:24}], {x:-1,y:0}, 0);
+      s = D.advance(40);
+      const calm = { att: s.bots[ci].attacking };
+      D.teleportBot(hi, [{x:16,y:24},{x:15,y:24},{x:14,y:24}], {x:1,y:0}, 0);
+      s = D.advance(40);
+      const b0 = s.bots[hi];
+      const near = { att: b0.attacking, head: b0.cells[0], nextMoveAt: b0.nextMoveAt, tickMs: b0.tickMs };
+      const prev = b0.nextMoveAt; let delta = 0, s2 = s;
+      for (let i = 0; i < 40; i++) { s2 = D.advance(20); if (s2.phase !== 'play') break; if (s2.bots[hi].nextMoveAt !== prev) { delta = s2.bots[hi].nextMoveAt - prev; break; } }
+      const gap = { delta: delta, tickMs: b0.tickMs, attacking: s2.bots[hi].attacking, head: s2.bots[hi].cells[0] };
+      let track = [], guard = 0, s4 = s2;
+      while (s4.phase === 'play' && guard < 80) { s4 = D.advance(40); guard++; track.push([s4.bots[hi].cells[0].x, s4.bots[hi].cells[0].y, s4.bots[hi].attacking]); }
+      return { hi: hi, ci: ci, far: far, calm: calm, near: near, gap: gap, track: track,
+               phase: s4.phase, crash: s4.crashCause, lastBite: s4.lastBite, hits: s4.hits, score: s4.score }; }""")
+    checks["v210_hunter_not_attacking_beyond_12"] = ai["far"]["att"] is False
+    checks["v210_non_hunter_never_attacks"] = ai["calm"]["att"] is False
+    checks["v210_hunter_enters_attack_within_12"] = ai["near"]["att"] is True and ai["near"]["head"] == {"x": 17, "y": 24}
+    checks["v210_attacker_moves_toward_tail"] = ai["gap"]["attacking"] is True and ai["gap"]["head"]["x"] >= 18 and ai["gap"]["head"]["y"] == 24
+    checks["v210_attack_speed_gap_x082"] = ai["gap"]["delta"] > 0 and abs(ai["gap"]["delta"] - ai["gap"]["tickMs"] * 0.82) <= 1
+    checks["v210_attacker_flags_all_while_chasing"] = len(ai["track"]) >= 5 and all(t[2] for t in ai["track"])
+    checks["v210_tail_tip_bite_crash"] = (ai["phase"] == "crashed" and ai["crash"] == "tip" and ai["lastBite"] is not None and
+                                          ai["lastBite"]["kind"] == "tip" and ai["lastBite"]["by"] == "bot" + str(ai["hi"]) and
+                                          ai["hits"] == 0 and ai["score"] == 0)
+    checks["v210_tail_tip_bite_revive_modal"] = page.locator("#reviveModal.open").count() == 1
+    checks["event_snake_bot_attack"] = wait_event(page, bag, "snake_bot_attack", 1,
+                                                 pred=lambda p: p.get("dist") is not None and float(p.get("dist")) <= 12)
+    checks["event_snake_crash_tip"] = wait_event(page, bag, "snake_crash", 1, pred=lambda p: p.get("cause") == "tip")
+    page.click("#giveUpBtn")
+    page.wait_for_timeout(350)
+    checks["v210_tip_bite_result_gameover"] = (snap(page)["screen"] == "result" and "게임오버" in page.inner_text("#resultKicker") and
+                                               "적 꼬리 끝" in page.inner_text("#resultSubtitle"))
+    page.wait_for_timeout(200)
+
+    # 16-3) 봇이 플레이어 몸통을 물면 꼬리 절단 피해 — 길이 감소 · 별가루 유실 · 봇 점수
+    bite1 = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'BITE01'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      const hi = Number(D.snapshot().bots.find(b => b.hunter && b.id !== 'bot0').id.replace('bot', ''));
+      D.setBotScore(hi, 0);
+      D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24},{x:21,y:24},{x:20,y:24},{x:19,y:24},{x:18,y:24},{x:17,y:24}], {x:1,y:0}, 99999);
+      D.teleportBot(hi, [{x:20,y:23},{x:20,y:22},{x:20,y:21}], {x:0,y:1}, 0);
+      const s = D.advance(40);
+      return { hi: hi, phase: s.phase, crash: s.crashCause, len: s.len, score: s.score, bites: s.bites, tailLost: s.tailLost,
+               shards: s.shards, botScore: s.bots[hi].score, botHead: s.bots[hi].cells[0], attacking: s.bots[hi].attacking,
+               lastBite: s.lastBite, playerCells: s.playerCells }; }""")
+    sh_b = {(q["x"], q["y"]) for q in bite1["shards"]}
+    checks["v210_bot_bite_cuts_tail_len_half"] = (bite1["phase"] == "play" and bite1["crash"] == "" and bite1["len"] == 4 and
+                                                  bite1["bites"] == 1 and bite1["tailLost"] == 4 and bite1["attacking"] is True and
+                                                  bite1["lastBite"]["kind"] == "cut")
+    checks["v210_bot_bite_player_keeps_head_side"] = len(bite1["playerCells"]) == 4 and bite1["playerCells"][-1] == {"x": 21, "y": 24}
+    checks["v210_bot_bite_scatters_shards"] = len(bite1["shards"]) == 2 and sh_b == {(20, 24), (18, 24)}
+    checks["v210_bot_bite_bot_scores"] = bite1["botScore"] == 32 and bite1["botHead"] == {"x": 20, "y": 24}
+    checks["event_snake_bitten_cut"] = wait_event(page, bag, "snake_bitten", 1, pred=lambda p: p.get("cells_lost") == "4" and p.get("len_after") == "4")
+
+    # 16-4) 머리 바로 뒤(idx 1 < BITE_FATAL_KEEP) 치명타
+    bite2 = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'BITE02'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      const hi = Number(D.snapshot().bots.find(b => b.hunter && b.id !== 'bot0').id.replace('bot', ''));
+      D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24},{x:21,y:24}], {x:1,y:0}, 99999);
+      D.teleportBot(hi, [{x:23,y:23},{x:23,y:22}], {x:0,y:1}, 0);
+      const s = D.advance(40);
+      return { phase: s.phase, crash: s.crashCause, lastBite: s.lastBite }; }""")
+    checks["v210_bot_bite_near_head_fatal"] = (bite2["phase"] == "crashed" and bite2["crash"] == "bitten" and
+                                               bite2["lastBite"]["kind"] == "fatal")
+    checks["v210_bot_bite_near_head_revive_modal"] = page.locator("#reviveModal.open").count() == 1
+    checks["event_snake_crash_bitten"] = wait_event(page, bag, "snake_crash", 1, pred=lambda p: p.get("cause") == "bitten")
+    page.evaluate("() => { document.querySelectorAll('.pg-modal.open').forEach(function (e) { e.classList.remove('open'); }); }")
+
+    # 16-5) 봇이 플레이어 머리로 돌진 → 정면 충돌
+    headon = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'HEAD01'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      const hi = Number(D.snapshot().bots.find(b => b.hunter && b.id !== 'bot0').id.replace('bot', ''));
+      D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24},{x:21,y:24}], {x:1,y:0}, 99999);
+      D.teleportBot(hi, [{x:25,y:24},{x:26,y:24},{x:27,y:24}], {x:-1,y:0}, 0);
+      const s = D.advance(40);
+      return { phase: s.phase, crash: s.crashCause, lastBite: s.lastBite }; }""")
+    checks["v210_bot_headon_crash"] = (headon["phase"] == "crashed" and headon["crash"] == "bot" and
+                                       headon["lastBite"]["kind"] == "head")
+    page.evaluate("() => { document.querySelectorAll('.pg-modal.open').forEach(function (e) { e.classList.remove('open'); }); }")
+
+    # 16-6) 플레이어가 적의 꼬리 끝(tip)에 부딪히면 위험 — 절단 대신 게임오버/부활
+    n_crash_tip2 = len(bag.events("snake_crash", pred=lambda p: p.get("cause") == "tip"))
+    ptip = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'PTIP01'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      D.teleportPlayer([{x:10,y:20},{x:9,y:20},{x:8,y:20},{x:7,y:20}], {x:1,y:0}, 0);
+      D.teleportBot(1, [{x:14,y:20},{x:13,y:20},{x:12,y:20},{x:11,y:20}], {x:1,y:0}, 99999);
+      const s = D.advance(220);
+      return { phase: s.phase, crash: s.crashCause, score: s.score, hits: s.hits, botLen: s.bots[1].len, lastBite: s.lastBite }; }""")
+    checks["v210_player_hits_enemy_tip_crash"] = (ptip["phase"] == "crashed" and ptip["crash"] == "tip" and ptip["hits"] == 0 and
+                                                  ptip["score"] == 0 and ptip["botLen"] == 4 and ptip["lastBite"]["kind"] == "ptip")
+    checks["v210_enemy_tip_crash_revive_modal"] = page.locator("#reviveModal.open").count() == 1
+    checks["event_snake_crash_player_tip"] = wait_event(page, bag, "snake_crash", n_crash_tip2 + 1, pred=lambda p: p.get("cause") == "tip")
+    page.evaluate("() => { document.querySelectorAll('.pg-modal.open').forEach(function (e) { e.classList.remove('open'); }); }")
+
+    # 16-7) 적 꼬리 끝 바로 앞(index len-2)은 절단 가능 — 점수 상승 + 별가루
+    pcut = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'PTIP02'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      D.teleportPlayer([{x:13,y:21},{x:13,y:22},{x:13,y:23},{x:13,y:24}], {x:0,y:-1}, 0);
+      D.teleportBot(1, [{x:16,y:20},{x:15,y:20},{x:14,y:20},{x:13,y:20},{x:12,y:20}], {x:1,y:0}, 99999);
+      const s = D.advance(230);
+      return { phase: s.phase, crash: s.crashCause, score: s.score, hits: s.hits, severed: s.severed, botLen: s.bots[1].len, shards: s.shards }; }""")
+    sh_p = {(q["x"], q["y"]) for q in pcut["shards"]}
+    checks["v210_enemy_second_last_cuttable"] = (pcut["phase"] == "play" and pcut["crash"] == "" and pcut["hits"] == 1 and
+                                                pcut["severed"] == 2 and pcut["score"] == 16 and pcut["botLen"] == 3)
+    checks["v210_second_last_cut_scatters_shards"] = len(pcut["shards"]) == 2 and sh_p == {(13, 20), (12, 20)}
+
+    # 16-8) 중간 몸통 절단 — 칸당 +8점 × 6칸 = +48점
+    midc = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'MID001'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      D.teleportPlayer([{x:21,y:15},{x:22,y:15},{x:23,y:15},{x:24,y:15},{x:25,y:15}], {x:-1,y:0}, 0);
+      D.teleportBot(2, [{x:20,y:10},{x:20,y:11},{x:20,y:12},{x:20,y:13},{x:20,y:14},{x:20,y:15},{x:20,y:16},{x:20,y:17},{x:20,y:18},{x:20,y:19},{x:20,y:20}], {x:0,y:1}, 99999);
+      const s = D.advance(230);
+      return { phase: s.phase, crash: s.crashCause, score: s.score, hits: s.hits, severed: s.severed, botLen: s.bots[2].len, shards: s.shards.length }; }""")
+    checks["v210_mid_body_cut_scores"] = (midc["phase"] == "play" and midc["crash"] == "" and midc["hits"] == 1 and midc["severed"] == 6 and
+                                          midc["score"] == 48 and midc["botLen"] == 5 and midc["shards"] == 3)
+
+    # 16-9) 내 꼬리 끝(tip)을 향해 부딪히면 위험 (먹이로 꼬리가 안 비켜줄 때)
+    own = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'OWN001'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      D.teleportPlayer([{x:5,y:5},{x:5,y:6},{x:4,y:6},{x:4,y:5}], {x:-1,y:0}, 0);
+      D.setFoods([{x:4,y:5,kind:'orb'}]);
+      const s = D.advance(230);
+      return { phase: s.phase, crash: s.crashCause, len: s.len }; }""")
+    checks["v210_self_tip_crash"] = own["phase"] == "crashed" and own["crash"] == "self"
+    page.evaluate("() => { document.querySelectorAll('.pg-modal.open').forEach(function (e) { e.classList.remove('open'); }); }")
+
+    # 16-10) 공격 중인 사냥꾼 봇을 역으로 절단 → 역습 보너스 +60 (충돌·폭탄)
+    rev = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'REV001'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      D.teleportBot(3, [{x:30,y:20},{x:30,y:21},{x:30,y:22},{x:30,y:23},{x:30,y:24},{x:30,y:25}], {x:0,y:1}, 99999);
+      D.setBotScore(3, 0); D.setBotScore(5, 500); D.forceAttackBot(3, true);
+      D.teleportPlayer([{x:29,y:22},{x:28,y:22},{x:27,y:22},{x:26,y:22}], {x:1,y:0}, 0);
+      const s = D.advance(17);
+      return { phase: s.phase, crash: s.crashCause, score: s.score, hits: s.hits, revenge: s.revenge, sev: s.severed, botLen: s.bots[3].len }; }""")
+    checks["v210_revenge_collision_bonus_60"] = (rev["phase"] == "play" and rev["crash"] == "" and rev["hits"] == 1 and rev["revenge"] == 1 and
+                                                 rev["sev"] == 4 and rev["score"] == 4 * 8 + 60 and rev["botLen"] == 2)
+    checks["event_revenge_collision"] = wait_event(page, bag, "snake_cut_hit", 1,
+                                                   pred=lambda p: p.get("source") == "collision" and p.get("revenge") == "1" and
+                                                   p.get("attack_bot") == "1" and p.get("score") == "92")
+    revb = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'REVB01'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      D.teleportPlayer([{x:24,y:14},{x:23,y:14},{x:22,y:14},{x:21,y:14},{x:20,y:14},{x:19,y:14},{x:18,y:14},{x:17,y:14}], {x:1,y:0}, 99999);
+      const ok = D.cut(); const b0 = D.snapshot();
+      D.teleportBot(3, [{x:18,y:19},{x:18,y:18},{x:18,y:17},{x:18,y:16},{x:18,y:15},{x:18,y:14}], {x:0,y:1}, 99999);
+      D.setBotScore(3, 0); D.setBotScore(5, 500); D.forceAttackBot(3, true);
+      const s = D.advance(1250);
+      return { ok: ok, bomb: b0.bombs[0], score: s.score, hits: s.hits, revenge: s.revenge, sev: s.severed, botLen: s.bots[3].len }; }""")
+    checks["v210_revenge_bomb_bonus_60"] = (revb["ok"] is True and revb["bomb"]["x"] == 18 and revb["bomb"]["r"] == 2 and revb["hits"] == 1 and
+                                             revb["revenge"] == 1 and revb["sev"] == 3 and revb["score"] == 3 * 8 + 60 and revb["botLen"] == 3)
+    checks["event_revenge_bomb"] = wait_event(page, bag, "snake_cut_hit", 1,
+                                              pred=lambda p: p.get("source") == "bomb" and p.get("revenge") == "1" and p.get("attack_bot") == "1" and p.get("score") == "84")
+
+    # 16-11) 먹이 = 길이·점수 상승 (일반 +1/+10 · 황금 +2/+30)
+    eatn = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'EAT001'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setShards([]);
+      D.advance(1805); D.setInvuln(0);
+      D.setFoods([{x:26,y:24,kind:'orb'},{x:29,y:24,kind:'gold'}]);
+      D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24},{x:21,y:24}], {x:1,y:0}, 0);
+      const s1 = D.advance(230); const s2 = D.advance(700);
+      return { s1: { score: s1.score, len: s1.len }, s2: { score: s2.score, len: s2.len } }; }""")
+    checks["v210_eat_orb_len_plus1_score_plus10"] = eatn["s1"]["score"] == 10 and eatn["s1"]["len"] == 5
+    checks["v210_eat_gold_len_plus2_score_plus30"] = eatn["s2"]["score"] == 40 and eatn["s2"]["len"] == 7
+
+    # 16-13) v2.1.0 무제한 플레이 정책 (Chae 확정) — 티켓 소모·일일 횟수 제한 없음 · 재도전 무제한 · 티켓은 스킨 전용
+    checks["v210_policy_constants"] = ai_c["REVIVE_COST"] == 0 and ai_c["UNLIMITED_PLAY"] is True and ai_c["SKIN_UNLOCK_COST"] == 1
+    bal_before_daily = snap(page)["balance"]
+    n_spend_before = len(bag.events("ticket_spend"))
+    daily = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      const out = [];
+      for (let i = 0; i < 5; i++) {
+        D.start('battle', 'DAY00' + i); D.setManual(true); D.clearBots(); D.setBotScore(0, 0); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+        D.advance(1810);   // 거대 봇0 점수 0 → 플레이어 1위 → 완주 +1·역전 +1 티켓
+        const s = D.finishTime(); out.push({ result: s.result.result, earned: s.result.earned, bonus: s.result.bonus, balance: s.balance });
+      }
+      return out; }""")
+    checks["v210_daily_complete_ticket_no_cap_5x"] = all(r["earned"] == 1 and r["bonus"] == 1 and r["result"] == "timeup" for r in daily)
+    checks["v210_daily_ticket_balance_grows_10"] = (daily[-1]["balance"] == bal_before_daily + 10 and
+                                                    [r["balance"] for r in daily] == [bal_before_daily + 2 * (i + 1) for i in range(5)])
+    checks["v210_daily_no_ticket_spend"] = len(bag.events("ticket_spend")) == n_spend_before
+    # 결과 화면에서 다시 도전(티켓 소모 없이 몇 번이든 재도전)
+    checks["v210_play_again_btn_enabled"] = page.locator("#playAgainBtn").is_enabled()
+    page.click("#playAgainBtn")
+    page.wait_for_timeout(150)
+    s_again = snap(page)
+    checks["v210_play_again_unlimited_start"] = (s_again["screen"] == "play" and s_again["phase"] == "countin" and s_again["balance"] == daily[-1]["balance"] and
+                                                 len(bag.events("ticket_spend")) == n_spend_before and page.locator(".pg-modal.open").count() == 0)
+
+    # 16-12) 텔레그래프 시각·미니맵·HUD — 3D 공격 글로우·꼬리 끝 붉은 표식 (공격 봇=민트 bot1 · 평온한 봇=노랑 bot3)
+    page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'SNAKE2'); D.setManual(true); D.clearBots(); D.suppressFood(true); D.setShards([]);
+      D.setFoods([{x:13,y:14,kind:'orb'}]); D.advance(1900);
+      D.teleportPlayer([{x:9,y:14},{x:8,y:14},{x:7,y:14},{x:6,y:14},{x:5,y:14},{x:4,y:14},{x:3,y:14},{x:2,y:14}], {x:1,y:0}, 99999);
+      D.teleportBot(1, [{x:9,y:10},{x:8,y:10},{x:7,y:10}], {x:1,y:0}, 99999);
+      D.teleportBot(3, [{x:6,y:18},{x:5,y:18},{x:4,y:18}], {x:1,y:0}, 99999);
+      D.forceAttackBot(1, true); D.setBotScore(0, 0); D.setInvuln(0); return D.advance(16); }""")
+    page.wait_for_timeout(150)
+    page.evaluate("() => window.__tailSnakeDebug.repaint()")
+    rt21 = page.evaluate("() => window.__tailSnakeDebug.render()")
+    mm21 = page.evaluate("() => window.__tailSnakeDebug.minimapInfo()")
+    checks["v210_3d_attack_glow_instances"] = (rt21["attack"]["attackers"] == 1 and rt21["attack"]["rage"] == 1 and rt21["instances"]["rageEye"] == 2)
+    checks["v210_3d_tip_markers_every_snake"] = rt21["instances"]["tipRing"] == 3 and rt21["instances"]["tipSpike"] == 12
+    checks["v210_minimap_threat_and_tips"] = mm21["threats"] == 1 and mm21["tips"] == 3
+    checks["v210_minimap_threat_orange_pixels"] = page.evaluate("""() => { const c = document.getElementById('minimap'); if (!c) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let o = 0; for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3]; if (a > 100 && r > 200 && g >= 50 && g <= 140 && b < 80 && r - g > 70) o++; } return o >= 10; }""")
+    checks["v210_hud_attacker_warning_line"] = "⚠ 추격 봇 1마리" in page.inner_text("#leaderLine")
+    im21 = capture3d_image(page)
+    checks["v210_3d_capture_704"] = im21 is not None and im21.size == (704, 704)
+    px21 = {}
+    if im21 is not None:
+        p_ah = page.evaluate("() => window.__tailSnakeDebug.projectCell(9, 10, 0.46)")
+        p_ch = page.evaluate("() => window.__tailSnakeDebug.projectCell(6, 18, 0.46)")
+        p_pt = page.evaluate("() => window.__tailSnakeDebug.projectCell(2, 14, 0.46)")
+        p_pb = page.evaluate("() => window.__tailSnakeDebug.projectCell(5, 14, 0.46)")
+        p_ct = page.evaluate("() => window.__tailSnakeDebug.projectCell(4, 18, 0.46)")
+        px21 = {
+            "atkhead": region_metrics(im21, p_ah["x"], p_ah["y"], 46, 46),
+            "calmhead": region_metrics(im21, p_ch["x"], p_ch["y"], 46, 46),
+            "ptip": region_metrics(im21, p_pt["x"], p_pt["y"], 46, 46),
+            "pbody": region_metrics(im21, p_pb["x"], p_pb["y"], 46, 46),
+            "calmtip": region_metrics(im21, p_ct["x"], p_ct["y"], 46, 46),
+        }
+        checks["v210_px3d_attacker_head_red_orange_glow"] = (px21["atkhead"]["red"] >= 250 and px21["atkhead"]["red"] - px21["calmhead"]["red"] >= 150 and
+                                                             px21["atkhead"]["orange"] - px21["calmhead"]["orange"] >= 150)
+        checks["v210_px3d_attacker_eyes_glow_cover_pupil"] = px21["atkhead"]["dark"] <= 8 and px21["calmhead"]["dark"] >= 15
+        checks["v210_px3d_player_tip_red_marker"] = px21["ptip"]["red"] >= 250 and px21["ptip"]["red"] - px21["pbody"]["red"] >= 100
+        checks["v210_px3d_bot_tip_red_marker"] = px21["calmtip"]["red"] >= 200
+    else:
+        for _k in ("v210_px3d_attacker_head_red_orange_glow", "v210_px3d_attacker_eyes_glow_cover_pupil",
+                   "v210_px3d_player_tip_red_marker", "v210_px3d_bot_tip_red_marker"):
+            checks[_k] = False
+    checks["_v210_px3d_measure"] = px21
+    shot(page, bag, "pg3_desktop_13_attack_ai.png")
+    page.evaluate("() => { document.querySelectorAll('.pg-modal.open').forEach(function (e) { e.classList.remove('open'); }); }")
+
     checks["desktop_no_console_errors"] = len(bag.console_errors) == 0
     checks["desktop_no_page_errors"] = len(bag.page_errors) == 0
     checks["desktop_no_bad_responses"] = len(bag.bad_responses) == 0
@@ -1115,7 +1464,7 @@ def mobile_flow(browser, base, bag):
     checks["mobile_home_no_overflow"] = ok
     checks["mobile_module_enter"] = wait_event(page, bag, "module_enter", 1, pred=lambda p: p.get("module") == "tail_cut_snake")
     checks["mobile_home_policy_copy"] = all(r in page.inner_text("body") for r in REQ_COPY)
-    checks["mobile_v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v2.0.0"
+    checks["mobile_v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v2.1.0"
     checks["mobile_v120_hero_worm_copy"] = "3D 아기 뱀" in page.inner_text(".sn-hero")
     checks["mobile_touch_class"] = page.evaluate("() => document.body.classList.contains('touch')")
     shot(page, bag, "pg3_mobile_02_home.png")
@@ -1364,6 +1713,17 @@ def mobile_flow(browser, base, bag):
     checks["_mobile_render_trail"] = _trail
     checks["mobile_v120_worm_screen"] = snap(page)["screen"] == "play" and snap(page)["len"] == 6
     shot(page, bag, "pg3_mobile_06_worm_375.png", full_page=False)
+    # v2.1.0 모바일 375px — 사냥꾼 봇 추격 경고(주황 글로우·민니맵 위협)·꼬리 끝 붉은 표식
+    page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.teleportBot(1, [{x:11,y:8},{x:10,y:8},{x:9,y:8}], {x:1,y:0}, 99999);
+      D.forceAttackBot(1, true); D.setInvuln(0); D.repaint(); }""")
+    page.wait_for_timeout(120)
+    m21 = page.evaluate("""() => { const r = window.__tailSnakeDebug.render(); return { mode: r.mode, attack: r.attack, rage: r.instances.rage, rageEye: r.instances.rageEye, tipRing: r.instances.tipRing, tipSpike: r.instances.tipSpike,
+      mm: window.__tailSnakeDebug.minimapInfo(), hud: document.getElementById('leaderLine').textContent }; }""")
+    checks["mobile_v210_attack_glow_and_tip_3d"] = (m21["mode"] == "3d" and m21["attack"]["attackers"] == 1 and m21["rage"] == 1 and m21["rageEye"] == 2 and
+                                                   m21["tipRing"] >= 2 and m21["tipSpike"] >= 8)
+    checks["mobile_v210_minimap_threat_hud"] = m21["mm"]["threats"] == 1 and "⚠ 추격 봇 1마리" in m21["hud"]
+    shot(page, bag, "pg3_mobile_07_attack_375.png", full_page=False)
     page.wait_for_timeout(600)   # 마지막 GA4 collect 응답 대기
 
     checks["mobile_no_console_errors"] = len(bag.console_errors) == 0
@@ -1390,9 +1750,12 @@ def summarize_events(bag):
         "total_collect_requests": len(bag.batches),
         "snake_start_params": [{"mode": e["props"].get("mode"), "seed": e["props"].get("seed"), "skin": e["props"].get("skin")} for e in entries if e.get("en") == "snake_start"],
         "snake_tail_cut_params": [{"len_before": e["props"].get("len_before"), "cut_cells": e["props"].get("cut_cells"), "radius": e["props"].get("radius"), "combo": e["props"].get("combo")} for e in entries if e.get("en") == "snake_tail_cut"],
-        "snake_cut_hit_params": [{"bots_hit": e["props"].get("bots_hit"), "cells_cut": e["props"].get("cells_cut"), "ko": e["props"].get("ko"), "leader_hit": e["props"].get("leader_hit"), "reversal": e["props"].get("reversal"), "mult": e["props"].get("mult"), "score": e["props"].get("score"), "source": e["props"].get("source")} for e in entries if e.get("en") == "snake_cut_hit"],
+        "snake_cut_hit_params": [{"bots_hit": e["props"].get("bots_hit"), "cells_cut": e["props"].get("cells_cut"), "ko": e["props"].get("ko"), "leader_hit": e["props"].get("leader_hit"), "reversal": e["props"].get("reversal"), "mult": e["props"].get("mult"), "score": e["props"].get("score"), "source": e["props"].get("source"), "attack_bot": e["props"].get("attack_bot"), "revenge": e["props"].get("revenge")} for e in entries if e.get("en") == "snake_cut_hit"],
         "snake_complete_params": [{"mode": e["props"].get("mode"), "result": e["props"].get("result"), "score": e["props"].get("score"), "rank": e["props"].get("rank"), "cuts": e["props"].get("cuts"), "reversal": e["props"].get("reversal"), "tickets": e["props"].get("tickets")} for e in entries if e.get("en") == "snake_complete"],
         "snake_crash_params": [{"cause": e["props"].get("cause")} for e in entries if e.get("en") == "snake_crash"],
+        "snake_bitten_params": [{"by": e["props"].get("by"), "cells_lost": e["props"].get("cells_lost"), "len_after": e["props"].get("len_after")} for e in entries if e.get("en") == "snake_bitten"],
+        "snake_bot_attack_params": [{"bot": e["props"].get("bot"), "dist": e["props"].get("dist")} for e in entries if e.get("en") == "snake_bot_attack"],
+        "snake_revive_params": [{"tickets": e["props"].get("tickets"), "free": e["props"].get("free")} for e in entries if e.get("en") == "snake_revive"],
         "module_enter_params": [{"module": e["props"].get("module"), "source": e["props"].get("source")} for e in entries if e.get("en") == "module_enter"],
         "ticket_earn_reasons": [e["props"].get("reason") for e in entries if e.get("en") == "ticket_earn"],
         "ticket_spend_reasons": [e["props"].get("reason") for e in entries if e.get("en") == "ticket_spend"],
@@ -1441,7 +1804,7 @@ def main():
             combined_counts[k] = combined_counts.get(k, 0) + v
     required = ["hub_view", "module_enter", "snake_start", "snake_eat", "snake_tail_cut", "snake_cut_hit",
                 "snake_crash", "snake_revive", "snake_complete", "ticket_earn", "ticket_spend",
-                "reward_ad_intent", "share", "snake_skin_unlock"]
+                "reward_ad_intent", "share", "snake_skin_unlock", "snake_bot_attack", "snake_bitten"]
     result["events"] = {
         "desktop": ev_all[0],
         "mobile": ev_all[1],

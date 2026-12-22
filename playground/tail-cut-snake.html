@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>꼬리 절단 스네이크 — 꼬리 폭탄으로 1등 역전! | 놀이터</title>
-<meta name="description" content="동글동글 귀여운 3D 아기 뱀이 넓은 3D 아레나에 나타났다! 내 주변만 또렷이 보이는 시야 안개·미니맵, 머리만 빼고 몸통 어디든 싹둑 절단! 길어질수록 느려지고 위험해진다 — 꼬리를 자르면 가볍고, 잘린 꼬리는 폭탄이 되어 1등 거대 뱀을 역전시킨다! 60초 역전 배틀(봇 15마리)·30초 스프린트, 결과 카드 PNG 저장·공유. 무료 오락용·결제 없음·개인정보 직접 수집 없음.">
+<meta name="description" content="동글동글 귀여운 3D 아기 뱀이 넓은 3D 아레나에 나타났다! 내 주변만 또렷이 보이는 시야 안개·미니맵, 먹이를 먹으면 길어지고 점수가 오르며, 머리만 빼고 몸통 어디든 싹둑 절단! 사냥꾼 봇이 내 꼬리를 노리고 달려들고, 꼬리 끝(붉은 가시)을 건드리면 위험하다 — 공격 중인 봇을 역으로 자르면 역습 보너스! 60초 역전 배틀(봇 15마리)·30초 스프린트, 결과 카드 PNG 저장·공유. 무료 오락용·결제 없음·개인정보 직접 수집 없음.">
 <meta name="theme-color" content="#1c3a34">
-<meta name="version" content="v2.0.0">
+<meta name="version" content="v2.1.0">
 <meta property="og:title" content="꼬리 절단 스네이크 — 꼬리 폭탄으로 1등 역전!">
-<meta property="og:description" content="귀여운 3D 아기 뱀이 되어 넓은 아레나를 탐험! 머리만 빼고 몸통 어디든 꼬리 절단 폭탄으로 싹둑 잘라 1등 거대 뱀을 역전하는 오리지널 3D 스네이크 아케이드. 봇 15마리 60초 배틀.">
+<meta property="og:description" content="귀여운 3D 아기 뱀이 되어 넓은 아레나를 탐험! 사냥꾼 봇이 내 꼬리를 노리고 달려들고, 꼬리 끝(붉은 가시)을 건드리면 위험! 머리만 빼고 몸통을 꼬리 절단 폭탄으로 싹둑 잘라 1등 거대 뱀을 역전하는 오리지널 3D 스네이크 아케이드.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stepbystep-sketch.github.io/playground/tail-cut-snake.html">
 <meta property="og:locale" content="ko_KR">
@@ -227,8 +227,9 @@
       <div class="sn-hero">
         <span class="pg-kicker">아케이드 · LIVE · 귀여운 3D 아기 뱀</span>
         <h1 id="snTitle">꼬리 절단 <span class="grad">스네이크</span></h1>
-        <p><strong>동글동글 귀여운 3D 아기 뱀이 넓은 아레나에 나타났어요!</strong> <strong>길어질수록 느려지고 위험해진다.</strong> 꼬리를 자르면 가볍고, 잘린 꼬리는 <strong>꼬리 폭탄</strong>이 되어<br>
-          봇 아기 뱀을 <strong>머리만 빼고 몸통 어디든</strong> 싹둑 잘라 <strong>1등 거대 뱀을 한 방에 역전</strong>시켜요!</p>
+        <p><strong>동글동글 귀여운 3D 아기 뱀이 넓은 아레나에 나타났어요!</strong> <strong>먹으면 길어지고 점수가 쑥쑥, 길어질수록 느려지고 위험해진다.</strong> 꼬리를 자르면 가볍고 점수도 오르며, 잘린 꼬리는 <strong>꼬리 폭탄</strong>이 되어<br>
+          봇 아기 뱀을 <strong>머리만 빼고 몸통 어디든</strong> 싹둑 잘라 <strong>1등 거대 뱀을 한 방에 역전</strong>시켜요!<br>
+          이제 <strong>사냥꾼 봇도 내 꼬리를 노리고 달려들어요</strong> — 머리에 주황빛 경고가 켜지면 피하거나, 역으로 잘라 <strong>역습</strong>하세요! <strong>꼬리 끝(붉은 가시 1칸)</strong>은 건드리면 위험해요.</p>
         <p class="notice-line">방향키·WASD / 모바일은 <strong>화면을 드래그</strong>해 방향 전환 · <strong>Space / ✂️ 꼬리 절단 버튼</strong>으로 꼬리 폭탄! 폭탄은 1.1초 뒤 폭발해 근처 봇을 자르고 점수를 터뜨려요.</p>
         <p class="notice-line safe">무료 오락용 · 유료 결제 없음 · 현금/상품/경품 없음<br>개인정보 직접 수집 없음 · 기록은 이 기기에만 저장</p>
       </div>
@@ -275,7 +276,7 @@
             <div class="mini-stat"><b id="statBestScore">0</b><span>최고 점수</span></div>
             <div class="mini-stat"><b id="statBestRank">–</b><span>최고 순위</span></div>
             <div class="mini-stat"><b id="statCuts">0</b><span>누적 꼬리 절단</span></div>
-            <div class="mini-stat"><b id="statToday">0/3</b><span>오늘 완주 적립</span></div>
+            <div class="mini-stat"><b id="statToday">0판</b><span>오늘 완주</span></div>
           </div>
         </section>
       </div>
@@ -283,16 +284,19 @@
       <section class="rules" aria-label="게임 방법과 규칙">
         <h3>🕹️ 이렇게 놀아요</h3>
         <ul>
-          <li><b>먹이</b>(사과·딸기·나뭇잎)를 먹으면 점수 +10·길이 +1, <b>황금 사과</b>는 +30·길이 +2. 하지만 <b>길어질수록 느려지고 부딪칠 곳이 늘어요.</b></li>
+          <li><b>먹이</b>(사과·딸기·나뭇잎)를 먹으면 <b>길이 +1·점수 +10</b>, <b>황금 사과</b>는 <b>길이 +2·점수 +30</b>. 먹을수록 길어지며 점수가 오르지만 <b>길어질수록 느려지고 부딪칠 곳이 늘어요.</b></li>
           <li><b>넓은 아레나(48×48) &amp; 시야</b>: 화면은 <b>내 아기 뱀 주변만 또렷</b>하고 바깥은 부드러운 안개! 구석 <b>미니맵(레이더)</b>으로 벽 방향·가까운 먹이·봇을 확인해요.</li>
-          <li><b>머리만 빼고 어디든 절단</b>: 봇 아기 뱀의 몸통(index 1부터)은 <b>꼬리 폭탄이나 내 머리가 닿는 순간 그 자리에서 싹둑!</b> 잘린 몸통은 통째로 <b>빛나는 별가루 오브</b>로 흩어져 몰아 먹을 수 있어요. <b>위험한 건 봇 머리(index 0)와 정면 충돌뿐!</b></li>
+          <li><b>머리만 빼고 어디든 절단</b>: 봇 아기 뱀의 몸통(index 1~끝 바로 앞)은 <b>꼬리 폭탄이나 내 머리가 닿는 순간 그 자리에서 싹둑!</b> 절단하면 <b>칸당 +8점</b>(KO +40·1등 거대 뱀 역전 +150)이 오르고, 잘린 몸통은 <b>빛나는 별가루 오브</b>로 흩어져 몰아 먹을 수 있어요.</li>
+          <li><b>꼬리 끝(붉은 가시 1칸)은 위험!</b> 모든 뱀의 <b>아주 끝 꼬리 1칸(tip)</b>에는 붉은 가시·붉은 링 표식이 있어요. <b>적의 꼬리 끝</b>에 내 머리로 부딪히거나 <b>내 꼬리 끝</b>을 물리면 치명상! <b>부활은 무료·무제한</b>이라 몇 번이든 바로 부활해 계속할 수 있어요(또는 포기하고 결과 보기). 봇 머리(index 0) 정면 충돌도 위험해요.</li>
+          <li><b>사냥꾼 봇의 추격</b>: 봇 절반은 사냥꾼! 내 뱀이 <b>12칸 안</b>에 들어오면 <b>머리·눈에 주황빛 경고 글로우</b>가 켜지고 <b>미니맵 위협 링</b>으로 표시되며, 내 <b>몸통·꼬리 끝을 추격/가로채요</b>. 몸통을 물리면 꼬리가 잘려 별가루로 흩어지고(길이 감소), <b>꼬리 끝을 물리거나 머리 정면 충돌하면 게임오버</b>!</li>
+          <li><b>역습 보너스</b>: 달려드는 사냥꾼 봇의 몸통을 꼬리 폭탄이나 머리 충돌로 <b>역으로 절단하면 +60점</b> 추가! 보고 피하거나, 역으로 자르세요.</li>
           <li><b>방향 전환</b>: 데스크톱은 방향키·WASD, 모바일은 <b>화면(또는 아래 드래그 패드)을 누른 채 드래그</b>! 손가락을 떼지 않고 연속으로 90° 턴할 수 있어요(짧은 탭·정반대 급반전은 무시).</li>
           <li><b>✂️ 꼬리 절단</b>(Space / 엄지 버튼): 길이 4 이상이면 꼬리 절반을 떼어내 <b>꼬리 폭탄</b>으로 남겨요. 잘린 만큼 가벼워져 5초간 빨라져요.</li>
           <li><b>꼬리 폭탄</b>은 1.1초 뒤 폭발! 반경 안의 봇 아기 뱀 몸통을 그 자리에서 절단하고 점수를 터뜨려요. 4.5초 안에 연속 명중시키면 <b>배율 ×2 → ×3</b>!</li>
           <li><b>1등 거대 뱀</b>을 폭탄으로 절단하면 <b>역전 보너스 +150점</b>! 순위는 점수로 정해져요(나 vs 봇 15마리).</li>
           <li><b>초반 안전</b>: 시작 <b>3초 무적 실드</b> · 첫 15초는 이동 간격 195→150ms 슬로우 스타트! 봇은 <b>웨이브</b>로 합류해요(역전 배틀 6→11→15마리, 30초 스프린트 4→8마리, 1등 거대 뱀은 마지막 웨이브). 시작 직진 방향 <b>5~8칸 앞</b>에 첫 먹이가 보장돼요.</li>
-          <li>내 몸으로 봇을 가두면 <b>+30 가두기 보너스</b>. 벽·내 몸·봇 몸·봇 머리에 부딪히면 충돌 — 한 판에 1번 <b>티켓 1장으로 부활</b>할 수 있어요.</li>
-          <li>티켓: 시간 종료까지 <b>완주 +1</b>(하루 3판) · <b>역전 성공(1위 또는 역전 보너스) +1</b>(하루 1회) · 부활 −1 · 스킨 해금 −1.</li>
+          <li>내 몸으로 봇을 가두면 <b>+30 가두기 보너스</b>. 벽·내 몸·봇 머리·적 꼬리 끝에 부딪히면 충돌 — 부활은 <b>무료·무제한</b>이라 몇 번이든 계속 도전할 수 있어요! <b>플레이·재도전 횟수 제한 없음</b>.</li>
+          <li><b>티켓(스킨 꾸미기 전용)</b>: 시간 종료까지 <b>완주할 때마다 +1</b> · <b>역전 성공(1위 또는 역전 보너스)마다 +1</b> — <b>횟수 제한 없이 많이 할수록 이득!</b> 부활·재도전·플레이는 티켓 소모 없이 무제한, 스킨 해금만 −1.</li>
         </ul>
       </section>
 
@@ -374,7 +378,7 @@
   </main>
 
   <footer class="pg-foot">
-    © <span id="year">2026</span> 스텝바이스텝 · 놀이터 · 아케이드 꼬리 절단 스네이크 v2.0.0 · 3D 아기 뱀(Three.js WebGL·2D 폴백) ·
+    © <span id="year">2026</span> 스텝바이스텝 · 놀이터 · 아케이드 꼬리 절단 스네이크 v2.1.0 · 3D 아기 뱀(Three.js WebGL·2D 폴백) ·
     <a href="https://chaera.tistory.com" target="_blank" rel="noopener">블로그</a> ·
     <a href="./">놀이터 허브</a> ·
     <a href="../privacy.html">개인정보처리방침</a><br>
@@ -386,9 +390,9 @@
 <div class="pg-modal" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="ticketModalTitle">
   <div class="pg-modal-card">
     <h2 id="ticketModalTitle">티켓 받기 🎟</h2>
-    <p id="ticketModalBody">부활·스킨 해금에는 티켓이 필요해요. 광고 없이도 완주·역전 적립으로 받을 수 있어요!</p>
+    <p id="ticketModalBody">티켓은 <b>스킨 해금(꾸미기)</b>에만 써요. 플레이·재도전·부활은 <b>티켓 없이 무제한</b>! 완주할 때마다 +1, 역전 성공마다 +1 — 횟수 제한 없이 많이 할수록 이득이에요!</p>
     <div class="pg-modal-actions">
-      <button type="button" class="pg-btn warm" id="tmFreeBtn">🎁 오늘의 무료 티켓 1장 받기 (하루 1회)</button>
+      <button type="button" class="pg-btn warm" id="tmFreeBtn">🎁 오늘의 무료 보너스 티켓 1장 받기</button>
       <button type="button" class="pg-btn primary" id="tmAdBtn">📺 광고 보고 티켓 3장</button>
     </div>
     <p id="ticketModalMsg" style="margin:10px 0 0;font-size:13px;color:var(--cyan-soft);min-height:1px" aria-live="polite"></p>
@@ -429,9 +433,9 @@
 <div class="pg-modal" id="reviveModal" role="dialog" aria-modal="true" aria-labelledby="reviveTitle">
   <div class="pg-modal-card">
     <h2 id="reviveTitle">💥 충돌!</h2>
-    <p id="reviveMsg">이번 판에서 한 번은 되살아날 수 있어요. 티켓 1장으로 부활해서 계속 역전할까요?</p>
+    <p id="reviveMsg">부활은 무료·무제한이에요. 티켓 없이 몇 번이든 바로 부활해서 2.2초 무적·4초 가속으로 계속 역전할까요?</p>
     <div class="pg-modal-actions">
-      <button type="button" class="pg-btn warm" id="reviveBtn">🛟 티켓 1장으로 부활</button>
+      <button type="button" class="pg-btn warm" id="reviveBtn">🛟 무료로 부활하기 (티켓 0장 · 무제한)</button>
       <button type="button" class="pg-btn ghost" id="giveUpBtn">포기하고 결과 보기</button>
     </div>
   </div>
@@ -456,8 +460,14 @@
   var VISION_R = 10;                            // v2.0.0: 내 주변 시야 반경(칸) — 안개 경계
   var CUT_TARGET_RANGE = 4;                     // v2.0.0: 자를 수 있는 봇 몸통 하이라이트 거리(맨해튼·칸)
   var MAX_SHARDS = 48;                          // v2.0.0: 잘린 몸통에서 흩어지는 별가루 오브 상한
+  var ATTACK_RANGE = 12;                        // v2.1.0: 사냥꾼 봇이 플레이어 꼬리를 노리고 달려드는 인식 거리(체비쇼프 칸)
+  var ATTACK_LEASH = 18;                        // v2.1.0: 공격 모드 해제 거리(히스테리시스 — 18칸 넘어가면 추격 중단)
+  var ATTACK_SPEED_MULT = 0.82;                 // v2.1.0: 공격 모드 봇 이동 간격 배율(빠르게 달려듦)
+  var HUNTER_RATIO = 0.5;                       // v2.1.0: 봇 중 사냥꾼 비율(시드 RNG로 결정적 배정 · 거대 봇0은 항상 사냥꾼)
+  var ATTACK_REVENGE_BONUS = 60;                // v2.1.0: 공격 중인 봇을 역으로 절단하면 역습 보너스(+60, 배율 적용)
+  var BITE_FATAL_KEEP = 2;                      // v2.1.0: 봇에게 물린 지점 앞에 남는 마디가 이 값 미만이면 치명상(부활/게임오버)
   var COUNTIN_MS = 1800;
-  var APP_VERSION = 'v2.0.0';
+  var APP_VERSION = 'v2.1.0';
   var DRAG_DEADZONE = 16;                       // v1.1.2: 터치 드래그 데드존(px) — 14~18 범위 중 16 고정
   var START_INVULN_MS = 3000;                   // v1.1: 시작 3초 무적 실드
   var WARMUP_MS = 15000;                        // v1.1: 첫 15초 슬로우 스타트(195→150ms)
@@ -467,9 +477,10 @@
   var BOOST_MS = 5000;
   var COMBO_WINDOW_MS = 4500;
   var MIN_CUT_LEN = 4;
-  var DAILY_TICKET_CAP = 3;
+  // v2.1.0(Chae 확정): 횟수 제한 없음 — 많이 할수록 이득! 플레이·재도전·부활을 막는 제한/티켓 소모 없음(티켓은 스킨 꾸미기에만 사용)
+  var UNLIMITED_PLAY = true;
   var SKIN_UNLOCK_COST = 1;
-  var REVIVE_COST = 1;
+  var REVIVE_COST = 0;                          // 무료·무제한 부활(티켓 0장)
   var MAX_PARTICLES = 300;
   var SEED_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -598,6 +609,7 @@
     hit: function () { tone(520, 0.09, 'square', 0, 0.2); tone(780, 0.12, 'square', 0.07, 0.2); },
     reversal: function () { tone(523, 0.09, 'square', 0, 0.22); tone(659, 0.09, 'square', 0.08, 0.22); tone(988, 0.2, 'triangle', 0.16, 0.26); },
     crash: function () { tone(260, 0.32, 'sawtooth', 0, 0.3, 60); noiseBurst(0.22, 0.28, 700); },
+    bite: function () { tone(170, 0.15, 'sawtooth', 0, 0.26, 70); noiseBurst(0.1, 0.2, 1500); },
     revive: function () { tone(392, 0.1, 'triangle', 0, 0.22, 784); tone(784, 0.16, 'triangle', 0.1, 0.24); },
     count: function () { tone(440, 0.07, 'square', 0, 0.16); },
     go: function () { tone(880, 0.16, 'square', 0, 0.22); },
@@ -683,6 +695,7 @@
       if (d < (initial ? 5 : 7)) continue;
       bot.cells = cells; bot.dir = { x: dir.x, y: dir.y }; bot.alive = true;
       bot.nextMoveAt = G.t + 250 + Math.floor(G.rng() * 450); bot.respawnAt = 0;
+      bot.attacking = false; bot.attackT = 0;
       return true;
     }
     // 결정적 폴백 스캔
@@ -699,7 +712,7 @@
           }
           if (ok) {
             bot.cells = cells; bot.dir = { x: dir.x, y: dir.y }; bot.alive = true;
-            bot.nextMoveAt = G.t + 400; bot.respawnAt = 0; return true;
+            bot.nextMoveAt = G.t + 400; bot.respawnAt = 0; bot.attacking = false; bot.attackT = 0; return true;
           }
         }
       }
@@ -717,7 +730,8 @@
       score: 0, comboHits: 0, comboUntil: 0, maxCombo: 0,
       cutReadyAt: 0, boostUntil: 0, invulnUntil: 0, invulnSpan: 0,
       cuts: 0, hits: 0, ko: 0, severed: 0, blocks: 0, reversal: false, crashCause: '',
-      revivesLeft: 1,
+      bites: 0, tailLost: 0, revenge: 0, huntersOff: false, lastBite: null,
+      revivesLeft: -1, reviveCount: 0,   // v2.1.0: -1 = 무제한(무료 부활)
       player: { cells: [{ x: 24, y: 24 }, { x: 23, y: 24 }, { x: 22, y: 24 }, { x: 21, y: 24 }], dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 }, nextMoveAt: 0 },
       bots: [], foods: [], shards: [], bombs: [], particles: [], rings: [], floats: [],
       goldNextAt: 0, noFood: false, autoSteer: false
@@ -732,7 +746,8 @@
         id: 'bot' + i, idx: i, name: BOT_NAMES[i % BOT_NAMES.length], color: BOT_COLORS[i % BOT_COLORS.length],
         cells: [], dir: { x: 1, y: 0 }, alive: false, score: 0,
         tickMs: mode.botTickMin + Math.floor(rng() * (mode.botTickMax - mode.botTickMin)),
-        nextMoveAt: 0, respawnAt: 0, deployAt: 0, deployed: false
+        nextMoveAt: 0, respawnAt: 0, deployAt: 0, deployed: false,
+        hunter: (i === 0) ? true : (rng() < HUNTER_RATIO), attacking: false, attackT: 0   // v2.1.0: 시드로 정해지는 사냥꾼(꼬리 추격) 봇
       };
       var isGiant = (i === 0);
       if (isGiant) bot.score = 120;
@@ -884,7 +899,11 @@
       for (k = 0; k < bot.cells.length; k++) if (bot.cells[k].x === nx && bot.cells[k].y === ny) { hitIdx = k; break; }
       if (hitIdx < 0) continue;
       if (hitIdx === 0) { crashPlayer('bot'); return; }    // v2.0.0: 봇 머리(index 0) 정면 충돌만 위험
-      collisionCutBot(bot, hitIdx);                         // v2.0.0: 머리가 아닌 몸통(index ≥ 1)은 그 자리에서 절단
+      if (hitIdx >= bot.cells.length - 1) {                 // v2.1.0: 적의 꼬리 끝(tip) 1칸은 절단 대상이 아니라 위험!
+        G.lastBite = { by: bot.id, idx: hitIdx, kind: 'ptip' };
+        crashPlayer('tip'); return;
+      }
+      collisionCutBot(bot, hitIdx);                         // v2.0.0: 머리와 꼬리 끝을 뺀 몸통(index 1..len-2)은 그 자리에서 절단
     }
     p.cells.unshift({ x: nx, y: ny });
     if (fi >= 0) consumeFood(fi); else p.cells.pop();
@@ -898,14 +917,12 @@
     sfx.crash();
     spawnParticles(G.player.cells[0].x, G.player.cells[0].y, '#f87171', 16);
     PG.track('snake_crash', { cause: cause, t: Math.round(G.t) });
-    if (G.revivesLeft > 0) openReviveModal();
-    else finishRound('crash');
+    openReviveModal();   // v2.1.0: 부활은 무료·무제한 — 충돌해도 '포기'를 누를 때까지 몇 번이든 다시 도전
   }
   function revivePlayer() {
     if (!G || G.phase !== 'crashed') return;
-    if (G.revivesLeft <= 0) return;
-    if (!PG.spendTickets(REVIVE_COST, 'snake_revive')) { openTicketModal(); return; }
-    G.revivesLeft = 0;
+    // v2.1.0(Chae 확정): 무료·무제한 부활 — 티켓 소모·횟수 제한 없음
+    G.reviveCount = (G.reviveCount || 0) + 1;
     var pos = findPlayerSpawn();
     G.player.cells = pos.cells; G.player.dir = { x: pos.dir.x, y: pos.dir.y }; G.player.nextDir = { x: pos.dir.x, y: pos.dir.y };
     G.player.nextMoveAt = G.t + 320;
@@ -915,9 +932,9 @@
     G.comboHits = 0;
     G.phase = 'play';
     closeModal('reviveModal');
-    PG.track('snake_revive', { t: Math.round(G.t), tickets: REVIVE_COST });
+    PG.track('snake_revive', { t: Math.round(G.t), tickets: 0, free: 1, count: G.reviveCount });
     sfx.revive();
-    PG.showToast('🛟 부활! 2.2초 무적·4초 가속으로 다시 시작!');
+    PG.showToast('🛟 부활! 무료·무제한 — 2.2초 무적·4초 가속으로 다시 시작!');
   }
   function findPlayerSpawn() {
     var pHead = G.player.cells[0], tries, di, dir, head, cells, k, cx, cy, d;
@@ -995,9 +1012,10 @@
   }
   function collisionCutBot(bot, cutAt) {
     // v2.0.0: 플레이어 머리가 봇 몸통(index≥1)에 닿으면 위험이 아니라 그 자리에서 절단
+    // v2.1.0: 꼬리 끝(index len-1)은 playerTick에서 위험 처리 · 공격 중인 봇을 잘라 역습하면 +60 보너스
     if (!bot || !bot.alive) return 0;
     var len = bot.cells.length;
-    if (cutAt < 1 || cutAt >= len) return 0;
+    if (cutAt < 1 || cutAt >= len - 1) return 0;
     var leaderBefore = standings()[0].id;
     var severedCells = bot.cells.slice(cutAt);
     var severed = severedCells.length;
@@ -1005,7 +1023,8 @@
     var wasLeader = (bot.id === leaderBefore);
     var ko = kept < 2;
     var mult = 1 + Math.min(2, G.comboHits);
-    var base = severed * 8 + (ko ? 40 : 0);
+    var revenge = !!bot.attacking;
+    var base = severed * 8 + (ko ? 40 : 0) + (revenge ? ATTACK_REVENGE_BONUS : 0);
     var reverseNow = wasLeader && (ko || severed >= 3);
     if (reverseNow) { base += 150; G.reversal = true; }
     var gained = base * mult;
@@ -1015,10 +1034,12 @@
     spawnParticles(severedCells[0].x, severedCells[0].y, bot.color, 8);
     if (ko) { G.ko += 1; killBot(bot, 'collision'); } else { bot.cells = bot.cells.slice(0, cutAt); }
     G.score += gained; G.hits += 1; G.severed += severed;
+    if (revenge) G.revenge = (G.revenge || 0) + 1;
     if (reverseNow) { sfx.reversal(); addFloat('역전! +' + gained, severedCells[0].x, severedCells[0].y, '#fde047'); }
+    else if (revenge) { sfx.reversal(); addFloat('역습! +' + gained, severedCells[0].x, severedCells[0].y, '#ffb26b'); }
     else { sfx.hit(); addFloat('+' + gained + ' 절단!', severedCells[0].x, severedCells[0].y, '#67e8f9'); }
-    shake = reverseNow ? 16 : 8;
-    PG.track('snake_cut_hit', { bots_hit: 1, cells_cut: severed, ko: ko ? 1 : 0, leader_hit: wasLeader ? 1 : 0, reversal: reverseNow ? 1 : 0, mult: mult, score: gained, source: 'collision' });
+    shake = (reverseNow || revenge) ? 16 : 8;
+    PG.track('snake_cut_hit', { bots_hit: 1, cells_cut: severed, ko: ko ? 1 : 0, leader_hit: wasLeader ? 1 : 0, reversal: reverseNow ? 1 : 0, mult: mult, score: gained, source: 'collision', attack_bot: revenge ? 1 : 0, revenge: revenge ? 1 : 0 });
     return gained;
   }
   function findCutTarget() {
@@ -1027,7 +1048,7 @@
     var hp = G.player.cells[0], best = null;
     for (var b = 0; b < G.bots.length; b++) {
       var bot = G.bots[b]; if (!bot.alive) continue;
-      for (var k = 1; k < bot.cells.length; k++) {
+      for (var k = 1; k < bot.cells.length - 1; k++) {   // v2.1.0: 꼬리 끝(index len-1)은 절단 불가·위험 → 타깃 제외
         var c = bot.cells[k];
         var d = Math.abs(c.x - hp.x) + Math.abs(c.y - hp.y);
         if (d <= CUT_TARGET_RANGE && (!best || d < best.dist)) best = { botId: bot.id, botIdx: bot.idx, idx: k, x: c.x, y: c.y, dist: d, color: bot.color };
@@ -1041,7 +1062,7 @@
     G.bombs.splice(bi, 1);
     var leaderBefore = standings()[0].id;
     var mult = 1 + Math.min(2, G.comboHits);
-    var hitBots = 0, severedTotal = 0, koCount = 0, leaderHit = false, reverseNow = false, gained = 0;
+    var hitBots = 0, severedTotal = 0, koCount = 0, leaderHit = false, reverseNow = false, gained = 0, revengeCount = 0;
     var i, k, bot;
     for (i = 0; i < G.bots.length; i++) {
       bot = G.bots[i];
@@ -1055,7 +1076,9 @@
       var kept = cutAt;
       var wasLeader = (bot.id === leaderBefore);
       var ko = kept < 2;
-      var pts = severed * 8 + (ko ? 40 : 0);
+      var wasAttacking = !!bot.attacking;            // v2.1.0: 달려들던 사냥꾼 봇을 역으로 절단 → 역습 보너스
+      if (wasAttacking) revengeCount++;
+      var pts = severed * 8 + (ko ? 40 : 0) + (wasAttacking ? ATTACK_REVENGE_BONUS : 0);
       if (wasLeader) leaderHit = true;
       if (wasLeader && (ko || severed >= 3)) reverseNow = true;
       bot.score = Math.max(0, bot.score - severed * 8);
@@ -1074,15 +1097,17 @@
       G.score += gained;
       G.hits += hitBots; G.ko += koCount; G.severed += severedTotal;
       if (reverseNow) G.reversal = true;
+      if (revengeCount) G.revenge = (G.revenge || 0) + revengeCount;
       G.comboHits += 1;
       G.comboUntil = G.t + COMBO_WINDOW_MS;
       if (G.comboHits > G.maxCombo) G.maxCombo = G.comboHits;
-      PG.track('snake_cut_hit', { bots_hit: hitBots, cells_cut: severedTotal, ko: koCount, leader_hit: leaderHit ? 1 : 0, reversal: reverseNow ? 1 : 0, mult: mult, score: gained, source: 'bomb' });
+      PG.track('snake_cut_hit', { bots_hit: hitBots, cells_cut: severedTotal, ko: koCount, leader_hit: leaderHit ? 1 : 0, reversal: reverseNow ? 1 : 0, mult: mult, score: gained, source: 'bomb', attack_bot: revengeCount, revenge: revengeCount ? 1 : 0 });
       if (reverseNow) { sfx.reversal(); addFloat('역전! +' + gained, bomb.x, bomb.y, '#fde047'); }
+      else if (revengeCount) { sfx.reversal(); addFloat('역습! +' + gained, bomb.x, bomb.y, '#ffb26b'); }
       else { sfx.hit(); addFloat('+' + gained + ' 명중!', bomb.x, bomb.y, '#67e8f9'); }
-      shake = reverseNow ? 16 : 8;
+      shake = (reverseNow || revengeCount) ? 16 : 8;
     } else {
-      PG.track('snake_cut_hit', { bots_hit: 0, cells_cut: 0, ko: 0, leader_hit: 0, reversal: 0, mult: mult, score: 0, source: 'bomb' });
+      PG.track('snake_cut_hit', { bots_hit: 0, cells_cut: 0, ko: 0, leader_hit: 0, reversal: 0, mult: mult, score: 0, source: 'bomb', attack_bot: 0, revenge: 0 });
     }
     // 반경 안 먹이 → 에너지 파편으로 변환
     for (i = G.foods.length - 1; i >= 0; i--) {
@@ -1117,6 +1142,7 @@
   function killBot(bot, cause) {
     if (!bot.alive) return;
     bot.alive = false;
+    bot.attacking = false; bot.attackT = 0;
     bot.respawnAt = G.t + 1900 + Math.floor(G.rng() * 700);
     var h = bot.cells[0];
     if (h && G.shards.length < MAX_SHARDS && foodIndexAt(h.x, h.y) < 0 && shardIndexAt(h.x, h.y) < 0 && !bombCovers(h.x, h.y)) {
@@ -1133,14 +1159,203 @@
     }
     if (h) spawnParticles(h.x, h.y, bot.color, 10);
   }
+  /* ═══════════════════════════════════════════════════════════════════
+     v2.1.0 사냥꾼 봇 AI — "적들도 나를 자르려고 달려들게"
+     · 봇 절반(거대 봇0 포함)은 사냥꾼: 12칸 안에 플레이어가 들어오면 공격 모드!
+     · 공격 모드: 머리·눈 주황빛 경고 글로우 + 미니맵 위협 링(공정한 텔레그래프)
+       → 내 몸통·꼬리 끝(tip)으로 BFS 최단 경로 추격 + 플레이어 진행 방향 앞을 가로채기
+     · 물리면: 몸통=꼬리 잘림(길이 감소·별가루 유실·봇 점수) · 꼬리 끝(tip)=치명상(부활/게임오버)
+       · 머리 정면 충돌=위험 · 머리 바로 뒤(남는 마디 < BITE_FATAL_KEEP)=치명상
+     · 달려들던 봇을 역으로 절단하면 역습 보너스 +60
+     ═══════════════════════════════════════════════════════════════════ */
+  var _bfsDist = null, _bfsQueue = null, _bfsBlock = null;
+  function bfsInit() {
+    if (!_bfsDist) {
+      _bfsDist = new Int16Array(GRID * GRID);
+      _bfsQueue = new Int32Array(GRID * GRID);
+      _bfsBlock = new Uint8Array(GRID * GRID);
+    }
+  }
+  function playerChebDist(x, y) {
+    var pc = G.player.cells, best = 999;
+    for (var i = 0; i < pc.length; i++) {
+      var d = Math.max(Math.abs(pc[i].x - x), Math.abs(pc[i].y - y));
+      if (d < best) best = d;
+    }
+    return best;
+  }
+  function playerCellIndexAt(x, y) {
+    var pc = G.player.cells;
+    for (var i = 0; i < pc.length; i++) if (pc[i].x === x && pc[i].y === y) return i;
+    return -1;
+  }
+  function botCellOccupied(x, y) {
+    for (var b = 0; b < G.bots.length; b++) {
+      var o = G.bots[b]; if (!o.alive) continue;
+      for (var k = 0; k < o.cells.length; k++) if (o.cells[k].x === x && o.cells[k].y === y) return true;
+    }
+    return false;
+  }
+  function pickAttackTarget(bot, head) {
+    // 1) 플레이어 몸통(index 1..) 중 가까운 곳 — 꼬리 끝(tip)을 살짝 우선
+    var pc = G.player.cells, n = pc.length, best = null, i;
+    for (i = 1; i < n; i++) {
+      var c = pc[i];
+      var d = Math.abs(c.x - head.x) + Math.abs(c.y - head.y);
+      var w = d - (i === n - 1 ? 1.6 : 0);
+      if (!best || w < best.w) best = { x: c.x, y: c.y, w: w, d: d, kind: (i === n - 1 ? 'tip' : 'body') };
+    }
+    if (!best && n === 1) {
+      var h0 = pc[0];
+      var d0 = Math.abs(h0.x - head.x) + Math.abs(h0.y - head.y);
+      best = { x: h0.x, y: h0.y, w: d0, d: d0, kind: 'head' };
+    }
+    if (!best) return null;
+    // 2) 가로채기 — 플레이어 머리 진행 방향 앞 2~5칸이 꼬리보다 가깝거나 비슷하면 그 앞을 막으러 달려간다
+    var dir = G.player.dir || { x: 1, y: 0 };
+    for (var k = 2; k <= 5; k++) {
+      var ix = pc[0].x + dir.x * k, iy = pc[0].y + dir.y * k;
+      if (!inBounds(ix, iy)) break;
+      if (botCellOccupied(ix, iy) || bombCovers(ix, iy)) continue;
+      var pd = playerCellIndexAt(ix, iy);
+      var id = Math.abs(ix - head.x) + Math.abs(iy - head.y);
+      var w2 = id - (pd >= 0 ? 1.0 : 0);
+      if (w2 < best.w) best = { x: ix, y: iy, w: w2, d: id, kind: (pd >= 0 ? 'body' : 'intercept') };
+    }
+    return best;
+  }
+  function botAttackMove(bot, head) {
+    var opts = [bot.dir, { x: bot.dir.y, y: -bot.dir.x }, { x: -bot.dir.y, y: bot.dir.x }];
+    var i, d, nx, ny;
+    // 1) 바로 옆에 플레이어 셀이 있으면 즉시 물기 — 꼬리 끝(인덱스 클수록) 우선, 머리(index 0)는 낮은 우선순위
+    var bestBite = null;
+    for (i = 0; i < 3; i++) {
+      d = opts[i]; nx = head.x + d.x; ny = head.y + d.y;
+      if (!inBounds(nx, ny)) continue;
+      var bIdx = playerCellIndexAt(nx, ny);
+      if (bIdx < 0) continue;
+      var rank = (bIdx === 0) ? -1 : bIdx;
+      if (!bestBite || rank > bestBite.rank) bestBite = { x: nx, y: ny, rank: rank };
+    }
+    if (bestBite) return { x: bestBite.x, y: bestBite.y };
+    // 2) BFS 최단 경로로 추격·가로채기(자기·다른 봇 몸통과 폭탄 반경은 피하고, 플레이어 셀은 목표라 통과 가능)
+    var target = pickAttackTarget(bot, head);
+    if (!target) return null;
+    bfsInit();
+    var block = _bfsBlock;
+    block.fill(0);
+    for (var b = 0; b < G.bots.length; b++) {
+      var o = G.bots[b]; if (!o.alive) continue;
+      for (var k = 0; k < o.cells.length; k++) block[o.cells[k].x + o.cells[k].y * GRID] = 1;
+    }
+    for (var bi = 0; bi < G.bombs.length; bi++) {
+      var bm = G.bombs[bi];
+      for (var by = -bm.r; by <= bm.r; by++) for (var bx = -bm.r; bx <= bm.r; bx++) {
+        var cx = bm.x + bx, cy = bm.y + by;
+        if (inBounds(cx, cy)) block[cx + cy * GRID] = 1;
+      }
+    }
+    var dist = _bfsDist, q = _bfsQueue;
+    dist.fill(-1);
+    var ti = target.x + target.y * GRID, qh = 0, qt = 0;
+    dist[ti] = 0; q[qt++] = ti;
+    while (qh < qt) {
+      var cur = q[qh++], cx2 = cur % GRID, cy2 = (cur / GRID) | 0, cd = dist[cur];
+      if (cd >= 28) continue;
+      for (var m = 0; m < 4; m++) {
+        var mx = cx2 + DIRS[m].x, my = cy2 + DIRS[m].y;
+        if (mx < 0 || my < 0 || mx >= GRID || my >= GRID) continue;
+        var mi = mx + my * GRID;
+        if (dist[mi] >= 0 || block[mi]) continue;
+        dist[mi] = cd + 1; q[qt++] = mi;
+      }
+    }
+    var best = null, bestSc = 1e9;
+    for (i = 0; i < 3; i++) {
+      d = opts[i]; nx = head.x + d.x; ny = head.y + d.y;
+      if (!inBounds(nx, ny)) continue;
+      var ni = nx + ny * GRID;
+      if (block[ni]) continue;
+      var dd = dist[ni];
+      if (dd < 0) continue;
+      var sc = dd + (i === 0 ? 0 : 0.2) + G.rng() * 0.1;
+      if (sc < bestSc) { bestSc = sc; best = { x: nx, y: ny }; }
+    }
+    return best;
+  }
+  function botBitePlayer(bot, hitIdx, hx, hy) {
+    var pc = G.player.cells, len = pc.length;
+    if (G.t < G.invulnUntil) return;              // 무적 실드 중엔 못 물어요
+    if (hitIdx === 0) {                            // 봇 머리와 정면 충돌
+      G.lastBite = { by: bot.id, idx: 0, kind: 'head' };
+      crashPlayer('bot'); return;
+    }
+    if (hitIdx >= len - 1) {                       // 꼬리 끝(tip)을 물면 치명상!
+      G.lastBite = { by: bot.id, idx: hitIdx, kind: 'tip' };
+      crashPlayer('tip'); return;
+    }
+    if (hitIdx < BITE_FATAL_KEEP) {                // 머리 바로 뒤 — 치명적 피격
+      G.lastBite = { by: bot.id, idx: hitIdx, kind: 'fatal' };
+      crashPlayer('bitten'); return;
+    }
+    // 꼬리 절단 피해: 물린 지점부터 꼬리를 잘라낸다 · 길이 감소 · 별가루로 흩어짐(유실) · 봇 점수
+    var severedCells = pc.splice(hitIdx);
+    var severed = severedCells.length;
+    dropShardsAlong(severedCells);
+    for (var j = 0; j < severedCells.length; j += 2) spawnParticles(severedCells[j].x, severedCells[j].y, bot.color, 2);
+    spawnParticles(severedCells[0].x, severedCells[0].y, '#ff5a7a', 8);
+    addRing(severedCells[0].x, severedCells[0].y, 1, '#ff5a7a');
+    bot.score += severed * 8;
+    G.bites = (G.bites || 0) + 1;
+    G.tailLost = (G.tailLost || 0) + severed;
+    G.lastBite = { by: bot.id, idx: hitIdx, kind: 'cut', cells: severed };
+    shake = 10;
+    sfx.bite();
+    addFloat('🦷 꼬리 물림! -' + severed, severedCells[0].x, severedCells[0].y, '#ff7a95');
+    PG.track('snake_bitten', { by: bot.id, cells_lost: severed, len_after: pc.length, t: Math.round(G.t) });
+    bot.dir = { x: hx - bot.cells[0].x, y: hy - bot.cells[0].y };
+    bot.cells.unshift({ x: hx, y: hy });
+    bot.cells.pop();
+  }
   function botTick(bot) {
     var head = bot.cells[0];
     var opts = [bot.dir, { x: bot.dir.y, y: -bot.dir.x }, { x: -bot.dir.y, y: bot.dir.x }];
+    var i, d, nx, ny;
+
+    // v2.1.0: 사냥꾼 봇 — 12칸 안에 플레이어가 들어오면 공격 모드(꼬리 추격·가로채기), 18칸 넘어가면 해제
+    if (bot.hunter && !G.huntersOff && G.player.cells.length && G.t >= G.invulnUntil) {
+      var dn = playerChebDist(head.x, head.y);
+      if (!bot.attacking) {
+        if (dn <= ATTACK_RANGE) { bot.attacking = true; bot.attackT = G.t; PG.track('snake_bot_attack', { bot: bot.id, dist: dn, t: Math.round(G.t) }); }
+      } else if (dn > ATTACK_LEASH) bot.attacking = false;
+    } else if (bot.attacking) bot.attacking = false;
+
+    if (bot.attacking) {
+      var mv = botAttackMove(bot, head);
+      if (mv) {
+        var bIdx = playerCellIndexAt(mv.x, mv.y);
+        if (bIdx >= 0) { botBitePlayer(bot, bIdx, mv.x, mv.y); return; }   // 물기!
+        bot.dir = { x: mv.x - head.x, y: mv.y - head.y };
+        var hxa = mv.x, hya = mv.y;
+        var fia = foodIndexAt(hxa, hya), sia = shardIndexAt(hxa, hya);
+        bot.cells.unshift({ x: hxa, y: hya });
+        if (fia >= 0) {
+          var fa = G.foods.splice(fia, 1)[0];
+          bot.score += (fa.kind === 'gold' ? 30 : 10);
+          if (fa.kind === 'gold') { var tla = bot.cells[bot.cells.length - 1]; bot.cells.push(copyCell(tla)); G.goldNextAt = G.t + 4500; }
+          spawnParticles(hxa, hya, bot.color, 3);
+        } else bot.cells.pop();
+        if (sia >= 0) { var sha = G.shards.splice(sia, 1)[0]; bot.score += 15; spawnParticles(sha.x, sha.y, '#f0abfc', 3); }
+        return;
+      }
+      bot.attacking = false;   // 갈 길이 없으면 일반 모드로 폴백
+    }
+
     var occ = occupancy();
     var best = null, bestScore = -1e12;
-    for (var i = 0; i < 3; i++) {
-      var d = opts[i];
-      var nx = head.x + d.x, ny = head.y + d.y;
+    for (i = 0; i < 3; i++) {
+      d = opts[i];
+      nx = head.x + d.x; ny = head.y + d.y;
       if (!inBounds(nx, ny)) continue;
       if (occ[key(nx, ny)]) continue;
       var sc = 0;
@@ -1218,11 +1433,14 @@
       var g2 = 0;
       while (G.t >= bot.nextMoveAt && g2 < 6) {
         botTick(bot);
-        bot.nextMoveAt += bot.tickMs;
+        bot.nextMoveAt += bot.tickMs * (bot.attacking ? ATTACK_SPEED_MULT : 1);   // v2.1.0: 공격 모드 봇은 더 빠르게 달려든다
         g2++;
         if (!bot.alive) break;
+        if (G.phase !== 'play') break;   // 봇이 꼬리 끝을 물어 치명상 → 즉시 중단
       }
+      if (G.phase !== 'play') break;
     }
+    if (G.phase !== 'play') { updateFx(dt); return; }   // v2.1.0: 봇에게 치명상 당하면 폭발·먹이 유지 없이 정지
     for (var k = G.bombs.length - 1; k >= 0; k--) {
       if (G.t >= G.bombs[k].fuseEnd) explode(G.bombs[k]);
     }
@@ -1241,14 +1459,13 @@
     var today = PG.todayKey();
     var earned = 0, bonus = 0;
     if (result === 'timeup') {
+      // v2.1.0(Chae 확정): 횟수 제한 없음 — 완주할 때마다 +1 · 역전 성공할 때마다 +1 (많이 할수록 이득!)
       var doneToday = st.completedToday[today] || 0;
-      if (doneToday < DAILY_TICKET_CAP) {
-        st.completedToday[today] = doneToday + 1;
-        PG.addTickets(1, 'snake_complete');
-        earned += 1;
-      }
+      st.completedToday[today] = doneToday + 1;
+      PG.addTickets(1, 'snake_complete');
+      earned += 1;
       var reversalOk = G.reversal || rank === 1;
-      if (reversalOk && st.bonusDoneDate !== today) {
+      if (reversalOk) {
         st.bonusDoneDate = today;
         PG.addTickets(1, 'snake_reversal');
         bonus += 1;
@@ -1264,11 +1481,13 @@
       mode: G.mode.id, modeName: G.mode.name, seed: G.seed, date: new Date(), result: result, cause: G.crashCause || '',
       score: G.score, rank: rank, total: stand.length, len: G.player.cells.length,
       cuts: G.cuts, hits: G.hits, ko: G.ko, severed: G.severed, blocks: G.blocks, reversal: G.reversal, maxCombo: G.maxCombo,
+      bites: G.bites || 0, tailLost: G.tailLost || 0, revenge: G.revenge || 0,
       earned: earned, bonus: bonus, standings: stand.slice(0, 5), allStandings: stand
     };
     PG.track('snake_complete', {
       mode: G.mode.id, result: result, score: G.score, rank: rank, total: stand.length, len: G.player.cells.length,
-      cuts: G.cuts, hits: G.hits, ko: G.ko, reversal: G.reversal ? 1 : 0, max_combo: G.maxCombo, tickets: earned + bonus
+      cuts: G.cuts, hits: G.hits, ko: G.ko, reversal: G.reversal ? 1 : 0, max_combo: G.maxCombo, tickets: earned + bonus,
+      bites: G.bites || 0, tail_lost: G.tailLost || 0, revenge: G.revenge || 0
     });
     renderResult(resultView);
     showScreen('result');
@@ -1337,7 +1556,7 @@
     if (t < 220) return 0.5;
     return 1;
   }
-  function drawWormFace(c, hx, hy, hr, dir, now, phase, hungry) {
+  function drawWormFace(c, hx, hy, hr, dir, now, phase, hungry, rage) {
     var ang = Math.atan2(dir.y, dir.x);
     c.save();
     c.translate(hx, hy);
@@ -1361,8 +1580,17 @@
       c.beginPath(); c.arc(0, 0, er, 0, Math.PI * 2);
       c.fillStyle = '#fffdf7'; c.fill();
       c.lineWidth = Math.max(1, hr * 0.09); c.strokeStyle = 'rgba(70,36,52,.5)'; c.stroke();
-      c.beginPath(); c.arc(er * 0.20, 0, er * 0.58, 0, Math.PI * 2);
-      c.fillStyle = '#3b2233'; c.fill();
+      if (rage) {   // v2.1.0: 공격 모드 사냥꾼 봇 — 눈동자가 주황-빨강으로 번쩍
+        c.shadowColor = '#ff5a2e'; c.shadowBlur = er * 1.5;
+        c.beginPath(); c.arc(er * 0.20, 0, er * 0.66, 0, Math.PI * 2);
+        c.fillStyle = '#ff5a2e'; c.fill();
+        c.shadowBlur = 0;
+        c.beginPath(); c.arc(er * 0.20, 0, er * 0.44, 0, Math.PI * 2);
+        c.fillStyle = '#ffe066'; c.fill();
+      } else {
+        c.beginPath(); c.arc(er * 0.20, 0, er * 0.58, 0, Math.PI * 2);
+        c.fillStyle = '#3b2233'; c.fill();
+      }
       c.beginPath(); c.arc(er * 0.02, -er * 0.26, er * 0.24, 0, Math.PI * 2);
       c.fillStyle = 'rgba(255,255,255,.95)'; c.fill();
       c.beginPath(); c.arc(er * 0.42, er * 0.24, er * 0.12, 0, Math.PI * 2);
@@ -1394,7 +1622,7 @@
     }
     c.restore();
   }
-  function drawSnake(cells, col, isPlayer, isLeader, alpha, now) {
+  function drawSnake(cells, col, isPlayer, isLeader, alpha, now, rage) {
     if (!cells || !cells.length) return;
     var c = ctx;
     var n = cells.length;
@@ -1439,6 +1667,14 @@
       }
     }
     // 2) 둥근 마디들(꼬리 → 머리) + 입체 음영·하이라이트 · 한 마디 걸러 밝은 비늘 광택(환대 띠 없음)
+    if (rage) {   // v2.1.0: 공격 모드 사냥꾼 봇 — 머리 뒤 은은한 주황-빨강 경고 글로우(2D 폴백)
+      var rgp = REDUCED ? 0.6 : (0.5 + 0.5 * Math.sin(now / 130 + facePhase * 0.01));
+      var hpx0 = pts[0].x, hpy0 = pts[0].y, glr = radii[0] * 2.1;
+      var glg = c.createRadialGradient(hpx0, hpy0, radii[0] * 0.3, hpx0, hpy0, glr);
+      glg.addColorStop(0, 'rgba(255,110,50,' + (0.55 + 0.22 * rgp).toFixed(3) + ')');
+      glg.addColorStop(1, 'rgba(255,90,46,0)');
+      c.fillStyle = glg; c.beginPath(); c.arc(hpx0, hpy0, glr, 0, Math.PI * 2); c.fill();
+    }
     for (i = n - 1; i >= 0; i--) {
       var px = pts[i].x, py = pts[i].y, r = radii[i];
       var isScale = (i > 0 && i % 2 === 1);
@@ -1447,6 +1683,11 @@
         g.addColorStop(0, _css(_mixC(_rgb(col.head || col.body), _WHITE, 0.55)));
         g.addColorStop(0.55, col.head || pal.base);
         g.addColorStop(1, pal.dark);
+      } else if (i === n - 1 && n > 1) {   // v2.1.0: 꼬리 끝(tip) 1칸 — 붉은 위험 표식 색
+        var tipc = _mixC(_rgb(col.body), _rgb('#ff3d5a'), 0.58);
+        g.addColorStop(0, _css(_mixC(tipc, _WHITE, 0.5)));
+        g.addColorStop(0.55, _css(tipc));
+        g.addColorStop(1, _css(_mixC(tipc, _DARK, 0.35)));
       } else if (isScale) {
         g.addColorStop(0, pal.pale); g.addColorStop(0.55, pal.light); g.addColorStop(1, pal.base);
       } else {
@@ -1461,13 +1702,34 @@
       _ellipsePath(c, px - r * 0.32, py - r * 0.40, r * 0.36, r * 0.20, -0.55);
       c.fillStyle = isScale ? 'rgba(255,255,255,.62)' : 'rgba(255,255,255,.5)'; c.fill();
     }
+    // 2-b) v2.1.0: 꼬리 끝(tip) 붉은 위험 링 + 가시 4개 (2D 폴백)
+    if (n > 1) {
+      var ttx = pts[n - 1].x, tty = pts[n - 1].y, ttr = radii[n - 1];
+      var tpl = REDUCED ? 0.5 : (0.5 + 0.5 * Math.sin(now / 200 + facePhase * 0.01));
+      c.save();
+      c.strokeStyle = 'rgba(255,77,109,' + (0.5 + 0.35 * tpl).toFixed(3) + ')';
+      c.lineWidth = 2.4; c.setLineDash([4, 3]); c.lineDashOffset = REDUCED ? 0 : -now / 70;
+      c.beginPath(); c.arc(ttx, tty, ttr + 4 + tpl * 1.5, 0, Math.PI * 2); c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = 'rgba(255,90,122,.9)';
+      for (var tsp = 0; tsp < 4; tsp++) {
+        var tang = (REDUCED ? 0.785 : now / 900) + tsp * Math.PI / 2;
+        var tbx = ttx + Math.cos(tang) * (ttr + 1.5), tby = tty + Math.sin(tang) * (ttr + 1.5);
+        var tax = ttx + Math.cos(tang) * (ttr + 8.5), tay = tty + Math.sin(tang) * (ttr + 8.5);
+        c.beginPath(); c.moveTo(tax, tay);
+        c.lineTo(tbx + Math.cos(tang + 2.4) * 3.2, tby + Math.sin(tang + 2.4) * 3.2);
+        c.lineTo(tbx + Math.cos(tang - 2.4) * 3.2, tby + Math.sin(tang - 2.4) * 3.2);
+        c.closePath(); c.fill();
+      }
+      c.restore();
+    }
     // 3) 얼굴(진행 방향 기준 회전): 반짝이는 눈·볼터치·미소 입
     var hr = radii[0];
     var hungry = false;
     if (G && G.foods && G.foods.length && G.phase === 'play') {
       hungry = nearestFoodDist(cells[0].x, cells[0].y) <= 3;
     }
-    drawWormFace(c, pts[0].x, pts[0].y, hr, dir, now, facePhase, hungry);
+    drawWormFace(c, pts[0].x, pts[0].y, hr, dir, now, facePhase, hungry, !!rage);
     if (isLeader) {
       c.font = '700 17px ' + FONT;
       c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -1730,7 +1992,7 @@
     for (i = 0; i < G.bots.length; i++) {
       var bot = G.bots[i];
       if (!bot.alive) continue;
-      drawSnake(bot.cells, { body: bot.color, body2: bot.color, head: bot.color, glow: 'rgba(255,255,255,.25)' }, false, bot.id === leaderId, 0.92, nowMs);
+      drawSnake(bot.cells, { body: bot.color, body2: bot.color, head: bot.attacking ? '#ff7a45' : bot.color, glow: 'rgba(255,255,255,.25)' }, false, bot.id === leaderId, 0.92, nowMs, !!bot.attacking);
     }
     // 플레이어
     if (G.player.cells.length) {
@@ -1738,7 +2000,7 @@
       var alpha = 1;
       if (G.t < G.invulnUntil && Math.floor(nowMs / 110) % 2 === 0) alpha = 0.45;
       var isLeaderMe = leaderId === 'player';
-      drawSnake(G.player.cells, { body: sk.body, body2: sk.body2, head: sk.head, glow: sk.glow }, true, isLeaderMe, alpha, nowMs);
+      drawSnake(G.player.cells, { body: sk.body, body2: sk.body2, head: sk.head, glow: sk.glow }, true, isLeaderMe, alpha, nowMs, false);
     }
     // v2.0.0: 자를 수 있는 봇 몸통 타깃 하이라이트(✂️)
     if (lastTarget) {
@@ -2237,7 +2499,11 @@
       shieldRing: fogm(new T.MeshBasicMaterial({ color: 0xa5f3fc, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false }), true),
       crown: fogm(new T.MeshStandardMaterial({ color: 0xffd64a, metalness: 0.6, roughness: 0.25, emissive: 0x6b4700, emissiveIntensity: 0.6 })),
       ruby: fogm(new T.MeshStandardMaterial({ color: 0xff5d8f, roughness: 0.2, emissive: 0x7a1a35, emissiveIntensity: 0.8 })),
-      targetRing: fogm(new T.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), true)
+      targetRing: fogm(new T.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), true),
+      rage: fogm(new T.MeshBasicMaterial({ color: 0xff5a2e, transparent: true, opacity: 0.34, depthWrite: false })),
+      rageEye: fogm(new T.MeshBasicMaterial({ color: 0xff321a, transparent: true, opacity: 0.95, depthWrite: false })),
+      tipSpike: fogm(new T.MeshStandardMaterial({ color: 0xff5d7a, emissive: 0x8c1230, emissiveIntensity: 0.9, roughness: 0.35 })),
+      tipRing: fogm(new T.MeshBasicMaterial({ color: 0xff2d55, transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide }))
     };
 
     /* ── 아기 뱀 인스턴스 메시 ── */
@@ -2250,6 +2516,10 @@
     I.smile = r3Inst(T, new T.TorusGeometry(1, 0.2, 6, 14, Math.PI), M.smile, 40);
     I.mouth = r3Inst(T, new T.SphereGeometry(1, 10, 8), M.mouth, 40);
     I.tongue = r3Inst(T, new T.ConeGeometry(1, 1, 6).rotateX(Math.PI / 2), M.tongue, 80);
+    I.rage = r3Inst(T, new T.SphereGeometry(1, 12, 8), M.rage, 40);                                 // v2.1.0: 공격 봇 머리 주변 주황빛 경고 글로우
+    I.rageEye = r3Inst(T, new T.SphereGeometry(1, 10, 8), M.rageEye, 40);                          // v2.1.0: 공격 봇 눈동자 붉은-주황 발광
+    I.tipSpike = r3Inst(T, new T.ConeGeometry(1, 1, 5).rotateX(Math.PI / 2), M.tipSpike, 96);       // v2.1.0: 꼬리 끝(붉은 가시) 4개 × 뱀
+    I.tipRing = r3Inst(T, new T.TorusGeometry(1, 0.075, 6, 28), M.tipRing, 24);                    // v2.1.0: 꼬리 끝 붉은 위험 링
     for (var k in I) scene.add(I[k]);
     I.particle = r3Inst(T, new T.OctahedronGeometry(1, 0), M.particle, 320, { colors: true });
     I.ring = r3Inst(T, new T.TorusGeometry(1, 0.05, 6, 36), M.ring, 40, { colors: true });
@@ -2392,6 +2662,7 @@
 
       /* 2) 아기 뱀들 (시야 밖 머리 거리 > VISION_R+4.5 는 컬링 — 안개 속이라 안 보임) */
       var nSeg = 0, nEye = 0, nPup = 0, nSpk = 0, nBlush = 0, nSmile = 0, nMouth = 0, nTongue = 0;
+      var nRage = 0, nRageEye = 0, nTipSpike = 0, nTipRing = 0;   // v2.1.0: 공격 봇 경고 글로우 · 꼬리 끝 붉은 가시/링
       var stand = standings();
       var leaderId = stand.length ? stand[0].id : '';
       var sk = currentSkin();
@@ -2421,11 +2692,13 @@
           sx[n - 1] += pdx * wg; sz[n - 1] += pdz * wg;
           if (n > 2) { sx[n - 2] += pdx * wg * 0.4; sz[n - 2] += pdz * wg * 0.4; }
         }
+        var attacking = (!w.isPlayer && !!w.bot.attacking);        // v2.1.0: 공격 모드 사냥꾼 봇
         var baseR = w.isPlayer ? 0.56 : 0.48;
         var bodyHex = w.isPlayer ? sk.body : w.bot.color;
-        var headHex = w.isPlayer ? sk.head : r3MixHex(w.bot.color, '#ffffff', 0.28);
+        var headHex = w.isPlayer ? sk.head : (attacking ? r3MixHex(w.bot.color, '#ff5a2e', 0.55) : r3MixHex(w.bot.color, '#ffffff', 0.28));
         var stripeHex = r3MixHex(bodyHex, '#ffffff', 0.30);       // 매끈한 비늘 광택: 한 마디 걸러 밝은 파스텔
-        var colBody = r3Col(bodyHex), colHead = r3Col(headHex), colStripe = r3Col(stripeHex);
+        var tipHex = r3MixHex(bodyHex, '#ff3d5a', 0.58);          // v2.1.0: 꼬리 끝(tip) 1칸 — 붉은 위험 표식
+        var colBody = r3Col(bodyHex), colHead = r3Col(headHex), colStripe = r3Col(stripeHex), colTip = r3Col(tipHex);
         var glowCol = r3Col(r3MixHex(bodyHex, '#e8fdff', 0.62));   // v2.0: 자를 수 있는 몸통 하이라이트
         for (i = 0; i < n; i++) { var tt = n > 1 ? i / (n - 1) : 0; var rr = baseR * (1 - tt * 0.34); if (i === 0) rr = baseR * 1.10; else if (i === n - 1) rr *= 0.82; sr[i] = rr; }
         // 꼬리 → 머리 순으로 쌓아 겹침이 자연스럽게
@@ -2436,12 +2709,31 @@
           d.scale.set(sr[i], sr[i] * 0.9, sr[i]);
           d.updateMatrix(); I.seg.setMatrixAt(nSeg, d.matrix);
           var segCol = (i === 0) ? colHead : (((i % 2) === 1) ? colStripe : colBody);
-          if (!w.isPlayer && i >= 1) {                              // 자를 수 있는 몸통 접근 시 하이라이트
+          if (i === n - 1 && n > 1) segCol = colTip;                // v2.1.0: 아주 끝 꼬리 1칸(tip)은 붉은 위험 표식
+          if (!w.isPlayer && i >= 1 && i < n - 1) {                 // 자를 수 있는 몸통(끝 바로 앞까지) 접근 시 하이라이트
             var md = Math.abs(cells[i].x - pcx) + Math.abs(cells[i].y - pcy);
             if (md <= 2 && lastTarget && lastTarget.botId === w.bot.id) segCol = glowCol;
           }
           I.seg.setColorAt(nSeg, segCol);
           nSeg++;
+        }
+        // v2.1.0: 꼬리 끝(tip) 붉은 위험 링 + 가시 4개 — "꼬리 끝을 건드려도 안되게" 힌트
+        if (n > 1) {
+          var txw = sx[n - 1], tzw = sz[n - 1], trr = sr[n - 1];
+          var tpl = RED ? 0.5 : (0.5 + 0.5 * Math.sin(nowMs / 200 + phase * 0.01));
+          d.position.set(txw, 0.075, tzw); d.rotation.set(Math.PI / 2, 0, 0);
+          var trs = 0.40 + 0.07 * tpl + trr * 0.22;
+          d.scale.set(trs, trs, trs);
+          d.updateMatrix(); I.tipRing.setMatrixAt(nTipRing++, d.matrix);
+          for (var tsk = 0; tsk < 4; tsk++) {
+            var tang = (RED ? 0.785 : nowMs / 900) + tsk * Math.PI / 2;
+            var tox = Math.cos(tang), toz = Math.sin(tang);
+            var trd = trr * 1.10;
+            d.position.set(txw + tox * trd, 0.46 + (RED ? 0 : 0.04 * Math.sin(nowMs / 150 + tsk)), tzw + toz * trd);
+            d.scale.set(trr * 0.36, trr * 0.36, trr * 1.05);
+            d.lookAt(txw + tox * (trd + 1), 0.48, tzw + toz * (trd + 1));
+            d.updateMatrix(); I.tipSpike.setMatrixAt(nTipSpike++, d.matrix);
+          }
         }
         // 얼굴(진행 방향 기준)
         var hr = sr[0], hx = sx[0], hy = 0.46, hz = sz[0];
@@ -2474,6 +2766,13 @@
           d.position.set(px2 + lkx * prr * 0.66 + rx * s * prr * 0.32, py2 - prr * 0.36 + lky * prr * 0.20, pz2 + lkz * prr * 0.66 + rz * s * prr * 0.32);
           d.scale.set(er * 0.14, er * 0.14, er * 0.14); d.rotation.set(0, 0, 0);
           d.updateMatrix(); I.spark.setMatrixAt(nSpk++, d.matrix);
+          if (attacking) {   // v2.1.0: 공격 모드 사냥꾼 봇 — 눈동자 붉은-주황 발광
+            var egp = RED ? 1 : (0.90 + 0.10 * Math.sin(nowMs / 120 + phase * 0.01));
+            d.position.set(px2 + lkx * prr * 0.42, py2 + lky * prr * 0.42, pz2 + lkz * prr * 0.42);
+            d.scale.set(er * 0.72 * egp, er * 0.72 * egp * blink, er * 0.72 * egp);
+            d.rotation.set(0, 0, 0);
+            d.updateMatrix(); I.rageEye.setMatrixAt(nRageEye++, d.matrix);
+          }
           // 볼터치(위쪽 볼 — 카메라 각도에서 잘 보이게)
           var bx2 = dx * 0.56 + rx * s * 0.66, by2 = 0.36, bz2 = dz * 0.56 + rz * s * 0.66;
           var bl = Math.sqrt(bx2 * bx2 + by2 * by2 + bz2 * bz2) || 1; bx2 /= bl; by2 /= bl; bz2 /= bl;
@@ -2481,6 +2780,12 @@
           d.scale.set(hr * 0.34, hr * 0.22, hr * 0.10);
           d.lookAt(hx + bx2 * hr * 2, hy + by2 * hr * 2, hz + bz2 * hr * 2);
           d.updateMatrix(); I.blush.setMatrixAt(nBlush++, d.matrix);
+        }
+        if (attacking) {   // v2.1.0: 공격 모드 사냥꾼 봇 — 머리 주변 주황빛 경고 오라(맥동)
+          var agp = RED ? 0.95 : (0.86 + 0.14 * Math.sin(nowMs / 130 + phase * 0.01));
+          d.position.set(hx, hy + 0.02, hz); d.rotation.set(0, 0, 0);
+          d.scale.set(hr * 1.62 * agp, hr * 1.38 * agp, hr * 1.62 * agp);
+          d.updateMatrix(); I.rage.setMatrixAt(nRage++, d.matrix);
         }
         // 입: 미소(토러스 호) / 먹이 가까우면 살짝 벌림 + 빨간 갈라진 혀 낼름
         var hungry = false;
@@ -2520,6 +2825,7 @@
       r3Finish(I.seg, nSeg, true); r3Finish(I.eye, nEye, false);
       r3Finish(I.pupil, nPup, false); r3Finish(I.spark, nSpk, false); r3Finish(I.blush, nBlush, false);
       r3Finish(I.smile, nSmile, false); r3Finish(I.mouth, nMouth, false); r3Finish(I.tongue, nTongue, false);
+      r3Finish(I.rage, nRage, false); r3Finish(I.rageEye, nRageEye, false); r3Finish(I.tipSpike, nTipSpike, false); r3Finish(I.tipRing, nTipRing, false);
 
       /* 3) 1위 왕관 */
       if (R3.crown) {
@@ -2741,8 +3047,10 @@
         seg: I.seg ? I.seg.count : 0, eye: I.eye ? I.eye.count : 0,
         pupil: I.pupil ? I.pupil.count : 0, spark: I.spark ? I.spark.count : 0, blush: I.blush ? I.blush.count : 0,
         smile: I.smile ? I.smile.count : 0, mouth: I.mouth ? I.mouth.count : 0, tongue: I.tongue ? I.tongue.count : 0,
+        rage: I.rage ? I.rage.count : 0, rageEye: I.rageEye ? I.rageEye.count : 0, tipSpike: I.tipSpike ? I.tipSpike.count : 0, tipRing: I.tipRing ? I.tipRing.count : 0,
         particle: I.particle ? I.particle.count : 0, ring: I.ring ? I.ring.count : 0, shard: I.shard ? I.shard.count : 0
       },
+      attack: G ? { attackers: G.bots.filter(function (b) { return b.alive && b.attacking; }).length, rage: I.rage ? I.rage.count : 0, tipSpike: I.tipSpike ? I.tipSpike.count : 0, tipRing: I.tipRing ? I.tipRing.count : 0 } : null,
       foods: (function () { var n = 0; for (var i = 0; i < R3.foods.length; i++) if (R3.foods[i].g.visible) n++; return n; })(),
       bombs: (function () { var n = 0; for (var i = 0; i < R3.bombs.length; i++) if (R3.bombs[i].g.visible) n++; return n; })(),
       floats: (function () { var n = 0; for (var i = 0; i < R3.floats.length; i++) if (R3.floats[i].sprite.visible) n++; return n; })(),
@@ -2817,7 +3125,9 @@
     setHudText('pillLen', '📏 ' + G.player.cells.length);
     setHudText('pillRender', r3Is3D() ? '🧊 3D' : '🖼 2D');
     var leader = stand[0];
-    setHudText('leaderLine', '👑 1위: ' + (leader.isPlayer ? '나' : leader.name) + ' ' + leader.score + '점' + (leader.isPlayer ? ' — 내가 1위!' : '') + ' · 내 순위 ' + rank + '/' + stand.length);
+    var nAtt = 0;
+    for (var ab = 0; ab < G.bots.length; ab++) if (G.bots[ab].alive && G.bots[ab].attacking) nAtt++;   // v2.1.0: 달려드는 사냥꾼 수
+    setHudText('leaderLine', '👑 1위: ' + (leader.isPlayer ? '나' : leader.name) + ' ' + leader.score + '점' + (leader.isPlayer ? ' — 내가 1위!' : '') + ' · 내 순위 ' + rank + '/' + stand.length + (nAtt > 0 ? ' · ⚠ 추격 봇 ' + nAtt + '마리 달려드는 중!' : ''));
 
     var len = G.player.cells.length;
     var keep = Math.max(3, Math.floor(len / 2));
@@ -2889,7 +3199,7 @@
     if (hp.y < NEAR) { c.beginPath(); c.moveTo(pad, pad); c.lineTo(pad + inner, pad); c.stroke(); }
     if (hp.y > GRID - 1 - NEAR) { c.beginPath(); c.moveTo(pad, pad + inner); c.lineTo(pad + inner, pad + inner); c.stroke(); }
     // 먹이(시야 안 + 황금은 항상)·별가루
-    var nFood = 0, nBot = 0, nShard = 0;
+    var nFood = 0, nBot = 0, nShard = 0, nThreat = 0, nTip = 0;
     for (i = 0; i < G.foods.length; i++) {
       var f = G.foods[i];
       var fd = Math.max(Math.abs(f.x - hp.x), Math.abs(f.y - hp.y));
@@ -2914,7 +3224,32 @@
       c.beginPath(); c.arc(mx(bh.x), my(bh.y), 5.2, 0, Math.PI * 2);
       c.fillStyle = b.color; c.fill();
       if (bd <= CUT_TARGET_RANGE) { c.strokeStyle = '#fde047'; c.lineWidth = 2.5; c.beginPath(); c.arc(mx(bh.x), my(bh.y), 8, 0, Math.PI * 2); c.stroke(); }
+      if (b.attacking) {   // v2.1.0: 달려드는 사냥꾼 봇 — 미니맵 위협 링 + 주황 삼각 경고
+        var thp = REDUCED ? 0.5 : (0.5 + 0.5 * Math.sin(nowMs / 150));
+        c.strokeStyle = 'rgba(255,90,46,' + (0.62 + 0.33 * thp).toFixed(3) + ')';
+        c.lineWidth = 3.2;
+        c.beginPath(); c.arc(mx(bh.x), my(bh.y), 10.5 + thp * 2.5, 0, Math.PI * 2); c.stroke();
+        c.fillStyle = '#ff5a2e';
+        c.beginPath();
+        c.moveTo(mx(bh.x), my(bh.y) - 15 - thp * 3);
+        c.lineTo(mx(bh.x) - 5, my(bh.y) - 24 - thp * 3);
+        c.lineTo(mx(bh.x) + 5, my(bh.y) - 24 - thp * 3);
+        c.closePath(); c.fill();
+        nThreat++;
+      }
+      if (b.cells.length > 1) {   // v2.1.0: 꼬리 끝(tip) 붉은 점
+        var bt = b.cells[b.cells.length - 1];
+        c.fillStyle = '#ff4d6d';
+        c.beginPath(); c.arc(mx(bt.x), my(bt.y), 2.4, 0, Math.PI * 2); c.fill();
+        nTip++;
+      }
       nBot++;
+    }
+    if (G.player.cells.length > 1) {   // 내 꼬리 끝(tip)도 붉은 점
+      var pt = G.player.cells[G.player.cells.length - 1];
+      c.fillStyle = '#ff4d6d';
+      c.beginPath(); c.arc(mx(pt.x), my(pt.y), 2.4, 0, Math.PI * 2); c.fill();
+      nTip++;
     }
     // 폭탄
     for (i = 0; i < G.bombs.length; i++) {
@@ -2931,7 +3266,7 @@
     c.restore();
     roundRectPath(c, 2, 2, W - 4, H - 4, 26);
     c.strokeStyle = 'rgba(103,232,249,.55)'; c.lineWidth = 3; c.stroke();
-    lastMinimap = { player: [hp.x, hp.y], foods: nFood, bots: nBot, shards: nShard, visionR: VISION_R, nearWall: nearWall, grid: GRID };
+    lastMinimap = { player: [hp.x, hp.y], foods: nFood, bots: nBot, shards: nShard, visionR: VISION_R, nearWall: nearWall, grid: GRID, threats: nThreat, tips: nTip };
   }
 
   /* ───────────── 화면 전환 ───────────── */
@@ -2974,7 +3309,7 @@
     $('statBestRank').textContent = st.bestRank ? (st.bestRank + '위') : '–';
     $('statCuts').textContent = String(Number(st.cutsTotal) || 0);
     var doneToday = st.completedToday[PG.todayKey()] || 0;
-    $('statToday').textContent = doneToday + '/' + DAILY_TICKET_CAP;
+    $('statToday').textContent = doneToday + '판';   // v2.1.0: 횟수 제한 없음(무제한 플레이)
     document.body.setAttribute('data-skin', st.skin);
   }
   function renderWallet() {
@@ -2989,7 +3324,7 @@
     $('resultTitle').textContent = isTimeup ? (v.rank === 1 ? '꼬리 폭탄으로 1위 역전!' : '완주! ' + v.rank + '위 기록') : '아쉽게 충돌! 다음엔 역전하자';
     var sub = v.modeName + ' · ' + PG.fmtDateKo(v.date) + ' · 시드 ' + v.seed;
     if (v.reversal) sub += ' · 역전 보너스 발동!';
-    if (!isTimeup && v.cause) sub += ' · 충돌 원인: ' + ({ wall: '벽', self: '내 몸', bot: '봇 몸', headon: '정면 충돌' }[v.cause] || v.cause);
+    if (!isTimeup && v.cause) sub += ' · 충돌 원인: ' + ({ wall: '벽', self: '내 몸·내 꼬리 끝', bot: '봇 머리 정면 충돌', headon: '정면 충돌', tip: '적 꼬리 끝(tip) — 건드리면 위험!', bitten: '사냥꾼 봇에게 머리 뒤를 물림' }[v.cause] || v.cause);
     $('resultSubtitle').textContent = sub;
     $('resScore').textContent = String(v.score);
     $('resRank').textContent = v.rank + '/' + v.total;
@@ -3187,14 +3522,14 @@
   function openModal(id) { var el = $(id); if (el) el.classList.add('open'); }
   function closeModal(id) { var el = $(id); if (el) el.classList.remove('open'); }
   function openTicketModal() {
-    $('ticketModalBody').innerHTML = '현재 <b>' + PG.getWallet().balance + '장</b> 보유 중이에요. 부활·스킨 해금에는 티켓이 필요하고, 광고 없이도 완주 적립(+1)·역전 보너스(+1)로 받을 수 있어요!';
+    $('ticketModalBody').innerHTML = '현재 <b>' + PG.getWallet().balance + '장</b> 보유 중이에요. 티켓은 <b>스킨 해금(꾸미기)</b>에만 쓰고, 플레이·재도전·부활은 <b>티켓 없이 무제한</b>이에요! 완주할 때마다 +1·역전 성공마다 +1 — 횟수 제한 없이 많이 할수록 이득!';
     $('ticketModalMsg').textContent = '';
     openModal('ticketModal');
   }
   function openReviveModal() {
     var bal = PG.getWallet().balance;
-    $('reviveMsg').textContent = '충돌! 이번 판에서 한 번은 되살아날 수 있어요. 티켓 1장으로 부활하면 2.2초 무적·4초 가속으로 계속 역전할 수 있어요. (보유 ' + bal + '장)';
-    $('reviveBtn').textContent = bal >= REVIVE_COST ? '🛟 티켓 1장으로 부활 (보유 ' + bal + '장)' : '🎁 티켓이 부족해요 — 티켓 받기';
+    $('reviveMsg').textContent = '충돌! 부활은 무료·무제한이에요. 티켓 없이 몇 번이든 바로 부활해서 2.2초 무적·4초 가속으로 계속 역전할 수 있어요. (보유 ' + bal + '장 — 티켓 소모 0장)';
+    $('reviveBtn').textContent = '🛟 무료로 부활하기 (티켓 0장 · 무제한)';   // v2.1.0: 부활 무료·무제한
     openModal('reviveModal');
   }
   function refreshReviveModal() {
@@ -3295,7 +3630,7 @@
     if (G) { G.phase = 'done'; }
     showScreen('home');
   });
-  $('reviveBtn').addEventListener('click', function () { if (PG.getWallet().balance < REVIVE_COST) { openTicketModal(); return; } revivePlayer(); });
+  $('reviveBtn').addEventListener('click', function () { revivePlayer(); });   // v2.1.0: 티켓 없이 무료·무제한 부활
   $('giveUpBtn').addEventListener('click', function () { closeModal('reviveModal'); if (G && G.phase === 'crashed') finishRound('crash'); });
 
   $('walletAddBtn').addEventListener('click', function () { openTicketModal(); });
@@ -3490,10 +3825,14 @@
       playerCells: G.player.cells.map(copyCell),
       boost: G.t < G.boostUntil, invuln: G.t < G.invulnUntil, invulnLeft: Math.max(0, Math.round(G.invulnUntil - G.t)),
       invulnSpan: G.invulnSpan, tickMs: (G.phase === 'play' ? playerTickMs() : null), cutReady: G.t >= G.cutReadyAt,
-      revivesLeft: G.revivesLeft, crashCause: G.crashCause,
+      revivesLeft: G.revivesLeft, reviveCount: G.reviveCount || 0, reviveFree: true, unlimitedPlay: UNLIMITED_PLAY, crashCause: G.crashCause,
       comboHits: G.comboHits, comboMult: 1 + Math.min(2, G.comboHits), comboUntil: Math.round(G.comboUntil), maxCombo: G.maxCombo,
       cuts: G.cuts, hits: G.hits, ko: G.ko, severed: G.severed, blocks: G.blocks, reversal: G.reversal,
-      bots: G.bots.map(function (b) { return { id: b.id, name: b.name, alive: b.alive, deployed: !!b.deployed, deployAt: b.deployAt, len: b.alive ? b.cells.length : 0, score: b.score, tickMs: b.tickMs, cells: b.cells.map(copyCell), dir: { x: b.dir.x, y: b.dir.y } }; }),
+      bites: G.bites || 0, tailLost: G.tailLost || 0, revenge: G.revenge || 0, huntersOff: !!G.huntersOff,
+      attackers: G.bots.filter(function (b) { return b.alive && b.attacking; }).length,
+      hunters: G.bots.filter(function (b) { return b.hunter; }).length,
+      lastBite: G.lastBite ? { by: G.lastBite.by, idx: G.lastBite.idx, kind: G.lastBite.kind } : null,
+      bots: G.bots.map(function (b) { return { id: b.id, name: b.name, alive: b.alive, deployed: !!b.deployed, deployAt: b.deployAt, len: b.alive ? b.cells.length : 0, score: b.score, tickMs: b.tickMs, nextMoveAt: Math.round(b.nextMoveAt), hunter: !!b.hunter, attacking: !!b.attacking, attackT: Math.round(b.attackT || 0), cells: b.cells.map(copyCell), dir: { x: b.dir.x, y: b.dir.y } }; }),
       foods: G.foods.map(function (f) { return { x: f.x, y: f.y, kind: f.kind }; }),
       shards: G.shards.map(function (s) { return { x: s.x, y: s.y }; }),
       bombs: G.bombs.map(function (b) { return { x: b.x, y: b.y, r: b.r, fuseEnd: Math.round(b.fuseEnd), fuseLeft: Math.max(0, Math.round(b.fuseEnd - G.t)), born: b.born }; }),
@@ -3505,18 +3844,21 @@
       result: resultView ? {
         mode: resultView.mode, result: resultView.result, score: resultView.score, rank: resultView.rank, total: resultView.total,
         len: resultView.len, cuts: resultView.cuts, hits: resultView.hits, ko: resultView.ko, reversal: resultView.reversal,
-        maxCombo: resultView.maxCombo, earned: resultView.earned, bonus: resultView.bonus, seed: resultView.seed,
+        maxCombo: resultView.maxCombo, bites: resultView.bites, tailLost: resultView.tailLost, revenge: resultView.revenge,
+        earned: resultView.earned, bonus: resultView.bonus, seed: resultView.seed,
         standings: resultView.standings
       } : null
     };
   }
   window.__tailSnakeDebug = {
     constants: {
-      VERSION: APP_VERSION, DRAG_DEADZONE: DRAG_DEADZONE, RENDER: 'baby-snake-v2.0.0', RENDER_2D: 'cute-worm-v1.2.0', SNAKE_STYLE: 'cute-3d-baby-snake',
+      VERSION: APP_VERSION, DRAG_DEADZONE: DRAG_DEADZONE, RENDER: 'baby-snake-v2.1.0', RENDER_2D: 'cute-worm-v1.2.0', SNAKE_STYLE: 'cute-3d-baby-snake',
       VISION_R: VISION_R, WORLD: WORLD, VIEW_CELLS: VIEW_CELLS, CUT_TARGET_RANGE: CUT_TARGET_RANGE, MAX_SHARDS: MAX_SHARDS,
+      ATTACK_RANGE: ATTACK_RANGE, ATTACK_LEASH: ATTACK_LEASH, ATTACK_SPEED_MULT: ATTACK_SPEED_MULT, HUNTER_RATIO: HUNTER_RATIO,
+      ATTACK_REVENGE_BONUS: ATTACK_REVENGE_BONUS, BITE_FATAL_KEEP: BITE_FATAL_KEEP,
       GRID: GRID, CELL: CELL, SIZE: SIZE, COUNTIN_MS: COUNTIN_MS, CUT_FUSE_MS: CUT_FUSE_MS, CUT_COOLDOWN_MS: CUT_COOLDOWN_MS,
       START_INVULN_MS: START_INVULN_MS, WARMUP_MS: WARMUP_MS, WARMUP_START_MS: WARMUP_START_MS, WARMUP_END_MS: WARMUP_END_MS,
-      BOOST_MS: BOOST_MS, COMBO_WINDOW_MS: COMBO_WINDOW_MS, MIN_CUT_LEN: MIN_CUT_LEN, DAILY_TICKET_CAP: DAILY_TICKET_CAP,
+      BOOST_MS: BOOST_MS, COMBO_WINDOW_MS: COMBO_WINDOW_MS, MIN_CUT_LEN: MIN_CUT_LEN, UNLIMITED_PLAY: UNLIMITED_PLAY,
       SKIN_UNLOCK_COST: SKIN_UNLOCK_COST, REVIVE_COST: REVIVE_COST
     },
     modes: function () { return Object.keys(MODES).map(function (k) { return { id: k, name: MODES[k].name, duration: MODES[k].duration, bots: MODES[k].bots, waves: MODES[k].waves }; }); },
@@ -3544,7 +3886,18 @@
       b.cells = cells.map(copyCell);
       if (dir) b.dir = { x: dir.x, y: dir.y };
       b.alive = true; b.nextMoveAt = G.t + (delayMs === undefined ? 150 : Number(delayMs) || 0); b.respawnAt = 1e9;
+      b.attacking = false; b.attackT = 0;   // v2.1.0: 텔레포트한 봇은 공격 상태 해제
       return snapshot();
+    },
+    setHunters: function (on) { if (G) G.huntersOff = !on; return G ? !G.huntersOff : false; },   // v2.1.0: 검증용 — 사냥꾼 AI on/off
+    forceAttackBot: function (idx, on) { if (!G || !G.bots[idx]) return null; G.bots[idx].attacking = !!on; if (on) G.bots[idx].attackT = G.t; return snapshot(); },   // v2.1.0: 검증용 — 공격 모드 표시/역습 판정 시나리오 고정
+    attackInfo: function () {
+      return {
+        range: ATTACK_RANGE, leash: ATTACK_LEASH, speedMult: ATTACK_SPEED_MULT, ratio: HUNTER_RATIO,
+        revengeBonus: ATTACK_REVENGE_BONUS, fatalKeep: BITE_FATAL_KEEP,
+        attackers: G ? G.bots.filter(function (b) { return b.alive && b.attacking; }).length : 0,
+        hunters: G ? G.bots.filter(function (b) { return b.hunter; }).map(function (b) { return b.id; }) : []
+      };
     },
     setBotScore: function (idx, score) { if (G && G.bots[idx]) G.bots[idx].score = Number(score) || 0; return snapshot(); },
     clearBots: function () { if (!G) return null; G.bots.forEach(function (b) { b.alive = false; b.deployed = true; b.respawnAt = 1e9; }); return snapshot(); },   // v1.1: 테스트용 — 웨이브까지 정지
