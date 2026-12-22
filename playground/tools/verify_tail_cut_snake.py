@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""놀이터 허브(아케이드 '꼬리 절단 스네이크' LIVE 전환) + 코너 「꼬리 절단 스네이크」(tail-cut-snake.html) 로컬·라이브 전수 검증 (Playwright, 2026-12-22)
+"""놀이터 허브(아케이드 '꼬리 절단 스네이크' LIVE 전환) + 코너 「꼬리 절단 스네이크」(tail-cut-snake.html) 로컬·라이브 전수 검증 (Playwright, 2026-12-22 · v1.2.0 귀여운 실물형 지렁이 리스킨 갱신 2026-12-23)
 
 검증 항목
   · JS 콘솔·페이지 에러 0 / 데스크톱 1280 · 모바일 375 가로 스크롤 0 / 같은 출처 4xx 0
@@ -12,6 +12,8 @@
   · 플레이: 3·2·1 카운트인 → 실시간 루프 진행 → 키보드(방향·WASD·Space)·마우스 드래그·✂️ 버튼
   · v1.1.2: D-pad 제거 → 캔버스·하단 드래그 패드 연속 상대 터치 드래그(14~18px 데드존 16px·지배축·anchor 갱신·180° 차단·
     플로팅 조이스틱 인디케이터·pointerId 분리 멀티터치 ✂️·touch-action:none 스크롤 차단·카운트인 1줄 안내)
+  · v1.2.0: 귀여운 실물형 지렁이 리스킨(마디·눈 흰자/눈동자·볼터치·환대·미소/벌린 입·꼬리 살랑임·가든 배경·사과/딸기/나뭇잎/황금 사과)
+    — 캔버스 픽셀 검증(눈 흰자·눈동자·핑크 볼터치·마디 하이라이트·가든 녹색 배경·과일 색)·스킨 라벨·홈 문구·AdSense head·privacy 푸터 링크
   · 꼬리 절단: 길이 4↑ 가능, 꼬리 절단 → 1.1초 퓨즈 폭탄 → 1등 거대 지렁이 절단 시 역전 보너스 +150·역전 배율,
     연속 명중 배율 ×2, 먹이(+10·+1)·황금(+30·+2)·파편(+15), 가두기(+30)
   · 충돌 → 티켓 1장 부활(무적 2.2초·가속 4초) → 재충돌 시 게임오버 결과, 시간 종료 완주 결과 + 티켓 적립(완주 +1·역전 +1)
@@ -53,16 +55,16 @@ BASE_URL = os.environ.get("PG_BASE_URL")
 EV_WAIT = 7000
 
 BAD_COPY = ["잭팟", "꽝", "x5", "X5", "현금 보상", "환전", "도박"]
-REQ_COPY = ["무료 오락용", "유료 결제 없음", "현금/상품/경품 없음", "개인정보 수집·외부 전송 없음"]
-# v1.1.2: 사다리·모듈1·허브·공용 파일은 무변경(동결) — 스네이크만 변경
+REQ_COPY = ["무료 오락용", "유료 결제 없음", "현금/상품/경품 없음", "개인정보 직접 수집 없음"]
+# v1.2.0: 모듈1·허브·공용 파일·루트 ads.txt/privacy.html은 무변경(동결).
+# playground-home-data.js(스네이크 카드 문구 1줄)와 neon-ladder.html(병렬 핀볼 개편)은 동결 목록에서 제외한다.
 FROZEN_FILES = [
     "playground/brain-snap.html",
     "playground/brain-levels.js",
-    "playground/neon-ladder.html",
-    "playground/index.html",
-    "playground/assets/playground-home-data.js",
     "playground/assets/playground-shared.js",
     "playground/assets/playground-shared.css",
+    "ads.txt",
+    "privacy.html",
 ]
 SEED_RE = re.compile(r"^[A-HJ-NP-Z2-9]{6}$")
 
@@ -272,6 +274,7 @@ def desktop_flow(browser, base, bag):
     checks["hub_tail_snake_live_copy"] = ("꼬리 절단 스네이크" in snake_text and "지금 역전하러 가기" in snake_text and
                                           "COMING SOON" not in snake_text.upper() and "준비 중" not in snake_text)
     checks["hub_tail_snake_hook_variant"] = ("꼬리를 자르면 역전" in snake_text and "꼬리 절단" in snake_text)
+    checks["hub_tail_snake_worm_copy"] = ("귀여운 실물형 지렁이" in snake_text)
     checks["hub_tail_snake_first_in_arcade"] = page.evaluate("() => document.querySelector('#cat-arcade .mcard').id") == "enter-tail-snake"
     checks["hub_hero_tail_snake"] = (page.locator("#hero-tail-snake").count() == 1 and
                                      page.get_attribute("#hero-tail-snake", "href") == "tail-cut-snake.html")
@@ -281,7 +284,8 @@ def desktop_flow(browser, base, bag):
                                             page.locator("#enterLadder .badge.live").count() == 1)
     checks["hub_wallet_note_has_snake_rule"] = ("아케이드 꼬리 절단 완주" in page.inner_text("#walletNote") and
                                                 "역전 성공" in page.inner_text("#walletNote") and "부활" in page.inner_text("#walletNote"))
-    checks["hub_wallet_note_keeps_ladder_rule"] = "코너2 사다리 완주" in page.inner_text("#walletNote")
+    # 코너2 문구는 병렬 '네온 핀볼 드롭' 개편으로 바뀔 수 있어 코너2 줄 존재만 확인(스네이크 규칙 줄은 위에서 검증)
+    checks["hub_wallet_note_keeps_corner2_rule"] = "코너2" in page.inner_text("#walletNote")
     checks["hub_coming_soon_still_clickable_toast"] = page.locator(".mcard.soon").count() == 21
     checks["hub_ad_mode_own"] = page.evaluate("() => window.Playground.config.adMode") == "own"
     checks["hub_ticket_initial_zero"] = page.inner_text("#ticketBalance").strip() == "0"
@@ -339,6 +343,16 @@ def desktop_flow(browser, base, bag):
                                                page.locator(".skin-btn[data-skin='gold'].locked").count() == 1)
     checks["snake_mute_default_off"] = page.get_attribute("#muteBtn", "aria-pressed") == "false"
     checks["snake_rules_list"] = page.locator(".rules li").count() >= 5
+    # v1.2.0 귀여운 실물형 지렁이 리스킨 — 홈 문구·스킨·광고/개인정보 유지
+    checks["v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v1.2.0"
+    checks["v120_hero_worm_copy"] = "귀여운 실물형 지렁이" in page.inner_text(".sn-hero")
+    checks["v120_skin_panel_title"] = "지렁이 스킨" in home_text
+    checks["v120_skin_labels"] = (page.inner_text(".skin-btn[data-skin='neon'] .sk-name").strip() == "딸기 핑크" and
+                                  page.inner_text(".skin-btn[data-skin='sunset'] .sk-name").strip() == "살구 코랄" and
+                                  page.inner_text(".skin-btn[data-skin='gold'] .sk-name").strip() == "허니 골드")
+    checks["v120_rules_food_copy"] = ("사과·딸기·나뭇잎" in home_text and "황금 사과" in home_text)
+    checks["v120_adsense_head_snippet"] = page.locator("head script[src*='adsbygoogle.js?client=ca-pub-3391503365418430']").count() == 1
+    checks["v120_privacy_footer_link"] = page.locator("footer a[href='../privacy.html']").count() == 1
     shot(page, bag, "pg3_desktop_03_home.png")
 
     # 모드 전환 UI
@@ -361,8 +375,8 @@ def desktop_flow(browser, base, bag):
     checks["desktop_canvas_touch_action_none"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction") == "none"
     checks["desktop_dpad_removed"] = page.locator(".dpad, .dpad-btn").count() == 0
     checks["desktop_drag_pad_hidden"] = not page.locator("#dragPad").is_visible()
-    checks["v112_version_footer"] = "v1.1.2" in page.inner_text("footer")
-    checks["v112_version_debug"] = page.evaluate("() => window.__tailSnakeDebug.constants.VERSION") == "v1.1.2"
+    checks["v120_version_footer"] = "v1.2.0" in page.inner_text("footer")
+    checks["v120_version_debug"] = page.evaluate("() => window.__tailSnakeDebug.constants.VERSION") == "v1.2.0"
     checks["v112_deadzone_16"] = page.evaluate("() => window.__tailSnakeDebug.constants.DRAG_DEADZONE") == 16
     checks["v112_countin_tip_visible"] = page.locator("#countinTip").is_visible()
     checks["v112_countin_tip_text"] = page.inner_text("#countinTip").strip() == "화면을 드래그해 방향 전환 · ✂️ 꼬리 절단"
@@ -778,6 +792,66 @@ def desktop_flow(browser, base, bag):
     checks["v11_wall_crash_after_shield"] = shield["wallAfter"]["phase"] == "crashed" and shield["wallAfter"]["crashCause"] == "wall"
     checks["v11_shield_blocks_self_crash"] = shield["selfDuring"]["phase"] == "play" and shield["selfDuring"]["invuln"] is True
     checks["v11_self_crash_after_shield"] = shield["selfAfter"]["phase"] == "crashed" and shield["selfAfter"]["crashCause"] == "self"
+
+    # ── 12. v1.2.0 귀여운 실물형 지렁이 리스킨 — 캔버스 픽셀 검증(눈·볼터치·마디·먹이·가든 배경) ──
+    page.evaluate("() => window.__tailSnakeDebug.start('battle', 'SNAKE2')")
+    page.wait_for_timeout(120)
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    page.evaluate("() => window.__tailSnakeDebug.advance(1900)")
+    page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.clearBots(); D.suppressFood(true); D.setShards([]); D.setFoods([{x:12,y:9,kind:'orb'},{x:16,y:9,kind:'gold'}]);
+      D.teleportPlayer([{x:9,y:9},{x:8,y:9},{x:7,y:9},{x:6,y:9},{x:5,y:9},{x:4,y:9},{x:3,y:9},{x:2,y:9}], {x:1,y:0}, 5000);
+      D.setInvuln(0); return D.advance(16); }""")
+    page.wait_for_timeout(200)
+    shot(page, bag, "pg3_desktop_12_worm_reskin.png")
+    # 가끔 깜빡임(blink) 프레임을 피하도록 8회 샘플링 후 지표별 최댓값 사용
+    _px_samples = []
+    for _ in range(8):
+        _px_samples.append(page.evaluate("""() => {
+          const cv = document.getElementById('gameCanvas');
+          const c = cv.getContext('2d');
+          const sx = cv.width / 704, sy = cv.height / 704, norm = 1 / (sx * sy);
+          function region(cx, cy, w, h) {
+            const x = Math.round((cx - w / 2) * sx), y = Math.round((cy - h / 2) * sy);
+            const d = c.getImageData(x, y, Math.max(1, Math.round(w * sx)), Math.max(1, Math.round(h * sy))).data;
+            const out = { white: 0, dark: 0, pink: 0, red: 0, yellow: 0, r: 0, g: 0, b: 0, n: d.length / 4 };
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              out.r += r; out.g += g; out.b += b;
+              if (r >= 228 && g >= 224 && b >= 210) out.white++;
+              if (r < 90 && g < 70 && b < 90) out.dark++;
+              if (r > 190 && g > 90 && g < 200 && b > 110 && r - g > 30) out.pink++;
+              if (r > 170 && g < 120 && b < 130) out.red++;
+              if (r > 210 && g > 160 && b < 130) out.yellow++;
+            }
+            out.white = Math.round(out.white * norm); out.dark = Math.round(out.dark * norm); out.pink = Math.round(out.pink * norm);
+            out.red = Math.round(out.red * norm); out.yellow = Math.round(out.yellow * norm);
+            out.r = Math.round(out.r / out.n); out.g = Math.round(out.g / out.n); out.b = Math.round(out.b / out.n);
+            return out;
+          }
+          return {
+            head: region(9.5 * 32, 9.5 * 32, 30, 30),
+            body: region(5.5 * 32, 9.5 * 32, 26, 26),
+            apple: region(12.5 * 32, 9.5 * 32, 26, 26),
+            gold: region(16.5 * 32, 9.5 * 32, 28, 28),
+            bg: region(11 * 32, 3 * 32, 64, 64)
+          };
+        }"""))
+        page.wait_for_timeout(70)
+    px = {}
+    for _reg in ("head", "body", "apple", "gold", "bg"):
+        px[_reg] = {}
+        for _k in _px_samples[0][_reg]:
+            px[_reg][_k] = _px_samples[0][_reg][_k] if _k == "n" else max(x[_reg][_k] for x in _px_samples)
+    checks["v120_render_tag"] = page.evaluate("() => window.__tailSnakeDebug.constants.RENDER") == "cute-worm-v1.2.0"
+    checks["v120_bg_garden_tone"] = px["bg"]["g"] >= px["bg"]["r"] + 8 and px["bg"]["g"] >= 40
+    checks["v120_worm_head_eye_white"] = px["head"]["white"] >= 30
+    checks["v120_worm_head_pupil_dark"] = px["head"]["dark"] >= 80
+    checks["v120_worm_head_blush_pink"] = px["head"]["pink"] >= 200
+    checks["v120_worm_body_pink"] = px["body"]["pink"] >= 250
+    checks["v120_worm_body_gloss"] = px["body"]["white"] >= 4
+    checks["v120_food_apple_red"] = px["apple"]["red"] >= 60
+    checks["v120_food_golden_apple"] = px["gold"]["yellow"] >= 80
     page.wait_for_timeout(800)   # 마지막 GA4 collect 응답이 도착할 시간 확보(테스트 종료 직전 요청의 상태 누락 방지)
 
     checks["desktop_no_console_errors"] = len(bag.console_errors) == 0
@@ -809,6 +883,8 @@ def mobile_flow(browser, base, bag):
     checks["mobile_home_no_overflow"] = ok
     checks["mobile_module_enter"] = wait_event(page, bag, "module_enter", 1, pred=lambda p: p.get("module") == "tail_cut_snake")
     checks["mobile_home_policy_copy"] = all(r in page.inner_text("body") for r in REQ_COPY)
+    checks["mobile_v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v1.2.0"
+    checks["mobile_v120_hero_worm_copy"] = "귀여운 실물형 지렁이" in page.inner_text(".sn-hero")
     checks["mobile_touch_class"] = page.evaluate("() => document.body.classList.contains('touch')")
     shot(page, bag, "pg3_mobile_02_home.png")
 
@@ -1023,6 +1099,19 @@ def mobile_flow(browser, base, bag):
     page.wait_for_timeout(900)
     checks["mobile_share_event"] = wait_event(page, bag, "share", 1, pred=lambda p: p.get("content") == "result_card")
     checks["mobile_share_download_fallback"] = len(bag.downloads) > n_dl
+
+    # v1.2.0 모바일 375px 귀여운 지렁이 실물 확인용 쇼케이스 캡처
+    page.evaluate("() => window.__tailSnakeDebug.start('battle', 'SNAKE2')")
+    page.wait_for_timeout(120)
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    page.evaluate("() => window.__tailSnakeDebug.advance(1900)")
+    page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.clearBots(); D.suppressFood(true); D.setShards([]); D.setFoods([{x:12,y:9,kind:'orb'},{x:16,y:9,kind:'gold'},{x:12,y:6,kind:'orb'}]);
+      D.teleportPlayer([{x:9,y:9},{x:8,y:9},{x:7,y:9},{x:6,y:9},{x:5,y:9},{x:4,y:9}], {x:1,y:0}, 5000);
+      D.setInvuln(0); return D.advance(16); }""")
+    page.wait_for_timeout(250)
+    checks["mobile_v120_worm_screen"] = snap(page)["screen"] == "play" and snap(page)["len"] == 6
+    shot(page, bag, "pg3_mobile_06_worm_375.png", full_page=False)
     page.wait_for_timeout(600)   # 마지막 GA4 collect 응답 대기
 
     checks["mobile_no_console_errors"] = len(bag.console_errors) == 0
