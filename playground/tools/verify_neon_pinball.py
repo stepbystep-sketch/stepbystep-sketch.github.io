@@ -15,7 +15,8 @@
     · 도착 연출 후 결과 화면 자동 전환 · 핀 배치(삼각 N-1줄)
   · 결과: 당첨자 헤드라인·결과 목록(당첨 칸 강조/나머지 면제)·요약 4칸 · 결과 카드 1080×1350 PNG 저장(card_download)
     · 같은 시드 링크 복사→새 컨텍스트에서 같은 결과(시드뷰)·시드뷰에서 같은 시드로 다시 드롭(같은 당첨자)
-  · 티켓: 완주 +1(하루 3판)·스킨 해금 −1·한 판 더 −1·무료 티켓 +1·보상형 의향(own)은 지급 없음
+  · 티켓(v1.2 무제한 정책): 플레이·한 판 더는 무료·무제한(티켓 소모·차단 모달 없음, 티켓 0장·오늘 5판 후에도 플레이 가능)
+    · 완주할 때마다 티켓 +1(일일 횟수 상한 폐지) · 스킨 해금 −1(꾸미기만 티켓 사용) · 무료 티켓 +1 · 보상형 의향(own)은 지급 없음
   · GA4(G-958D5B9T8Y): hub_view/module_enter/game_start/pinball_peg_hit/game_finish/card_download/share/
     ticket_earn/ticket_spend/reward_ad_intent/pinball_reroll/pinball_skin_unlock/pinball_seed_view + HTTP 204
     · 참가자 이름은 GA4로 전송되지 않음
@@ -323,8 +324,12 @@ def desktop_flow(browser, base, bag):
     checks["hub_policy_text_clean"] = (len(policy_issues(hub_text)) == 0)
     checks["hub_no_ladder_copy"] = ("네온 비트 사다리" not in hub_text and "사다리 러시" not in hub_text)
     checks["hub_view_event"] = wait_event(page, bag, "hub_view", 1)
-    checks["hub_cards_24_live3_soon21"] = (page.locator(".mcard").count() == 24 and page.locator(".mcard.live").count() == 3
-                                           and page.locator(".mcard.soon").count() == 21)
+    # 허브 LIVE 카드 수·전체 카드는 병렬 작업(코너 추가)으로 늘 수 있어(2026-12-23 classic-snake 추가 → LIVE 4·25장)
+    # 고정 숫자 대신 '카드 = LIVE + 준비중, LIVE ≥ 3' 일관성을 검사한다.
+    live_n = page.locator(".mcard.live").count()
+    soon_n = page.locator(".mcard.soon").count()
+    cards_n = page.locator(".mcard").count()
+    checks["hub_cards_24_live3_soon21"] = (cards_n >= 24 and live_n >= 3 and soon_n >= 21 and cards_n == live_n + soon_n)
     checks["corner1_still_live_brain_snap"] = (page.locator("#enterBrain .badge.live").count() == 1 and
                                                page.get_attribute("#enterBrain", "href") == "brain-snap.html" and
                                                "뇌정지 1초 컷" in page.inner_text("#enterBrain"))
@@ -340,7 +345,8 @@ def desktop_flow(browser, base, bag):
         return img ? {src: img.getAttribute('src'), nw: img.naturalWidth, nh: img.naturalHeight} : null; }""")
     checks["hub_corner2_thumb_pinball_loaded"] = (thumb is not None and "thumb-corner2-pinball.webp" in thumb["src"]
                                                  and thumb["nw"] > 0 and thumb["nh"] > 0)
-    checks["hub_summary_live3_soon21"] = ("LIVE 3" in page.inner_text("#homeSummary") and "준비중 21" in page.inner_text("#homeSummary"))
+    checks["hub_summary_live3_soon21"] = (("LIVE %d" % live_n) in page.inner_text("#homeSummary")
+                                           and ("준비중 %d" % soon_n) in page.inner_text("#homeSummary"))
     checks["hub_six_categories"] = "6개 카테고리" in hub_text
     checks["hub_wallet_note_has_pinball_rule"] = "코너2 핀볼 드롭 완주" in page.inner_text("#walletNote")
     checks["hub_ad_mode_own"] = page.evaluate("() => window.Playground.config.adMode") == "own"
@@ -538,7 +544,7 @@ def desktop_flow(browser, base, bag):
     checks["compute_results_flags"] = (len(a["results"]) == 5 and sum(1 for r in a["results"] if r["winner"]) == 1
                                        and a["results"][a["winner"]]["label"] == "커피 담당 ☕"
                                        and all(r["label"] == "면제" for i, r in enumerate(a["results"]) if i != a["winner"]))
-    checks["compute_total_ms_range"] = 2500 <= a["totalMs"] <= 7000 and a["landMs"] > 800
+    checks["compute_total_ms_range"] = 10000 <= a["totalMs"] <= 14000 and a["landMs"] > 8000
 
     # ── 3. 1판: 드롭 → 핀 충돌 → 하단 도착 → 결과 ──
     page.click("#startBtn")
@@ -579,8 +585,8 @@ def desktop_flow(browser, base, bag):
     s_hit, ok_hit = poll_until(page, lambda x: x["hits"] >= 1, timeout_s=6.0, step_ms=50)
     checks["peg_hit_registered"] = ok_hit and s_hit["hits"] >= 1
 
-    # 하단 도착
-    s_land, ok_land = poll_until(page, lambda x: x["landed"] is True, timeout_s=8.0, step_ms=50)
+    # 하단 도착 (v1.2 러닝타임 ~12초)
+    s_land, ok_land = poll_until(page, lambda x: x["landed"] is True, timeout_s=16.0, step_ms=50)
     checks["ball_landed"] = ok_land
     checks["landed_slot_equals_winner"] = (s_land["landedSlot"] == exp1["winner"] and s_land["winner"] == exp1["winner"])
     checks["landed_hits_all_pegs"] = s_land["hits"] == 4
@@ -591,7 +597,7 @@ def desktop_flow(browser, base, bag):
     checks["peg_hit_ga4_event"] = wait_event(page, bag, "pinball_peg_hit", 1,
                                              pred=lambda p: p.get("preset") == "coffee" and p.get("players") == "5")
 
-    sr, ok_res = wait_result(page, 10.0)
+    sr, ok_res = wait_result(page, 18.0)
     checks["result_screen_shown"] = ok_res
     r1 = sr["result"]
     checks["result_mode_complete"] = r1 is not None and r1["mode"] == "complete"
@@ -663,34 +669,36 @@ def desktop_flow(browser, base, bag):
     checks["copy_seed_link_event"] = wait_event(page, bag, "share", 1,
                                                 pred=lambda p: p.get("method") == "copy" and p.get("content") == "seed_link" and p.get("copied_text") == "1")
 
-    # 한 판 더(티켓 1장 차감: 1→0) → 새 시드·동일 설정
+    # 한 판 더(무료·무제한: v1.2 — 티켓 차감 없음, 잔액 1 유지) → 새 시드·동일 설정
     page.click("#rerollBtn")
     page.wait_for_timeout(300)
     s2 = snap(page)
     checks["reroll_started_new_seed"] = (s2["screen"] == "play" and s2["running"] is True and s2["seed"] != seed1
-                                         and s2["N"] == 5 and s2["balance"] == 0 and s2["input"]["preset"] == "coffee")
+                                         and s2["N"] == 5 and s2["balance"] == 1 and s2["input"]["preset"] == "coffee")
     seed2 = s2["seed"]
     exp2 = page.evaluate("(sd) => window.__neonPinballDebug.compute(sd, 'coffee', 5, ['서연','지민','민수','행선','영희'])", seed2)
     checks["reroll_winner_matches_compute"] = s2["winner"] == exp2["winner"]
-    checks["reroll_spend_event"] = wait_event(page, bag, "ticket_spend", 1, pred=lambda p: p.get("reason") == "pinball_reroll")
+    # v1.2 무제한: reroll 에서는 ticket_spend 가 발생하지 않아야 한다(티켓 소모 차단 제거)
+    checks["reroll_spend_event"] = (len(bag.events("ticket_spend", pred=lambda p: p.get("reason") == "pinball_reroll")) == 0)
+    checks["v12_unlimited_reroll_no_ticket_spend"] = checks["reroll_spend_event"]
     checks["reroll_ga4_event"] = wait_event(page, bag, "pinball_reroll", 1, pred=lambda p: p.get("seed") == seed2)
     checks["reroll_game_start_flag"] = wait_event(page, bag, "game_start", 1, pred=lambda p: p.get("seed") == seed2 and p.get("reroll") == "1")
-    sr2, ok2 = wait_result(page, 15.0)
+    sr2, ok2 = wait_result(page, 22.0)
     checks["second_round_result"] = ok2 and sr2["result"]["seed"] == seed2 and sr2["result"]["winner"] == exp2["winner"]
-    checks["second_round_earned_balance"] = sr2["result"]["earned"] == 1 and sr2["balance"] == 1
+    checks["second_round_earned_balance"] = sr2["result"]["earned"] == 1 and sr2["balance"] == 2
     checks["second_round_completed_today_2"] = sr2["state"]["completedToday"].get(today) == 2
 
-    # 배너의 '한 판 더'(oneMoreBtn): 티켓 1장 차감 → 3판 시작 → 그만두기
+    # 배너의 '한 판 더'(oneMoreBtn): 무료·무제한 → 3판 시작(티켓 차감 없음, 잔액 2 유지) → 그만두기
     page.click("#oneMoreBtn")
     page.wait_for_timeout(300)
     s3 = snap(page)
-    checks["onemore_started"] = (s3["screen"] == "play" and s3["running"] is True and s3["seed"] != seed2 and s3["balance"] == 0)
+    checks["onemore_started"] = (s3["screen"] == "play" and s3["running"] is True and s3["seed"] != seed2 and s3["balance"] == 2)
     page.click("#quitBtn"); page.wait_for_timeout(200)
     checks["quit_modal_open"] = page.locator("#quitModal.open").count() == 1
     page.click("#quitConfirmBtn"); page.wait_for_timeout(300)
     s_home = snap(page)
     checks["quit_returns_home"] = s_home["screen"] == "home"
-    checks["home_stats_after_2_rounds"] = (page.inner_text("#homeToday").strip() == "2 / 3판" and page.inner_text("#homePlays").strip() == "2"
+    checks["home_stats_after_2_rounds"] = (page.inner_text("#homeToday").strip() == "2판" and page.inner_text("#homePlays").strip() == "2"
                                            and page.inner_text("#homeLastWinner").strip() == exp2["winnerName"])
     checks["desktop_no_console_errors"] = len(bag.console_errors) == 0
     checks["desktop_no_page_errors"] = len(bag.page_errors) == 0
@@ -730,7 +738,7 @@ def seedlink_flow(browser, base, bag):
     s_play = snap(page)
     checks["seedview_play_same_seed"] = (s_play["screen"] == "play" and s_play["running"] is True and s_play["seed"] == "ABC234"
                                          and s_play["N"] == 4 and s_play["winner"] == exp["winner"])
-    sr, ok = wait_result(page, 15.0)
+    sr, ok = wait_result(page, 22.0)
     checks["seedview_play_same_winner"] = ok and sr["result"]["mode"] == "complete" and sr["result"]["winner"] == exp["winner"]
     checks["seedview_play_earns_ticket"] = sr["result"]["earned"] == 1 and sr["balance"] == 1
     checks["seedview_play_game_finish"] = wait_event(page, bag, "game_finish", 1,
@@ -780,7 +788,7 @@ def mobile_flow(browser, base, bag):
     page.tap("#startBtn")
     page.wait_for_timeout(220)
     s0 = snap(page)
-    wide = {"zoomout": False, "zoomin": False, "landed": False}
+    wide = {"zoomout": False, "zoomin": False, "landed": False, "climax": False, "finale": False}
     if (s0.get("camera") or {}).get("phase") == "preview":
         shot(page, bag, "pin_wide_zoomout.png", full_page=False)
         wide["zoomout"] = True
@@ -801,9 +809,12 @@ def mobile_flow(browser, base, bag):
     checks["mobile_cam_toggle_visible"] = page.locator("#camToggleBtn").is_visible()
     pin10_done = False
     zmin, zmax = 9.0, 0.0
+    dim_max = 0.0
+    played_max = 0
+    snd_total = 0
     s_land, ok_land = None, False
     t_loop = time.time()
-    while time.time() - t_loop < 10.0:
+    while time.time() - t_loop < 18.0:
         s = snap(page)
         el = time.time() - t_loop
         cam = s.get("camera") or {}
@@ -812,6 +823,17 @@ def mobile_flow(browser, base, bag):
         if s["screen"] == "play" and z > 0:
             zmin = min(zmin, z)
             zmax = max(zmax, z)
+        if s["screen"] == "play" and fx:
+            dim_max = max(dim_max, fx.get("dim") or 0)
+            played_max = max(played_max, fx.get("playedCount") or 0)
+            snd_total = max(snd_total, sum((fx.get("soundCounts") or {}).values()))
+            # v1.2 모바일 증빙: 막판 어둠+스포트라이트(아슬아슬 기우는 순간) / 4단계 피날레
+            if (not wide["climax"]) and (not s["landed"]) and (fx.get("dim") or 0) >= 0.85 and abs(fx.get("teaseOffset") or 0) >= 5:
+                shot(page, bag, "pin_v12_climax_spotlight.png", full_page=False)
+                wide["climax"] = True
+            if (not wide["finale"]) and s["landed"] and (fx.get("finaleStage") or 0) >= 2:
+                shot(page, bag, "pin_v12_finale.png", full_page=False)
+                wide["finale"] = True
         if s["screen"] == "play" and not wide["zoomout"] and cam.get("phase") == "preview":
             shot(page, bag, "pin_wide_zoomout.png", full_page=False)
             wide["zoomout"] = True
@@ -834,10 +856,15 @@ def mobile_flow(browser, base, bag):
     checks["mobile_wide_shot_branch_zoomin"] = wide["zoomin"]
     checks["mobile_wide_shot_landed"] = wide["landed"]
     checks["mobile_camera_zoom_range"] = (zmin <= 0.30 and zmax >= 1.35)
-    checks["_mobile_camera_metrics"] = {"zoom_min": round(zmin, 3), "zoom_max": round(zmax, 3)}
+    checks["mobile_v12_climax_shot"] = wide["climax"]
+    checks["mobile_v12_finale_shot"] = wide["finale"]
+    checks["mobile_v12_dim_max"] = dim_max >= 0.9
+    checks["mobile_v12_zoom_climax_18_21"] = 1.8 <= zmax <= 2.12
+    checks["_mobile_camera_metrics"] = {"zoom_min": round(zmin, 3), "zoom_max": round(zmax, 3),
+                                        "dim_max": round(dim_max, 3), "played_max": played_max, "snd_total": snd_total}
     checks["mobile_landed_ok"] = (s_land is not None and ok_land)
     shot(page, bag, "pin_11_mobile_landed.png", full_page=False)
-    sr, ok_res = wait_result(page, 10.0)
+    sr, ok_res = wait_result(page, 18.0)
     checks["mobile_result_shown"] = ok_res and sr["result"] is not None and sr["result"]["winner"] == exp["winner"]
     ok, o = no_overflow(page)
     checks["mobile_result_no_overflow"] = ok
@@ -848,15 +875,15 @@ def mobile_flow(browser, base, bag):
     checks["mobile_result_ticket_earned"] = sr["result"]["earned"] == 1 and sr["balance"] == 1
     shot(page, bag, "pin_12_mobile_result.png")
 
-    # 티켓 1장 보유 → 한 판 더 탭 → 실제 새 라운드 시작(티켓 0)
+    # 티켓 1장 보유 → 한 판 더 탭(무료·무제한: 티켓 차감 없음, 잔액 1 유지) → 실제 새 라운드 시작
     page.tap("#oneMoreBtn"); page.wait_for_timeout(300)
     s_more = snap(page)
-    checks["mobile_onemore_starts_round"] = (s_more["screen"] == "play" and s_more["running"] is True and s_more["balance"] == 0
+    checks["mobile_onemore_starts_round"] = (s_more["screen"] == "play" and s_more["running"] is True and s_more["balance"] == 1
                                              and s_more["seed"] != s0["seed"])
     page.tap("#quitBtn"); page.wait_for_timeout(200)
     page.tap("#quitConfirmBtn"); page.wait_for_timeout(300)
     checks["mobile_quit_home"] = snap(page)["screen"] == "home"
-    checks["mobile_home_today_1"] = page.inner_text("#homeToday").strip() == "1 / 3판"
+    checks["mobile_home_today_1"] = page.inner_text("#homeToday").strip() == "1판"
     checks["mobile_no_console_errors"] = len(bag.console_errors) == 0
     checks["mobile_no_page_errors"] = len(bag.page_errors) == 0
     checks["mobile_no_4xx_same_origin"] = len(bag.bad_responses) == 0
@@ -884,10 +911,82 @@ def flashy_flow(browser, base, bag):
     checks["fx_compute_stage_types"] = exp["stageTypes"] == types
     checks["fx_compute_bumper_events"] = exp["bumperEvents"] >= 3
     checks["fx_compute_slow_extra"] = exp["slowExtraMs"] >= 300
-    checks["fx_compute_slow_scale_constant"] = 0.45 <= consts["SLOW_SCALE"] <= 0.55
-    checks["fx_compute_total_ms_range"] = 2500 <= exp["totalMs"] <= 7000
+    checks["fx_compute_slow_scale_constant"] = 0.28 <= consts["SLOW_SCALE"] <= 0.35
+    checks["fx_compute_total_ms_range"] = 10000 <= exp["totalMs"] <= 14000
+
+    # ── v1.2 페이싱·결정론 불변·홀드 구성 (읽기 전용 compute) ──
+    v12 = page.evaluate("""() => {
+      const D = window.__neonPinballDebug; const C = D.constants;
+      const PG_hash = window.Playground.hashSeed;
+      const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      function mk(i) { let s = ''; for (let j = 0; j < 6; j++) s += A[(i * 11 + j * 7 + i * j * 3 + 5) % A.length]; return s; }
+      function mul(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      function oldDecide(seed, N) {
+        const rnd = mul(PG_hash('neon-pinball-v1|' + seed + '|' + N));
+        let winner = Math.floor(rnd() * N); if (winner >= N) winner = N - 1; if (winner < 0) winner = 0;
+        const R = N - 1; let k = 0; const dirs = [];
+        for (let r = 0; r < R; r++) { const remain = R - r, need = winner - k; let isRight; if (need <= 0) isRight = false; else if (need >= remain) isRight = true; else isRight = (rnd() < need / remain); dirs.push(isRight ? 1 : 0); if (isRight) k++; }
+        return { winner, dirs };
+      }
+      const out = { consts: C, pacing: {}, detOK: true };
+      for (const N of [2, 5, 10]) {
+        let mn = 1e9, mx = -1e9;
+        for (let i = 0; i < 14; i++) { const sd = mk(i + N); const r = D.compute(sd, 'coffee', N, []); mn = Math.min(mn, r.totalMs); mx = Math.max(mx, r.totalMs); }
+        out.pacing[N] = { min: mn, max: mx };
+      }
+      for (const N of [2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+        for (let i = 0; i < 10; i++) {
+          const sd = mk(i * 3 + N); const r = D.compute(sd, 'coffee', N, []); const o = oldDecide(sd, N);
+          if (r.winner !== o.winner || JSON.stringify(r.dirs) !== JSON.stringify(o.dirs)) out.detOK = false;
+        }
+      }
+      out.c5 = D.compute('ABC234', 'coffee', 5, ['서연', '지민', '민수', '행선', '영희']);
+      return out;
+    }""")
+    c5 = v12["c5"]
+    v12c = v12["consts"]
+    hold_durs = sorted(int(round(h[1] * 1000)) for h in c5["holdArcs"])
+    seg_scales = sorted(set(round(s[2], 2) for s in c5["scaleSegments"]))
+    checks["v12_version_is_v12"] = v12c.get("VERSION") == "v1.2"
+    checks["v12_hitstop_constant_120"] = 100 <= v12c["HITSTOP_MS"] <= 150
+    checks["v12_climax_zoom_constant_18_21"] = 1.8 <= v12c["CLIMAX_ZOOM"] <= 2.1
+    checks["v12_dim_window_constant"] = 2000 <= v12c["FINALE_DIM_MS"] <= 3500
+    checks["v12_scale_contrast_constants"] = (v12c["GATE_SLOW"] < 1 and v12c["BUMPER_SLOW"] < 1
+                                              and v12c["PRE_SLOW"] < 1 and v12c["RAIL_FAST"] > 1)
+    checks["v12_pacing_n2_6ish"] = 5500 <= v12["pacing"]["2"]["min"] and v12["pacing"]["2"]["max"] <= 8500
+    checks["v12_pacing_n5_10_14"] = 10000 <= v12["pacing"]["5"]["min"] and v12["pacing"]["5"]["max"] <= 14000
+    checks["v12_pacing_n10_16_20"] = 16000 <= v12["pacing"]["10"]["min"] and v12["pacing"]["10"]["max"] <= 20000
+    checks["v12_pacing_monotonic"] = (v12["pacing"]["2"]["max"] < v12["pacing"]["5"]["min"]
+                                       and v12["pacing"]["5"]["max"] < v12["pacing"]["10"]["min"])
+    checks["v12_winner_dirs_match_v10_algorithm"] = v12["detOK"] is True
+    checks["v12_c5_holds_5"] = len(c5["holdArcs"]) == 5
+    checks["v12_c5_hold_durations"] = hold_durs == [100, 200, 220, 260, 280]
+    checks["v12_c5_extra_bumper_bounce"] = c5["bumperEvents"] == 4
+    checks["v12_c5_tease_toward_wrong_side"] = (c5["tease"]["dir"] == (-1 if exp["dirs"][-1] == 1 else 1)
+                                                and 9 <= c5["tease"]["amp"] <= 22)
+    checks["v12_c5_tease_hold_wall_04_07"] = 400 <= c5["tease"]["holdWallMs"] <= 700
+    checks["v12_c5_dim_lead_2_4s"] = 2500 <= c5["dimLeadWallMs"] <= 3800
+    checks["v12_c5_scale_segments_5modes"] = seg_scales == [0.32, 0.58, 0.72, 0.78, 1.3]
+    checks["v12_c5_totalms_formula"] = (c5["totalMs"] == c5["landMs"] + c5["hitstopMs"] + c5["revealMs"]
+                                        and c5["landMs"] == c5["dropDelayMs"] + c5["landWallMs"])
+    checks["_v12_compute_metrics"] = {"pacing": v12["pacing"], "c5_totalMs": c5["totalMs"], "c5_landMs": c5["landMs"],
+                                        "c5_dimLeadWallMs": c5["dimLeadWallMs"], "c5_tease": c5["tease"],
+                                        "c5_holdArcs": c5["holdArcs"], "c5_scaleSegments": c5["scaleSegments"]}
+
+    # v1.2 무제한 플레이 검증 셋업: '오늘 이미 5판 완주·티켓 0장' 상태를 심고 새로고침(시드뷰) → 6판째도 플레이·완주 +1 확인
+    today_f = page.evaluate("() => window.Playground.todayKey()")
+    page.evaluate("""(today) => {
+        localStorage.setItem('pg_pinball_state_v1', JSON.stringify({ played: 5, completedToday: { [today]: 5 }, skins: ['neon'], skin: 'neon', lastWinner: '' }));
+        localStorage.setItem('pg_tickets_v1', JSON.stringify({ balance: 0, earned: 0, spent: 0, history: [] }));
+    }""", today_f)
+    page.reload(wait_until="load")
+    page.wait_for_timeout(700)
+    s_boot = snap(page)
+    checks["v12_unlimited_seedview_boot_zero_tickets"] = (s_boot["screen"] == "result" and s_boot["balance"] == 0)
 
     page.click("#playSeedBtn")
+    page.wait_for_timeout(120)
+    checks["v12_unlimited_no_ticket_modal_on_play"] = page.locator("#ticketModal.open").count() == 0
     t0 = time.time()
     samples = []
     marks = {}
@@ -900,8 +999,9 @@ def flashy_flow(browser, base, bag):
     toggle2_done = False
     toggle2_at = None
     result_snap = None
+    result_el = None
 
-    while time.time() - t0 < 18.0:
+    while time.time() - t0 < 26.0:
         s = snap(page)
         el = time.time() - t0
         cam = s.get("camera") or {}
@@ -911,7 +1011,12 @@ def flashy_flow(browser, base, bag):
                         "timeScale": fx.get("timeScale"), "climax": fx.get("climax"), "shake": fx.get("shake"), "landed": s["landed"],
                         "finale": fx.get("finaleStage"), "trail": fx.get("trailPoints"), "ledMode": fx.get("ledMode"),
                         "bump": fx.get("bumperHits"), "particles": fx.get("particles"), "popups": list(fx.get("popupLog") or []),
-                        "stageLog": list(fx.get("stageLog") or []), "minimap": s.get("minimap"), "landedSlot": s.get("landedSlot")})
+                        "stageLog": list(fx.get("stageLog") or []), "minimap": s.get("minimap"), "landedSlot": s.get("landedSlot"),
+                        "dim": fx.get("dim"), "tease": fx.get("teaseOffset"), "hitstop": fx.get("hitstop"),
+                        "hitstopSeen": fx.get("hitstopOccurred"), "hitstopSamples": fx.get("hitstopSamples"),
+                        "white": fx.get("white"), "spot": list(fx.get("spotCandidates") or []), "spotBall": fx.get("spotBall"),
+                        "played": fx.get("playedCount"), "snd": dict(fx.get("soundCounts") or {}),
+                        "slog": list(fx.get("soundLog") or [])})
         if s["screen"] == "play":
             if not shots["preview"] and cam.get("phase") == "preview":
                 shot(page, bag, "flashy_01_preview_zoomout.png", full_page=False)
@@ -957,8 +1062,24 @@ def flashy_flow(browser, base, bag):
                 shot(page, bag, "flashy_03_finale.png", full_page=False)
                 shots["finale"] = True
                 marks["led_win_pixels"] = page.evaluate(PIXEL_JS, {"led": [20, 0.5, 340, 11]})["led"]
+            # v1.2 막판 어둠+스포트라이트 픽셀 실측(아슬아슬 기우는 순간)
+            if "v12_pix" not in marks and (fx.get("dim") or 0) >= 0.9 and abs(fx.get("teaseOffset") or 0) >= 8:
+                sb = fx.get("spotBall") or {}
+                bx = sb.get("x", 180); by = sb.get("y", 270)
+                marks["v12_pix"] = page.evaluate(PIXEL_JS, {
+                    "halo": [max(0, bx - 45), max(0, by - 45), min(360, bx + 45), min(540, by + 45)],
+                    "edge": [24, 40, 70, 150],
+                    "above_ball": [max(0, bx - 18), max(20, by - 120), min(360, bx + 18), max(40, by - 40)],
+                    "mid_side": [min(330, bx + 70), max(20, by - 120), min(356, bx + 100), max(40, by - 40)],
+                    "top_c": [150, 14, 210, 40],
+                    "top_gap": [236, 14, 296, 40],
+                })
+                marks["v12_dim_el"] = el
+                marks["v12_spot_at_pix"] = list(fx.get("spotCandidates") or [])
+                shot(page, bag, "v12_tease_spotlight_desktop.png", full_page=False)
         if s["screen"] == "result":
             result_snap = s
+            result_el = el
             break
         page.wait_for_timeout(40)
 
@@ -967,7 +1088,7 @@ def flashy_flow(browser, base, bag):
     follow_zs = [x["zoom"] for x in play_samples if x["camPhase"] == "follow" and x["zoom"] is not None and not x.get("pinned")]
     finale_zs = [x["zoom"] for x in play_samples if x["camPhase"] == "finale" and x["zoom"] is not None and not x.get("pinned")]
     checks["fx_camera_preview_zoomout"] = bool(preview_zs) and min(preview_zs) <= 0.30
-    checks["fx_camera_zoomin_max"] = bool(follow_zs) and max(follow_zs) >= 1.35
+    checks["fx_camera_zoomin_max"] = bool(follow_zs) and 1.8 <= max(follow_zs) <= 2.12
     checks["fx_camera_finale_zoomout"] = bool(finale_zs) and min(finale_zs) <= 0.70
     checks["fx_camera_zoom_range"] = (max(follow_zs) - min(preview_zs) >= 1.0) if (follow_zs and preview_zs) else False
     zoom_out_ok = False
@@ -1061,8 +1182,111 @@ def flashy_flow(browser, base, bag):
         "shake_max": max((x["shake"] or 0) for x in play_samples),
         "bumper_hits_max": max((x["bump"] or 0) for x in play_samples)
     }
+
+    # ── v1.2 러닝타임 + 막판 어둠·스포트라이트·초슬로모션·아슬아슬·히트스톱·4단계 피날레 실측 ──
+    dim_vals = [x["dim"] for x in play_samples if x.get("dim") is not None]
+    dim_max = max(dim_vals) if dim_vals else 0
+    first_dim_el = next((x["el"] for x in play_samples if (x.get("dim") or 0) > 0.1), None)
+    landed_el = next((x["el"] for x in play_samples if x["landed"]), None)
+    teasers = [x for x in play_samples if abs(x.get("tease") or 0) > 0.01]
+    tease_max = max((abs(x["tease"]) for x in teasers), default=0)
+    tease_dir = 0
+    if teasers:
+        best = max(teasers, key=lambda x: abs(x["tease"]))
+        tease_dir = 1 if best["tease"] > 0 else -1
+    expect_tease_dir = -1 if exp["dirs"][-1] == 1 else 1
+    tease_wall = (teasers[-1]["el"] - teasers[0]["el"]) if len(teasers) >= 2 else 0
+    spot_lists = [x["spot"] for x in play_samples if (x.get("dim") or 0) >= 0.9 and x.get("spot")]
+    spot_ok = (bool(spot_lists) and all(len(sl) in (2, 3) for sl in spot_lists)
+               and any(exp["winner"] in sl for sl in spot_lists))
+    tease_never_landed = all(not x["landed"] for x in teasers)
+    hitstop_samples = [x for x in samples if x.get("hitstop")]
+    hitstop_seen = any(x.get("hitstopSeen") for x in samples)
+    hitstop_ticks = max((x.get("hitstopSamples") or 0) for x in samples)
+    white_vals = [x.get("white") or 0 for x in samples if x["screen"] == "play"]
+    white_max = max(white_vals) if white_vals else 0
+    final_snd = {}
+    last_slog = []
+    for x in play_samples:
+        if x.get("snd"):
+            final_snd = x["snd"]
+        if x.get("slog"):
+            last_slog = x["slog"]
+    hb_levels = [e.get("level") for e in last_slog if e.get("name") == "heartbeat" and e.get("level") is not None]
+    dr_levels = [e.get("level") for e in last_slog if e.get("name") == "drum" and e.get("level") is not None]
+    played_max = max((x.get("played") or 0) for x in play_samples)
+    ts_play = [x["timeScale"] for x in play_samples if x["phase"] == "drop" and x["timeScale"] is not None]
+    ts_obs_min = min(ts_play) if ts_play else None
+    v12p = marks.get("v12_pix") or {}
+    halo = v12p.get("halo") or {}
+    edge = v12p.get("edge") or {}
+    above_ball = v12p.get("above_ball") or {}
+    mid_side = v12p.get("mid_side") or {}
+    top_c = v12p.get("top_c") or {}
+    top_gap = v12p.get("top_gap") or {}
+    def plum(px):
+        a = px.get("avg") or [0, 0, 0]
+        return 0.299 * a[0] + 0.587 * a[1] + 0.114 * a[2]
+
+    checks["v12_runtime_real_n5_10_14s"] = result_el is not None and 10.0 <= result_el <= 14.0
+    checks["v12_runtime_close_to_compute"] = result_el is not None and abs(result_el * 1000 - exp["totalMs"]) <= 900
+    checks["v12_dim_on"] = dim_max >= 0.9
+    checks["v12_dim_starts_late"] = (first_dim_el is not None and result_el is not None and first_dim_el >= result_el * 0.40
+                                     and landed_el is not None and (landed_el - first_dim_el) >= 2.2
+                                     and (landed_el - first_dim_el) <= 4.2)
+    checks["v12_dim_stays_till_landing"] = (landed_el is not None and any(
+        (not x["landed"]) and (x.get("dim") or 0) >= 0.9 and (landed_el - x["el"]) <= 1.0 for x in play_samples))
+    checks["v12_spot_candidates_2to3_include_winner"] = spot_ok
+    checks["v12_spot_halo_bright"] = (plum(halo) >= 90 and halo.get("bright", 0) >= 1500 and halo.get("saturated", 0) >= 800)
+    checks["v12_spot_halo_vs_edge_dark"] = plum(halo) >= (plum(edge) * 1.5)
+    checks["v12_spot_beam_brighter_than_side"] = (plum(above_ball) >= plum(mid_side) * 2.0 and above_ball.get("bright", 0) >= 300)
+    checks["v12_spot_top_beam_vs_gap"] = (plum(top_c) >= plum(top_gap) * 2.0 and plum(top_gap) < 40)
+    checks["v12_zoom_climax_18_21"] = bool(follow_zs) and 1.8 <= max(follow_zs) <= 2.12
+    checks["v12_slowmo_observed_028_035"] = ts_obs_min is not None and 0.25 <= ts_obs_min <= 0.37
+    checks["v12_tease_observed_toward_wrong"] = (tease_max >= 8 and tease_dir == expect_tease_dir and tease_never_landed)
+    checks["v12_tease_wall_window"] = 0.25 <= tease_wall <= 0.95
+    checks["v12_tease_result_unchanged"] = (result_snap is not None and result_snap["result"]["winner"] == exp["winner"])
+    checks["v12_hitstop_observed"] = (hitstop_seen and hitstop_ticks >= 3 and (len(hitstop_samples) >= 1 or hitstop_ticks >= 3))
+    checks["v12_hitstop_white_flash"] = white_max >= 0.8
+    checks["v12_finale_stages_4"] = max((x["finale"] or 0) for x in samples) >= 4
+    checks["v12_finale_particles_burst"] = max((x["particles"] or 0) for x in samples) >= 150
+    checks["v12_sound_heartbeat_build"] = (final_snd.get("heartbeat", 0) >= 4 and len(hb_levels) >= 3
+                                           and hb_levels[-1] > hb_levels[0] + 0.15)
+    checks["v12_sound_drumroll_build"] = (final_snd.get("drum", 0) >= 8 and len(dr_levels) >= 8 and max(dr_levels) >= 0.8)
+    checks["v12_sound_fanfare_and_booms"] = (final_snd.get("fanfare", 0) == 1 and final_snd.get("boom", 0) >= 3
+                                              and final_snd.get("drop", 0) >= 1)
+    checks["v12_sound_played_unmuted"] = played_max >= 20
+    checks["_v12_runtime_metrics"] = {
+        "result_elapsed_s": round(result_el, 3) if result_el is not None else None,
+        "compute_totalMS": exp["totalMs"], "landed_elapsed_s": round(landed_el, 3) if landed_el is not None else None,
+        "dim_max": dim_max, "first_dim_el": round(first_dim_el, 3) if first_dim_el is not None else None,
+        "dim_lead_wall_s": round(landed_el - first_dim_el, 3) if (first_dim_el is not None and landed_el is not None) else None,
+        "spot_lists": spot_lists[:6], "spot_at_pix": marks.get("v12_spot_at_pix"),
+        "pix": v12p, "pix_el": round(marks.get("v12_dim_el"), 3) if marks.get("v12_dim_el") is not None else None,
+        "zoom_follow_max": max(follow_zs) if follow_zs else None,
+        "timeScale_min": ts_obs_min,
+        "tease_max": tease_max, "tease_dir": tease_dir, "tease_wall_s": round(tease_wall, 3),
+        "hitstop_samples": len(hitstop_samples), "hitstop_ticks": hitstop_ticks, "white_max": white_max,
+        "finale_stage_max": max((x["finale"] or 0) for x in samples),
+        "particles_max": max((x["particles"] or 0) for x in samples),
+        "soundCounts": final_snd, "hb_levels": hb_levels, "drum_count": len(dr_levels), "playedCount": played_max,
+    }
     checks["fx_shots_saved"] = all(shots.values())
     checks["fx_round_completed"] = result_snap is not None
+    # v1.2 무제한: 오늘 5판 완주 후 6판째에도 티켓 0장으로 플레이·완주 +1·완주 횟수 6
+    checks["v12_unlimited_play_at_zero_tickets"] = (result_snap is not None and result_snap["result"]["earned"] == 1
+                                                    and result_snap["balance"] == 1)
+    checks["v12_unlimited_beyond_daily_cap_6th"] = (result_snap is not None
+                                                    and (result_snap["state"]["completedToday"].get(today_f) or 0) == 6)
+    # 티켓 0장으로 강제한 뒤 '한 판 더' → 차단 모달 없이 새 라운드 시작(무료·무제한)
+    page.evaluate("() => localStorage.setItem('pg_tickets_v1', JSON.stringify({ balance: 0, earned: 0, spent: 0, history: [] }))")
+    page.click("#rerollBtn")
+    page.wait_for_timeout(350)
+    s_zr = snap(page)
+    checks["v12_unlimited_reroll_at_zero_tickets"] = (
+        s_zr["screen"] == "play" and s_zr["running"] is True and s_zr["balance"] == 0
+        and page.locator("#ticketModal.open").count() == 0
+        and result_snap is not None and s_zr["seed"] != result_snap["result"]["seed"])
     checks["flashy_no_console_errors"] = len(bag.console_errors) == 0
     checks["flashy_no_page_errors"] = len(bag.page_errors) == 0
     checks["flashy_no_4xx_same_origin"] = len(bag.bad_responses) == 0
@@ -1081,6 +1305,10 @@ def reduced_flow(browser, base, bag):
     page.goto(base + "neon-ladder.html?" + q, wait_until="load")
     page.wait_for_timeout(600)
     exp = page.evaluate("(nm) => window.__neonPinballDebug.compute('ABC234', 'coffee', 4, nm)", names)
+    # v1.2 음소거 존중: 음소거를 켜고 플레이 → 소리 큐는 기록되지만 실제 재생(playedCount)은 0
+    page.click("#muteBtn"); page.wait_for_timeout(150)
+    checks["reduced_v12_muted_engaged"] = (page.get_attribute("#muteBtn", "aria-pressed") == "true"
+                                           and page.inner_text("#muteBtn").strip() == "🔇")
     page.click("#playSeedBtn")
     t0 = time.time()
     max_particles = 0
@@ -1090,13 +1318,19 @@ def reduced_flow(browser, base, bag):
     res = None
     max_zoom = 0.0
     min_zoom = 9.0
-    while time.time() - t0 < 16.0:
+    played_max = 0
+    snd_total = 0
+    max_dim = 0.0
+    while time.time() - t0 < 20.0:
         s = snap(page)
         fx = s.get("fx") or {}
         if s["screen"] == "play" and fx:
             reduced_flags.append(bool(fx.get("reducedMotion")))
             max_particles = max(max_particles, fx.get("particles") or 0)
             max_shake = max(max_shake, fx.get("shake") or 0.0)
+            played_max = max(played_max, fx.get("playedCount") or 0)
+            snd_total = max(snd_total, sum((fx.get("soundCounts") or {}).values()))
+            max_dim = max(max_dim, fx.get("dim") or 0)
             z = (s.get("camera") or {}).get("zoom") or 0
             if z > 0:
                 max_zoom = max(max_zoom, z)
@@ -1113,10 +1347,14 @@ def reduced_flow(browser, base, bag):
     checks["reduced_landed_winner_ok"] = (res is not None and landed_slot == exp["winner"])
     checks["reduced_result_shown"] = res is not None and res["result"]["mode"] == "complete"
     checks["reduced_zoom_still_works"] = max_zoom >= 1.2 and min_zoom <= 0.3
+    checks["reduced_v12_muted_cues_logged"] = snd_total >= 5
+    checks["reduced_v12_muted_no_audio_played"] = played_max == 0
+    checks["reduced_v12_dim_still_shown"] = max_dim >= 0.9
     checks["reduced_no_console_errors"] = len(bag.console_errors) == 0
     checks["reduced_no_page_errors"] = len(bag.page_errors) == 0
     checks["_reduced_metrics"] = {"samples": len(reduced_flags), "max_particles": max_particles, "max_shake": max_shake,
-                                  "zoom_min": min_zoom, "zoom_max": max_zoom, "landed_slot": landed_slot, "winner": exp["winner"]}
+                                  "zoom_min": min_zoom, "zoom_max": max_zoom, "landed_slot": landed_slot, "winner": exp["winner"],
+                                  "played_max": played_max, "snd_total": snd_total, "max_dim": max_dim}
     ctx.close()
     return checks
 
@@ -1143,6 +1381,26 @@ def static_checks():
     checks["static_html_cam_toggle_and_minimap"] = ('id="camToggleBtn"' in html and "MINIMAP" in html and "LED_BULBS" in html)
     checks["static_html_camera_copy"] = all(x in html for x in ["전체보기", "branchZoomFor", "overviewZoom", "cameraTargets"])
     checks["static_html_reduced_motion_guard"] = html.count("reducedMotion()") >= 6
+    # v1.2 정적 검사(페이싱·막판 연출 토큰)
+    checks["v12_static_version"] = ("version: 'v1.2'" in html and "v1.1'" not in html)
+    checks["v12_static_constants"] = all(x in html for x in [
+        "SLOW_SCALE = 0.32", "HITSTOP_MS = 120", "CLIMAX_ZOOM = 2.02", "FINALE_DIM_MS = 3000",
+        "GATE_SLOW = 0.78", "BUMPER_SLOW = 0.58", "RAIL_FAST = 1.30", "PRE_SLOW = 0.72",
+        "TEASE_HOLD_S = 0.20", "GATE_HOLD_S = 0.26", "GATE_DEFLECT_HOLD_S = 0.28",
+        "BUMPER_ENTRY_HOLD_S = 0.22", "PYRAMID_P1_HOLD_S = 0.10"])
+    checks["v12_static_functions"] = all(x in html for x in [
+        "function pushHold", "function addScale", "function wallDuration", "function findDimStart",
+        "teaseOffsetAt", "function dimLevelAt", "function candidatesAt", "function drawFinaleDim",
+        "function drumTick", "hitstopUntil", "run.white", "dimLevelAt(traj, run.simT)"])
+    m_fs = re.search(r"var FINALE_STAGES = \[(.*?)\];", html, re.S)
+    checks["v12_static_finale_stages_4"] = bool(m_fs) and m_fs.group(1).count("{ at:") == 4
+    checks["v12_static_copy_climax"] = "초근접 클로즈업" in html and "스포트라이트" in html and "히트스톱" in html
+    # v1.2 무제한 플레이 정책(횟수 제한·티켓 소모 차단 제거, 스킨 해금만 티켓 사용)
+    checks["v12_static_unlimited_copy"] = ("무료·무제한" in html and "하루 3판" not in html and "0 / 3판" not in html
+                                            and "티켓 1장)" not in html and "횟수 제한" in html)
+    checks["v12_static_unlimited_no_cap_code"] = ("DAILY_TICKET_CAP = 0" in html and "REROLL_COST = 0" in html
+                                                   and "spendTickets(REROLL_COST" not in html
+                                                   and "doneToday < DAILY_TICKET_CAP" not in html)
     # 동결 파일: git HEAD와 바이트 동일 (로컬 작업트리 기준)
     rc, out = git_quiet(["diff", "--quiet", "HEAD", "--"] + FROZEN_FILES)
     st_rc, st_out = git_quiet(["status", "--porcelain", "--"] + FROZEN_FILES)

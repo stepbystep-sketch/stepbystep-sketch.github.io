@@ -265,11 +265,11 @@
         <section class="panel" aria-label="오늘의 기록">
           <h2>📅 오늘의 기록</h2>
           <div class="today-row" style="margin-top:0">
-            <div class="mini-stat"><b id="homeToday">0 / 3판</b><span>완주 티켓(+1)</span></div>
+            <div class="mini-stat"><b id="homeToday">0판</b><span>오늘 완주</span></div>
             <div class="mini-stat"><b id="homePlays">0</b><span>전체 드롭</span></div>
             <div class="mini-stat"><b id="homeLastWinner">–</b><span>최근 당첨자</span></div>
           </div>
-          <p class="mini-note" style="margin-top:8px">티켓: 완주 <b>+1</b>(하루 3판까지) · 한 판 더 <b>−1</b> · 스킨 해금 <b>−1</b></p>
+          <p class="mini-note" style="margin-top:8px">플레이·한 판 더는 <b>무료·무제한</b>! 완주할 때마다 티켓 <b>+1</b>(횟수 제한 없음) · 스킨 해금 <b>−1</b></p>
         </section>
       </div>
 
@@ -277,9 +277,9 @@
         <h3>🎮 이렇게 놀아요</h3>
         <ul>
           <li><b>① 설정</b>: 미션 프리셋(커피 쏘기·1등 뽑기·벌칙 뽑기·직접 입력)과 참가자 2~10명을 정해요. <b>＋ 참가자 추가 / − 참가자 삭제</b>로 인원을 바꿀 수 있어요.</li>
-          <li><b>② 드롭</b>: 위에서 <b>핀볼 공</b>을 떨어뜨리면 넓은 스크롤 코스의 <b>4종 갈래길</b>(좌/우 분기 게이트 · 범퍼 콤보 존 · 부스터 레일 · 페그 피라미드)을 지나 <b>하단 참가자 이름 칸</b>에 도착한 사람이 오늘의 당첨! 카메라는 전체 프리뷰 → 공 추적 → 분기 줌아웃 → 레일·범퍼·막판 줌인+슬로모션으로 움직이고, <b>🗺 전체보기</b> 버튼으로 언제든 코스 전체를 볼 수 있어요. (소리는 🔊/🔇)</li>
+          <li><b>② 드롭</b>: 위에서 <b>핀볼 공</b>을 떨어뜨리면 넓은 스크롤 코스의 <b>4종 갈래길</b>(좌/우 분기 게이트 · 범퍼 콤보 존 · 부스터 레일 · 페그 피라미드)을 지나 <b>하단 참가자 이름 칸</b>에 도착한 사람이 오늘의 당첨! 카메라는 전체 프리뷰 → 공 추적 → 분기 줌아웃 → 레일 가속·범퍼·막판 <b>초근접 클로즈업(2×)+초슬로모션</b>으로 움직이고, 마지막엔 <b>어둠+스포트라이트</b> 속에서 도착 히트스톱·4단계 불꽃놀이 피날레가 터져요. <b>🗺 전체보기</b> 버튼으로 언제든 코스 전체를 볼 수 있어요. (소리는 🔊/🔇)</li>
           <li><b>③ 공정 랜덤</b>: 당첨자와 공의 튕김 경로는 시작 시 6자리 시드로 확정돼요. <b>같은 시드 = 같은 결과</b> — 참가자마다 1/N 동일 확률이에요. 시드 링크로 친구와 같은 결과를 볼 수 있어요.</li>
-          <li><b>④ 보상·한 판 더</b>: 완주하면 티켓 +1(하루 3판까지). 당첨 칸은 금색 네온 하이라이트+컨페티! 결과 카드 PNG(1080×1350)로 저장·공유하고 <b>한 판 더</b>로 바로 재도전!</li>
+          <li><b>④ 보상·한 판 더</b>: 완주하면 티켓 +1(횟수 제한 없이 매 판!). 당첨 칸은 금색 네온 하이라이트+컨페티! 결과 카드 PNG(1080×1350)로 저장·공유하고 <b>한 판 더</b>는 <b>무료·무제한</b>으로 바로 재도전!</li>
           <li><b>안내</b>: 무료 오락용이며 현금·상품·경품·유료 결제·확률형 아이템이 없어요. 이름은 기기에서만 처리돼요.</li>
         </ul>
       </section>
@@ -340,7 +340,7 @@
           <ul class="result-list" id="resultList"></ul>
           <p class="seed-note">같은 시드(<b id="seedNoteVal">------</b>)는 누가 열어도 같은 결과예요. 당첨자와 공의 경로는 시작 시 시드로 확정된 순수 랜덤이에요.</p>
           <div class="result-actions">
-            <button type="button" class="pg-btn ghost" id="rerollBtn">🎯 한 판 더 (티켓 1장)</button>
+            <button type="button" class="pg-btn ghost" id="rerollBtn">🎯 한 판 더 (무료)</button>
             <button type="button" class="pg-btn primary" id="playSeedBtn" hidden>▶ 이 시드로 내가 드롭!</button>
             <button type="button" class="pg-btn ghost" id="playAgainBtn">🔄 설정 바꿔 새로 하기</button>
             <button type="button" class="pg-btn ghost" id="resultHomeBtn">🏠 홈으로</button>
@@ -364,7 +364,7 @@
 <div class="pg-modal" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="ticketModalTitle">
   <div class="pg-modal-card">
     <h2 id="ticketModalTitle">티켓 받기 🎟</h2>
-    <p id="ticketModalBody">스킨 해금·한 판 더에는 티켓이 필요해요. 광고 없이도 완주 적립으로 받을 수 있어요!</p>
+    <p id="ticketModalBody">한 판 더는 무료·무제한! 티켓은 스킨 해금(1장)에만 쓰여요. 광고 없이도 완주 적립(+1)으로 받을 수 있어요!</p>
     <div class="pg-modal-actions">
       <button type="button" class="pg-btn warm" id="tmFreeBtn">🎁 오늘의 무료 티켓 1장 받기 (하루 1회)</button>
       <button type="button" class="pg-btn primary" id="tmAdBtn">📺 광고 보고 티켓 3장</button>
@@ -421,13 +421,25 @@
   var SLOT_TOP_Y = 2040, SLOT_BOT_Y = 2350; // 하단 참가자 칸(월드)
   var LAND_Y = 2170;                        // 공이 칸에 안착하는 y
   var BALL_R = 8.5;                         // 공 반지름(월드 단위)
-  var DROP_DELAY_MS = 650;                  // 드롭 전 긴장 연출
-  var REVEAL_MS = 1750;                     // 도착 후 불꽃놀이 피날레 연출
-  var OVERVIEW_MS = 200;                    // 드롭 시작 후 전체 코스 프리뷰(줌 아웃) 유지 시간 → 시작 직후 약 0.85초
-  var SLOW_SCALE = 0.5;                     // 막판 슬로모션 배율(0.45~0.55×)
+  var DROP_DELAY_MS = 1100;                 // 드롭 전 긴장 연출(v1.2: 0.65→1.1초, 전체 코스 프리뷰 여유)
+  var REVEAL_MS = 2500;                     // 도착 후 4단계 불꽃놀이 피날레 연출
+  var HITSTOP_MS = 120;                     // 도착 순간 히트스톱(프리즈) 0.12초
+  var OVERVIEW_MS = 260;                    // 드롭 시작 후 전체 코스 프리뷰(줌 아웃) 유지 시간
+  var SLOW_SCALE = 0.32;                    // 막판 초슬로모션 배율(0.28~0.35×)
+  var GATE_SLOW = 0.78;                     // 분기 게이트 텐션 슬로우
+  var BUMPER_SLOW = 0.58;                   // 범퍼 콤보 존 슬로우
+  var RAIL_FAST = 1.30;                     // 부스터 레일 가속
+  var PRE_SLOW = 0.72;                      // 결정 페그 접근 슬로우
+  var TEASE_HOLD_S = 0.20;                  // 결정 페그 체류(초슬로모션 → 벽시계 ~0.63초 아슬아슬)
+  var GATE_HOLD_S = 0.26;                   // 분기 게이트 진입 예고 정지
+  var GATE_DEFLECT_HOLD_S = 0.28;           // 디플렉터 충돌 텐션 정지
+  var BUMPER_ENTRY_HOLD_S = 0.22;           // 범퍼 존 진입 예고 정지
+  var PYRAMID_P1_HOLD_S = 0.10;             // 슬롯 중심 페그 체류
+  var FINALE_DIM_MS = 3000;                 // 막판 어둠·스포트라이트 전환(도착 벽시계 3초 전 — 결정 페그 이후 구간에 맞춤)
+  var CLIMAX_ZOOM = 2.02;                   // 결정 페그 초근접 줌(1.8~2.1×)
   var MAX_PARTICLES = 640;
-  var DAILY_TICKET_CAP = 3;
-  var SKIN_UNLOCK_COST = 1, REROLL_COST = 1;
+  var DAILY_TICKET_CAP = 0;                 // v1.2: 일일 횟수 제한 폐지(무제한 플레이·매 완주 +1 티켓)
+  var SKIN_UNLOCK_COST = 1, REROLL_COST = 0; // 한 판 더는 무료·무제한, 티켓은 스킨 해금에만 사용
   var SEED_RE = /^[A-HJ-NP-Z2-9]{6}$/;
   var SEED_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var DEFAULT_NAMES = ['민지', '지훈', '수아', '태현', '도윤', '하은', '시우', '서윤', '준서', '지아'];
@@ -440,7 +452,7 @@
     pyramid: { name: '페그 피라미드', tag: '▼',  color: '#a855f7', color2: '#67e8f9', label: '페그 피라미드 최종 분류 존' }
   };
 
-  var META = { maxParticles: MAX_PARTICLES, version: 'v1.1' };
+  var META = { maxParticles: MAX_PARTICLES, version: 'v1.2' };
 
   var SKINS = {
     neon: {
@@ -612,7 +624,9 @@
     return cycle[r % cycle.length];
   }
 
-  function stageDurFor(h) { return Math.max(0.24, Math.min(0.46, 0.42 * Math.sqrt(h / 430))); }
+  // v1.2 페이싱: 관문 하나가 0.62~1.25초(시뮬)로 여유 있게 흐른다. 소인원(2~3명)은 관문 수가 적어 pace 로 살짝 압축.
+  function stageDurFor(h) { return Math.max(0.62, Math.min(1.25, 1.05 * Math.sqrt(h / 430))); }
+  function paceFor(N) { return N <= 2 ? 0.65 : (N === 3 ? 0.85 : (N >= 9 ? 1.08 : 1)); }
 
   function buildCourse(N) {
     var board = buildBoard(N);
@@ -650,7 +664,7 @@
     return { winner: winner, dirs: dirs };
   }
 
-  /* ── 궤적 아크(낙하·바운스·레일) ── */
+  /* ── 궤적 아크(낙하·바운스·레일·정지) + 시간 스케일 구간 ── */
   function pushFall(out, t0, x0, y0, x1, y1, dur, g) {
     var gg = g || 1600;
     var vx = (x1 - x0) / dur;
@@ -662,73 +676,97 @@
     out.arcs.push({ t0: t0, T: dur, kind: 'line', x0: x0, y0: y0, x1: x1, y1: y1, ease: ease || 'inout', stage: out.curStage });
     return t0 + dur;
   }
+  // 텐션 일시정지(예고/충돌 체류): 제자리에서 멈춰 있는 구간(시뮬상 시간은 흐르고, 시간 스케일과 함께 벽시계로 늘어난다)
+  function pushHold(out, t0, x, y, dur) {
+    out.arcs.push({ t0: t0, T: dur, kind: 'hold', x0: x, y0: y, x1: x, y1: y, stage: out.curStage });
+    return t0 + dur;
+  }
+  function addScale(out, t0, t1, scale) {
+    if (t1 > t0) out.scales.push({ t0: t0, t1: t1, scale: scale });
+  }
 
   /* ── 관문별 궤적 생성 (모두 결정론적: 같은 시드 = 같은 경로) ── */
-  // A. 분기 게이트: 중앙 회전 디플렉터에 부딪혀 왼쪽/오른쪽 슈트로 갈라진다.
-  function genGateStage(out, r, st, xIn, xOut, side, k, t0, unit, rnd) {
+  // A. 분기 게이트: 진입 예고 정지 → 중앙 디플렉터 충돌(텐션 정지) → 옆으로 튕기며 추가 바운스 → 슈트로.
+  function genGateStage(out, r, st, xIn, xOut, side, k, t0, unit, rnd, pace) {
     var h = st.h, y0 = st.y0, y1 = st.y1;
-    var D = stageDurFor(h);
+    var D = stageDurFor(h) * (pace || 1);
     var yA = y0 + h * 0.32, yE = y0 + h * 0.62, dx = unit * 0.34;
-    var t1 = pushFall(out, t0, xIn, y0, xIn, yA, D * 0.40, 1500);
+    var tH0 = pushHold(out, t0, xIn, y0, GATE_HOLD_S);
+    var t1 = pushFall(out, tH0, xIn, y0, xIn, yA, D * 0.26, 1500);
     out.events.push({ t: t1, kind: 'peg', main: true, stage: r, row: r, k: k, side: side, x: xIn, y: yA, etype: 'gate', mainT: t1 });
     out.hits.push({ row: r, k: k, side: side, t: t1, type: 'gate', x: xIn, y: yA });
-    var t2 = pushFall(out, t1, xIn, yA, xIn + side * dx, yE, D * 0.24, 900);
-    var t3 = pushFall(out, t2, xIn + side * dx, yE, xOut, y1, D * 0.36, 1500);
-    return { tEnd: t3, slowFrom: null, slowTo: null, mainT: t1 };
+    var tH1 = pushHold(out, t1, xIn, yA, GATE_DEFLECT_HOLD_S);
+    var t2 = pushFall(out, tH1, xIn, yA, xIn + side * dx, yE, D * 0.22, 900);
+    var xh = xIn + side * dx * 1.25;
+    var t3 = pushFall(out, t2, xIn + side * dx, yE, xh, yE - unit * 0.09, D * 0.10, 1700);
+    var t4 = pushFall(out, t3, xh, yE - unit * 0.09, xOut, y1, D * 0.34, 1500);
+    addScale(out, t1, t4, GATE_SLOW);
+    return { tEnd: t4, slowFrom: t1, slowTo: t4, mainT: t1 };
   }
 
-  // B. 멀티 범퍼 핀볼 존: 상단 범퍼 → 반대편 범퍼 → 선택된 쪽 범퍼 순으로 연쇄 튕김.
-  function genBumperStage(out, r, st, xIn, xOut, side, k, t0, unit, rnd) {
+  // B. 멀티 범퍼 핀볼 존: 진입 예고 정지 → 범퍼 4연타(상단 → 반대편 → 선택 쪽 → 같은 범퍼 한 번 더 추가 바운스) → 출구.
+  function genBumperStage(out, r, st, xIn, xOut, side, k, t0, unit, rnd, pace) {
     var h = st.h, y0 = st.y0, y1 = st.y1;
-    var D = stageDurFor(h);
+    var D = stageDurFor(h) * (pace || 1);
     var off = unit * 0.30;
-    var b1 = { x: xIn, y: y0 + h * 0.24 };
-    var bOpp = { x: xIn - side * off, y: y0 + h * 0.58 };
-    var bCh = { x: xIn + side * off, y: y0 + h * 0.58 };
-    var t1 = pushFall(out, t0, xIn, y0, b1.x, b1.y, D * 0.26, 1500);
+    var b1 = { x: xIn, y: y0 + h * 0.22 };
+    var bOpp = { x: xIn - side * off, y: y0 + h * 0.50 };
+    var bCh = { x: xIn + side * off, y: y0 + h * 0.50 };
+    var tH = pushHold(out, t0, xIn, y0, BUMPER_ENTRY_HOLD_S);
+    var t1 = pushFall(out, tH, xIn, y0, b1.x, b1.y, D * 0.20, 1500);
     out.events.push({ t: t1, kind: 'bump', main: false, stage: r, row: r, k: k, side: side, x: b1.x, y: b1.y, etype: 'bumper', bidx: 0 });
-    var t2 = pushFall(out, t1, b1.x, b1.y, bOpp.x, bOpp.y, D * 0.22, 700);
+    var t2 = pushFall(out, t1, b1.x, b1.y, bOpp.x, bOpp.y, D * 0.16, 700);
     out.events.push({ t: t2, kind: 'bump', main: false, stage: r, row: r, k: k, side: side, x: bOpp.x, y: bOpp.y, etype: 'bumper', bidx: 1 });
-    var t3 = pushFall(out, t2, bOpp.x, bOpp.y, bCh.x, bCh.y, D * 0.22, 700);
+    var t3 = pushFall(out, t2, bOpp.x, bOpp.y, bCh.x, bCh.y, D * 0.16, 700);
     out.events.push({ t: t3, kind: 'peg', main: true, stage: r, row: r, k: k, side: side, x: bCh.x, y: bCh.y, etype: 'bumper', bidx: 2, mainT: t3 });
     out.hits.push({ row: r, k: k, side: side, t: t3, type: 'bumper', x: bCh.x, y: bCh.y });
-    var t4 = pushFall(out, t3, bCh.x, bCh.y, xOut, y1, D * 0.30, 1500);
-    return { tEnd: t4, slowFrom: t1, slowTo: t4, mainT: t3 };
+    // 추가 바운스: 선택된 범퍼에 한 번 더 위로 튀었다가 돌아온다
+    var t4 = pushFall(out, t3, bCh.x, bCh.y, bCh.x, bCh.y, D * 0.15, 1500);
+    out.events.push({ t: t4, kind: 'bump', main: false, stage: r, row: r, k: k, side: side, x: bCh.x, y: bCh.y, etype: 'bumper', bidx: 3 });
+    var t5 = pushFall(out, t4, bCh.x, bCh.y, xOut, y1, D * 0.20, 1500);
+    addScale(out, t1, t5, BUMPER_SLOW);
+    return { tEnd: t5, slowFrom: t1, slowTo: t5, mainT: t3 };
   }
 
-  // C. 지그재그 부스터 레일: 대각선 레일을 타고 고속으로 지그재그 미끄러져 반대편 출구로.
-  function genRailStage(out, r, st, xIn, xOut, side, k, t0, unit, rnd) {
+  // C. 지그재그 부스터 레일: 진입과 동시에 가속(RAIL_FAST)하며 대각선 레일을 타고 미끄러져 반대편 출구로.
+  function genRailStage(out, r, st, xIn, xOut, side, k, t0, unit, rnd, pace) {
     var h = st.h, y0 = st.y0, y1 = st.y1;
-    var D = stageDurFor(h);
+    var D = stageDurFor(h) * (pace || 1);
     var A = { x: xIn, y: y0 + h * 0.14 };
     var P1 = { x: xIn + side * unit * 0.42, y: y0 + h * 0.44 };
     var P2 = { x: xIn + side * unit * 0.12, y: y0 + h * 0.66 };
     var P3 = { x: xOut, y: y0 + h * 0.86 };
-    var t1 = pushFall(out, t0, xIn, y0, A.x, A.y, D * 0.20, 1500);
+    var t1 = pushFall(out, t0, xIn, y0, A.x, A.y, D * 0.18, 1500);
     out.events.push({ t: t1, kind: 'rail', main: true, stage: r, row: r, k: k, side: side, x: A.x, y: A.y, etype: 'rail', mainT: t1 });
     out.hits.push({ row: r, k: k, side: side, t: t1, type: 'rail', x: A.x, y: A.y });
-    var t2 = pushLine(out, t1, A.x, A.y, P1.x, P1.y, D * 0.26, 'in');
-    var t3 = pushLine(out, t2, P1.x, P1.y, P2.x, P2.y, D * 0.24, 'out');
-    var t4 = pushLine(out, t3, P2.x, P2.y, P3.x, P3.y, D * 0.16, 'in');
-    var t5 = pushFall(out, t4, P3.x, P3.y, xOut, y1, D * 0.14, 1500);
-    return { tEnd: t5, slowFrom: t1, slowTo: t5, mainT: t1 };
+    var t2 = pushLine(out, t1, A.x, A.y, P1.x, P1.y, D * 0.24, 'in');
+    var t3 = pushLine(out, t2, P1.x, P1.y, P2.x, P2.y, D * 0.22, 'out');
+    var t4 = pushLine(out, t3, P2.x, P2.y, P3.x, P3.y, D * 0.15, 'in');
+    var t5 = pushFall(out, t4, P3.x, P3.y, xOut, y1, D * 0.13, 1500);
+    addScale(out, t0, t5, RAIL_FAST);
+    return { tEnd: t5, slowFrom: null, slowTo: null, mainT: t1 };
   }
 
-  // D. 페그 피라미드 최종 분류 존: 경계 페그(P0)에서 좌/우 슬롯으로 갈라져 슬롯 중심 페그(P1)를 거쳐 안착.
-  function genPyramidStage(out, r, st, xIn, xOut, side, k, t0, unit, rnd, winnerSlot) {
+  // D. 페그 피라미드 최종 분류 존: 경계 페그(P0) 결정 충돌 → 아슬아슬 체류 → 슬롯 중심 페그(P1) → 안착.
+  //    체류 구간의 '옆 칸으로 기우는' 표현은 시각화 레이어(teaseOffsetAt)에서만 처리해 판정·결정론은 바꾸지 않는다.
+  function genPyramidStage(out, r, st, xIn, xOut, side, k, t0, unit, rnd, winnerSlot, pace) {
     var y0 = st.y0, y1 = st.y1;
     var zoneH = y1 - y0;
     var Htot = LAND_Y - y0;
-    var D = stageDurFor(Htot);
+    var D = stageDurFor(Htot) * (pace || 1);
     var yDec = y0 + zoneH * 0.34, yP1 = y0 + zoneH * 0.62;
     var t1 = pushFall(out, t0, xIn, y0, xIn, yDec, D * 0.30, 1500);
     out.events.push({ t: t1, kind: 'peg', main: true, stage: r, row: r, k: k, side: side, x: xIn, y: yDec, etype: 'pyramid', mainT: t1 });
     out.hits.push({ row: r, k: k, side: side, t: t1, type: 'pyramid', x: xIn, y: yDec });
-    var t2 = pushFall(out, t1, xIn, yDec, xOut, yP1, D * 0.24, 800);
+    var t1b = pushHold(out, t1, xIn, yDec, TEASE_HOLD_S);
+    var t2 = pushFall(out, t1b, xIn, yDec, xOut, yP1, D * 0.24, 800);
     out.events.push({ t: t2, kind: 'peg', main: false, stage: r, row: r, k: k, side: side, x: xOut, y: yP1, etype: 'pyramid' });
-    var t3 = pushFall(out, t2, xOut, yP1, xOut, LAND_Y, D * 0.46, 1500);
+    var t2b = pushHold(out, t2, xOut, yP1, PYRAMID_P1_HOLD_S);
+    var t3 = pushFall(out, t2b, xOut, yP1, xOut, LAND_Y, D * 0.44, 1500);
     out.events.push({ t: t3, kind: 'land', slot: winnerSlot, x: xOut, y: LAND_Y });
-    return { tEnd: t3, slowFrom: t1, slowTo: t3, mainT: t1 };
+    addScale(out, t0, t1, PRE_SLOW);
+    addScale(out, t1, t3, SLOW_SCALE);
+    return { tEnd: t3, slowFrom: t1, slowTo: t3, mainT: t1, decisionT: t1, teaseT1: t1b, p1T: t2 };
   }
 
   // 시드로 전체 코스 궤적을 미리 계산한다(같은 시드 = 같은 당첨자·같은 관문 방향·같은 경로·같은 길이).
@@ -737,9 +775,10 @@
     var board = course.board, R = course.R, unit = course.unit, stages = course.stages;
     var drop = decideWinner(seed, N);
     var rnd = mulberry32(PG.hashSeed('neon-pinball-path-v1|' + seed + '|' + N));
-    var arcs = [], events = [], hits = [], slowWindows = [], stageTimes = [];
-    var out = { arcs: arcs, events: events, hits: hits, curStage: 0 };
-    var t = 0, k = 0;
+    var pace = paceFor(N);
+    var arcs = [], events = [], hits = [], slowWindows = [], stageTimes = [], scales = [];
+    var out = { arcs: arcs, events: events, hits: hits, curStage: 0, scales: scales };
+    var t = 0, k = 0, pyInfo = null;
 
     // 0) 시작 게이트 → 첫 관문 입구까지 낙하
     out.curStage = 0;
@@ -751,32 +790,106 @@
       var xOut = laneX(k + (drop.dirs[r] ? 1 : 0), r + 1, N);
       out.curStage = r;
       var tStart = t, res;
-      if (st.type === 'gate') res = genGateStage(out, r, st, xIn, xOut, side, k, t, unit, rnd);
-      else if (st.type === 'bumper') res = genBumperStage(out, r, st, xIn, xOut, side, k, t, unit, rnd);
-      else if (st.type === 'rail') res = genRailStage(out, r, st, xIn, xOut, side, k, t, unit, rnd);
-      else res = genPyramidStage(out, r, st, xIn, xOut, side, k, t, unit, rnd, drop.winner);
+      if (st.type === 'gate') res = genGateStage(out, r, st, xIn, xOut, side, k, t, unit, rnd, pace);
+      else if (st.type === 'bumper') res = genBumperStage(out, r, st, xIn, xOut, side, k, t, unit, rnd, pace);
+      else if (st.type === 'rail') res = genRailStage(out, r, st, xIn, xOut, side, k, t, unit, rnd, pace);
+      else {
+        res = genPyramidStage(out, r, st, xIn, xOut, side, k, t, unit, rnd, drop.winner, pace);
+        pyInfo = { decisionT: res.decisionT, t1b: res.teaseT1, p1T: res.p1T, side: side, amp: Math.max(9, Math.min(22, unit * 0.12)) };
+      }
       t = res.tEnd;
       stageTimes.push({ r: r, type: st.type, t0: tStart, t1: t, mainT: res.mainT, side: side, kIn: k, xIn: xIn, xOut: xOut });
       if (res.slowFrom !== null && res.slowTo > res.slowFrom) slowWindows.push([res.slowFrom, res.slowTo]);
       if (drop.dirs[r]) k++;
     }
     var landT = t;
-    var landWallT = landT;
-    for (var wi = 0; wi < slowWindows.length; wi++) {
-      var lo = Math.max(0, slowWindows[wi][0]), hi = Math.min(landT, slowWindows[wi][1]);
-      if (hi > lo) landWallT += (hi - lo) * (1 / SLOW_SCALE - 1);
-    }
+    // v1.2: 구간별 시간 스케일(게이트 0.78 · 범퍼 0.58 · 레일 1.30 · 결정 페그 0.32)로 벽시계를 적분
+    var landWallT = wallDuration(scales, 0, landT);
     var landMs = Math.round(DROP_DELAY_MS + landWallT * 1000);
+    // 막판 어둠·스포트라이트: 결정 페그 충돌(decisionT)과 동시에 점등되어 도착까지(벽시계 약 2.7~3.6초) 유지
+    // — 아슬아슬 리액션(결정 페그 체류)과 초근접 클로즈업이 모두 이 어둠+스포트라이트 위에서 연출된다.
+    var dimStartT = pyInfo.decisionT;
+    var dimWant = wallDuration(scales, dimStartT, landT);
     return {
-      seed: seed, N: N, course: course, board: board, stages: stages, unit: unit,
+      seed: seed, N: N, course: course, board: board, stages: stages, unit: unit, pace: pace,
       winner: drop.winner, dirs: drop.dirs.slice(), arcs: arcs, events: events, hits: hits,
-      stageTimes: stageTimes, slowWindows: slowWindows,
-      landT: landT, landWallT: landWallT, landMs: landMs, totalMs: landMs + REVEAL_MS,
+      stageTimes: stageTimes, slowWindows: slowWindows, scaleSegments: scales,
+      decisionT: pyInfo.decisionT, teaseT1: pyInfo.t1b, p1T: pyInfo.p1T,
+      tease: { t0: pyInfo.decisionT, t1: pyInfo.t1b, dir: -pyInfo.side, amp: pyInfo.amp, side: pyInfo.side },
+      dimStartT: dimStartT, dimLeadWall: dimWant,
+      landT: landT, landWallT: landWallT, landMs: landMs, totalMs: landMs + HITSTOP_MS + REVEAL_MS,
       slotX: laneX(drop.winner, R, N), pyramidTop: course.pyramidTop
     };
   }
 
+  // 구간별 시간 스케일 테이블 — 0 이하/간극은 1×
+  function segScaleAt(segs, t) {
+    for (var i = 0; i < segs.length; i++) if (t >= segs[i].t0 && t < segs[i].t1) return segs[i].scale;
+    return 1;
+  }
+  // sim 시각 a→b 의 벽시계 소요(초)
+  function wallDuration(segs, a, b) {
+    if (!(b > a)) return 0;
+    var pts = [a, b];
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i].t0 > a && segs[i].t0 < b) pts.push(segs[i].t0);
+      if (segs[i].t1 > a && segs[i].t1 < b) pts.push(segs[i].t1);
+    }
+    pts.sort(function (x, y) { return x - y; });
+    var total = 0;
+    for (var j = 1; j < pts.length; j++) {
+      var dd = pts[j] - pts[j - 1];
+      if (dd <= 0) continue;
+      total += dd / segScaleAt(segs, (pts[j] + pts[j - 1]) / 2);
+    }
+    return total;
+  }
+  // 도착 벽시계 wantWall 초 전에 해당하는 sim 시각(이분 탐색)
+  function findDimStart(segs, landT, wantWall) {
+    if (wallDuration(segs, 0, landT) <= wantWall) return 0;
+    var lo = 0, hi = landT;
+    for (var i = 0; i < 40; i++) {
+      var mid = (lo + hi) / 2;
+      if (wallDuration(segs, mid, landT) > wantWall) lo = mid; else hi = mid;
+    }
+    return hi;
+  }
+
+  // 아슬아슬 리액션(시각화 전용): 결정 페그 체류 중 반대쪽(잘못된 쪽) 후보 칸으로 살짝 기우는가 되돌아오는 x 오프셋.
+  // 궤적·판정·당첨자에는 전혀 관여하지 않는다(그리는 순간에만 pos.x 에 더한다).
+  function teaseOffsetAt(traj, t) {
+    var tz = traj.tease;
+    if (!tz || !(tz.t1 > tz.t0)) return 0;
+    if (t <= tz.t0 || t >= tz.t1) return 0;
+    var u = (t - tz.t0) / (tz.t1 - tz.t0);
+    var w;
+    if (u < 0.16) w = 0;                                        // 첫 찰나 멈칫
+    else if (u < 0.72) { var v = (u - 0.16) / (0.72 - 0.16); w = Math.sin(Math.PI * 0.5 * v); }
+    else { var v2 = (u - 0.72) / 0.28; w = Math.cos(Math.PI * 0.5 * v2); }
+    var wob = 0.80 + 0.20 * Math.sin(u * Math.PI * 6);
+    return tz.dir * tz.amp * w * wob;
+  }
+
+  // 막판 어둠 단계(0~1): dimStartT 이후 0.10 sim 초에 걸쳐 켜진다
+  function dimLevelAt(traj, simT) {
+    if (simT < traj.dimStartT) return 0;
+    return Math.max(0, Math.min(1, (simT - traj.dimStartT) / 0.10));
+  }
+
+  // 현재 남은 당첨 후보 칸 목록(마지막 관문에서는 항상 2개, 그 전 관문은 3개)
+  function candidatesAt(traj, hits) {
+    var R = traj.board.R;
+    var kk = 0;
+    var lim = Math.min(hits, traj.dirs.length);
+    for (var q = 0; q < lim; q++) kk += traj.dirs[q];
+    var from = kk, to = kk + Math.max(0, R - hits);
+    var arr = [];
+    for (var i = from; i <= to; i++) arr.push(i);
+    return arr;
+  }
+
   function arcPoint(a, tau) {
+    if (a.kind === 'hold') return { x: a.x0, y: a.y0, vx: 0, vy: 0 };
     if (a.kind === 'fall') {
       return { x: a.x0 + a.vx * tau, y: a.y0 + a.vy0 * tau + 0.5 * a.g * tau * tau, vx: a.vx, vy: a.vy0 + a.g * tau };
     }
@@ -808,11 +921,7 @@
   }
 
   function timeScaleAt(t, traj) {
-    var ws = traj.slowWindows;
-    for (var i = 0; i < ws.length; i++) {
-      if (t >= ws[i][0] && t < ws[i][1]) return SLOW_SCALE;
-    }
-    return 1;
+    return segScaleAt(traj.scaleSegments, t);
   }
 
   function stageAt(traj, t) {
@@ -961,7 +1070,7 @@
 
   function renderHomeStats() {
     var st = readState(); var today = PG.todayKey();
-    $('homeToday').textContent = (Number(st.completedToday[today]) || 0) + ' / ' + DAILY_TICKET_CAP + '판';
+    $('homeToday').textContent = (Number(st.completedToday[today]) || 0) + '판';
     $('homePlays').textContent = String(Number(st.played) || 0);
     $('homeLastWinner').textContent = st.lastWinner ? String(st.lastWinner) : '–';
   }
@@ -1018,14 +1127,27 @@
       src.connect(g); g.connect(masterGain); src.start(at);
     } catch (e) {}
   }
+  // 사운드 큐 기록(검증용): 음소거·오디오 미초기화와 무관하게 '언제 무슨 소리 큐가 울렸는지' 남긴다
+  function cueSound(name, extra) {
+    if (!run) return;
+    var played = !muted && !!audioCtx;
+    if (played) run.playedCount = (run.playedCount || 0) + 1;
+    var e = { name: name, wall: Math.round(performance.now() - run.startPerf), sim: Math.round(run.simT * 1000) / 1000, played: played };
+    if (extra) for (var kk in extra) e[kk] = extra[kk];
+    run.soundLog.push(e);
+    if (run.soundLog.length > 260) run.soundLog.shift();
+  }
   function startDropSound() {
-    if (muted || !ensureAudio()) return;
+    if (!muted) ensureAudio();
+    cueSound('drop');
+    if (muted || !audioCtx) return;
     setMaster(0.24);
     var now = audioCtx.currentTime + 0.02;
     tone(260, now, 0.22, 'sine', 0.2, 110);
     noiseBurst(now + 0.10, 0.14, 0.04);
   }
   function pegSound(row) {
+    cueSound('peg', { row: row });
     if (muted || !audioCtx) return;
     var now = audioCtx.currentTime + 0.004;
     var scale = [523, 587, 659, 784, 880, 988, 1175, 1319, 1568];
@@ -1035,6 +1157,7 @@
     noiseBurst(now, 0.02, 0.03);
   }
   function bumperSound(n) {
+    cueSound('bumper', { n: n });
     if (muted || !audioCtx) return;
     var now = audioCtx.currentTime + 0.004;
     var base = 210 + Math.min(6, n) * 38;
@@ -1043,38 +1166,58 @@
     noiseBurst(now, 0.05, 0.05);
   }
   function railSound(row) {
+    cueSound('rail', { row: row });
     if (muted || !audioCtx) return;
     var now = audioCtx.currentTime + 0.004;
     tone(780 + row * 40, now, 0.24, 'sawtooth', 0.055, 1760 + row * 70);
     tone(1560 + row * 60, now + 0.05, 0.18, 'triangle', 0.07);
     noiseBurst(now, 0.09, 0.035);
   }
-  function heartbeatSound() {
+  // 막판 심장박동(level 0→1: 점점 높아지고 커진다)
+  function heartbeatSound(level) {
+    var lv = Math.max(0, Math.min(1, level || 0));
+    cueSound('heartbeat', { level: Math.round(lv * 100) / 100 });
     if (muted || !audioCtx) return;
     var now = audioCtx.currentTime + 0.01;
-    tone(72, now, 0.11, 'sine', 0.34, 46);
-    tone(62, now + 0.13, 0.13, 'sine', 0.25, 40);
+    var v = 0.28 + 0.12 * lv;
+    tone(72 + 10 * lv, now, 0.11, 'sine', v, 46);
+    tone(62, now + 0.13, 0.13, 'sine', v * 0.75, 40);
+  }
+  // 막판 드럼롤 빌드업(점점 잦고 강하게)
+  function drumTick(level) {
+    var lv = Math.max(0, Math.min(1, level || 0));
+    cueSound('drum', { level: Math.round(lv * 100) / 100 });
+    if (muted || !audioCtx) return;
+    var now = audioCtx.currentTime + 0.004;
+    tone(150 + lv * 110, now, 0.045, 'triangle', 0.05 + 0.09 * lv, 96);
+    noiseBurst(now, 0.025, 0.02 + 0.03 * lv);
   }
   function boomSound(level) {
+    cueSound('boom', { level: level });
     if (muted || !audioCtx) return;
     var now = audioCtx.currentTime + 0.01;
     noiseBurst(now, 0.20 + level * 0.09, 0.09 + level * 0.03);
     tone(64, now, 0.26, 'sine', 0.22 + level * 0.04, 32);
   }
+  // 도착 팡파르(v1.2 강화): 브라스 화음 → 아르페지오 → 팀파니 → 하이 스파클 → 피날레 노이즈 (음소거 존중)
   function landSound(mega) {
+    cueSound('fanfare', { mega: !!mega });
     if (muted || !audioCtx) return;
     var now = audioCtx.currentTime + 0.01;
-    // 강화 팡파르: 화음 → 아르페지오 → 하이 스파클 → 피날레 노이즈(음소거 존중)
     var chord = mega ? [523, 659, 784, 1047, 1319, 1568] : [523, 659, 784, 1047];
-    chord.forEach(function (f, i) { tone(f, now + i * 0.055, 0.30, 'triangle', 0.17); });
-    chord.forEach(function (f) { tone(f / 2, now, 0.50, 'sine', 0.075); });
-    [1047, 1319, 1568, 2093].forEach(function (f, i) { tone(f, now + 0.30 + i * 0.055, 0.22, 'square', 0.05); });
-    tone(1568, now + 0.60, 0.40, 'triangle', 0.11, 2093);
+    chord.forEach(function (f, i) { tone(f, now + i * 0.055, 0.34, 'sawtooth', 0.075); tone(f, now + i * 0.055, 0.32, 'triangle', 0.14); });
+    chord.forEach(function (f) { tone(f / 2, now, 0.55, 'triangle', 0.085); tone(f / 4, now, 0.60, 'sine', 0.08, f / 4 * 0.98); });
+    [1047, 1319, 1568, 2093, 2637].forEach(function (f, i) { tone(f, now + 0.30 + i * 0.055, 0.24, 'square', 0.05); });
+    tone(1568, now + 0.62, 0.45, 'triangle', 0.12, 2093);
+    // 스네어/팀파니 롤 + 심벌
+    for (var i = 0; i < 5; i++) noiseBurst(now + 0.02 + i * 0.035, 0.05, 0.035 + i * 0.006);
     noiseBurst(now + 0.02, 0.20, 0.05);
-    noiseBurst(now + 0.55, 0.30, 0.07);
+    noiseBurst(now + 0.58, 0.42, 0.08);
+    tone(62, now, 0.30, 'sine', 0.26, 34);
     if (mega) {
-      [2093, 2637, 3136].forEach(function (f, i) { tone(f, now + 0.70 + i * 0.06, 0.26, 'sine', 0.06); });
-      noiseBurst(now + 0.85, 0.35, 0.09);
+      [2093, 2637, 3136, 3520].forEach(function (f, i) { tone(f, now + 0.70 + i * 0.055, 0.28, 'sine', 0.06); });
+      noiseBurst(now + 0.86, 0.40, 0.09);
+      tone(64, now + 0.72, 0.34, 'sine', 0.24, 30);
     }
   }
   function renderMute() {
@@ -1249,6 +1392,7 @@
   function stepEffects(dt) {
     if (!run) return;
     if (run.flash > 0) run.flash = Math.max(0, run.flash - dt / 320);
+    if (run.white > 0) run.white = Math.max(0, run.white - dt / 420);
     var p, q;
     for (p = run.particles.length - 1; p >= 0; p--) {
       q = run.particles[p];
@@ -1298,12 +1442,18 @@
     else if (st.type === 'bumper') zT = (p < 0.16) ? branchZoomFor(unit) : 1.42;
     else if (st.type === 'rail') zT = 1.52;
     else {
-      var passed = run.hits >= r + 1;
-      zT = passed ? 1.52 : Math.max(branchZoomFor(unit) + 0.07, 1.02);
+      // 페그 피라미드(v1.2): 결정 페그 접근하며 줌인 → 결정 충돌~슬롯 중심 페그 구간 초근접 클로즈업(2.02×) → 안착 전 살짝 물러남
+      if (run.simT < traj.decisionT) {
+        var z0 = Math.max(branchZoomFor(unit) + 0.07, 1.02);
+        var pre = Math.max(0, Math.min(1, (run.simT - stT.t0) / Math.max(0.001, (traj.decisionT - stT.t0))));
+        zT = z0 + (1.42 - z0) * Math.max(0, Math.min(1, pre * 1.3));
+      } else if (run.simT < traj.p1T) zT = CLIMAX_ZOOM;
+      else zT = 1.62;
     }
     var hw = (DESIGN_W / 2) / zT, hh = (DESIGN_H / 2) / zT;
+    var yOff = (zT >= 1.8) ? 26 : 60;
     var tx = Math.max(hw, Math.min(WORLD_W - hw, pos.x));
-    var ty = Math.max(hh, Math.min(WORLD_H - hh, pos.y + 60));
+    var ty = Math.max(hh, Math.min(WORLD_H - hh, pos.y + yOff));
     return { x: tx, y: ty, zoom: zT, phase: 'follow' };
   }
 
@@ -1667,15 +1817,13 @@
       c.restore();
       return;
     }
-    // 막판(마지막 2줄) 당첨 후보 슬롯 스포트라이트 빔
+    // 막판(마지막 2줄) 당첨 후보 2~3개 칸 스포트라이트 빔
     if (run.climax <= 0.03) return;
     var rr = run.hits;
     if (rr < Math.max(0, R - 2)) return;
-    var kk = 0;
-    for (var q = 0; q < rr; q++) kk += traj.dirs[q];
-    var from = kk, to = kk + (R - rr);
-    for (var i = from; i <= to; i++) {
-      var x = (i + 0.5) * d;
+    var cands = candidatesAt(traj, rr);
+    for (var ci = 0; ci < cands.length; ci++) {
+      var x = (cands[ci] + 0.5) * d;
       var tall = Math.min(540, 300 + d * 0.9);
       var top = SLOT_TOP_Y - tall;
       var gg = c.createLinearGradient(0, SLOT_TOP_Y, 0, top);
@@ -1687,6 +1835,70 @@
       c.moveTo(x - d * 0.36, SLOT_TOP_Y); c.lineTo(x - d * 0.10, top); c.lineTo(x + d * 0.10, top); c.lineTo(x + d * 0.36, SLOT_TOP_Y); c.closePath(); c.fill();
       c.restore();
     }
+  }
+
+  /* ───────────── v1.2 막판 어둠 + 스포트라이트(화면 좌표) ───────────── */
+  function drawFinaleDim(c, now) {
+    if (!run) return;
+    var k = run.dim;
+    if (k <= 0.01) return;
+    var cam = run.cam, traj = run.traj, d = traj.unit;
+    var rm = reducedMotion();
+    var pos = posAt(traj, Math.min(run.simT, traj.landT));
+    var bx = (pos.x - cam.x) * cam.zoom + DESIGN_W / 2;
+    var by = (pos.y - cam.y) * cam.zoom + DESIGN_H / 2;
+    // 1) 보드 주변을 은은하게 누르는 어둠(구슬 주변은 덜 어둡게, 가장자리로 갈수록 진하게)
+    var g = c.createRadialGradient(bx, by, 70, bx, by, 430);
+    g.addColorStop(0, 'rgba(2,0,12,' + (0.20 * k).toFixed(3) + ')');
+    g.addColorStop(0.45, 'rgba(2,0,12,' + (0.46 * k).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(1,0,8,' + (0.76 * k).toFixed(3) + ')');
+    c.save(); c.fillStyle = g; c.fillRect(0, 0, DESIGN_W, DESIGN_H); c.restore();
+
+    // 2) 최종 후보 2칸(결정 페그 기준 좌·우 후보) 위로 떨어지는 밝은 스포트라이트 빔 + 바닥 웅덩이
+    var cands = candidatesAt(traj, Math.min(run.hits, Math.max(0, traj.board.R - 1)));
+    run.spotCandidates = cands.slice();
+    var slotScreenY = (SLOT_TOP_Y - cam.y) * cam.zoom + DESIGN_H / 2;
+    var beamBotY = Math.max(0, Math.min(DESIGN_H, slotScreenY));
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < cands.length; i++) {
+      var sx = ((cands[i] + 0.5) * d - cam.x) * cam.zoom + DESIGN_W / 2;
+      var pulse = rm ? 0.9 : (0.74 + 0.26 * Math.sin(now / 170 + i * 1.3));
+      var wTop = 24, wBot = Math.max(30, d * cam.zoom * 0.40);
+      var bg = c.createLinearGradient(0, 0, 0, Math.max(1, beamBotY));
+      bg.addColorStop(0, 'rgba(255,240,170,' + (0.36 * k * pulse).toFixed(3) + ')');
+      bg.addColorStop(0.65, 'rgba(253,224,71,' + (0.16 * k * pulse).toFixed(3) + ')');
+      bg.addColorStop(1, 'rgba(253,224,71,' + (0.06 * k).toFixed(3) + ')');
+      c.fillStyle = bg;
+      c.beginPath();
+      c.moveTo(sx - wBot, beamBotY); c.lineTo(sx - wTop, 0); c.lineTo(sx + wTop, 0); c.lineTo(sx + wBot, beamBotY);
+      c.closePath(); c.fill();
+      if (slotScreenY < DESIGN_H + 60) {
+        var pool = c.createRadialGradient(sx, slotScreenY, 0, sx, slotScreenY, wBot * 1.5);
+        pool.addColorStop(0, 'rgba(255,246,200,' + (0.30 * k).toFixed(3) + ')');
+        pool.addColorStop(1, 'rgba(253,224,71,0)');
+        c.fillStyle = pool;
+        c.fillRect(sx - wBot * 1.5, slotScreenY - wBot * 1.5, wBot * 3, wBot * 3);
+      }
+    }
+    // 3) 구슬을 따라다니는 스포트라이트 빔 + 헤일로
+    var th = Math.max(0, Math.min(1, by / DESIGN_H));
+    var topX = DESIGN_W / 2 + (bx - DESIGN_W / 2) * 0.30;
+    var hwTop = 24 + 26 * th, hwBot = 22;
+    var bg2 = c.createLinearGradient(0, 0, 0, Math.max(1, by));
+    bg2.addColorStop(0, 'rgba(255,255,255,' + (0.30 * k).toFixed(3) + ')');
+    bg2.addColorStop(1, 'rgba(255,255,255,' + (0.10 * k).toFixed(3) + ')');
+    c.fillStyle = bg2;
+    c.beginPath();
+    c.moveTo(topX - hwTop, 0); c.lineTo(topX + hwTop, 0); c.lineTo(bx + hwBot, by); c.lineTo(bx - hwBot, by);
+    c.closePath(); c.fill();
+    var halo = c.createRadialGradient(bx, by, 0, bx, by, 84);
+    halo.addColorStop(0, 'rgba(255,255,255,' + (0.42 * k).toFixed(3) + ')');
+    halo.addColorStop(0.35, 'rgba(253,240,170,' + (0.22 * k).toFixed(3) + ')');
+    halo.addColorStop(1, 'rgba(253,224,71,0)');
+    c.fillStyle = halo; c.beginPath(); c.arc(bx, by, 84, 0, Math.PI * 2); c.fill();
+    c.restore();
+    run.spotBall = { x: Math.round(bx), y: Math.round(by) };
   }
 
   function drawEffects(c) {
@@ -1746,6 +1958,9 @@
     var traj = run.traj;
     var t = run.simT;
     var pos = (t > 0) ? posAt(traj, Math.min(t, traj.landT)) : { x: WORLD_W / 2, y: TOP_Y, vx: 0, vy: 0 };
+    // v1.2 아슬아슬 리액션: 결정 페그 체류 중에만 잘못된 쪽으로 살짝 기우는 시각 오프셋(판정·궤적 불변)
+    var toff = (!run.landed && t > 0) ? teaseOffsetAt(traj, t) : 0;
+    if (toff) pos.x += toff;
     var sk = SKINS[currentSkin()] || SKINS.neon;
     var rm = reducedMotion();
 
@@ -1943,11 +2158,31 @@
     if (SLOT_TOP_Y < vy1 + 200 && SLOT_BOT_Y > vy0 - 200) drawSlots(c, now);
     drawSpotlights(c, now);
     drawEffects(c);
-    drawBallAndTrail(c, now);
+    if (run.dim <= 0.01) drawBallAndTrail(c, now);
     c.restore();
 
+    // v1.2 막판 어둠+스포트라이트 → 그 위에 구슬을 다시 그려 구슬은 밝게 유지
+    if (run.dim > 0.01) {
+      c.save();
+      c.translate(shx, shy);
+      drawFinaleDim(c, now);
+      c.restore();
+      c.save();
+      c.translate(DESIGN_W / 2 + shx, DESIGN_H / 2 + shy);
+      c.scale(cam.zoom, cam.zoom);
+      c.translate(-cam.x, -cam.y);
+      drawBallAndTrail(c, now);
+      c.restore();
+    }
+
     drawClimaxGlow(c, now);
-    if (run.flash > 0) {
+    if (run.white > 0.01) {
+      // 도착 순간 히트스톱 + 화이트 플래시
+      var wmax = reducedMotion() ? 0.42 : 0.92;
+      c.save(); c.globalAlpha = Math.min(1, run.white * wmax);
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, DESIGN_W, DESIGN_H); c.restore();
+    } else if (run.flash > 0) {
       c.save(); c.globalAlpha = run.flash * 0.30;
       c.fillStyle = run.landed ? '#fff7cc' : '#ffffff';
       c.fillRect(0, 0, DESIGN_W, DESIGN_H); c.restore();
@@ -1958,10 +2193,12 @@
   }
 
   /* ───────────── 플레이 루프 / 이벤트 ───────────── */
+  // v1.2: 도착 후 4단계 대폭발 피날레(슬롯 폭발 → 좌우 폭죽 → 대형 피날레 → 메가 발리+컨페티 폭우)
   var FINALE_STAGES = [
     { at: 0, kind: 'slot-burst' },
-    { at: 260, kind: 'side-fireworks' },
-    { at: 560, kind: 'grand-finale' }
+    { at: 300, kind: 'side-fireworks' },
+    { at: 640, kind: 'grand-finale' },
+    { at: 1040, kind: 'mega-volley' }
   ];
 
   function updatePlayHud() {
@@ -2050,9 +2287,12 @@
   function onLand(ev, now) {
     if (!run || run.landed) return;
     run.landed = true;
-    run.landedAt = now;
+    run.hitstopUntil = now + HITSTOP_MS;   // v1.2 도착 순간 히트스톱(프리즈) 0.12초
+    run.hitstopAt = now;
+    run.landedAt = now + HITSTOP_MS;        // 프리즈가 끝난 뒤부터 4단계 피날레 타임라인
     run.landedSlot = ev.slot;
     run.flash = 1;
+    run.white = 1;
     var mega = !!(PRESETS[run.cfg.preset] && PRESETS[run.cfg.preset].mega);
     var d = run.traj.unit;
     var cx = run.traj.slotX;
@@ -2088,17 +2328,28 @@
       }
       boomSound(1);
       run.shake = Math.max(run.shake, 9);
-    } else {
+    } else if (idx === 2) {
       // 3단계: 대형 피날레 불꽃놀이 + 컨페티 폭죽
       var spread2 = Math.min(235, Math.max(120, d * 0.95));
-      spawnFirework(cx, SLOT_TOP_Y - 420, rm ? 14 : 46, neon, rm ? 220 : 420);
-      spawnFirework(cx - spread2, SLOT_TOP_Y - 340, rm ? 10 : 28, ['#a855f7', '#f472b6', '#ffffff'], rm ? 190 : 360);
-      spawnFirework(cx + spread2, SLOT_TOP_Y - 340, rm ? 10 : 28, ['#22d3ee', '#67e8f9', '#fde047'], rm ? 190 : 360);
-      spawnConfetti(cx, SLOT_TOP_Y - 480, rm ? 12 : 70, true, Math.min(420, d * 1.3));
+      spawnFirework(cx, SLOT_TOP_Y - 420, rm ? 10 : 46, neon, rm ? 210 : 420);
+      spawnFirework(cx - spread2, SLOT_TOP_Y - 340, rm ? 8 : 28, ['#a855f7', '#f472b6', '#ffffff'], rm ? 180 : 360);
+      spawnFirework(cx + spread2, SLOT_TOP_Y - 340, rm ? 8 : 28, ['#22d3ee', '#67e8f9', '#fde047'], rm ? 180 : 360);
+      spawnConfetti(cx, SLOT_TOP_Y - 480, rm ? 10 : 70, true, Math.min(420, d * 1.3));
       if (!rm) run.rings.push({ x: cx, y: SLOT_TOP_Y - 420, life: 620, dur: 620, r0: 10, r1: 170, color: '#ffffff', lw: 3, alpha: 0.9 });
       run.shake = Math.max(run.shake, 11);
       run.flash = Math.max(run.flash, 0.55);
       boomSound(2);
+    } else {
+      // 4단계(v1.2): 메가 발리 — 대형 불꽃 3발 + 골드 컨페티 폭우 + 최대 진동
+      var sp3 = Math.min(250, Math.max(130, d * 1.0));
+      spawnFirework(cx - sp3 * 0.7, SLOT_TOP_Y - 500, rm ? 8 : 42, gold, rm ? 200 : 430);
+      spawnFirework(cx + sp3 * 0.7, SLOT_TOP_Y - 500, rm ? 8 : 42, neon, rm ? 200 : 430);
+      spawnFirework(cx, SLOT_TOP_Y - 600, rm ? 8 : 40, ['#ffffff', '#fde047', '#f472b6'], rm ? 200 : 440);
+      spawnConfetti(cx, SLOT_TOP_Y - 560, rm ? 10 : 86, true, Math.min(460, d * 1.5));
+      if (!rm) run.rings.push({ x: cx, y: SLOT_TOP_Y - 500, life: 720, dur: 720, r0: 12, r1: 210, color: '#fde047', lw: 3, alpha: 0.85 });
+      run.shake = Math.max(run.shake, 14);
+      run.flash = Math.max(run.flash, 0.45);
+      boomSound(3);
     }
     capParticles();
   }
@@ -2112,6 +2363,14 @@
   function loop() {
     if (!run || !run.running) return;
     var now = performance.now() - run.startPerf;
+    // v1.2 도착 순간 히트스톱(프리즈 0.12초): 시뮬·이펙트·카메라를 멈추고 화이트 플래시만 유지
+    if (run.hitstopUntil > 0 && now < run.hitstopUntil) {
+      run.lastNow = now;
+      run.hitstopSamples = (run.hitstopSamples || 0) + 1;
+      renderPlay(now);
+      run.raf = requestAnimationFrame(loop);
+      return;
+    }
     var dt = Math.max(0.001, Math.min(0.05, (now - run.lastNow) / 1000));
     run.lastNow = now;
     var traj = run.traj;
@@ -2138,11 +2397,35 @@
         var arc = findArc(traj, run.simT);
         if (arc && arc.kind === 'line' && !reducedMotion()) emitRailStreak(p);
       }
+      // v1.2 막판: 어둠 · 아슬아슬 리액션 기록 · 심박/드럼롤 빌드업
+      var pSlow = (!run.landed && run.simT >= traj.decisionT) ? Math.max(0, Math.min(1, (run.simT - traj.decisionT) / Math.max(0.001, traj.landT - traj.decisionT))) : 0;
       var inSlow = targetScale < 0.9;
-      if (inSlow && !run.heartbeated) { run.heartbeated = true; heartbeatSound(); }
-      if (!inSlow) run.heartbeated = false;
       var cTarget = (!run.landed && inSlow) ? 1 : 0;
       run.climax += (cTarget - run.climax) * Math.min(1, dt * 6);
+      var toff = (!run.landed) ? teaseOffsetAt(traj, run.simT) : 0;
+      run.teaseOffset = toff;
+      if (Math.abs(toff) > Math.abs(run.teasePeak || 0)) run.teasePeak = toff;
+      if (!run.landed && run.simT >= traj.tease.t0 && run.simT < traj.tease.t1 && !run.teaseAnnounced) {
+        run.teaseAnnounced = true;
+        var tp = posAt(traj, run.simT);
+        // 'FINAL!' 플로터와 겹치지 않게 반대(옳은) 방향 옆·아래에서 띄운다
+        pushFloater('아슬아슬…!', tp.x + traj.tease.side * traj.unit * 0.24, tp.y + 30, '#ffffff', 15);
+      }
+      if (!run.landed && run.simT >= traj.decisionT) {
+        if (now >= run.hbNext) {
+          heartbeatSound(pSlow);
+          run.hbCount++;
+          run.hbNext = now + (520 - 290 * pSlow);
+        }
+        if (pSlow >= 0.40 && now >= run.drumNext) {
+          var dl = Math.max(0, Math.min(1, (pSlow - 0.40) / 0.60));
+          drumTick(dl);
+          run.drumCount++;
+          run.drumNext = now + (110 - 68 * dl);
+        }
+      }
+      var dTarget = (!run.landed) ? dimLevelAt(traj, run.simT) : 0;
+      run.dim += (dTarget - run.dim) * Math.min(1, dt * 8);
     }
 
     if (run.landed) {
@@ -2151,6 +2434,7 @@
         fireFinale(run.finaleStage, now); run.finaleStage++;
       }
       run.climax += (0 - run.climax) * Math.min(1, dt * 4);
+      run.dim += (0 - run.dim) * Math.min(1, dt * 5);
       run.sparkAcc = (run.sparkAcc || 0) + dt;
       if (run.sparkAcc > 0.05 && el < REVEAL_MS - 250) { run.sparkAcc = 0; spawnRisingSparks(traj.slotX, SLOT_TOP_Y - 40, 2); }
     }
@@ -2178,6 +2462,9 @@
       trail: [], trailHue: 0, trailAcc: 0, sparkAcc: 0, heartbeated: false,
       bumperHits: 0, bumpCombo: 0, lastPopup: '', popupLog: [],
       stageLog: [], banner: null, climax: 0, finaleStage: 0, minimapDot: null,
+      dim: 0, white: 0, hitstopUntil: 0, hitstopAt: 0, hitstopSamples: 0,
+      soundLog: [], playedCount: 0, hbNext: 0, drumNext: 0, hbCount: 0, drumCount: 0,
+      teaseOffset: 0, teasePeak: 0, teaseAnnounced: false, spotCandidates: [], spotBall: null,
       cam: { x: WORLD_W / 2, y: WORLD_H / 2, zoom: overviewZoom(), phase: 'preview', mode: 'follow' },
       camPinned: false, snapCam: true,
       raf: null, reroll: !!opts.reroll, seedView: !!opts.seedView, earned: 0
@@ -2220,7 +2507,9 @@
     var earned = 0;
     st.played = (Number(st.played) || 0) + 1;
     st.lastWinner = r.cfg.players[r.traj.winner];
-    if (doneToday < DAILY_TICKET_CAP) { st.completedToday[today] = doneToday + 1; PG.addTickets(1, 'pinball_complete'); earned += 1; }
+    // v1.2 무제한: 횟수 제한 없이 매 완주마다 티켓 +1
+    st.completedToday[today] = doneToday + 1;
+    PG.addTickets(1, 'pinball_complete'); earned += 1;
     Object.keys(st.completedToday).forEach(function (k) { if (k !== today) delete st.completedToday[k]; });
     saveState(st);
     r.earned = earned;
@@ -2543,7 +2832,7 @@
 
   // 티켓 모달
   function openTicketModal() {
-    $('ticketModalBody').innerHTML = '현재 <b>' + PG.getWallet().balance + '장</b> 보유 중이에요. 스킨 해금·한 판 더에는 티켓이 필요하고, 광고 없이도 완주 적립(+1)으로 받을 수 있어요!';
+    $('ticketModalBody').innerHTML = '현재 <b>' + PG.getWallet().balance + '장</b> 보유 중이에요. 플레이·한 판 더는 <b>무료·무제한</b>! 티켓은 스킨 해금(1장)에만 쓰이고, 완주할 때마다(횟수 제한 없이) +1씩 쌓여요.';
     $('ticketModalMsg').textContent = '';
     openModal('ticketModal');
   }
@@ -2650,16 +2939,12 @@
   });
   function doReroll() {
     if (!resultView) return;
+    // v1.2 무제한: 한 판 더는 티켓 소모·횟수 제한 없이 무료(티켓이 0장이어도 막히지 않는다)
     var cfg = currentResultCfg();
-    if (PG.spendTickets(REROLL_COST, 'pinball_reroll')) {
-      var seed = genSeed();
-      PG.track('pinball_reroll', { preset: cfg.preset, players: cfg.N, seed: seed });
-      PG.showToast('티켓 1장으로 새 시드로 한 판 더!');
-      startRound(cfg, seed, { reroll: true });
-    } else {
-      PG.showToast('티켓이 부족해요. 완주 적립·무료 티켓으로 받아 보세요.');
-      openTicketModal();
-    }
+    var seed = genSeed();
+    PG.track('pinball_reroll', { preset: cfg.preset, players: cfg.N, seed: seed });
+    PG.showToast('무료·무제한 새 시드로 한 판 더!');
+    startRound(cfg, seed, { reroll: true });
   }
   $('rerollBtn').addEventListener('click', doReroll);
   $('oneMoreBtn').addEventListener('click', doReroll);
@@ -2728,13 +3013,22 @@
   }
 
   /* ───────────── 검증용 읽기 전용 스냅샷 + 테스트 헬퍼 ───────────── */
+  function soundCounts(log) {
+    var out = {};
+    for (var i = 0; i < (log || []).length; i++) { var n = log[i].name; out[n] = (out[n] || 0) + 1; }
+    return out;
+  }
   window.__neonPinballDebug = {
     constants: {
       DESIGN_W: DESIGN_W, DESIGN_H: DESIGN_H, WORLD_W: WORLD_W, WORLD_H: WORLD_H,
       MIN_PLAYERS: MIN_PLAYERS, MAX_PLAYERS: MAX_PLAYERS,
       DAILY_TICKET_CAP: DAILY_TICKET_CAP, SKIN_UNLOCK_COST: SKIN_UNLOCK_COST, REROLL_COST: REROLL_COST,
       DROP_DELAY_MS: DROP_DELAY_MS, REVEAL_MS: REVEAL_MS, OVERVIEW_MS: OVERVIEW_MS, SLOW_SCALE: SLOW_SCALE,
-      BALL_R: BALL_R, TOP_Y: TOP_Y, STAGE_TOP_Y: STAGE_TOP_Y, SLOT_TOP_Y: SLOT_TOP_Y, SLOT_BOT_Y: SLOT_BOT_Y, LAND_Y: LAND_Y
+      BALL_R: BALL_R, TOP_Y: TOP_Y, STAGE_TOP_Y: STAGE_TOP_Y, SLOT_TOP_Y: SLOT_TOP_Y, SLOT_BOT_Y: SLOT_BOT_Y, LAND_Y: LAND_Y,
+      HITSTOP_MS: HITSTOP_MS, GATE_SLOW: GATE_SLOW, BUMPER_SLOW: BUMPER_SLOW, RAIL_FAST: RAIL_FAST, PRE_SLOW: PRE_SLOW,
+      TEASE_HOLD_S: TEASE_HOLD_S, GATE_HOLD_S: GATE_HOLD_S, GATE_DEFLECT_HOLD_S: GATE_DEFLECT_HOLD_S,
+      BUMPER_ENTRY_HOLD_S: BUMPER_ENTRY_HOLD_S, PYRAMID_P1_HOLD_S: PYRAMID_P1_HOLD_S,
+      FINALE_DIM_MS: FINALE_DIM_MS, CLIMAX_ZOOM: CLIMAX_ZOOM, VERSION: META.version
     },
     snapshot: function () {
       var now = run ? Math.round(performance.now() - run.startPerf) : 0;
@@ -2782,7 +3076,22 @@
           climax: Math.round(run.climax * 100) / 100, timeScale: Math.round(run.timeScale * 100) / 100,
           slowmo: run.timeScale < 0.8, shake: Math.round(run.shake * 10) / 10,
           flash: Math.round(run.flash * 100) / 100, particles: run.particles.length,
-          finaleStage: run.finaleStage, reducedMotion: reducedMotion()
+          finaleStage: run.finaleStage, reducedMotion: reducedMotion(),
+          dim: Math.round(run.dim * 100) / 100,
+          dimStartT: Math.round(run.traj.dimStartT * 1000) / 1000,
+          decisionT: Math.round(run.traj.decisionT * 1000) / 1000,
+          spotCandidates: (run.spotCandidates || []).slice(),
+          spotBall: run.spotBall,
+          teaseOffset: Math.round((run.teaseOffset || 0) * 100) / 100,
+          teasePeak: Math.round((run.teasePeak || 0) * 100) / 100,
+          white: Math.round((run.white || 0) * 100) / 100,
+          hitstop: run.hitstopUntil > 0 && (performance.now() - run.startPerf) < run.hitstopUntil,
+          hitstopOccurred: run.hitstopUntil > 0,
+          hitstopSamples: run.hitstopSamples || 0,
+          hitstopMs: HITSTOP_MS,
+          soundCounts: soundCounts(run.soundLog),
+          playedCount: run.playedCount || 0,
+          soundLog: run.soundLog.slice(-60)
         } : null,
         view: { cssW: view.cssW, cssH: view.cssH, dpr: view.dpr, scale: view.scale, cw: canvas.width, ch: canvas.height },
         result: resultView ? {
@@ -2806,6 +3115,15 @@
         dirs: traj.dirs.slice(), rights: traj.dirs.reduce(function (a, b) { return a + b; }, 0),
         hits: traj.hits.length, landMs: traj.landMs, totalMs: traj.totalMs,
         landT: Math.round(traj.landT * 1000) / 1000, slowExtraMs: Math.round((traj.landWallT - traj.landT) * 1000),
+        landWallMs: Math.round(traj.landWallT * 1000), hitstopMs: HITSTOP_MS, revealMs: REVEAL_MS, dropDelayMs: DROP_DELAY_MS,
+        decisionT: Math.round(traj.decisionT * 1000) / 1000, p1T: Math.round(traj.p1T * 1000) / 1000,
+        dimStartT: Math.round(traj.dimStartT * 1000) / 1000,
+        dimLeadWallMs: Math.round(wallDuration(traj.scaleSegments, traj.dimStartT, traj.landT) * 1000),
+        tease: { dir: traj.tease.dir, amp: Math.round(traj.tease.amp * 10) / 10,
+                 holdSimMs: Math.round((traj.tease.t1 - traj.tease.t0) * 1000),
+                 holdWallMs: Math.round((traj.tease.t1 - traj.tease.t0) / SLOW_SCALE * 1000) },
+        scaleSegments: traj.scaleSegments.map(function (s) { return [Math.round(s.t0 * 1000) / 1000, Math.round(s.t1 * 1000) / 1000, s.scale]; }),
+        holdArcs: traj.arcs.filter(function (a) { return a.kind === 'hold'; }).map(function (a) { return [Math.round(a.t0 * 1000) / 1000, Math.round(a.T * 1000) / 1000]; }),
         stageTypes: traj.stages.map(function (s) { return s.type; }), bumperEvents: bumpEvents,
         mission: resolveMission(cfg), missionShort: missionShortFor(cfg),
         headline: headlineFor(cfg, cfg.players[traj.winner]),
