@@ -122,6 +122,14 @@ window.PLAYGROUND_HOME = {
       cta: '지금 역전하러 가기 →'
     },
     {
+      id: 'classic-snake', category: 'arcade', status: 'live', title: '클래식 스네이크',
+      hook: '벽에 부딪히면 즉시 게임오버! 내 몸통에 부딪혀도 즉시 게임오버! 관통·무적 없는 정통 클래식 룰 그대로 — 사과를 먹을 때마다 +1칸 길어지고 점수가 오르며, 10개마다 레벨업해 살짝 빨라진다. 편안함·클래식·스피드 3가지 속도 모드와 스와이프·D-pad·방향키 조작, 골든 사과 보너스, 결과 카드 PNG까지.',
+      chips: ['벽·몸 충돌 즉시 게임오버', '속도 3모드', '스와이프·D-pad', '결과 카드 PNG'],
+      img: 'assets/home/thumb-classic-snake.webp', alt: '초록 체크 보드 위 눈 달린 초록 뱀이 빨간 사과를 향해 기어가는 클래식 스네이크 대표 이미지',
+      href: 'classic-snake.html', moduleKey: 'classic_snake',
+      cta: '지금 클래식 룰 도전 →'
+    },
+    {
       id: 'shadow-worm', category: 'arcade', status: 'soon', title: '그림자 지렁이',
       hook: '지렁이를 꼬았더니 그림자가 고양이가 된다?',
       chips: ['지렁이 변형', '그림자'],
