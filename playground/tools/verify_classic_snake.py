@@ -341,6 +341,13 @@ def desktop_flow(browser, base, bag):
     checks["cs_privacy_footer_link"] = page.locator("footer a[href='../privacy.html']").count() == 1
     checks["cs_hero_rules_copy"] = all(t in home_text for t in ["벽에 부딪히면 즉시 게임오버", "내 몸통·꼬리에 부딪혀도 즉시 게임오버", "관통도, 무적도 없는", "10개마다", "레벨업", "골든 사과"])
     checks["cs_home_banner_house"] = (page.locator("#bannerSlotHome .pg-banner").count() == 1)
+    # Chae 추가 확정: 100% 무제한 플레이(횟수 제한·티켓 차감 없음) + Google 로그인 동기화 '곧 지원' 자리(비활성 안내)
+    checks["cs_unlimited_copy"] = all(t in home_text for t in ["100% 무제한 플레이", "횟수 제한 없음", "티켓 차감 없음", "횟수 제한·티켓 차감 없이 몇 판이든 도전"])
+    checks["cs_no_ticket_wallet"] = page.locator(".ticket-chip, #ticketChip, #walletAddBtn, .pg-wallet").count() == 0
+    checks["cs_login_soon_placeholder"] = (page.locator("#screenHome .login-soon .soon-badge").count() == 1 and
+                                            page.inner_text("#screenHome .login-soon .soon-badge").strip() == "곧 지원" and
+                                            "Google 로그인" in page.inner_text("#screenHome .login-soon") and
+                                            page.locator("#screenHome .login-soon button").count() == 0)
 
     checks["cs_modes_3"] = page.locator(".mode-btn").count() == 3
     m_modes = page.evaluate("() => Array.from(document.querySelectorAll('.mode-btn')).map(b => b.getAttribute('data-mode'))")
@@ -357,6 +364,7 @@ def desktop_flow(browser, base, bag):
     checks["cs_rules_count"] = page.locator(".rules li").count() >= 6
     rules_text = page.inner_text(".rules")
     checks["cs_rules_copy"] = all(t in rules_text for t in ["벽에 부딪히면 즉시 게임오버", "내 몸통·꼬리에 부딪히면 즉시 게임오버", "골든 사과", "10개마다 레벨업", "180°", "버퍼"])
+    checks["cs_rules_unlimited"] = "100% 무제한 플레이" in rules_text and "티켓 차감 없이" in rules_text
     checks["cs_records_empty"] = page.locator("#recordList .rec-empty").count() == 1 and page.locator(".rec-tab").count() == 3
     checks["cs_records_reset_btn"] = page.locator("#resetRecordsBtn").count() == 1
     checks["cs_dpad_toggle_off_default"] = page.get_attribute("#dpadToggle", "aria-pressed") == "false"
@@ -422,6 +430,7 @@ def desktop_flow(browser, base, bag):
     checks["wall_result_kicker"] = "벽 충돌" in page.inner_text("#resultKicker")
     checks["wall_result_subtitle"] = "벽에 부딪혀 즉시 게임오버" in page.inner_text("#resultSubtitle")
     checks["wall_result_detail"] = page.inner_text("#resCause").strip() == "벽 충돌" and page.inner_text("#resModeName").strip() == "클래식"
+    checks["result_unlimited_tip"] = "무제한" in page.inner_text(".res-tip") and "티켓 차감 없음" in page.inner_text(".res-tip")
     checks["game_finish_wall_event"] = wait_event(page, bag, "game_finish", 1, pred=lambda p: p.get("cause") == "wall" and p.get("mode") == "classic" and p.get("score") == "0")
     card_size, card_bytes = save_card(page, bag, "cs_desktop_result_card.png")
     checks["result_card_png_1080x1350"] = card_size == (1080, 1350) and card_bytes > 40000
@@ -654,6 +663,8 @@ def mobile_flow(browser, base, bag):
     checks["mobile_mode_btn_width_ok"] = box_m is not None and box_m["width"] >= 95
     shot(page, bag, "cs_mobile_01_home.png")
     checks["mobile_dpad_default_hidden"] = not page.locator("#dpad").is_visible() and page.get_attribute("#dpadToggle", "aria-pressed") == "false"
+    checks["mobile_no_ticket_wallet"] = page.locator(".ticket-chip, #ticketChip, #walletAddBtn, .pg-wallet").count() == 0
+    checks["mobile_unlimited_copy"] = "100% 무제한 플레이" in page.inner_text("#screenHome")
 
     page.click("#startBtn"); page.wait_for_timeout(150)
     s = snap(page)
