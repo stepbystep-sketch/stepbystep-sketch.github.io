@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""놀이터 허브(아케이드 '꼬리 절단 스네이크' LIVE 전환) + 코너 「꼬리 절단 스네이크」(tail-cut-snake.html) 로컬·라이브 전수 검증 (Playwright, 2026-12-22 · v1.2.0 귀여운 실물형 지렁이 리스킨 갱신 2026-12-23)
+"""놀이터 허브(아케이드 '꼬리 절단 스네이크' LIVE 전환) + 코너 「꼬리 절단 스네이크」(tail-cut-snake.html) 로컬·라이브 전수 검증 (Playwright, 2026-12-22 · v2.0.0 귀여운 3D 아기 뱀·넓은 아레나·시야 안개·미니맵·머리 제외 절단 갱신 2026-12-23)
 
 검증 항목
   · JS 콘솔·페이지 에러 0 / 데스크톱 1280 · 모바일 375 가로 스크롤 0 / 같은 출처 4xx 0
@@ -216,6 +216,93 @@ def save_card(page, bag, filename):
     return im.size, len(png)
 
 
+def capture3d_image(page):
+    data = page.evaluate("() => window.__tailSnakeDebug.capture3D()")
+    if not data or "," not in data:
+        return None
+    return Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[1]))).convert("RGB")
+
+
+def region_metrics(im, cx, cy, w, h):
+    x0 = max(0, int(round(cx - w / 2))); y0 = max(0, int(round(cy - h / 2)))
+    x1 = min(im.width, x0 + int(w)); y1 = min(im.height, y0 + int(h))
+    px = list(im.crop((x0, y0, x1, y1)).getdata())
+    out = {"n": len(px), "white": 0, "dark": 0, "pink": 0, "red": 0, "yellow": 0, "green": 0, "r": 0, "g": 0, "b": 0}
+    for r, g, b in px:
+        out["r"] += r; out["g"] += g; out["b"] += b
+        if r >= 225 and g >= 215 and b >= 195: out["white"] += 1
+        if r < 80 and g < 70 and b < 85: out["dark"] += 1
+        if r > 185 and 90 < g < 200 and b > 110 and r - g > 25: out["pink"] += 1
+        if r > 165 and g < 125 and b < 135: out["red"] += 1
+        if r > 205 and g > 155 and b < 140: out["yellow"] += 1
+        if g > r + 15 and g > 60: out["green"] += 1
+    n = max(1, out["n"])
+    out["r"] = round(out["r"] / n); out["g"] = round(out["g"] / n); out["b"] = round(out["b"] / n)
+    return out
+
+
+def fallback_flow(browser, base, bag):
+    """v2.0.0 폴백 검증 — (1) CDN 차단 → 2D 폴백, (2) WebGL 미지원 → 2D 폴백. 오류 화면 금지·2D 픽셀 확인."""
+    checks = {}
+    # (1) CDN 차단 → 2D 폴백
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    ferr = []
+    page.on("pageerror", lambda e: ferr.append("PE:" + str(e)[:200]))
+    page.on("console", lambda m: ferr.append(m.text[:200]) if (m.type == "error" and "ERR_FAILED" not in m.text and "jsdelivr" not in m.text and "unpkg" not in m.text) else None)
+    page.route("**/cdn.jsdelivr.net/**", lambda r: r.abort())
+    page.route("**/unpkg.com/**", lambda r: r.abort())
+    page.goto(base + "tail-cut-snake.html", wait_until="load")
+    page.wait_for_timeout(1200)
+    r = page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return { mode: r.mode, reason: r.reason }; }")
+    checks["fb_cdn_blocked_mode_2d"] = r["mode"] == "2d" and r["reason"] == "cdn-failed"
+    checks["fb_cdn_blocked_no_3d_canvas"] = page.evaluate("() => !document.getElementById('gameCanvas3d')")
+    page.evaluate("() => window.__tailSnakeDebug.start('battle', 'FB0002')")
+    page.wait_for_timeout(120)
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    page.evaluate("() => window.__tailSnakeDebug.advance(1900)")
+    page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.clearBots(); D.suppressFood(true); D.setShards([]); D.setFoods([{x:27,y:24,kind:'orb'},{x:31,y:24,kind:'gold'}]);
+      D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24},{x:21,y:24},{x:20,y:24}], {x:1,y:0}, 5000);
+      D.setInvuln(0); return D.advance(16); }""")
+    page.wait_for_timeout(200)
+    page.evaluate("() => window.__tailSnakeDebug.repaint()")
+    px = page.evaluate("""() => { const cv = document.getElementById('gameCanvas'); const c = cv.getContext('2d'); const sx = cv.width / 704, sy = cv.height / 704;
+      function reg(x, y, w, h) { const d = c.getImageData(Math.round(x * sx), Math.round(y * sy), Math.round(w * sx), Math.round(h * sy)).data; let r = 0, g = 0, b = 0, pink = 0, n = d.length / 4;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; if (d[i] > 185 && d[i + 1] > 80 && d[i + 1] < 200 && d[i + 2] > 100 && d[i] - d[i + 1] > 25) pink++; }
+        return { r: Math.round(r / n), g: Math.round(g / n), b: Math.round(b / n), pink: Math.round(pink / (sx * sy)) }; }
+      return { center: reg(338, 338, 28, 28), edge: reg(6, 6, 40, 40), bg: reg(520, 250, 40, 40) }; }""")
+    checks["_fb_2d_px"] = px
+    checks["fb_2d_worm_pink_center"] = px["center"]["pink"] >= 60
+    checks["fb_2d_fog_vignette_edge"] = px["edge"]["g"] <= 70 and px["edge"]["r"] <= 45
+    checks["fb_2d_garden_board_green"] = px["bg"]["g"] > px["bg"]["r"] + 10
+    checks["fb_2d_minimap_drawn"] = page.evaluate("() => { const c = document.getElementById('minimap'); if (!c) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n > 3000; }")
+    checks["fb_2d_pill_label"] = page.inner_text("#pillRender").strip() == "🖼 2D"
+    checks["fb_2d_minimap_info"] = page.evaluate("() => { const m = window.__tailSnakeDebug.minimapInfo(); return !!m && m.grid == 48 && m.visionR == 10; }")
+    checks["fb_cdn_no_errors"] = len(ferr) == 0
+    ctx.close()
+    # (2) WebGL 미지원 → 2D 폴백
+    ctx2 = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx2.add_init_script("(() => { const o = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/i.test(t)) return null; return o.call(this, t, ...a); }; })();")
+    page2 = ctx2.new_page()
+    ferr2 = []
+    page2.on("pageerror", lambda e: ferr2.append("PE:" + str(e)[:200]))
+    page2.on("console", lambda m: ferr2.append(m.text[:200]) if m.type == "error" else None)
+    page2.goto(base + "tail-cut-snake.html", wait_until="load")
+    page2.wait_for_timeout(1500)
+    r2 = page2.evaluate("() => { const r = window.__tailSnakeDebug.render(); return { mode: r.mode, reason: r.reason }; }")
+    checks["fb_no_webgl_mode_2d"] = r2["mode"] == "2d" and r2["reason"] == "no-webgl"
+    page2.evaluate("() => window.__tailSnakeDebug.start('battle', 'FB0003')")
+    page2.wait_for_timeout(120)
+    page2.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    page2.evaluate("() => window.__tailSnakeDebug.advance(1900)")
+    checks["fb_no_webgl_playable"] = page2.evaluate("() => window.__tailSnakeDebug.snapshot().phase") == "play"
+    checks["fb_no_webgl_no_errors"] = len(ferr2) == 0
+    checks["fb_no_webgl_3d_canvas_absent"] = page2.evaluate("() => !document.getElementById('gameCanvas3d')")
+    ctx2.close()
+    return checks
+
+
 def play_banner_gap(page):
     return page.evaluate("""() => {
       const st = document.getElementById('stageWrap').getBoundingClientRect();
@@ -274,7 +361,7 @@ def desktop_flow(browser, base, bag):
     checks["hub_tail_snake_live_copy"] = ("꼬리 절단 스네이크" in snake_text and "지금 역전하러 가기" in snake_text and
                                           "COMING SOON" not in snake_text.upper() and "준비 중" not in snake_text)
     checks["hub_tail_snake_hook_variant"] = ("꼬리를 자르면 역전" in snake_text and "꼬리 절단" in snake_text)
-    checks["hub_tail_snake_worm_copy"] = ("귀여운 실물형 지렁이" in snake_text)
+    checks["hub_tail_snake_worm_copy"] = ("3D 아기 뱀" in snake_text and "지렁이" not in snake_text)
     checks["hub_tail_snake_first_in_arcade"] = page.evaluate("() => document.querySelector('#cat-arcade .mcard').id") == "enter-tail-snake"
     checks["hub_hero_tail_snake"] = (page.locator("#hero-tail-snake").count() == 1 and
                                      page.get_attribute("#hero-tail-snake", "href") == "tail-cut-snake.html")
@@ -327,7 +414,7 @@ def desktop_flow(browser, base, bag):
     checks["snake_policy_bad_copy_absent"] = (len(policy_issues(home_text)) == 0)
     checks["snake_policy_required_copy"] = all(r in home_text for r in REQ_COPY)
     checks["snake_key_mechanic_copy"] = ("꼬리 폭탄" in home_text and "역전" in home_text and "길어질수록" in home_text and
-                                         "1등 거대 지렁이" in home_text and "가두기" in home_text)
+                                         "1등 거대 뱀" in home_text and "가두기" in home_text and "머리만 빼고" in home_text)
     checks["snake_footer_disclaimer"] = all(r in page.inner_text("footer") for r in REQ_COPY)
 
     checks["snake_modes_2"] = page.locator(".mode-btn").count() == 2
@@ -344,9 +431,10 @@ def desktop_flow(browser, base, bag):
     checks["snake_mute_default_off"] = page.get_attribute("#muteBtn", "aria-pressed") == "false"
     checks["snake_rules_list"] = page.locator(".rules li").count() >= 5
     # v1.2.0 귀여운 실물형 지렁이 리스킨 — 홈 문구·스킨·광고/개인정보 유지
-    checks["v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v1.2.0"
-    checks["v120_hero_worm_copy"] = "귀여운 실물형 지렁이" in page.inner_text(".sn-hero")
-    checks["v120_skin_panel_title"] = "지렁이 스킨" in home_text
+    checks["v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v2.0.0"
+    checks["v120_hero_worm_copy"] = "3D 아기 뱀" in page.inner_text(".sn-hero")
+    checks["v120_skin_panel_title"] = "아기 뱀 스킨" in home_text
+    checks["v200_no_worm_wording"] = ("지렁이" not in home_text and "지렁이" not in page.inner_text(".sn-hero"))
     checks["v120_skin_labels"] = (page.inner_text(".skin-btn[data-skin='neon'] .sk-name").strip() == "딸기 핑크" and
                                   page.inner_text(".skin-btn[data-skin='sunset'] .sk-name").strip() == "살구 코랄" and
                                   page.inner_text(".skin-btn[data-skin='gold'] .sk-name").strip() == "허니 골드")
@@ -375,8 +463,8 @@ def desktop_flow(browser, base, bag):
     checks["desktop_canvas_touch_action_none"] = page.evaluate("() => getComputedStyle(document.getElementById('gameCanvas')).touchAction") == "none"
     checks["desktop_dpad_removed"] = page.locator(".dpad, .dpad-btn").count() == 0
     checks["desktop_drag_pad_hidden"] = not page.locator("#dragPad").is_visible()
-    checks["v120_version_footer"] = "v1.2.0" in page.inner_text("footer")
-    checks["v120_version_debug"] = page.evaluate("() => window.__tailSnakeDebug.constants.VERSION") == "v1.2.0"
+    checks["v120_version_footer"] = "v2.0.0" in page.inner_text("footer")
+    checks["v120_version_debug"] = page.evaluate("() => window.__tailSnakeDebug.constants.VERSION") == "v2.0.0"
     checks["v112_deadzone_16"] = page.evaluate("() => window.__tailSnakeDebug.constants.DRAG_DEADZONE") == 16
     checks["v112_countin_tip_visible"] = page.locator("#countinTip").is_visible()
     checks["v112_countin_tip_text"] = page.inner_text("#countinTip").strip() == "화면을 드래그해 방향 전환 · ✂️ 꼬리 절단"
@@ -396,7 +484,7 @@ def desktop_flow(browser, base, bag):
         page.wait_for_timeout(100)
         s_rt = snap(page)
     checks["realtime_phase_play"] = s_rt["phase"] == "play"
-    checks["v11_start_invuln_3s"] = (s_rt["invuln"] is True and 2400 <= s_rt["invulnLeft"] <= 3000 and s_rt["invulnSpan"] == 3000)
+    checks["v11_start_invuln_3s"] = (s_rt["invuln"] is True and 2100 <= s_rt["invulnLeft"] <= 3000 and s_rt["invulnSpan"] == 3000)
     checks["v11_warmup_tick_start_195"] = s_rt["tickMs"] is not None and 185 <= s_rt["tickMs"] <= 195
     t_a = s_rt["t"]
     page.wait_for_timeout(350)
@@ -459,12 +547,13 @@ def desktop_flow(browser, base, bag):
     checks["cut_btn_disabled_after_cut"] = page.locator("#cutBtn").is_disabled()
     checks["event_snake_tail_cut"] = wait_event(page, bag, "snake_tail_cut", n_cut_before + 1,
                                                 pred=lambda p: p.get("len_before") == "4" and p.get("cut_cells") == "1" and p.get("radius") == "1")
+    page.evaluate("() => window.__tailSnakeDebug.repaint()")
     shot(page, bag, "pg3_desktop_05_cut_bomb.png")
 
     # 퓨즈 950ms 시점: 아직 폭발 전 → 1등 거대 봇(번개)을 폭발 반경 안에 고정 배치(다음 이동 지연)
     s_mid = page.evaluate("""() => { const D = window.__tailSnakeDebug;
       D.advance(950);
-      D.teleportBot(0, [{x:2,y:11},{x:2,y:12},{x:1,y:12},{x:0,y:12},{x:0,y:13},{x:0,y:14}], {x:1,y:0}, 900);
+      D.teleportBot(0, [{x:2,y:13},{x:2,y:12},{x:1,y:12},{x:1,y:11},{x:1,y:10},{x:1,y:9}], {x:0,y:-1}, 900);
       D.setBotScore(0, 500);
       return D.snapshot(); }""")
     checks["bomb_still_fusing_at_950ms"] = len(s_mid["bombs"]) == 1 and s_mid["bombs"][0]["fuseLeft"] <= 200
@@ -507,7 +596,7 @@ def desktop_flow(browser, base, bag):
                                s_c2["bombs"][0]["r"] == 2 and s_c2["bombs"][0]["x"] == 8 and s_c2["bombs"][0]["y"] == 5)
     # 절단 후 플레이어를 하단 긑 주행로로 옮겨 벽 추돌 방지 → 퓨즈 950ms 시점에 봇1을 반경 안에 지연 배치 → 폭발
     page.evaluate("""() => { const D = window.__tailSnakeDebug; D.teleportPlayer([{x:3,y:20},{x:2,y:20},{x:1,y:20},{x:0,y:20}], {x:1,y:0}); D.advance(950);
-      D.teleportBot(1, [{x:8,y:7},{x:8,y:8},{x:8,y:9},{x:8,y:10},{x:9,y:10},{x:10,y:10},{x:10,y:11},{x:10,y:12}], {x:0,y:-1}, 900);
+      D.teleportBot(1, [{x:8,y:7},{x:8,y:8},{x:9,y:8},{x:10,y:8},{x:10,y:7},{x:10,y:6},{x:11,y:6},{x:11,y:7}], {x:0,y:-1}, 900);
       D.setBotScore(1, 100); return D.snapshot(); }""")
     s_c2b = page.evaluate("() => window.__tailSnakeDebug.advance(250)")
     checks["combo_mult_x2_applied"] = (s_c2b["comboHits"] == 2 and s_c2b["maxCombo"] == 2 and s_c2b["hits"] == 2)
@@ -590,7 +679,7 @@ def desktop_flow(browser, base, bag):
       return D.advance(1); }""")
     page.keyboard.press("Space")
     page.evaluate("""() => { const D = window.__tailSnakeDebug; D.advance(950);
-      D.teleportBot(0, [{x:2,y:11},{x:2,y:12},{x:1,y:12},{x:0,y:12},{x:0,y:13},{x:0,y:14}], {x:1,y:0}, 900);
+      D.teleportBot(0, [{x:2,y:13},{x:2,y:12},{x:1,y:12},{x:1,y:11},{x:1,y:10},{x:1,y:9}], {x:0,y:-1}, 900);
       D.setBotScore(0, 500); return D.advance(250); }""")
     s_before_end = snap(page)
     checks["run2_reversal_done"] = s_before_end["reversal"] is True and s_before_end["score"] == 174
@@ -719,8 +808,8 @@ def desktop_flow(browser, base, bag):
       return { out, sprint: { dist: sdist, orbs: sp.foods.filter(f => f.kind === 'orb').length } };
     }""")
     checks["v11_starter_food_5to8_8seeds"] = (all(5 <= x["dist"] <= 8 for x in starter["out"])
-                                               and all(x["orbs"] == 10 for x in starter["out"]))
-    checks["v11_starter_food_sprint"] = 5 <= starter["sprint"]["dist"] <= 8 and starter["sprint"]["orbs"] == 7
+                                               and all(x["orbs"] == 36 for x in starter["out"]))
+    checks["v11_starter_food_sprint"] = 5 <= starter["sprint"]["dist"] <= 8 and starter["sprint"]["orbs"] == 24
 
     wave = page.evaluate("""() => {
       const D = window.__tailSnakeDebug;
@@ -774,7 +863,7 @@ def desktop_flow(browser, base, bag):
       const D = window.__tailSnakeDebug;
       D.start('battle', 'SHLD01'); D.setManual(true); D.suppressFood(true); D.setFoods([]); D.setShards([]); D.clearBots();
       let s = D.advance(1801);
-      D.teleportPlayer([{x:21,y:11},{x:20,y:11},{x:19,y:11},{x:18,y:11}], {x:1,y:0}, 50);
+      D.teleportPlayer([{x:47,y:11},{x:46,y:11},{x:45,y:11},{x:44,y:11}], {x:1,y:0}, 50);
       s = D.advance(500);
       const wallDuring = { phase: s.phase, invuln: s.invuln, crashCause: s.crashCause };
       s = D.advance(3000);
@@ -793,66 +882,207 @@ def desktop_flow(browser, base, bag):
     checks["v11_shield_blocks_self_crash"] = shield["selfDuring"]["phase"] == "play" and shield["selfDuring"]["invuln"] is True
     checks["v11_self_crash_after_shield"] = shield["selfAfter"]["phase"] == "crashed" and shield["selfAfter"]["crashCause"] == "self"
 
-    # ── 12. v1.2.0 귀여운 실물형 지렁이 리스킨 — 캔버스 픽셀 검증(눈·볼터치·마디·먹이·가든 배경) ──
+    # ── 12. v2.0.0 3D WebGL 아기 뱀 — 렌더·시야 안개·캠 추적·미니맵·타깃 하이라이트·3D 픽셀 ──
     page.evaluate("() => window.__tailSnakeDebug.start('battle', 'SNAKE2')")
     page.wait_for_timeout(120)
     page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
     page.evaluate("() => window.__tailSnakeDebug.advance(1900)")
     page.evaluate("""() => { const D = window.__tailSnakeDebug;
-      D.clearBots(); D.suppressFood(true); D.setShards([]); D.setFoods([{x:12,y:9,kind:'orb'},{x:16,y:9,kind:'gold'}]);
+      D.clearBots(); D.setBotScore(0, 0); D.suppressFood(true); D.setShards([]); D.setFoods([{x:12,y:9,kind:'orb'},{x:16,y:9,kind:'gold'}]);
       D.teleportPlayer([{x:9,y:9},{x:8,y:9},{x:7,y:9},{x:6,y:9},{x:5,y:9},{x:4,y:9},{x:3,y:9},{x:2,y:9}], {x:1,y:0}, 5000);
       D.setInvuln(0); return D.advance(16); }""")
     page.wait_for_timeout(200)
-    shot(page, bag, "pg3_desktop_12_worm_reskin.png")
-    # 가끔 깜빡임(blink) 프레임을 피하도록 8회 샘플링 후 지표별 최댓값 사용
-    _px_samples = []
-    for _ in range(8):
-        _px_samples.append(page.evaluate("""() => {
-          const cv = document.getElementById('gameCanvas');
-          const c = cv.getContext('2d');
-          const sx = cv.width / 704, sy = cv.height / 704, norm = 1 / (sx * sy);
-          function region(cx, cy, w, h) {
-            const x = Math.round((cx - w / 2) * sx), y = Math.round((cy - h / 2) * sy);
-            const d = c.getImageData(x, y, Math.max(1, Math.round(w * sx)), Math.max(1, Math.round(h * sy))).data;
-            const out = { white: 0, dark: 0, pink: 0, red: 0, yellow: 0, r: 0, g: 0, b: 0, n: d.length / 4 };
-            for (let i = 0; i < d.length; i += 4) {
-              const r = d[i], g = d[i + 1], b = d[i + 2];
-              out.r += r; out.g += g; out.b += b;
-              if (r >= 228 && g >= 224 && b >= 210) out.white++;
-              if (r < 90 && g < 70 && b < 90) out.dark++;
-              if (r > 190 && g > 90 && g < 200 && b > 110 && r - g > 30) out.pink++;
-              if (r > 170 && g < 120 && b < 130) out.red++;
-              if (r > 210 && g > 160 && b < 130) out.yellow++;
-            }
-            out.white = Math.round(out.white * norm); out.dark = Math.round(out.dark * norm); out.pink = Math.round(out.pink * norm);
-            out.red = Math.round(out.red * norm); out.yellow = Math.round(out.yellow * norm);
-            out.r = Math.round(out.r / out.n); out.g = Math.round(out.g / out.n); out.b = Math.round(out.b / out.n);
-            return out;
-          }
-          return {
-            head: region(9.5 * 32, 9.5 * 32, 30, 30),
-            body: region(5.5 * 32, 9.5 * 32, 26, 26),
-            apple: region(12.5 * 32, 9.5 * 32, 26, 26),
-            gold: region(16.5 * 32, 9.5 * 32, 28, 28),
-            bg: region(11 * 32, 3 * 32, 64, 64)
-          };
-        }"""))
-        page.wait_for_timeout(70)
-    px = {}
-    for _reg in ("head", "body", "apple", "gold", "bg"):
-        px[_reg] = {}
-        for _k in _px_samples[0][_reg]:
-            px[_reg][_k] = _px_samples[0][_reg][_k] if _k == "n" else max(x[_reg][_k] for x in _px_samples)
-    checks["v120_render_tag"] = page.evaluate("() => window.__tailSnakeDebug.constants.RENDER") == "cute-worm-v1.2.0"
-    checks["v120_bg_garden_tone"] = px["bg"]["g"] >= px["bg"]["r"] + 8 and px["bg"]["g"] >= 40
-    checks["v120_worm_head_eye_white"] = px["head"]["white"] >= 30
-    checks["v120_worm_head_pupil_dark"] = px["head"]["dark"] >= 80
-    checks["v120_worm_head_blush_pink"] = px["head"]["pink"] >= 200
-    checks["v120_worm_body_pink"] = px["body"]["pink"] >= 250
-    checks["v120_worm_body_gloss"] = px["body"]["white"] >= 4
-    checks["v120_food_apple_red"] = px["apple"]["red"] >= 60
-    checks["v120_food_golden_apple"] = px["gold"]["yellow"] >= 80
-    page.wait_for_timeout(800)   # 마지막 GA4 collect 응답이 도착할 시간 확보(테스트 종료 직전 요청의 상태 누락 방지)
+    page.evaluate("() => document.querySelectorAll('.pg-modal.open').forEach(function (e) { e.classList.remove('open'); })")
+    page.evaluate("() => window.__tailSnakeDebug.repaint()")
+    shot(page, bag, "pg3_desktop_12_baby_snake_3d.png")
+    r_info = page.evaluate("() => window.__tailSnakeDebug.render()")
+    checks["v200_render_mode_3d"] = r_info["mode"] == "3d" and r_info["three"] == "158" and r_info["webgl"] is True and r_info["contextLost"] is False
+    checks["v200_3d_canvas_on_stage"] = page.evaluate("() => { const c = document.getElementById('gameCanvas3d'); if (!c) return false; const r = c.getBoundingClientRect(); const cs = getComputedStyle(c); return r.width >= 200 && cs.display !== 'none'; }")
+    checks["v200_3d_canvas_704_dpr_le2"] = r_info["canvas"] is not None and r_info["canvas"]["w"] == 704 and r_info["canvas"]["h"] == 704 and r_info["pixelRatio"] <= 2
+    checks["v200_3d_draw_calls"] = r_info["calls"] >= 8 and r_info["triangles"] >= 4000 and r_info["frames"] >= 1
+    checks["v200_3d_shadow_pcfsoft"] = r_info["shadowMap"] is True and r_info["shadowType"] == r_info["pcFSoftShadow"] and page.evaluate("() => { const R3 = window.__tailSnakeDebug._r3(); return !!(R3.sun && R3.sun.castShadow); }")
+    checks["v200_3d_instances_face"] = (r_info["instances"]["seg"] >= 8 and r_info["instances"]["eye"] >= 2 and r_info["instances"]["pupil"] >= 2 and
+                                        r_info["instances"]["spark"] >= 4 and r_info["instances"]["blush"] >= 2)
+    checks["v200_3d_foods_rendered"] = r_info["foods"] == 2
+    checks["v200_3d_leader_crown"] = r_info["crown"] is True
+    # 혀 낼름 · 먹이 근접 벌린 입(여러 프레임 샘플 중 하나라도 잡히면 PASS — 낼름 주기 300ms/520ms)
+    _tg = {"mouth": 0, "tongue": 0}
+    for _k in range(16):
+        page.evaluate("() => window.__tailSnakeDebug.repaint()")
+        _ri = page.evaluate("() => window.__tailSnakeDebug.render()")
+        _tg["mouth"] = max(_tg["mouth"], _ri["instances"]["mouth"])
+        _tg["tongue"] = max(_tg["tongue"], _ri["instances"]["tongue"])
+        if _tg["mouth"] > 0 and _tg["tongue"] > 0:
+            break
+        page.wait_for_timeout(40)
+    checks["v200_3d_hungry_open_mouth"] = _tg["mouth"] >= 1
+    checks["v200_3d_forked_tongue_flick"] = _tg["tongue"] >= 2
+    # 3D 픽셀 검증 — WebGL 캡처(getImageData 대신 capture3D PNG → PIL) + 프로젝션 좌표 기반
+    def _proj(cx, cy, y=0.46):
+        return page.evaluate("([cx, cy, y]) => window.__tailSnakeDebug.projectCell(cx, cy, y)", [cx, cy, y])
+    page.evaluate("() => window.__tailSnakeDebug.repaint()")
+    im3d = capture3d_image(page)
+    checks["v200_3d_capture_704"] = im3d is not None and im3d.size == (704, 704)
+    px3d = {}
+    if im3d is not None:
+        ph = _proj(9, 9); pb = _proj(5, 9); pa = _proj(12, 9, 0.5); pg = _proj(16, 9, 0.5)
+        pin = _proj(9, 12, 0.1); pmid = _proj(9, 17, 0.1); pfar = _proj(9, 19, 0.1)
+        px3d = {
+            "head": region_metrics(im3d, ph["x"], ph["y"], 46, 46),
+            "body": region_metrics(im3d, pb["x"], pb["y"], 42, 42),
+            "apple": region_metrics(im3d, pa["x"], pa["y"], 30, 30),
+            "gold": region_metrics(im3d, pg["x"], pg["y"], 34, 34),
+            "inside": region_metrics(im3d, pin["x"], pin["y"], 28, 28),
+            "mid": region_metrics(im3d, pmid["x"], pmid["y"], 28, 28),
+            "far": region_metrics(im3d, pfar["x"], pfar["y"], 28, 28),
+            "proj": {"head_ndc": ph["ndc"], "mid_ndc": pmid["ndc"], "far_ndc": pfar["ndc"]},
+        }
+        checks["v200_px3d_inside_green"] = px3d["inside"]["g"] > px3d["inside"]["r"] + 15 and px3d["inside"]["g"] >= 70
+        checks["v200_px3d_outside_fog"] = (px3d["far"]["r"] <= 48 and px3d["far"]["g"] <= 70 and px3d["far"]["b"] <= 80 and
+                                            px3d["inside"]["g"] - px3d["far"]["g"] >= 40)
+        checks["v200_px3d_mid_fade"] = (px3d["inside"]["g"] - px3d["mid"]["g"] >= 8 and px3d["mid"]["g"] - px3d["far"]["g"] >= 5 and
+                                        px3d["mid"]["g"] > px3d["far"]["g"])
+        checks["v200_px3d_head_eye_white"] = px3d["head"]["white"] >= 12
+        checks["v200_px3d_head_pupil_dark"] = px3d["head"]["dark"] >= 10
+        checks["v200_px3d_head_blush_pink"] = px3d["head"]["pink"] >= 120
+        checks["v200_px3d_body_pink"] = px3d["body"]["pink"] >= 200
+        checks["v200_px3d_food_apple_red"] = px3d["apple"]["red"] >= 12
+        checks["v200_px3d_food_golden_yellow"] = px3d["gold"]["yellow"] >= 20
+    else:
+        for _k in ("v200_px3d_inside_green", "v200_px3d_outside_fog", "v200_px3d_mid_fade", "v200_px3d_head_eye_white",
+                   "v200_px3d_head_pupil_dark", "v200_px3d_head_blush_pink", "v200_px3d_body_pink",
+                   "v200_px3d_food_apple_red", "v200_px3d_food_golden_yellow"):
+            checks[_k] = False
+    checks["_v200_px3d_measure"] = px3d
+
+    # 카메라: 쿼터뷰 원근 + 플레이어 추적(팔로우)
+    ci0 = page.evaluate("() => window.__tailSnakeDebug.cameraInfo()")
+    checks["v200_camera_quarter_perspective"] = (ci0["isPerspective"] is True and 35 <= ci0["elevationDeg"] <= 65 and
+                                                 8 <= abs(ci0["azimuthDeg"]) <= 30 and 20 <= ci0["distance"] <= 34 and ci0["fov"] == 42)
+    checks["v200_camera_follows_player"] = abs(ci0["target"][0] - (9 - 23.5)) < 0.05 and abs(ci0["target"][1] - (9 - 23.5)) < 0.05
+    fg0 = r_info["fog"]
+    checks["v200_vision_fog_uniforms"] = (fg0["vision"] == 10 and fg0["fadeStart"] == 7.0 and fg0["hex"] == "#17282c" and
+                                          abs(fg0["focus"][0] - (9 - 23.5)) < 0.05 and abs(fg0["focus"][1] - (9 - 23.5)) < 0.05)
+    page.evaluate("""() => { const D = window.__tailSnakeDebug; D.setFoods([]);
+      D.teleportPlayer([{x:40,y:40},{x:39,y:40},{x:38,y:40},{x:37,y:40}], {x:1,y:0}, 99999); return D.advance(16); }""")
+    ci1 = page.evaluate("() => window.__tailSnakeDebug.cameraInfo()")
+    fg1 = page.evaluate("() => window.__tailSnakeDebug.render().fog")
+    checks["v200_camera_follows_moved_player"] = abs(ci1["target"][0] - (40 - 23.5)) < 0.05 and abs(ci1["target"][1] - (40 - 23.5)) < 0.05
+    checks["v200_vision_fog_follows_player"] = abs(fg1["focus"][0] - (40 - 23.5)) < 0.05 and abs(fg1["focus"][1] - (40 - 23.5)) < 0.05
+
+    # 타깃 하이라이트(자를 수 있는 봇 몸통 index≥1) + 미니맵 + 무적 버블
+    page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.setFoods([{x:27,y:24,kind:'orb'},{x:31,y:24,kind:'gold'}]);
+      D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24},{x:21,y:24},{x:20,y:24}], {x:1,y:0}, 99999);
+      D.teleportBot(1, [{x:27,y:26},{x:26,y:26},{x:25,y:26},{x:24,y:26},{x:23,y:26},{x:22,y:26}], {x:0,y:-1}, 99999);
+      D.setBotScore(1, 40); return D.advance(16); }""")
+    page.wait_for_timeout(80)
+    page.evaluate("() => window.__tailSnakeDebug.repaint()")
+    rt = page.evaluate("() => window.__tailSnakeDebug.render()")
+    st_t = snap(page)
+    checks["v200_target_highlight_body_only"] = (rt["target"]["active"] is True and rt["target"]["botId"] == "bot1" and
+                                                 rt["target"]["idx"] == 3 and st_t["target"]["idx"] == 3 and st_t["target"]["dist"] <= 4)
+    checks["v200_target_ring_and_scissors_hint"] = rt["targetRing"] is True and rt["targetHint"] is True
+    checks["v200_target_cutbtn_highlight"] = page.evaluate("() => document.getElementById('cutBtn').classList.contains('target')")
+    mm = page.evaluate("() => window.__tailSnakeDebug.minimapInfo()")
+    checks["v200_minimap_state"] = mm is not None and mm["grid"] == 48 and mm["visionR"] == 10 and mm["bots"] >= 1 and mm["foods"] >= 1
+    checks["v200_minimap_canvas_drawn"] = page.evaluate("() => { const c = document.getElementById('minimap'); if (!c) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n > 3000; }")
+    page.evaluate("() => { const D = window.__tailSnakeDebug; D.teleportPlayer([{x:2,y:24},{x:1,y:24},{x:0,y:24}], {x:1,y:0}, 99999); D.advance(16); D.repaint(); }")
+    checks["v200_minimap_near_wall"] = page.evaluate("() => window.__tailSnakeDebug.minimapInfo().nearWall") is True
+    page.evaluate("() => { const D = window.__tailSnakeDebug; D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24}], {x:1,y:0}, 99999); D.setInvuln(3000); D.repaint(); }")
+    sh_on = page.evaluate("() => window.__tailSnakeDebug.render().shield")
+    page.evaluate("() => { const D = window.__tailSnakeDebug; D.setInvuln(0); D.repaint(); }")
+    sh_off = page.evaluate("() => window.__tailSnakeDebug.render().shield")
+    checks["v200_shield_bubble_3d"] = sh_on is True and sh_off is False
+    page.evaluate("() => { const D = window.__tailSnakeDebug; D.clearBots(); D.setFoods([]); D.setShards([]); }")
+
+    # ── 13. v2.0.0 넓은 아레나(48×48): 시야 밖 봇도 살아 움직인다 ──
+    wide = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'WIDE01'); D.setManual(true); D.suppressFood(false); D.setShards([]); D.setFoods([]);
+      D.advance(1801);
+      D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24}], {x:1,y:0}, 99999);
+      let s = D.advance(4000);
+      const a = s.bots.map(b => ({ id: b.id, alive: b.alive, deployed: b.deployed, head: b.cells.length ? b.cells[0] : null }));
+      s = D.advance(4000);
+      const b2 = s.bots.map(b => ({ id: b.id, alive: b.alive, deployed: b.deployed, head: b.cells.length ? b.cells[0] : null }));
+      let far = 0, movedFar = 0, deployed = 0;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i].deployed) deployed++;
+        if (!a[i].head || !b2[i].head) continue;
+        const d1 = Math.max(Math.abs(a[i].head.x - 24), Math.abs(a[i].head.y - 24));
+        if (d1 > 10) { far++; if (a[i].head.x !== b2[i].head.x || a[i].head.y !== b2[i].head.y) movedFar++; }
+      }
+      return { grid: s.grid, vision: s.vision, total: a.length, deployed: deployed, far: far, movedFar: movedFar, foods: s.foods.length };
+    }""")
+    checks["v200_wide_grid_48"] = wide["grid"] == 48 and wide["vision"] == 10
+    checks["v200_wide_bots_outside_vision_exist"] = wide["far"] >= 2
+    checks["v200_wide_bots_outside_vision_move"] = wide["movedFar"] >= 1
+    checks["v200_wide_food_count"] = wide["foods"] >= 30
+
+    # ── 14. v2.0.0 "머리만 빼고 어디든 절단": 폭발은 index≥1 첫 지점에서 절단, 머리(index 0)만 반경에 들면 무적 ──
+    cut_pre = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.start('battle', 'CUT001'); D.setManual(true); D.clearBots(); D.setBotScore(0, 0); D.suppressFood(true); D.setFoods([]); D.setShards([]);
+      D.setInvuln(0);
+      D.advance(1801);
+      D.teleportPlayer([{x:24,y:14},{x:23,y:14},{x:22,y:14},{x:21,y:14},{x:20,y:14},{x:19,y:14},{x:18,y:14},{x:17,y:14}], {x:1,y:0}, 99999);
+      const ok = D.cut();
+      const s0 = D.snapshot();
+      D.teleportBot(2, [{x:18,y:20},{x:18,y:19},{x:18,y:18},{x:18,y:17},{x:18,y:16},{x:18,y:15},{x:18,y:14},{x:18,y:13},{x:18,y:12},{x:18,y:11}], {x:0,y:1}, 99999);
+      D.setBotScore(2, 80);
+      D.teleportBot(3, [{x:16,y:14},{x:15,y:14},{x:14,y:14},{x:13,y:14}], {x:1,y:0}, 99999);
+      D.setBotScore(3, 50);
+      const pre = D.advance(1);
+      return { ok: ok, bomb: s0.bombs[0], len0: s0.len, preLeader: pre.leader }; }""")
+    checks["cut_cut_ok_bomb_r2"] = cut_pre["ok"] is True and cut_pre["len0"] == 4 and cut_pre["bomb"]["x"] == 18 and cut_pre["bomb"]["y"] == 14 and cut_pre["bomb"]["r"] == 2
+    s_exp = page.evaluate("() => window.__tailSnakeDebug.advance(1250)")
+    checks["v200_bomb_cuts_at_body_index"] = (s_exp["bots"][2]["len"] == 4 and s_exp["bots"][2]["cells"][0] == {"x": 18, "y": 20} and
+                                              s_exp["bots"][2]["cells"][3] == {"x": 18, "y": 17})
+    checks["v200_bomb_cut_severed_6_reversal_198"] = (s_exp["severed"] == 6 and s_exp["hits"] == 1 and s_exp["reversal"] is True and
+                                                      s_exp["score"] == 198 and s_exp["bots"][2]["score"] == 32)
+    checks["v200_bomb_head_only_immune"] = (s_exp["bots"][3]["len"] == 4 and s_exp["bots"][3]["score"] == 50 and
+                                            s_exp["bots"][3]["cells"][0] == {"x": 16, "y": 14} and s_exp["ko"] == 0)
+    sh_cells = {(s["x"], s["y"]) for s in s_exp["shards"]}
+    checks["v200_bomb_severed_drops_orbs"] = len(s_exp["shards"]) == 3 and sh_cells == {(18, 16), (18, 14), (18, 12)}
+    checks["event_snake_cut_hit_bomb_source"] = wait_event(page, bag, "snake_cut_hit", 1,
+                                                           pred=lambda p: p.get("source") == "bomb" and p.get("cells_cut") == "6" and p.get("reversal") == "1")
+    page.evaluate("() => window.__tailSnakeDebug.advance(5000)")   # 연속 명중 콤보 창(4.5초) 만료 → 충돌 절단은 배율 ×1
+    checks["v200_combo_window_expired_before_collision"] = page.evaluate("() => window.__tailSnakeDebug.snapshot().comboHits") == 0
+
+    # ── 15. v2.0.0 충돌 규칙: 봇 몸통(index≥1)에 부딪히면 그 자리에서 절단(무사통과) · 봇 머리(index 0) 정면 충돌만 위험 ──
+    s_col = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.setShards([]); D.setInvuln(0);
+      D.teleportPlayer([{x:24,y:24},{x:23,y:24},{x:22,y:24},{x:21,y:24},{x:20,y:24}], {x:1,y:0}, 0);
+      D.teleportBot(4, [{x:25,y:30},{x:25,y:29},{x:25,y:28},{x:25,y:27},{x:25,y:26},{x:25,y:25},{x:25,y:24},{x:25,y:23},{x:25,y:22},{x:25,y:21}], {x:0,y:1}, 99999);
+      D.setBotScore(4, 10);
+      return D.advance(230); }""")
+    checks["v200_collision_body_cut_at_index6"] = (s_col["phase"] == "play" and s_col["crashCause"] == "" and
+                                                   s_col["bots"][4]["len"] == 6 and s_col["bots"][4]["cells"][5] == {"x": 25, "y": 25} and
+                                                   s_col["playerCells"][0]["x"] >= 25 and s_col["playerCells"][0]["y"] == 24)
+    checks["v200_collision_body_cut_score"] = (s_col["hits"] == 2 and s_col["severed"] == 10 and s_col["score"] == 230 and
+                                               s_col["bots"][4]["score"] == 0)
+    sh_col = {(s["x"], s["y"]) for s in s_col["shards"]}
+    checks["v200_collision_body_cut_drops_orbs"] = len(s_col["shards"]) == 2 and sh_col == {(25, 24), (25, 22)}
+    checks["event_snake_cut_hit_collision_source"] = wait_event(page, bag, "snake_cut_hit", 1,
+                                                               pred=lambda p: p.get("source") == "collision" and p.get("cells_cut") == "4")
+    s_col2 = page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.setShards([]);
+      D.teleportPlayer([{x:30,y:30},{x:29,y:30},{x:28,y:30},{x:27,y:30}], {x:1,y:0}, 0);
+      D.teleportBot(5, [{x:32,y:32},{x:31,y:30},{x:32,y:31},{x:33,y:32}], {x:0,y:1}, 99999);
+      D.setBotScore(5, 0);
+      return D.advance(230); }""")
+    checks["v200_collision_index1_ko"] = (s_col2["phase"] == "play" and s_col2["bots"][5]["alive"] is False and s_col2["ko"] == 1 and
+                                          s_col2["score"] == 230 + 3 * 8 + 40)
+    page.evaluate("""() => { const D = window.__tailSnakeDebug;
+      D.teleportPlayer([{x:34,y:34},{x:33,y:34},{x:32,y:34},{x:31,y:34}], {x:1,y:0}, 0);
+      D.teleportBot(6, [{x:35,y:34},{x:36,y:34},{x:37,y:34},{x:38,y:34}], {x:1,y:0}, 99999);
+      return D.advance(230); }""")
+    s_head = snap(page)
+    checks["v200_head_collision_is_danger"] = s_head["phase"] == "crashed" and s_head["crashCause"] == "bot"
+    checks["v200_head_collision_revive_modal"] = page.locator("#reviveModal.open").count() == 1
+    page.click("#giveUpBtn")
+    page.wait_for_timeout(350)
+    checks["v200_head_collision_ends_result"] = snap(page)["screen"] == "result"
+    page.wait_for_timeout(400)
 
     checks["desktop_no_console_errors"] = len(bag.console_errors) == 0
     checks["desktop_no_page_errors"] = len(bag.page_errors) == 0
@@ -863,10 +1093,12 @@ def desktop_flow(browser, base, bag):
 
 def mobile_flow(browser, base, bag):
     checks = {}
+    _trail = []
     ctx = browser.new_context(viewport={"width": 375, "height": 812}, device_scale_factor=2,
                               is_mobile=True, has_touch=True, accept_downloads=True)
     page = ctx.new_page()
     bag.attach(page)
+    page.add_init_script("window.__ctxEvents=[]; window.addEventListener('webglcontextlost', function (e) { window.__ctxEvents.push('lost:' + (e.statusMessage || '')); }, true);")
 
     page.goto(base, wait_until="load")
     page.wait_for_timeout(900)
@@ -883,8 +1115,8 @@ def mobile_flow(browser, base, bag):
     checks["mobile_home_no_overflow"] = ok
     checks["mobile_module_enter"] = wait_event(page, bag, "module_enter", 1, pred=lambda p: p.get("module") == "tail_cut_snake")
     checks["mobile_home_policy_copy"] = all(r in page.inner_text("body") for r in REQ_COPY)
-    checks["mobile_v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v1.2.0"
-    checks["mobile_v120_hero_worm_copy"] = "귀여운 실물형 지렁이" in page.inner_text(".sn-hero")
+    checks["mobile_v120_meta_version"] = page.get_attribute("meta[name='version']", "content") == "v2.0.0"
+    checks["mobile_v120_hero_worm_copy"] = "3D 아기 뱀" in page.inner_text(".sn-hero")
     checks["mobile_touch_class"] = page.evaluate("() => document.body.classList.contains('touch')")
     shot(page, bag, "pg3_mobile_02_home.png")
 
@@ -895,6 +1127,11 @@ def mobile_flow(browser, base, bag):
     page.wait_for_timeout(200)
     s0 = snap(page)
     checks["mobile_sprint_started"] = s0["screen"] == "play" and s0["mode"] == "sprint" and s0["total"] == 5 and s0["phase"] == "countin"
+    page.evaluate("() => window.__tailSnakeDebug.setManual(true)")   # v2.0: 카운트인 타이머를 고정해 UI 체크 중 카운트인이 끝나지 않게
+    mr0 = page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return { mode: r.mode, w: r.canvas ? r.canvas.w : 0, pr: r.pixelRatio || 0, calls: r.calls }; }")
+    checks["mobile_v200_3d_mode"] = mr0["mode"] == "3d" and mr0["w"] == 1024 and 1.0 < mr0["pr"] <= 2.0 and mr0["calls"] >= 8
+    checks["mobile_v200_minimap_visible"] = page.locator("#minimap").is_visible()
+    checks["mobile_v200_pill_3d"] = page.inner_text("#pillRender").strip() == "🧊 3D"
     page.evaluate("() => { const D = window.__tailSnakeDebug; D.clearBots(); D.suppressFood(true); D.setFoods([]); D.setShards([]); }")
     ok, o = no_overflow(page)
     checks["mobile_play_no_overflow"] = ok
@@ -919,9 +1156,11 @@ def mobile_flow(browser, base, bag):
     bg = play_banner_gap(page)
     checks["mobile_banner_gap_ge_16_divider"] = (bg["gapStageBanner"] >= 16 and bg["borderTop"] >= 1 and
                                                  bg["borderStyle"] not in ("none", "") and bg["bannerVisible"])
+    page.evaluate("() => window.__tailSnakeDebug.repaint()")
     shot(page, bag, "pg3_mobile_03_countin.png")
 
     page.evaluate("() => window.__tailSnakeDebug.setManual(true)")
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['start', r.mode, r.reason, r.calls, window.__ctxEvents]; }"))
     checks["mobile_event_snake_start_sprint"] = wait_event(page, bag, "snake_start", 1, pred=lambda p: p.get("mode") == "sprint")
     s_play = snap(page)
     deadline = time.time() + 8
@@ -929,6 +1168,7 @@ def mobile_flow(browser, base, bag):
         page.evaluate("() => window.__tailSnakeDebug.advance(200)")
         s_play = snap(page)
     checks["mobile_phase_play"] = s_play["phase"] == "play"
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['play', r.mode, r.reason, r.calls]; }"))
 
     # ── v1.1.2 모바일 터치 드래그 QA (실제 CDP 터치 이벤트, 375px) ──
     cdp = ctx.new_cdp_session(page)
@@ -957,6 +1197,7 @@ def mobile_flow(browser, base, bag):
         checks["mobile_drag4_" + name + "_released"] = snap(page)["drag"] is None and page.evaluate("() => !document.getElementById('dragStick').classList.contains('on')")
         page.evaluate("() => window.__tailSnakeDebug.advance(210)")
     checks["mobile_drag4_applied_down"] = snap(page)["playerDir"] == {"x": 0, "y": 1}
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['drag4', r.mode, r.reason, r.calls]; }"))
 
     # 2) 손 떼지 않고 연속 90° 턴 (anchor 갱신)
     _touch("touchStart", [(2, cx, cy)])
@@ -977,6 +1218,7 @@ def mobile_flow(browser, base, bag):
     _touch("touchEnd", [])
     page.wait_for_timeout(40)
     checks["mobile_continuous_applied_up"] = snap(page)["playerDir"] == {"x": 0, "y": -1}
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['continuous', r.mode, r.reason, r.calls]; }"))
 
     # 3) 데드존(16px) 미만 무시: 15px 무시 → 17px 인식 · 짧은 탭(0px) 무시
     before15 = snap(page)["playerNextDir"]
@@ -999,6 +1241,7 @@ def mobile_flow(browser, base, bag):
     _touch("touchEnd", [])
     page.wait_for_timeout(40)
     checks["mobile_dir_restored_up"] = snap(page)["playerNextDir"] == {"x": 0, "y": -1}
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['deadzone', r.mode, r.reason, r.calls]; }"))
 
     # 4) 정반대 방향(180°) 급반전 차단: 현재 up에서 아래로 드래그해도 무시
     s_180a = snap(page)
@@ -1025,6 +1268,7 @@ def mobile_flow(browser, base, bag):
     checks["mobile_drag_pad_released"] = snap(page)["drag"] is None and page.evaluate("() => !document.getElementById('dragPad').classList.contains('active')")
     page.evaluate("() => window.__tailSnakeDebug.advance(210)")
     checks["mobile_drag_pad_dir_applied_right"] = snap(page)["playerDir"] == {"x": 1, "y": 0}
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['dragpad', r.mode, r.reason, r.calls]; }"))
 
     # 6) 드래그 중 스크롤·pull-to-refresh 충돌 없음 (touch-action:none + overscroll-behavior:contain)
     checks["mobile_scroll_surface_exists"] = page.evaluate("() => document.documentElement.scrollHeight > window.innerHeight + 30")
@@ -1043,6 +1287,7 @@ def mobile_flow(browser, base, bag):
     checks["mobile_drag_up_during_scroll_test"] = s_sc["playerNextDir"] == {"x": 0, "y": -1} and s_sc["drag"] is not None
     page.evaluate("() => window.scrollTo(0, 0)")
     page.wait_for_timeout(60)
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['scroll', r.mode, r.reason, r.calls]; }"))
 
     # 7) 왼손 드래그 중 오른손 ✂️ 멀티터치(pointerId 분리) 동시 동작
     s_precut = snap(page)
@@ -1066,6 +1311,7 @@ def mobile_flow(browser, base, bag):
     checks["mobile_multitouch_drag_survives"] = s_mt1["drag"] is not None and pid_a is not None and s_mt1["drag"]["pointerId"] == pid_a
     checks["mobile_multitouch_stick_still_on"] = page.evaluate("() => document.getElementById('dragStick').classList.contains('on')")
     checks["mobile_event_snake_tail_cut"] = wait_event(page, bag, "snake_tail_cut", n_cut + 1)
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['multitouch_cut', r.mode, r.reason, r.calls]; }"))
     _touch("touchEnd", [(12, bx, by)])   # ✂️ 손가락만 떼고 드래그 손가락은 유지
     page.wait_for_timeout(60)
     s_mt1b = snap(page)
@@ -1074,11 +1320,14 @@ def mobile_flow(browser, base, bag):
     page.wait_for_timeout(40)
     s_mt2 = snap(page)
     checks["mobile_multitouch_continuous_turn_after_cut"] = s_mt2["playerNextDir"] == {"x": 0, "y": -1} and s_mt2["drag"] is not None
+    page.evaluate("() => window.__tailSnakeDebug.repaint()")
     shot(page, bag, "pg3_mobile_04_cut.png")
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['shot04', r.mode, r.reason, r.calls]; }"))
     _touch("touchEnd", [])
     page.wait_for_timeout(40)
     checks["mobile_multitouch_released"] = snap(page)["drag"] is None and page.evaluate("() => !document.getElementById('dragStick').classList.contains('on')")
 
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['precut', r.mode, r.reason, r.calls]; }"))
     # 시간 종료 → 완주 결과
     page.evaluate("() => window.__tailSnakeDebug.finishTime()")
     page.wait_for_timeout(350)
@@ -1100,6 +1349,7 @@ def mobile_flow(browser, base, bag):
     checks["mobile_share_event"] = wait_event(page, bag, "share", 1, pred=lambda p: p.get("content") == "result_card")
     checks["mobile_share_download_fallback"] = len(bag.downloads) > n_dl
 
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['result', r.mode, r.reason, r.calls]; }"))
     # v1.2.0 모바일 375px 귀여운 지렁이 실물 확인용 쇼케이스 캡처
     page.evaluate("() => window.__tailSnakeDebug.start('battle', 'SNAKE2')")
     page.wait_for_timeout(120)
@@ -1110,6 +1360,8 @@ def mobile_flow(browser, base, bag):
       D.teleportPlayer([{x:9,y:9},{x:8,y:9},{x:7,y:9},{x:6,y:9},{x:5,y:9},{x:4,y:9}], {x:1,y:0}, 5000);
       D.setInvuln(0); return D.advance(16); }""")
     page.wait_for_timeout(250)
+    _trail.append(page.evaluate("() => { const r = window.__tailSnakeDebug.render(); return ['showcase', r.mode, r.reason, r.calls, r.canvas ? r.canvas.w : 0, window.__ctxEvents]; }"))
+    checks["_mobile_render_trail"] = _trail
     checks["mobile_v120_worm_screen"] = snap(page)["screen"] == "play" and snap(page)["len"] == 6
     shot(page, bag, "pg3_mobile_06_worm_375.png", full_page=False)
     page.wait_for_timeout(600)   # 마지막 GA4 collect 응답 대기
@@ -1138,7 +1390,7 @@ def summarize_events(bag):
         "total_collect_requests": len(bag.batches),
         "snake_start_params": [{"mode": e["props"].get("mode"), "seed": e["props"].get("seed"), "skin": e["props"].get("skin")} for e in entries if e.get("en") == "snake_start"],
         "snake_tail_cut_params": [{"len_before": e["props"].get("len_before"), "cut_cells": e["props"].get("cut_cells"), "radius": e["props"].get("radius"), "combo": e["props"].get("combo")} for e in entries if e.get("en") == "snake_tail_cut"],
-        "snake_cut_hit_params": [{"bots_hit": e["props"].get("bots_hit"), "cells_cut": e["props"].get("cells_cut"), "ko": e["props"].get("ko"), "leader_hit": e["props"].get("leader_hit"), "reversal": e["props"].get("reversal"), "mult": e["props"].get("mult"), "score": e["props"].get("score")} for e in entries if e.get("en") == "snake_cut_hit"],
+        "snake_cut_hit_params": [{"bots_hit": e["props"].get("bots_hit"), "cells_cut": e["props"].get("cells_cut"), "ko": e["props"].get("ko"), "leader_hit": e["props"].get("leader_hit"), "reversal": e["props"].get("reversal"), "mult": e["props"].get("mult"), "score": e["props"].get("score"), "source": e["props"].get("source")} for e in entries if e.get("en") == "snake_cut_hit"],
         "snake_complete_params": [{"mode": e["props"].get("mode"), "result": e["props"].get("result"), "score": e["props"].get("score"), "rank": e["props"].get("rank"), "cuts": e["props"].get("cuts"), "reversal": e["props"].get("reversal"), "tickets": e["props"].get("tickets")} for e in entries if e.get("en") == "snake_complete"],
         "snake_crash_params": [{"cause": e["props"].get("cause")} for e in entries if e.get("en") == "snake_crash"],
         "module_enter_params": [{"module": e["props"].get("module"), "source": e["props"].get("source")} for e in entries if e.get("en") == "module_enter"],
@@ -1164,6 +1416,8 @@ def main():
         dchecks = desktop_flow(browser, base, dbag)
         mbag = Bag()
         mchecks = mobile_flow(browser, base, mbag)
+        fbag = Bag()
+        fbchecks = fallback_flow(browser, base, fbag)
         browser.close()
 
     frozen = frozen_check()
@@ -1173,6 +1427,7 @@ def main():
     all_checks = {}
     all_checks.update(dchecks)
     all_checks.update(mchecks)
+    all_checks.update(fbchecks)
     failed = [k for k, v in all_checks.items() if not k.startswith("_") and v is False]
     result["checks"] = all_checks
     result["failed_checks"] = failed

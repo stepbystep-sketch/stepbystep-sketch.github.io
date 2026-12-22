@@ -115,7 +115,7 @@ window.PLAYGROUND_HOME = {
     /* ───── 아케이드 ───── */
     {
       id: 'tail-snake', category: 'arcade', status: 'live', title: '꼬리 절단 스네이크',
-      hook: '동글동글 귀여운 실물형 지렁이로 태어났다! 길어질수록 위험하지만 꼬리를 자르면 역전된다 — 꼬리 절단 폭탄으로 1등 거대 지렁이를 한 방에 역전, 봇 15마리 60초 배틀·30초 스프린트까지.',
+      hook: '동글동글 귀여운 3D 아기 뱀이 나타났다! 넓은 아레나에서 내 주변만 또렷이 보이는 시야 안개·미니맵, 머리만 빼고 몸통 어디든 싹둑 절단 — 꼬리를 자르면 역전된다! 꼬리 절단 폭탄으로 1등 거대 뱀을 한 방에 역전, 봇 15마리 60초 배틀·30초 스프린트까지.',
       chips: ['꼬리 절단', '봇 15마리', '60초 역전 배틀', '결과 카드 PNG'],
       img: 'assets/home/thumb-tail-snake.webp', alt: '꼬리를 잘라 폭탄으로 던지는 꼬리 절단 스네이크 대표 이미지',
       href: 'tail-cut-snake.html', moduleKey: 'tail_cut_snake',
