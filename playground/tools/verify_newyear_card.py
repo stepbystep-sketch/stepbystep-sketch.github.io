@@ -529,6 +529,21 @@ def desktop_flow(browser, base, bag):
     save_png(nick_png, "ny_card_sample_nickname_ny-01.png", bag)
     fmt, size, nbytes = png_info(nick_png)
     checks["nick_png_ok"] = (fmt == "PNG" and size == (1080, 1350))
+    # 별명이 입력된 상태에서 저장 → GA4에는 별명 '텍스트' 0, 불린 플래그(nickname_used=1)만
+    n_dl_nick = len(bag.downloads)
+    page.click("#saveBtn")
+    page.wait_for_timeout(800)
+    checks["nick_save_download"] = (len(bag.downloads) == n_dl_nick + 1 and bag.downloads[-1].get("filename") == "bogeyking-2027-card-ny-01.png")
+    nick_ev_ok = wait_event(page, bag, "ny_card_download", 1, timeout_ms=7000, pred=lambda p: str(p.get("nickname_used")) == "1")
+    checks["nick_save_event_flag_only"] = nick_ev_ok
+    checks["nick_save_ga4_no_text"] = all("ZZNICK" not in json.dumps(e.get("params", {}), ensure_ascii=False) for e in bag.all_entries())
+    # 새로고침으로 상태 초기화(이후 공백·빈 별명·룰렛·afterZone 흐름 독립 검증)
+    page.reload(wait_until="load")
+    page.wait_for_timeout(1000)
+    checks["reload_resets_state"] = (snap(page)["phraseId"] == "ny-01" and snap(page)["nickname"] == "" and snap(page)["afterZoneVisible"] is False and
+                                     page.evaluate("() => window.__newyearCardDebug.imagesReady()") is True)
+    lay_no = layout(page)
+    no_nick_top = lay_no["phrase"]["blockTop"]
     # 공백만 입력 → 미표시
     page.fill("#nickInput", "   ")
     page.wait_for_timeout(120)
@@ -706,6 +721,7 @@ def desktop_flow(browser, base, bag):
         blob = json.dumps(e.get("params", {}), ensure_ascii=False) + json.dumps(e.get("props", {}), ensure_ascii=False)
         if "ZZNICK" in blob:
             ga_bad.append(e.get("en"))
+    checks["nick_flag_present_in_download_event"] = any(str(e.get("props", {}).get("nickname_used")) == "1" for e in bag.all_entries() if e.get("en") == "ny_card_download")
     checks["nick_not_in_any_request"] = len(leak_req) == 0
     checks["nick_not_in_ga4_payloads"] = len(ga_bad) == 0
     # 허용: nickname_used(0/1 불린 플래그)만 예외 — 별명 '텍스트' 파라미터는 0개
