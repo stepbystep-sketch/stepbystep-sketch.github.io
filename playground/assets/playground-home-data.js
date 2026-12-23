@@ -175,6 +175,16 @@ window.PLAYGROUND_HOME = {
     },
 
     /* ───── 캐릭터·변환 놀이 (무사진 1단계) ───── */
+    // 2026-12-23: 캐릭터·변환 놀이 카테고리 최초 LIVE — 「보기왕 새해 덕담 카드 메이커」(시즌 특집 2026-12-26~2027-01-01)
+    {
+      id: 'newyear-card', category: 'character', status: 'live', title: '보기왕 새해 덕담 카드 메이커',
+      hook: '2027 새해 덕담 12종 × 보기왕 표정 6종 × 배경 테마 4종! 운빨 덕담 랜덤 룰렛을 돌리면 0.6초 만에 문구·표정·테마가 자동 선택돼요. 희귀 등급(S/A/B)·폭죽·팡파르, 3D 호일 틸트 미리보기, 1080×1350 카드 PNG 저장·공유까지 3초 완성 — 100% 무제한 무료.',
+      chips: ['2027 덕담 12종', '운빨 룰렛·희귀 등급', '보기왕 표정 6종', '1080×1350 카드 PNG'],
+      img: 'assets/home/thumb-newyear-card.webp',
+      alt: '별눈으로 웃는 보기왕 두 캐릭터와 2027 NEW YEAR 보기왕 새해 덕담 카드 메이커 대표 이미지',
+      href: 'newyear-card.html', moduleKey: 'newyear_card',
+      cta: '지금 덕담 카드 만들기 →'
+    },
     {
       id: 'character-play', category: 'character', status: 'soon', title: '캐릭터·별명·관상 놀이터',
       hook: '사진 없이 3초 선택만으로 뽑는 별명·전생·관상 캐릭터 카드. 실사진 수집 없이 안전하게 즐기는 오락용 캐릭터 놀이 (AI 생성 일러스트).',
