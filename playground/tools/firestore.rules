@@ -1,0 +1,145 @@
+rules_version = '2';
+// ─────────────────────────────────────────────────────────────────────────────
+// 놀이터 Firebase Firestore Security Rules — v1.0.0 (2026-12-23)
+// 프로젝트: stepbystep-playground (Spark 무료 티어 · Cloud Functions 없음)
+//
+// 적용 방법: Firebase 콘솔 → Firestore Database → 규칙(Rules) 탭에 이 파일 전체를
+//            붙여넣고 게시(Publish). Cloud Firestore 데이터베이스가 아직 없다면
+//            먼저 '데이터베이스 만들기'(프로덕션 모드 · asia-northeast3 등) 후 게시.
+//
+// 문서 구조
+//   users/{uid}                    { nickname, nicknameLower, provider, createdAt, updatedAt }
+//   nicknames/{lower}              { uid, nickname, createdAt }            중복 방지 인덱스
+//   scores/{boardId}/entries/{uid} { uid, nickname, mode, metric, value, score,
+//                                    absDiffMs, grade, revived, detail, createdAt, updatedAt }
+//     boardId = classic_snake_{comfort|classic|speed}
+//             | stopwatch_5s_{5s|10s|random}
+//             | tail_cut_snake_{battle|sprint}
+//             | neon_ladder
+//     metric  = 'score' (높을수록 상위) | 'absDiffMs' (낮을수록 상위) | 'plays' (높을수록 상위)
+//
+// 핵심 보호(제미나이 599행 초안 · Muse 601행 채택)
+//   · users / nicknames / scores 모두 본인 UID만 쓰기·삭제(읽기는 랭킹 공개)
+//   · 최고기록 하향 덮어쓰기 금지 (갱신은 '더 좋은 기록'일 때만)
+//   · 게임별 물리 상한(Hard Cap) · 10초 쓰기 쿨다운 · revived(부활 사용) 플래그 필수
+//   · Spark 한계: 서버 검증(Cloud Functions) 불가 → 클라이언트 조작 방어는 위 규칙 +
+//     랭킹 화면 '커뮤니티 기록' 표기 + 관리자 이상치 삭제 경로로 완화.
+// ─────────────────────────────────────────────────────────────────────────────
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function validNick(n) {
+      return n is string
+        && n.size() >= 2
+        && n.size() <= 12
+        && n.matches('^[가-힣A-Za-z0-9_]+$');
+    }
+
+    // ── 게임 보드 분류 ──
+    function isStopwatchBoard(b) {
+      return b.matches('^stopwatch_5s_(5s|10s|random)$');
+    }
+    function isScoreBoard(b) {
+      return b.matches('^classic_snake_(comfort|classic|speed)$')
+        || b.matches('^tail_cut_snake_(battle|sprint)$');
+    }
+    function isLadderBoard(b) {
+      return b == 'neon_ladder';
+    }
+    function validBoard(b) {
+      return isStopwatchBoard(b) || isScoreBoard(b) || isLadderBoard(b);
+    }
+    function metricFor(b) {
+      return isStopwatchBoard(b) ? 'absDiffMs' : (isLadderBoard(b) ? 'plays' : 'score');
+    }
+    function capFor(b) {
+      // classic_snake: 20×20 그리드(최대 400칸) 기준 여유 상한 20,000점
+      // tail_cut_snake: 100,000점 · neon_ladder: 누적 완주 100,000판 · stopwatch: 오차 120,000ms(120초)
+      return b.matches('^classic_snake_') ? 20000 : (isStopwatchBoard(b) ? 120000 : 100000);
+    }
+
+    // 점수 문서 무결성(필드·상한·메트릭 일관성)
+    function validPayload(boardId, d) {
+      return d.keys().hasOnly(['uid', 'nickname', 'mode', 'metric', 'value', 'score', 'absDiffMs', 'grade', 'revived', 'detail', 'createdAt', 'updatedAt'])
+        && d.uid == request.auth.uid
+        && d.nickname is string && d.nickname.size() >= 2 && d.nickname.size() <= 12
+        && d.mode is string && d.mode.size() <= 12
+        && d.metric == metricFor(boardId)
+        && d.value is number && d.value >= 0 && d.value <= capFor(boardId)
+        && d.score is number && d.score >= 0 && d.score <= capFor(boardId)
+        && d.absDiffMs is number && d.absDiffMs >= 0 && d.absDiffMs <= 120000
+        && d.grade is string && d.grade.size() <= 6
+        && d.revived is bool
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp
+        && (
+          (d.metric == 'score' && d.value == d.score && d.absDiffMs == 0)
+          || (d.metric == 'absDiffMs' && d.value == d.absDiffMs && d.score == 0)
+          || (d.metric == 'plays' && d.score == 0 && d.absDiffMs == 0)
+        )
+        && (!('detail' in d) || (d.detail is map && d.detail.size() <= 10));
+    }
+
+    // 하향 덮어쓰기 금지: 더 좋은 기록일 때만 갱신 허용
+    function isImprovement(boardId, next, prev) {
+      return isStopwatchBoard(boardId) ? next.value < prev.value : next.value > prev.value;
+    }
+
+    // ── 프로필(본인만 읽기/쓰기/삭제) ──
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['nickname', 'nicknameLower', 'provider', 'createdAt', 'updatedAt'])
+        && validNick(request.resource.data.nickname)
+        && request.resource.data.nicknameLower == request.resource.data.nickname.lower()
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['nickname', 'nicknameLower', 'provider', 'createdAt', 'updatedAt'])
+        && validNick(request.resource.data.nickname)
+        && request.resource.data.nicknameLower == request.resource.data.nickname.lower()
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(uid);
+    }
+
+    // ── 닉네임 중복 방지 인덱스 (읽기는 공개 — 중복 확인용) ──
+    match /nicknames/{lower} {
+      allow read: if true;
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/nicknames/$(lower))
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && validNick(request.resource.data.nickname)
+        && request.resource.data.nickname.lower() == lower;
+      allow update: if false;   // 변경 = 기존 인덱스 삭제 + 새 인덱스 생성(트랜잭션)
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ── 커뮤니티 랭킹(공개 읽기 · 본인 문서만 쓰기/삭제) ──
+    match /scores/{boardId}/entries/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid)
+        && validBoard(boardId)
+        && validPayload(boardId, request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(uid)
+        && validBoard(boardId)
+        && validPayload(boardId, request.resource.data)
+        && isImprovement(boardId, request.resource.data, resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.time >= resource.data.updatedAt + duration.value(10, 's');   // 10초 쓰기 쿨다운
+      allow delete: if isOwner(uid);
+    }
+
+    // 그 밖의 모든 경로 금지
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

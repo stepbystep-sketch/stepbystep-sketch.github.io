@@ -206,7 +206,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
      crossorigin="anonymous"></script>
 </head>
-<body data-skin="neon">
+<body data-skin="neon" data-pg-game="tail_cut_snake">
 <div class="pg-wrap">
 
   <header class="pg-top">
@@ -215,6 +215,7 @@
       <span>놀이터 <span class="brand-sub">· 아케이드</span></span>
     </a>
     <div class="top-right">
+      <span data-pg-auth-top></span>
       <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false" aria-label="소리 끄기" title="소리 켜기/끄기">🔊</button>
       <span class="ticket-chip" aria-label="놀이터 티켓 잔액">🎟 <span id="ticketChip">0</span>장 <button type="button" id="walletAddBtn" aria-label="티켓 더 받기">+</button></span>
       <a class="nav-link" href="./">놀이터 허브</a>
@@ -367,6 +368,7 @@
           <h2 style="margin:0 0 10px;font-size:17px">최종 순위 TOP 5</h2>
           <ul class="result-list" id="resultList"></ul>
           <p class="seed-note">이번 판 시드 <b id="resSeed">------</b> — 같은 시드는 같은 봇 이동·먹이 배치로 시작해요. <span id="resTicketNote"></span></p>
+          <div class="pg-auth-result" data-pg-auth-result hidden></div>
           <div class="result-actions">
             <button type="button" class="pg-btn primary" id="playAgainBtn">🔄 다시 도전</button>
             <button type="button" class="pg-btn ghost" id="resultHomeBtn">🏠 홈으로</button>
@@ -442,6 +444,7 @@
 </div>
 
 <script src="assets/playground-shared.js"></script>
+<script src="assets/playground-auth.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1489,6 +1492,14 @@
       cuts: G.cuts, hits: G.hits, ko: G.ko, reversal: G.reversal ? 1 : 0, max_combo: G.maxCombo, tickets: earned + bonus,
       bites: G.bites || 0, tail_lost: G.tailLost || 0, revenge: G.revenge || 0
     });
+    // Google 로그인 사용자는 커뮤니티 랭킹으로 동기화(게스트는 닫기 가능한 로그인 안내 1회만 · 게임 로직 무변경)
+    if (window.PlaygroundAuth && G.score > 0) {
+      window.PlaygroundAuth.reportResult({
+        boardId: 'tail_cut_snake_' + G.mode.id, score: G.score,
+        meta: { mode: G.mode.id, rank: rank, cuts: G.cuts, len: G.player.cells.length, reversal: G.reversal ? 1 : 0 },
+        revived: (G.reviveCount || 0) > 0
+      });
+    }
     renderResult(resultView);
     showScreen('result');
   }

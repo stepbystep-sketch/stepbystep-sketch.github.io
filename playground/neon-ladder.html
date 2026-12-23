@@ -176,7 +176,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
      crossorigin="anonymous"></script>
 </head>
-<body data-skin="neon">
+<body data-skin="neon" data-pg-game="neon_ladder">
 <div class="pg-wrap">
 
   <header class="pg-top">
@@ -185,6 +185,7 @@
       <span>놀이터 <span class="brand-sub">· 코너 2</span></span>
     </a>
     <div class="top-right">
+      <span data-pg-auth-top></span>
       <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false" aria-label="소리 끄기" title="소리 켜기/끄기">🔊</button>
       <span class="ticket-chip" aria-label="놀이터 티켓 잔액">🎟 <span id="ticketChip">0</span>장 <button type="button" id="walletAddBtn" aria-label="티켓 더 받기">+</button></span>
       <a class="nav-link" href="./">놀이터 허브</a>
@@ -339,6 +340,7 @@
           <h2 style="margin:0 0 10px;font-size:17px">오늘의 핀볼 결과</h2>
           <ul class="result-list" id="resultList"></ul>
           <p class="seed-note">같은 시드(<b id="seedNoteVal">------</b>)는 누가 열어도 같은 결과예요. 당첨자와 공의 경로는 시작 시 시드로 확정된 순수 랜덤이에요.</p>
+          <div class="pg-auth-result" data-pg-auth-result hidden></div>
           <div class="result-actions">
             <button type="button" class="pg-btn ghost" id="rerollBtn">🎯 한 판 더 (무료)</button>
             <button type="button" class="pg-btn primary" id="playSeedBtn" hidden>▶ 이 시드로 내가 드롭!</button>
@@ -401,6 +403,7 @@
 </div>
 
 <script src="assets/playground-shared.js"></script>
+<script src="assets/playground-auth.js"></script>
 <script>
 (function () {
   'use strict';
@@ -2520,6 +2523,14 @@
       hits: r.traj.hits.length, duration_ms: durationMs, tickets: earned,
       skin: currentSkin(), ad_mode: PG.config.adMode, reroll: r.reroll ? 1 : 0
     });
+    // Google 로그인 사용자는 커뮤니티 랭킹(누적 완주)으로 동기화(게스트는 닫기 가능한 로그인 안내 1회만 · 게임 로직 무변경)
+    if (window.PlaygroundAuth) {
+      window.PlaygroundAuth.reportResult({
+        boardId: 'neon_ladder', score: Number(st.played) || 0,
+        meta: { plays: Number(st.played) || 0, seed: r.seed, players: r.N, hits: r.traj.hits.length },
+        revived: false
+      });
+    }
 
     resultView = buildResultView(r);
     renderResult(resultView);
