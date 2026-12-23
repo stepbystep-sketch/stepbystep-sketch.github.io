@@ -853,21 +853,19 @@ def mobile_flow(browser, base, bag):
     checks["mobile_save_card_download"] = len(bag.downloads) == n_dl + 1 and bag.downloads[-1]["filename"].endswith(".png")
     checks["mobile_console_clean"] = len(bag.console_errors) == 0 and len(bag.page_errors) == 0
 
-    # 라이브 375px 대표 스크린샷: 결과 카드가 보이도록 스테이지(블라인드 → 정지 결과)로 스크롤해 캡처
+    # 라이브 375px 대표 스크린샷: 토스트가 사라진 뒤 스테이지(정지된 다이얼) + 결과 배지가 함께 보이도록 스크롤해 캡처
     if TAG == "live":
         dl = os.path.join(WORKSPACE, "downloads", "stopwatch-5s-375px.png")
         os.makedirs(os.path.dirname(dl), exist_ok=True)
-        page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_timeout(200)
-        page.locator("#stageCard").scroll_into_view_if_needed()
-        page.wait_for_timeout(250)
+        page.wait_for_timeout(3100)   # '결과 카드 PNG 저장' 토스트 사라짐 대기
+        page.evaluate("""() => { const el = document.getElementById('stageCard'); const y = el.getBoundingClientRect().top + window.scrollY - 10; window.scrollTo({ top: y, behavior: 'instant' }); }""")
+        page.wait_for_timeout(350)
         page.screenshot(path=dl, full_page=False)
         bag.screenshots.append("downloads/stopwatch-5s-375px.png")
     elif os.environ.get("PG_MOBILE_SHOT"):
-        page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_timeout(200)
-        page.locator("#stageCard").scroll_into_view_if_needed()
-        page.wait_for_timeout(250)
+        page.wait_for_timeout(3100)
+        page.evaluate("""() => { const el = document.getElementById('stageCard'); const y = el.getBoundingClientRect().top + window.scrollY - 10; window.scrollTo({ top: y, behavior: 'instant' }); }""")
+        page.wait_for_timeout(350)
         page.screenshot(path=os.environ["PG_MOBILE_SHOT"], full_page=False)
 
     ctx.close()
