@@ -1,9 +1,17 @@
 /*!
- * 놀이터 공용 인증·랭킹 모듈 (playground-auth.js) — v1.0.0 · 2026-12-23
+ * 놀이터 공용 인증·랭킹 모듈 (playground-auth.js) — v1.1.0 · 2026-12-23
  * ---------------------------------------------------------------------
  * Firebase 인증(Google 로그인) + Firestore 최고기록·커뮤니티 랭킹 공용 모듈.
  *  - Firebase v11 modular ESM SDK를 CDN에서 동적 import() — 실패해도 게임/게스트 플레이는 100% 무장애
  *  - 'Google로 계속하기' 원클릭(signInWithPopup 우선 → 팝업 차단/미지원 시 signInWithRedirect 자동 폴백)
+ *  - v1.1.0 (2026-12-23, Chae 실기기 버그 수정):
+ *      · 인앱 WebView/앱 브라우저 감지(KAKAOTALK·NAVER·Instagram·FBAN/FBAV·Line·DaumApps·wv·일반 Android WebView·iOS 비-Safari)
+ *        → 인앱에서는 Google OAuth가 세션을 공유하지 못해 아이디 입력/차단으로 막히므로 진행 전에 안내 배너·모달
+ *        → '크롬으로 열기'(Android intent:// 스킴, 현재 path/query 보존) + '주소 복사' 원탭 탈출 (iOS는 Safari 안내+주소 복사)
+ *      · 일반 모바일 Chrome/Safari: 팝업 실패 코드 확대(popup-blocked·operation-not-supported-in-this-environment·
+ *        web-storage-unsupported·unsupported-persistence-type·network-request-failed) → 자동 signInWithRedirect 폴백,
+ *        getRedirectResult 복귀 성공/실패/미완료 안내, 지속성 명시(browserLocalPersistence→browserSessionPersistence→inMemory)
+ *      · 로그인 에러·취소 시 한국어 안내 + 모바일 외부 브라우저 버튼 노출
  *  - 최초 1회 고유 닉네임 등록(2~12자 한글/영문/숫자/_ · 사칭·금지어 차단 · nicknames/{lower} 트랜잭션 중복 방지)
  *  - 게스트 → 로그인 최고기록 Math.max 1회 병합(절대 하향 덮어쓰기 금지 — 더 높은 값만 갱신)
  *  - 계정·기록 즉시 삭제(2단계 확인) → users/{uid} · nicknames/{lower} · scores/{boardId}/entries/{uid} 일괄 삭제 + deleteUser(user)
@@ -34,7 +42,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var SDK_VERSION = '11.6.0';
   var CDN_BASE = 'https://www.gstatic.com/firebasejs/' + SDK_VERSION + '/';
 
@@ -56,6 +64,64 @@
   var TIMEOUT_READ = 6500;
   var TIMEOUT_WRITE = 9500;
   var DB_BACKOFF_MS = 30000;
+  var SS_REDIRECT_PENDING = 'pg_auth_redirect_pending_v1';   // signInWithRedirect 직전 기록 → 복귀 시 미완료 감지
+  var REDIRECT_PENDING_TTL = 180000;                          // 3분 이내만 유효
+  var POPUP_REDIRECT_FALLBACK_CODES = [
+    'popup-blocked', 'operation-not-supported-in-this-environment',
+    'web-storage-unsupported', 'unsupported-persistence-type', 'network-request-failed'
+  ];
+
+  /* ───────────── 환경 감지(인앱 WebView · 모바일 브라우저) ───────────── */
+  /* 앱 안 WebView는 기존 Chrome/Safari의 Google 로그인 세션을 공유하지 못하고 Google이 OAuth를 차단(disallowed_useragent)하므로
+     아이디를 직접 입력하거나 연결이 끊긴 화면이 된다 → 진행 전에 크롬/외부 브라우저로 탈출 안내 */
+  var INAPP_UA_RE = /(KAKAOTALK|KAKAOSTORY|NAVER|Instagram|FBAN\/|FBAV\/|FB_IAB|Line\/|DaumApps|DaumAndroid|MicroMessenger|TikTok|musical_ly|BytedanceWebview|WhatsApp|Snapchat|Twitter|LinkedInApp|Pinterest|Everytime|;\s*wv\)|WebView)/i;
+  var INAPP_APP_NAMES = [
+    ['KAKAOTALK', '카카오톡'], ['KAKAOSTORY', '카카오스토리'], ['NAVER', '네이버 앱'], ['Instagram', '인스타그램'],
+    ['FBAN', '페이스북'], ['FBAV', '페이스북'], ['FB_IAB', '페이스북'], ['Line/', '라인'],
+    ['DaumApps', '다음 앱'], ['DaumAndroid', '다음 앱'], ['MicroMessenger', '위챗'], ['musical_ly', '틱톡'],
+    ['TikTok', '틱톡'], ['BytedanceWebview', '틱톡'], ['WhatsApp', '왓츠앱'], ['Snapchat', '스냅챗'],
+    ['Twitter', 'X 앱'], ['LinkedInApp', '링크드인'], ['Pinterest', '핀터레스트'], ['Everytime', '에브리타임']
+  ];
+  function detectEnv() {
+    var ua = '';
+    try { ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || ''); } catch (e) {}
+    var isAndroid = /Android/i.test(ua);
+    var isIOS = /iPhone|iPad|iPod/i.test(ua);
+    var tokenHit = '';
+    for (var i = 0; i < INAPP_APP_NAMES.length; i++) {
+      if (ua.indexOf(INAPP_APP_NAMES[i][0]) >= 0) { tokenHit = INAPP_APP_NAMES[i][1]; break; }
+    }
+    var uaToken = INAPP_UA_RE.test(ua);
+    var standaloneMobile = false;   // Chrome/삼성인터넷/파이어폭스/오페라/엣지 등 일반 모바일 브라우저
+    var browserName = '';
+    if (isAndroid) {
+      standaloneMobile = /Chrome\/|Firefox\/|SamsungBrowser\/|OPR\/|Edg\//i.test(ua) && !/;\s*wv\)/i.test(ua) && !/Version\/[\d.]+/i.test(ua);
+      if (/SamsungBrowser\//i.test(ua)) browserName = 'samsung';
+      else if (/Firefox\//i.test(ua)) browserName = 'firefox';
+      else if (/OPR\//i.test(ua)) browserName = 'opera';
+      else if (/Edg\//i.test(ua)) browserName = 'edge';
+      else if (/Chrome\//i.test(ua)) browserName = 'chrome';
+    } else if (isIOS) {
+      if (/CriOS\//i.test(ua)) { standaloneMobile = true; browserName = 'chrome-ios'; }
+      else if (/FxiOS\//i.test(ua)) { standaloneMobile = true; browserName = 'firefox-ios'; }
+      else if (/EdgiOS\//i.test(ua)) { standaloneMobile = true; browserName = 'edge-ios'; }
+      else if (/OPiOS\//i.test(ua)) { standaloneMobile = true; browserName = 'opera-ios'; }
+      else if (/Safari\//i.test(ua) && /Version\//i.test(ua)) { standaloneMobile = true; browserName = 'safari'; }
+    }
+    /* Android: wv 토큰·Version/ 토큰·Chrome 계열 토큰이 아예 없는 WebView → 인앱으로 판정
+       iOS: 알려진 인앱 토큰이거나 Safari/서드파티 브라우저(CriOS·FxiOS·EdgiOS·OPiOS)가 아니면 인앱으로 판정 */
+    var inapp = false;
+    if (uaToken) inapp = true;
+    else if (isAndroid && !standaloneMobile) inapp = true;
+    else if (isIOS && !standaloneMobile) inapp = true;
+    var appName = tokenHit || (inapp ? (isIOS ? 'iOS 앱 WebView' : (isAndroid ? 'Android 앱 WebView' : '인앱 WebView')) : '');
+    return {
+      ua: ua, isAndroid: isAndroid, isIOS: isIOS, isMobile: isAndroid || isIOS,
+      inapp: inapp, appName: appName, browser: browserName, standaloneMobile: standaloneMobile
+    };
+  }
+  var ENV = detectEnv();
+  var INAPP_MSG = '지금은 앱 안 화면이라 구글 계정이 연결되지 않아요 · 크롬/외부 브라우저로 열면 터치 한 번으로 로그인돼요!';
 
   /* ───────────── 랭킹 보드 정의 ───────────── */
   var BOARDS = {
@@ -111,7 +177,8 @@
     inited: false,
     nickMode: 'register',
     deleteStage: 0,
-    deleteBusy: false
+    deleteBusy: false,
+    authNotice: null        // 로그인 에러/취소/리다이렉트 미완료 안내 { kind, code, message }
   };
 
   /* ───────────── 유틸 ───────────── */
@@ -264,6 +331,8 @@
     if (code === 'popup-closed-by-user' || code === 'cancelled-popup-request' || code === 'user-cancelled') {
       return { code: 'cancelled', message: '로그인 창을 닫았어요. 게스트로 계속 즐겨주세요.' };
     }
+    if (code === 'operation-not-supported-in-this-environment') return { code: 'operation-not-supported-in-this-environment', message: '이 환경에서는 팝업 로그인이 지원되지 않아 다른 방식으로 이동할게요.' };
+    if (code === 'web-storage-unsupported' || code === 'unsupported-persistence-type') return { code: code, message: '브라우저 저장소가 막혀 있어 다른 방식으로 로그인을 시도할게요.' };
     if (code === 'network-request-failed') return { code: 'network', message: '네트워크 연결을 확인해 주세요 — 게스트로 계속 즐길 수 있어요.' };
     if (code === 'unauthorized-domain') return { code: 'unauthorized-domain', message: '이 주소(도메인)는 아직 Google 로그인이 허용되지 않았어요.' };
     if (code === 'operation-not-allowed') return { code: 'operation-not-allowed', message: 'Google 로그인이 아직 활성화되지 않았어요.' };
@@ -274,7 +343,7 @@
 
   /* ───────────── Firebase 드라이버 (동적 import) ───────────── */
   function createFirebaseDriver() {
-    var st = { loadPromise: null, mods: null, app: null, auth: null, db: null, sdkError: null };
+    var st = { loadPromise: null, mods: null, app: null, auth: null, db: null, sdkError: null, persistence: 'unknown' };
 
     function load() {
       if (st.loadPromise) return st.loadPromise;
@@ -289,7 +358,20 @@
         st.app = app;
         st.auth = authMod.getAuth(app);
         try { st.db = fsMod.getFirestore(app); } catch (e) { st.db = null; }
-        return st;
+        /* 리다이렉트 복귀에도 로그인이 유지되도록 지속성을 명시(기본 localStorage/IndexedDB 우선 →
+           차단된 프라이빗 모드에서는 sessionStorage → 그래도 막히면 메모리(리다이렉트 불가, 팝업만)) */
+        var persist;
+        try {
+          persist = authMod.setPersistence(st.auth, authMod.browserLocalPersistence).then(function () { st.persistence = 'local'; })
+            .catch(function () {
+              return authMod.setPersistence(st.auth, authMod.browserSessionPersistence).then(function () { st.persistence = 'session'; })
+                .catch(function () {
+                  return authMod.setPersistence(st.auth, authMod.inMemoryPersistence).then(function () { st.persistence = 'memory'; })
+                    .catch(function () { st.persistence = 'unknown'; });
+                });
+            });
+        } catch (e) { st.persistence = 'unknown'; persist = Promise.resolve(); }
+        return persist.then(function () { return st; });
       }).catch(function (e) {
         st.sdkError = e;
         st.loadPromise = null;
@@ -307,6 +389,7 @@
     return {
       load: load,
       raw: function () { return st; },
+      persistence: function () { return st.persistence; },
       onAuthStateChange: function (cb) {
         return load().then(function () {
           return st.mods.auth.onAuthStateChanged(st.auth, function (u) {
@@ -317,7 +400,8 @@
       getRedirectResult: function () {
         return load().then(function () {
           return st.mods.auth.getRedirectResult(st.auth).then(function (res) {
-            return res && res.user ? { uid: res.user.uid } : null;
+            if (res && res.user) return { uid: res.user.uid, method: 'redirect' };
+            return null;
           });
         });
       },
@@ -492,6 +576,12 @@
   function getPublicState() {
     return {
       version: VERSION, game: S.game, sdk: S.sdkState, db: S.dbState, authReady: S.authReady,
+      environment: {
+        inapp: !!ENV.inapp, app: ENV.appName || '', isAndroid: !!ENV.isAndroid, isIOS: !!ENV.isIOS,
+        browser: ENV.browser || '', standaloneMobile: !!ENV.standaloneMobile
+      },
+      persistence: S.persistence || '',
+      authNotice: S.authNotice ? { kind: S.authNotice.kind, code: S.authNotice.code, message: S.authNotice.message } : null,
       user: S.user ? { uid: S.user.uid, nickname: S.user.nickname || '', nicknameLower: S.user.nicknameLower || '' } : null,
       lastResult: S.lastResult ? {
         status: S.lastResult.status, boardId: S.lastResult.boardId,
@@ -500,6 +590,53 @@
       } : null,
       lastError: S.sdkError || S.dbError || ''
     };
+  }
+
+  /* ───────────── 리다이렉트 복귀 처리 ───────────── */
+  function readRedirectPending() {
+    var raw = ssGet(SS_REDIRECT_PENDING);
+    if (!raw) return null;
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return null;
+      var age = Date.now() - Number(o.at || 0);
+      if (isNaN(age) || age < 0 || age > REDIRECT_PENDING_TTL) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function clearRedirectPending() { try { window.sessionStorage.removeItem(SS_REDIRECT_PENDING); } catch (e) {} }
+  function setAuthNotice(kind, code, message) {
+    S.authNotice = { kind: kind || 'error', code: code || '', message: message || '' };
+  }
+  function clearAuthNotice() { S.authNotice = null; }
+
+  function handleRedirectResult(d) {
+    var pending = readRedirectPending();
+    return Promise.resolve().then(function () { return d.getRedirectResult(); }).then(function (res) {
+      clearRedirectPending();
+      if (res && res.uid) {
+        clearAuthNotice();
+        track('auth_signin_success', { method: 'redirect' });
+        return;
+      }
+      /* 리다이렉트로 나갔다가 로그인을 완료하지 못하고 돌아온 경우(뒤로가기·차단 등) → 1회 안내 */
+      if (pending && !S.authUser) {
+        var msg = (ENV.isMobile
+          ? 'Google 로그인을 완료하지 못하고 돌아왔어요. 다시 시도하거나 크롬/Safari 주소창에 주소를 붙여넣어 열어 주세요.'
+          : 'Google 로그인을 완료하지 못하고 돌아왔어요. 다시 시도해 주세요.');
+        setAuthNotice('redirect-incomplete', 'redirect-incomplete', msg);
+        toast(msg);
+        track('auth_redirect_incomplete', { game: S.game });
+        renderAll();
+      }
+    }).catch(function (e) {
+      clearRedirectPending();
+      var info = authErrorInfo(e);
+      setAuthNotice('error', info.code, info.message);
+      toast(info.message);
+      track('auth_signin_fail', { code: info.code, method: 'redirect' });
+      renderAll();
+    });
   }
 
   /* ───────────── 드라이버 연결 ───────────── */
@@ -518,12 +655,9 @@
     Promise.resolve(start).then(function () {
       S.sdkState = 'ready';
       S.sdkError = '';
-      // redirect 로그인 결과 처리(실패는 조용히 무시)
-      if (typeof d.getRedirectResult === 'function') {
-        Promise.resolve().then(function () { return d.getRedirectResult(); }).catch(function (e) {
-          S.lastError = authErrorInfo(e).message;
-        });
-      }
+      try { S.persistence = (typeof d.persistence === 'function') ? d.persistence() : (S.mock ? 'mock' : 'unknown'); } catch (e) { S.persistence = 'unknown'; }
+      // redirect 로그인 결과 처리(성공·실패·미완료 복귀 안내까지)
+      if (typeof d.getRedirectResult === 'function') handleRedirectResult(d);
       return d.onAuthStateChange(handleAuthUser);
     }).catch(function (e) {
       S.sdkState = 'unavailable';
@@ -544,6 +678,8 @@
       emitChange();
       return;
     }
+    clearRedirectPending();
+    clearAuthNotice();
     var uid = user.uid;
     S.authUser = { uid: uid };
     track('auth_state', { signed_in: 1 });
@@ -599,12 +735,19 @@
   /* ───────────── 로그인/로그아웃 ───────────── */
   function signIn(ev) {
     if (S.busy) return Promise.resolve({ ok: false, code: 'busy' });
+    /* 인앱 WebView는 Google OAuth 세션을 공유하지 못해 아이디 입력/차단으로 막힘 → 진행하지 않고 탈출 안내 */
+    if (ENV.inapp) {
+      track('auth_inapp_block', { game: S.game, app: (ENV.appName || 'inapp').slice(0, 30) });
+      openInappModal();
+      return Promise.resolve({ ok: false, code: 'inapp', inapp: true });
+    }
     if (S.sdkState === 'unavailable') {
       toast('로그인 서버에 연결할 수 없어요. 게스트로 계속 즐겨주세요.');
       renderAll();
       return Promise.resolve({ ok: false, code: 'sdk_unavailable' });
     }
     S.busy = true;
+    clearAuthNotice();
     track('auth_signin_click', { game: S.game });
     setButtonsBusy(true);
     var d = S.driver;
@@ -612,29 +755,46 @@
       return d.signInPopup();
     }).then(function (res) {
       S.busy = false; setButtonsBusy(false);
+      clearRedirectPending();
+      clearAuthNotice();
       track('auth_signin_success', { method: 'popup' });
       return { ok: true, method: 'popup', uid: res && res.uid };
     }).catch(function (e) {
+      var rawCode = errCode(e);
       var info = authErrorInfo(e);
-      // 팝업 차단·미지원 환경(모바일 등) → 리다이렉트 자동 폴백
-      if (info.code === 'popup-blocked' || errCode(e) === 'operation-not-supported-in-this-environment' ||
-          errCode(e) === 'unsupported-persistence-type' || errCode(e) === 'web-storage-unsupported') {
-        track('auth_signin_fallback_redirect', { code: info.code });
+      /* 팝업 차단/미지원/저장소 막힘/네트워크 실패 → 리다이렉트 자동 폴백 (취소(cancelled)는 사용자 의사이므로 폴백 금지) */
+      if (POPUP_REDIRECT_FALLBACK_CODES.indexOf(rawCode) >= 0) {
+        track('auth_signin_fallback_redirect', { code: rawCode });
+        /* 메모리 지속성만 가능한 브라우저에서는 리다이렉트 복귀 후 로그인이 유지되지 않음 → 폴백 불가 안내 */
+        if (S.persistence === 'memory') {
+          S.busy = false; setButtonsBusy(false);
+          var memMsg = '이 브라우저에서는 팝업과 이동식 로그인이 모두 막혀 있어요. 크롬/Safari에서 열어 로그인해 주세요.';
+          setAuthNotice('error', 'storage-limited', memMsg);
+          toast(memMsg);
+          track('auth_signin_fail', { code: 'storage-limited', method: 'popup' });
+          renderAll();
+          return { ok: false, code: 'storage-limited', message: memMsg };
+        }
+        try { ssSet(SS_REDIRECT_PENDING, JSON.stringify({ at: Date.now(), code: rawCode })); } catch (e0) {}
         return Promise.resolve().then(function () { return d.signInRedirect(); }).then(function () {
           S.busy = false; setButtonsBusy(false);
           return { ok: true, method: 'redirect' };
         }).catch(function (e2) {
           S.busy = false; setButtonsBusy(false);
+          clearRedirectPending();
           var info2 = authErrorInfo(e2);
+          setAuthNotice('error', info2.code, info2.message);
           track('auth_signin_fail', { code: info2.code, method: 'redirect' });
           toast(info2.message);
+          renderAll();
           return { ok: false, code: info2.code, message: info2.message };
         });
       }
       S.busy = false; setButtonsBusy(false);
+      setAuthNotice(info.code === 'cancelled' ? 'cancel' : 'error', info.code, info.message);
       track('auth_signin_fail', { code: info.code, method: 'popup' });
-      if (info.code !== 'cancelled') toast(info.message);
-      else toast(info.message);
+      toast(info.message);
+      renderAll();
       return { ok: false, code: info.code, message: info.message };
     });
     return p;
@@ -661,6 +821,177 @@
       var lbl = b.querySelector('.pg-au-gbtn-label');
       if (lbl) lbl.textContent = busy ? '연결 중…' : 'Google로 계속하기';
     });
+  }
+
+  /* ───────────── 인앱 브라우저 탈출(크롬으로 열기 · 주소 복사) ───────────── */
+  function pageUrl() { try { return String(location.href || ''); } catch (e) { return ''; } }
+  function chromeIntentUrl() {
+    var u;
+    try { u = new URL(location.href); } catch (e) { return ''; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    var scheme = u.protocol.replace(':', '');
+    /* 현재 path/query 보존. hash는 intent 문법상 #Intent; 앞에 둘 수 없어 fallback URL(브라우저가 그대로 열 때)에만 유지 */
+    var rest = u.host + u.pathname + u.search;
+    return 'intent://' + rest + '#Intent;scheme=' + scheme + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end';
+  }
+  function chromeIosUrl() {
+    var u;
+    try { u = new URL(location.href); } catch (e) { return ''; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    return 'googlechrome' + (u.protocol === 'https:' ? 's' : '') + '://' + u.host + u.pathname + u.search;
+  }
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (e) {}
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          if (ta.parentNode) ta.parentNode.removeChild(ta);
+          resolve(!!ok);
+        } catch (e) { resolve(false); }
+      }
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { fallback(); });
+          return;
+        }
+      } catch (e) {}
+      fallback();
+    });
+  }
+  function selectNodeText(el) {
+    try {
+      var r = document.createRange(); r.selectNodeContents(el);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    } catch (e) {}
+  }
+  function findUrlNode(btn) {
+    var modal = $('pgAuthInappModal');
+    if (modal && modal.classList.contains('open')) return $('pgAuthInappUrl');
+    var p = btn && btn.parentNode && btn.parentNode.parentNode;
+    if (p && p.querySelector) return p.querySelector('[data-pg-inapp-url]');
+    return null;
+  }
+  function onCopyClick(btn) {
+    var url = pageUrl();
+    copyText(url).then(function (ok) {
+      track('auth_inapp_copy', { ok: ok ? 1 : 0, game: S.game });
+      if (ok) {
+        var prev = btn.getAttribute('data-label') || btn.textContent;
+        btn.setAttribute('data-label', prev);
+        btn.textContent = '복사됨 ✓';
+        btn.classList.add('copied');
+        toast('주소를 복사했어요. 크롬/Safari 주소창에 붙여넣어 열어 주세요.');
+        setTimeout(function () { btn.textContent = prev; btn.classList.remove('copied'); }, 2200);
+      } else {
+        var node = findUrlNode(btn);
+        if (node) selectNodeText(node);
+        toast('자동 복사가 안 돼요 — 표시된 주소를 길게 눌러 복사해 주세요.');
+      }
+    });
+  }
+  function escapeGuideText(forInapp) {
+    if (forInapp) {
+      if (ENV.isIOS) return 'Safari 앱을 열고 주소창에 위 주소를 붙여넣으면 터치 한 번으로 로그인돼요.';
+      if (ENV.isAndroid) return '크롬이 안 열리면 「주소 복사」 후 크롬 주소창에 붙여넣어 주세요.';
+      return '기본 브라우저(크롬·Safari)에서 열면 터치 한 번으로 로그인돼요.';
+    }
+    if (ENV.isIOS) return '팝업 차단이 켜져 있으면 Safari 설정에서 해제하거나, 「크롬으로 열기」 또는 주소를 복사해 새 탭에서 열어 보세요.';
+    if (ENV.isAndroid) return '「크롬으로 열기」나 주소 복사 후 다른 브라우저에서 열어 보세요.';
+    return '';
+  }
+  function buildEscapeActions(forInapp) {
+    var row = document.createElement('div');
+    row.className = 'pg-au-inapp-actions';
+    var linkHref = '';
+    if (ENV.isAndroid) linkHref = chromeIntentUrl();
+    else if (ENV.isIOS && !forInapp) linkHref = chromeIosUrl();
+    if (linkHref) {
+      var a = document.createElement('a');
+      a.className = 'pg-au-escape-link';
+      a.setAttribute('data-pg-inapp-chrome', '1');
+      a.href = linkHref;
+      a.textContent = '크롬으로 열기';
+      a.addEventListener('click', function () { track('auth_inapp_open_chrome', { game: S.game }); });
+      row.appendChild(a);
+    }
+    var cp = document.createElement('button');
+    cp.type = 'button';
+    cp.className = 'pg-au-escape-btn';
+    cp.setAttribute('data-pg-inapp-copy', '1');
+    cp.textContent = '주소 복사';
+    cp.addEventListener('click', function () { onCopyClick(cp); });
+    row.appendChild(cp);
+    return row;
+  }
+  function buildInappBanner() {
+    var box = document.createElement('div');
+    box.className = 'pg-au-inapp';
+    box.setAttribute('data-pg-inapp-banner', '1');
+    var t = document.createElement('p');
+    t.className = 'pg-au-inapp-text';
+    t.textContent = '📱 ' + INAPP_MSG;
+    box.appendChild(t);
+    var url = document.createElement('p');
+    url.className = 'pg-au-inapp-url';
+    url.setAttribute('data-pg-inapp-url', '1');
+    url.textContent = pageUrl();
+    box.appendChild(url);
+    box.appendChild(buildEscapeActions(true));
+    var guide = document.createElement('p');
+    guide.className = 'pg-au-inapp-guide';
+    guide.textContent = escapeGuideText(true);
+    box.appendChild(guide);
+    return box;
+  }
+  function buildNoticeBox() {
+    var n = S.authNotice || { kind: 'error', message: '' };
+    var box = document.createElement('div');
+    box.className = 'pg-au-notice';
+    box.setAttribute('data-pg-auth-notice', n.kind || 'error');
+    var t = document.createElement('p');
+    t.className = 'pg-au-notice-text';
+    t.textContent = '⚠️ ' + (n.message || '로그인하지 못했어요.');
+    box.appendChild(t);
+    if (ENV.isMobile) {
+      box.appendChild(buildEscapeActions(false));
+      var g = document.createElement('p');
+      g.className = 'pg-au-inapp-guide';
+      g.textContent = escapeGuideText(false);
+      if (g.textContent) box.appendChild(g);
+      var u = document.createElement('p');
+      u.className = 'pg-au-inapp-url';
+      u.setAttribute('data-pg-inapp-url', '1');
+      u.textContent = pageUrl();
+      box.appendChild(u);
+    }
+    return box;
+  }
+  function openInappModal() {
+    var modal = $('pgAuthInappModal');
+    if (!modal) { ensureInappBanner(); return; }
+    var urlEl = $('pgAuthInappUrl'); if (urlEl) urlEl.textContent = pageUrl();
+    var actions = $('pgAuthInappActions');
+    if (actions) { actions.innerHTML = ''; actions.appendChild(buildEscapeActions(true)); }
+    var guide = $('pgAuthInappGuide');
+    if (guide) { guide.textContent = escapeGuideText(true); guide.hidden = !guide.textContent; }
+    openModal('pgAuthInappModal');
+    track('auth_inapp_modal_open', { game: S.game });
+  }
+  function ensureInappBanner() {
+    if (!ENV.inapp) return;
+    if ($('pgAuthInappBanner')) return;
+    if (qsa('[data-pg-auth-panel]').length) return;   // 게임 페이지는 로그인 패널이 배너를 직접 렌더
+    var main = document.querySelector('main') || document.body;
+    if (!main) return;
+    var banner = buildInappBanner();
+    banner.id = 'pgAuthInappBanner';
+    main.insertBefore(banner, main.firstChild);
   }
 
   /* ───────────── 닉네임 등록 모달 ───────────── */
@@ -1234,6 +1565,19 @@
           row2.appendChild(nbtn);
         }
         slot.appendChild(row2);
+      } else if (ENV.inapp) {
+        /* 인앱 WebView: Google OAuth가 세션을 공유하지 못해 아이디 입력/차단으로 막힘 → 진입 즉시 탈출 안내 배너 */
+        slot.appendChild(buildInappBanner());
+        var note0 = document.createElement('span');
+        note0.className = 'pg-au-panel-note';
+        note0.textContent = '로그인 없이도 게스트로 100% 무제한 플레이할 수 있어요. 크롬/Safari에서 열면 Google 로그인과 커뮤니티 TOP 10 랭킹을 바로 쓸 수 있어요.';
+        slot.appendChild(note0);
+        if (S.sdkState === 'unavailable') {
+          var err4 = document.createElement('span');
+          err4.className = 'pg-au-panel-err';
+          err4.textContent = '⚠️ 지금은 로그인 서버에 연결할 수 없어 게스트로만 플레이돼요.';
+          slot.appendChild(err4);
+        }
       } else {
         var row3 = document.createElement('div');
         row3.className = 'pg-au-panel-row';
@@ -1249,6 +1593,8 @@
           err3.textContent = '⚠️ 지금은 로그인 서버에 연결할 수 없어 게스트로만 플레이돼요.';
           slot.appendChild(err3);
         }
+        /* 에러·취소·리다이렉트 미완료 안내 + 모바일 외부 브라우저 버튼 */
+        if (S.authNotice) slot.appendChild(buildNoticeBox());
       }
     });
   }
@@ -1273,10 +1619,16 @@
         if (resultBannerDismissed()) { slot.hidden = true; return; }
         slot.className = 'pg-au-result';
         var t = document.createElement('span');
-        t.textContent = '🏆 Google로 로그인하면 이 기록이 다른 기기에도 저장되고 커뮤니티 TOP 10 랭킹에 올라가요. (게스트도 100% 무제한!)';
-        slot.appendChild(t);
-        var btn = makeGoogleButton(true);
-        slot.appendChild(btn);
+        if (ENV.inapp) {
+          t.textContent = '📱 지금은 앱 안 화면이라 Google 로그인이 안 돼요 — 크롬/외부 브라우저로 열면 터치 한 번으로 로그인! (게스트도 100% 무제한!)';
+          slot.appendChild(t);
+          slot.appendChild(buildEscapeActions(true));
+        } else {
+          t.textContent = '🏆 Google로 로그인하면 이 기록이 다른 기기에도 저장되고 커뮤니티 TOP 10 랭킹에 올라가요. (게스트도 100% 무제한!)';
+          slot.appendChild(t);
+          var btn = makeGoogleButton(true);
+          slot.appendChild(btn);
+        }
         var x = document.createElement('button');
         x.type = 'button'; x.className = 'pg-au-x'; x.setAttribute('aria-label', '로그인 안내 닫기'); x.textContent = '✕';
         x.addEventListener('click', dismissResultBanner);
@@ -1319,6 +1671,8 @@
     renderTopSlots();
     renderPanels();
     renderResultSlots();
+    var hb = $('pgAuthInappBanner');
+    if (hb) hb.hidden = !!S.user;
     // 화면에 떠 있는 리더보드 새로고침
     if (S.leaderRefresh) { var f = S.leaderRefresh; f(); }
     emitChange();
@@ -1403,6 +1757,23 @@
       '.pg-au-lb-item .ri-date{margin-left:0}',
       '.pg-au-lb-error{color:#fca5a5}',
       '.pg-au-lb-loading{opacity:.85}',
+      '.pg-au-inapp{margin:6px 0 0;padding:11px 12px;border-radius:14px;border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);color:#fde68a;font-size:12.5px;line-height:1.55}',
+      '.pg-au-inapp[hidden]{display:none !important}',
+      '.pg-au-inapp p{margin:0}',
+      '.pg-au-inapp-text{font-weight:800;color:#fde68a !important;font-size:13px}',
+      '.pg-au-inapp-url{margin-top:6px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.24);color:#e8fcff !important;font-size:11.5px !important;line-height:1.45 !important;word-break:break-all;user-select:all;-webkit-user-select:all;cursor:text}',
+      '.pg-au-inapp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}',
+      '.pg-au-escape-link,.pg-au-escape-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border-radius:11px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;line-height:1.2;touch-action:manipulation;box-sizing:border-box}',
+      '.pg-au-escape-link{border:1px solid transparent;background:linear-gradient(135deg,#67e8f9,#a78bfa 52%,#f9a8d4);color:#0c0722}',
+      '.pg-au-escape-btn{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#f6f3ff}',
+      '.pg-au-escape-btn.copied{border-color:rgba(52,211,153,.7);color:#bbf7d0}',
+      '.pg-au-inapp-guide{margin-top:6px;font-size:11.5px;color:#d6cff2 !important;line-height:1.5}',
+      '.pg-au-notice{margin-top:8px;padding:10px 12px;border-radius:13px;border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.08);color:#fde68a;font-size:12.5px;line-height:1.55}',
+      '.pg-au-notice p{margin:0}',
+      '.pg-au-notice-text{font-weight:800;color:#fde68a !important}',
+      '.pg-au-card #pgAuthInappDesc{color:#fde68a;font-weight:700}',
+      '.pg-au-card .pg-au-inapp-url{margin-top:8px}',
+      '.pg-au-top .pg-au-inapp{display:none}',
       '@media (max-width:430px){.pg-au-gbtn{font-size:12.5px;padding:7px 11px}.pg-au-top .pg-au-gbtn.sm{min-height:34px;padding:4px 9px;font-size:11.5px}.pg-au-nick{max-width:96px}.pg-au-lb-val{font-size:16px}}'
     ].join('\n');
     var style = document.createElement('style');
@@ -1451,6 +1822,18 @@
             '<button type="button" class="pg-btn ghost" id="pgAuthProfileClose">닫기</button>' +
           '</div>' +
         '</div>' +
+      '</div>' +
+      '<div class="pg-au-modal" id="pgAuthInappModal" role="dialog" aria-modal="true" aria-labelledby="pgAuthInappTitle" hidden>' +
+        '<div class="pg-au-card">' +
+          '<h2 id="pgAuthInappTitle">📱 앱 안 화면에서는 Google 로그인이 안 돼요</h2>' +
+          '<p id="pgAuthInappDesc">지금은 앱 안 화면이라 구글 계정이 연결되지 않아요 · 크롬/외부 브라우저로 열면 터치 한 번으로 로그인돼요!</p>' +
+          '<p class="pg-au-inapp-url" id="pgAuthInappUrl" data-pg-inapp-url="1"></p>' +
+          '<div id="pgAuthInappActions"></div>' +
+          '<p class="pg-au-inapp-guide" id="pgAuthInappGuide"></p>' +
+          '<div class="pg-au-actions" style="margin-top:14px">' +
+            '<button type="button" class="pg-btn ghost" id="pgAuthInappClose">닫기 (게스트로 계속)</button>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     while (wrap.firstChild) document.body.appendChild(wrap.firstChild);
 
@@ -1471,8 +1854,9 @@
       track('auth_delete_step', { stage: 0 });
     });
     $('pgAuthProfileClose').addEventListener('click', function () { closeModal('pgAuthProfileModal'); });
+    $('pgAuthInappClose').addEventListener('click', function () { closeModal('pgAuthInappModal'); });
     // 바깥(배경) 클릭 시 닫기 (닉네임 모달은 등록 강요 아님 — 배경 클릭으로도 닫힘)
-    ['pgAuthNickModal', 'pgAuthProfileModal'].forEach(function (id) {
+    ['pgAuthNickModal', 'pgAuthProfileModal', 'pgAuthInappModal'].forEach(function (id) {
       var m = $(id);
       m.addEventListener('click', function (e) { if (e.target === m) closeModal(id); });
     });
@@ -1480,6 +1864,7 @@
       if (e.key !== 'Escape') return;
       if ($('pgAuthNickModal').classList.contains('open')) closeModal('pgAuthNickModal');
       else if ($('pgAuthProfileModal').classList.contains('open')) closeModal('pgAuthProfileModal');
+      else if ($('pgAuthInappModal').classList.contains('open')) closeModal('pgAuthInappModal');
     });
   }
 
@@ -1513,6 +1898,7 @@
     injectStyle();
     ensureTopSlot();
     injectModals();
+    ensureInappBanner();
     renderAll();
     initDriver();
   }
@@ -1536,7 +1922,8 @@
     onChange: function (cb) { if (typeof cb === 'function') S.changeCbs.push(cb); },
     onRecordsMerged: function (cb) { if (typeof cb === 'function') S.mergedCbs.push(cb); },
     setLeaderRefresh: function (fn) { S.leaderRefresh = (typeof fn === 'function') ? fn : null; },
-    _debug: { state: S, mergeLocalRecordsOnce: mergeLocalRecordsOnce }
+    isInApp: function () { return !!ENV.inapp; },
+    _debug: { state: S, mergeLocalRecordsOnce: mergeLocalRecordsOnce, env: function () { return ENV; }, chromeIntentUrl: chromeIntentUrl, chromeIosUrl: chromeIosUrl }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

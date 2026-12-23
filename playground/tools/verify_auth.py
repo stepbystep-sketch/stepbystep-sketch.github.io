@@ -432,7 +432,7 @@ def section_real_sdk(browser):
             check(f"real_{key}_signed_out", st.get("user") is None)
         cfg = page.evaluate("() => window.PlaygroundAuth.FIREBASE_CONFIG")
         check(f"real_{key}_config_match", cfg == FIREBASE_CONFIG)
-        check(f"real_{key}_version", page.evaluate("() => window.PlaygroundAuth.VERSION") == "1.0.0")
+        check(f"real_{key}_version", page.evaluate("() => window.PlaygroundAuth.VERSION") == "1.1.0")
         slot = page.evaluate("() => { const s = document.querySelector('[data-pg-auth-top]'); return s ? { state: s.getAttribute('data-pg-auth-state'), text: s.innerText.trim() } : null; }")
         check(f"real_{key}_chip_signed_out", bool(slot) and slot["state"] == "signed-out" and "Google로 계속하기" in slot["text"], str(slot))
         check(f"real_{key}_chip_visible", page.locator("[data-pg-auth-top] [data-pg-au-signin]").first.is_visible())
