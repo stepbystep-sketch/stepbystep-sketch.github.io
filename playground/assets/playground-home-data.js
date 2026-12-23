@@ -202,6 +202,16 @@ window.PLAYGROUND_HOME = {
     },
 
     /* ───── 박자·반응 ───── */
+    // 2026-12-23: 박자·반응 카테고리 최초 LIVE — 「5.00초 블라인드 스톱워치」(모듈 1순위)
+    {
+      id: 'stopwatch-5s', category: 'beat', status: 'live', title: '5.00초 블라인드 스톱워치',
+      hook: '3초 뒤 숫자가 사라져요! 마음속으로 세고 정확히 5.00초에 멈추세요. 10.00초 하드·랜덤 목표(3~12초) 3모드, 오차 0.00~0.05초 초정밀 S등급부터 JACKPOT까지 5등급 판정 — 심박 가속 틱·멈추는 순간 히트스톱 플래시·등급별 폭죽·한 끗 차 리본, 결과 카드 PNG까지.',
+      chips: ['블라인드 페이드', '3모드(5·10·랜덤)', '5등급·한 끗 차', '결과 카드 PNG'],
+      img: 'assets/home/thumb-stopwatch-5s.webp',
+      alt: '네온 원형 다이얼 한가운데 05.00 숫자와 물음표가 번갈아 보이는 5.00초 블라인드 스톱워치 대표 이미지',
+      href: 'stopwatch-5s.html', moduleKey: 'stopwatch_5s',
+      cta: '지금 5.00초 도전 →'
+    },
     {
       id: 'beat-timing', category: 'beat', status: 'soon', title: '네온 비트 타이밍 컷',
       hook: '128BPM 비트 정중앙에 칼타이밍 원탭!',
