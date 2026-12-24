@@ -1,0 +1,2400 @@
+{
+ "tag": "live",
+ "base": "https://stepbystep-sketch.github.io/playground/",
+ "time": "2026-12-24 17:22:28+0900",
+ "passed": 129,
+ "total": 129,
+ "failed": [],
+ "tests": [
+  {
+   "name": "http_bomb_200",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "http_hub_200",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "http_privacy_200",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "live_bomb_sha_match",
+   "ok": true,
+   "detail": {
+    "live": "2a7c77c5d643cff4",
+    "local": "2a7c77c5d643cff4"
+   }
+  },
+  {
+   "name": "live_hub_sha_match",
+   "ok": true,
+   "detail": {
+    "live": "7677194eefe52dae",
+    "local": "7677194eefe52dae"
+   }
+  },
+  {
+   "name": "frozen_files_unchanged",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "name": "stopwatch_merge_is_min",
+   "ok": true,
+   "detail": {
+    "direction": "Math.min (absDiffMs 낮을수록 상위)",
+    "stopwatch_lines": [
+     [
+      464,
+      "function cmpRec(a, b) {"
+     ],
+     [
+      465,
+      "var d = (Number(a.absDiffMs) || 0) - (Number(b.absDiffMs) || 0);"
+     ],
+     [
+      492,
+      "var newBest = (prevBest === null) || (entry.absDiffMs < prevBest);"
+     ]
+    ],
+    "auth_lines": [
+     [
+      278,
+      "function isBetter(kind, nextValue, prevValue) {"
+     ],
+     [
+      280,
+      "if (kind === 'absDiff') return Number(nextValue) < Number(prevValue);"
+     ],
+     [
+      1256,
+      "function localCompare(kind, a, b) {"
+     ],
+     [
+      1258,
+      "var d = (Number(a.absDiffMs) || 0) - (Number(b.absDiffMs) || 0);"
+     ]
+    ],
+    "rules_lines": [
+     [
+      93,
+      "function isImprovement(boardId, next, prev) {"
+     ],
+     [
+      94,
+      "return isStopwatchBoard(boardId) ? next.value < prev.value : next.value > prev.value;"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "title_ok",
+   "ok": true,
+   "detail": "폭탄 돌리기 타이머 — 언제 터질지 모르는 숨김 폭탄 패스! | 놀이터"
+  },
+  {
+   "name": "version_meta_v1",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "canonical_ok",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "adsense_head",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "privacy_footer_link",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "admode_own",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "no_ticket_wallet",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "no_js_errors_initial",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no_console_errors_initial",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no_bad_same_origin",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "copy_bad_none",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "copy_required_present",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "unlimited_copy",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "mobile_375_no_hscroll",
+   "ok": true,
+   "detail": {
+    "scrollWidth": 375,
+    "innerWidth": 375
+   }
+  },
+  {
+   "name": "mode_buttons_3",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "preset_buttons_3",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "penalty_buttons_4",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "big_btn_height_72",
+   "ok": true,
+   "detail": {
+    "x": 27,
+    "y": 1451.609375,
+    "width": 321,
+    "height": 72
+   }
+  },
+  {
+   "name": "btn_touch_action_manipulation",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "dial_size_ge_220",
+   "ok": true,
+   "detail": {
+    "x": 53.5,
+    "y": 1089.609375,
+    "width": 268,
+    "height": 268
+   }
+  },
+  {
+   "name": "preset_bounds",
+   "ok": true,
+   "detail": {
+    "short": [
+     12000,
+     22000
+    ],
+    "normal": [
+     18000,
+     36000
+    ],
+    "long": [
+     28000,
+     52000
+    ]
+   }
+  },
+  {
+   "name": "tick_exact_values",
+   "ok": true,
+   "detail": {
+    "r1": 950,
+    "r065": 800,
+    "r035": 440,
+    "r012": 200,
+    "r0": 110,
+    "r05": 530
+   }
+  },
+  {
+   "name": "tick_monotonic_within_stage",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "stage_boundaries",
+   "ok": true,
+   "detail": [
+    "SAFE",
+    "SAFE",
+    "HURRY",
+    "HURRY",
+    "DANGER",
+    "DANGER",
+    "CRITICAL",
+    "CRITICAL"
+   ]
+  },
+  {
+   "name": "ring_rule_values",
+   "ok": true,
+   "detail": [
+    4500,
+    4500,
+    4500,
+    4250,
+    4000,
+    3750,
+    3500,
+    3300,
+    3100,
+    2900,
+    2300,
+    2200,
+    2200,
+    2200,
+    2200
+   ]
+  },
+  {
+   "name": "topics_50",
+   "ok": true,
+   "detail": 50
+  },
+  {
+   "name": "topics_5_categories_10_each",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "topic_swap_changes",
+   "ok": true,
+   "detail": [
+    "🚗 자동차 브랜드",
+    "🍢 분식 메뉴"
+   ]
+  },
+  {
+   "name": "free_mode_hides_topic",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "speed_mode_shows_topic",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "preset_short_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_short_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_short_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_short_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_short_range_observed",
+   "ok": true,
+   "detail": [
+    19700,
+    12500,
+    20800,
+    13800
+   ]
+  },
+  {
+   "name": "preset_normal_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_normal_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_normal_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_normal_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_normal_range_observed",
+   "ok": true,
+   "detail": [
+    28100,
+    27700,
+    21900,
+    33600
+   ]
+  },
+  {
+   "name": "preset_long_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_long_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_long_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_long_no_pass0_record",
+   "ok": true,
+   "detail": {
+    "mode": "free",
+    "passes": 0,
+    "prevBest": null,
+    "best": null,
+    "delta": null,
+    "newBest": false,
+    "rank": null,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   }
+  },
+  {
+   "name": "preset_long_range_observed",
+   "ok": true,
+   "detail": [
+    40200,
+    42700,
+    50700,
+    37400
+   ]
+  },
+  {
+   "name": "observed_stage_transitions",
+   "ok": true,
+   "detail": [
+    {
+     "elapsed_ms": 0,
+     "stage": "SAFE"
+    },
+    {
+     "elapsed_ms": 3510,
+     "stage": "HURRY"
+    },
+    {
+     "elapsed_ms": 6510,
+     "stage": "DANGER"
+    },
+    {
+     "elapsed_ms": 8810,
+     "stage": "CRITICAL"
+    }
+   ]
+  },
+  {
+   "name": "observed_explosion_at_target",
+   "ok": true,
+   "detail": 10000
+  },
+  {
+   "name": "observed_tick_non_increasing",
+   "ok": true,
+   "detail": [
+    950,
+    910,
+    870,
+    840,
+    610,
+    580,
+    550,
+    510,
+    480,
+    450,
+    310,
+    290,
+    280,
+    260,
+    250,
+    230,
+    220,
+    210,
+    200,
+    170,
+    160,
+    150,
+    140,
+    130,
+    130
+   ]
+  },
+  {
+   "name": "observed_tick_matches_curve",
+   "ok": true,
+   "detail": 7
+  },
+  {
+   "name": "observed_tick_first_last",
+   "ok": true,
+   "detail": [
+    950,
+    130
+   ]
+  },
+  {
+   "name": "tick_rate_ascending",
+   "ok": true,
+   "detail": {
+    "SAFE(0-1s)": 1,
+    "HURRY(3.5-4.5s)": 2,
+    "DANGER(6.6-7.6s)": 3,
+    "CRITICAL(8.9-9.9s)": 7
+   }
+  },
+  {
+   "name": "race_explode_locks_before_pass",
+   "ok": true,
+   "detail": {
+    "after_advance": {
+     "phase": "stopped",
+     "passes": 0,
+     "isExploded": true
+    },
+    "after_late_pass": {
+     "phase": "stopped",
+     "passes": 0
+    }
+   }
+  },
+  {
+   "name": "race_pass_before_zero_counts_once",
+   "ok": true,
+   "detail": {
+    "after_pass": {
+     "passes": 1,
+     "phase": "running"
+    },
+    "after_explode": {
+     "passes": 1,
+     "phase": "stopped",
+     "result": 1
+    },
+    "after_post_pass": {
+     "passes": 1
+    }
+   }
+  },
+  {
+   "name": "race_pass_at_or_after_zero_no_increment",
+   "ok": true,
+   "detail": {
+    "after_racePass": {
+     "phase": "stopped",
+     "passes": 0,
+     "isExploded": true,
+     "result": 0
+    },
+    "after_more_pass": 0
+   }
+  },
+  {
+   "name": "debounce_first_pass_counts",
+   "ok": true,
+   "detail": {
+    "after_click1": {
+     "passes": 1,
+     "cooling": true
+    },
+    "cooling_opacity_120ms": 0.483912,
+    "immediate_click2_passes": 1,
+    "cooling_after_470ms": false,
+    "click_after_cooldown_passes": 2,
+    "drag_26px_passes": 2,
+    "move_5px_passes": 3,
+    "touch_action": "manipulation"
+   }
+  },
+  {
+   "name": "debounce_visual_dim",
+   "ok": true,
+   "detail": 0.483912
+  },
+  {
+   "name": "debounce_immediate_second_ignored",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "debounce_releases_after_400ms",
+   "ok": true,
+   "detail": {
+    "after_click1": {
+     "passes": 1,
+     "cooling": true
+    },
+    "cooling_opacity_120ms": 0.483912,
+    "immediate_click2_passes": 1,
+    "cooling_after_470ms": false,
+    "click_after_cooldown_passes": 2,
+    "drag_26px_passes": 2,
+    "move_5px_passes": 3,
+    "touch_action": "manipulation"
+   }
+  },
+  {
+   "name": "drag_gt_12px_ignored",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "name": "micro_move_counts_as_tap",
+   "ok": true,
+   "detail": 3
+  },
+  {
+   "name": "touch_action_manipulation",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "options_disabled_while_running",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "topic_swap_enabled_while_running",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "topic_swap_works_while_running",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "touch_tap_passes",
+   "ok": true,
+   "detail": {
+    "before": 3,
+    "after": 4
+   }
+  },
+  {
+   "name": "space_key_passes",
+   "ok": true,
+   "detail": {
+    "after_tap": 4,
+    "after_space": 5
+   }
+  },
+  {
+   "name": "banner_hidden_while_running",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "visibility_hidden_pauses_no_explosion",
+   "ok": true,
+   "detail": {
+    "before_hidden": {
+     "phase": "running",
+     "tickCount": 0
+    },
+    "after_1800ms_hidden": {
+     "phase": "running",
+     "tickCount": 0,
+     "isExploded": false
+    },
+    "just_resumed": {
+     "phase": "running",
+     "tickCount": 0,
+     "isExploded": false
+    },
+    "after_resume_1500ms": {
+     "phase": "stopped",
+     "tickCount": 2,
+     "isExploded": true
+    }
+   }
+  },
+  {
+   "name": "visibility_hidden_no_tick_runaway",
+   "ok": true,
+   "detail": {
+    "before_hidden": {
+     "phase": "running",
+     "tickCount": 0
+    },
+    "after_1800ms_hidden": {
+     "phase": "running",
+     "tickCount": 0,
+     "isExploded": false
+    },
+    "just_resumed": {
+     "phase": "running",
+     "tickCount": 0,
+     "isExploded": false
+    },
+    "after_resume_1500ms": {
+     "phase": "stopped",
+     "tickCount": 2,
+     "isExploded": true
+    }
+   }
+  },
+  {
+   "name": "visibility_resume_continues_and_explodes_later",
+   "ok": true,
+   "detail": {
+    "before_hidden": {
+     "phase": "running",
+     "tickCount": 0
+    },
+    "after_1800ms_hidden": {
+     "phase": "running",
+     "tickCount": 0,
+     "isExploded": false
+    },
+    "just_resumed": {
+     "phase": "running",
+     "tickCount": 0,
+     "isExploded": false
+    },
+    "after_resume_1500ms": {
+     "phase": "stopped",
+     "tickCount": 2,
+     "isExploded": true
+    }
+   }
+  },
+  {
+   "name": "no_remaining_seconds_in_dom_attrs_snapshot_console",
+   "ok": true,
+   "detail": {
+    "remain_text": "??",
+    "token_hits": [],
+    "snapshot_keys": [
+     "phase",
+     "mode",
+     "preset",
+     "passes",
+     "stage",
+     "tickCount",
+     "isExploded",
+     "manual",
+     "muted",
+     "liveNewBest",
+     "proximityShown",
+     "bestBefore",
+     "best",
+     "records",
+     "topic",
+     "topicCat",
+     "passNumText",
+     "stageLabel",
+     "remainText",
+     "liveRibbon",
+     "btnText",
+     "cooling",
+     "resultPanelHidden",
+     "bannerHidden",
+     "penaltyId",
+     "penaltyLabel",
+     "result"
+    ],
+    "bad_snapshot_keys": []
+   }
+  },
+  {
+   "name": "snapshot_has_no_remaining_or_target",
+   "ok": true,
+   "detail": [
+    "phase",
+    "mode",
+    "preset",
+    "passes",
+    "stage",
+    "tickCount",
+    "isExploded",
+    "manual",
+    "muted",
+    "liveNewBest",
+    "proximityShown",
+    "bestBefore",
+    "best",
+    "records",
+    "topic",
+    "topicCat",
+    "passNumText",
+    "stageLabel",
+    "remainText",
+    "liveRibbon",
+    "btnText",
+    "cooling",
+    "resultPanelHidden",
+    "bannerHidden",
+    "penaltyId",
+    "penaltyLabel",
+    "result"
+   ]
+  },
+  {
+   "name": "ribbon_no_layout_shift",
+   "ok": true,
+   "detail": 0.65
+  },
+  {
+   "name": "live_best_proximity_at_best_minus_1",
+   "ok": true,
+   "detail": {
+    "passes": 4,
+    "ribbon": "🔥 신기록 1회 남음!",
+    "proximity": true,
+    "newBest": false
+   }
+  },
+  {
+   "name": "live_best_breakthrough",
+   "ok": true,
+   "detail": {
+    "passes": 6,
+    "ribbon": "🏆 NEW BEST!",
+    "proximity": false,
+    "newBest": true
+   }
+  },
+  {
+   "name": "result_new_best_delta",
+   "ok": true,
+   "detail": {
+    "mode": "classic",
+    "passes": 7,
+    "prevBest": 5,
+    "best": 7,
+    "delta": 2,
+    "newBest": true,
+    "rank": 1,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": "☀️ 여름에 생각나는 것"
+   }
+  },
+  {
+   "name": "result_dom_delta_and_ribbon",
+   "ok": true,
+   "detail": {
+    "passes": "7회",
+    "best": "7회",
+    "delta": "+2",
+    "mode": "클래식",
+    "note": "🏆 NEW RECORD! 클래식 최고 7회!",
+    "penalty": "☕ 커피 쏘기 당첨!",
+    "boom": "총 7회 패스 끝에 폭발!",
+    "ribbon": "🏆 NEW RECORD!"
+   }
+  },
+  {
+   "name": "result_canvas_1080x1350",
+   "ok": true,
+   "detail": [
+    1080,
+    1350
+   ]
+  },
+  {
+   "name": "card_download_png_1080x1350",
+   "ok": true,
+   "detail": {
+    "filename": "bomb-timer-classic-7pass.png",
+    "size": 1010365,
+    "dim": [
+     1080,
+     1350
+    ]
+   }
+  },
+  {
+   "name": "card_download_ga_event",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "second_round_delta_negative_rank3",
+   "ok": true,
+   "detail": {
+    "result": {
+     "mode": "classic",
+     "passes": 3,
+     "prevBest": 7,
+     "best": 7,
+     "delta": -4,
+     "newBest": false,
+     "rank": 3,
+     "reason": "bomb",
+     "penaltyId": "coffee",
+     "penaltyText": "☕ 커피 쏘기",
+     "topicText": "🌸 꽃 이름"
+    },
+    "dom": {
+     "delta": "-4",
+     "best": "7회",
+     "note": "TOP5 3위 · 클래식 최고 7회!",
+     "ribbon": ""
+    }
+   }
+  },
+  {
+   "name": "records_sorted_desc_top5",
+   "ok": true,
+   "detail": [
+    {
+     "passes": 7,
+     "score": 7,
+     "mode": "classic",
+     "date": "2026-12-24T08:22:05.319Z"
+    },
+    {
+     "passes": 5,
+     "score": 5,
+     "mode": "classic",
+     "date": "2026-12-23T00:00:00.000Z"
+    },
+    {
+     "passes": 3,
+     "score": 3,
+     "mode": "classic",
+     "date": "2026-12-24T08:22:08.901Z"
+    }
+   ]
+  },
+  {
+   "name": "first_record_delta_and_newbest",
+   "ok": true,
+   "detail": {
+    "result": {
+     "mode": "free",
+     "passes": 2,
+     "prevBest": null,
+     "best": 2,
+     "delta": null,
+     "newBest": true,
+     "rank": 1,
+     "reason": "bomb",
+     "penaltyId": "coffee",
+     "penaltyText": "☕ 커피 쏘기",
+     "topicText": ""
+    },
+    "dom": {
+     "delta": "첫 기록",
+     "best": "2회"
+    }
+   }
+  },
+  {
+   "name": "records_top5_cap_sorted",
+   "ok": true,
+   "detail": [
+    {
+     "passes": 8,
+     "score": 8,
+     "mode": "speed",
+     "date": "2026-12-24T08:22:12.370Z"
+    },
+    {
+     "passes": 7,
+     "score": 7,
+     "mode": "speed",
+     "date": "2026-12-24T08:22:11.776Z"
+    },
+    {
+     "passes": 6,
+     "score": 6,
+     "mode": "speed",
+     "date": "2026-12-24T08:22:11.245Z"
+    },
+    {
+     "passes": 5,
+     "score": 5,
+     "mode": "speed",
+     "date": "2026-12-24T08:22:10.770Z"
+    },
+    {
+     "passes": 4,
+     "score": 4,
+     "mode": "speed",
+     "date": "2026-12-24T08:22:10.314Z"
+    }
+   ]
+  },
+  {
+   "name": "records_modal_opens",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "records_modal_local_list",
+   "ok": true,
+   "detail": [
+    "👑18회스피드 모드12.24",
+    "27회스피드 모드12.24"
+   ]
+  },
+  {
+   "name": "community_tab_no_crash",
+   "ok": true,
+   "detail": "아직 커뮤니티 기록이 없어요 — 첫 기록의 주인공이 되어 보세요!"
+  },
+  {
+   "name": "records_reset_two_step",
+   "ok": true,
+   "detail": {
+    "armed_text": "⚠️ 한 번 더 누르면 초기화",
+    "still_before_second": true,
+    "after_reset": {
+     "classic": [],
+     "free": [],
+     "speed": []
+    },
+    "other_game_kept": {
+     "comfort": [
+      {
+       "score": 99,
+       "length": 10,
+       "foods": 10,
+       "level": 2,
+       "date": "2026-12-23T00:00:00.000Z"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "records_modal_esc_closes",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "speed_initial_ring_4500_explodes",
+   "ok": true,
+   "detail": {
+    "phase": "stopped",
+    "reason": "ring",
+    "passes": 0
+   }
+  },
+  {
+   "name": "speed_ring_sequence_21_passes",
+   "ok": true,
+   "detail": [
+    {
+     "k": 1,
+     "limit": 4500,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "k": 2,
+     "limit": 4500,
+     "before": 1,
+     "after": 2
+    },
+    {
+     "k": 3,
+     "limit": 4500,
+     "before": 2,
+     "after": 3
+    },
+    {
+     "k": 4,
+     "limit": 4250,
+     "before": 3,
+     "after": 4
+    },
+    {
+     "k": 19,
+     "limit": 2200,
+     "before": 18,
+     "after": 19
+    },
+    {
+     "k": 20,
+     "limit": 2200,
+     "before": 19,
+     "after": 20
+    },
+    {
+     "k": 21,
+     "limit": 2200,
+     "before": 20,
+     "after": 21
+    }
+   ]
+  },
+  {
+   "name": "speed_ring_floor_2200_explodes",
+   "ok": true,
+   "detail": {
+    "phase": "stopped",
+    "passes": 21,
+    "reason": "ring"
+   }
+  },
+  {
+   "name": "custom_penalty_input_visible",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "space_in_input_not_start_or_pass",
+   "ok": true,
+   "detail": "ready"
+  },
+  {
+   "name": "space_key_passes_after_blur",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "custom_penalty_result_shows_local",
+   "ok": true,
+   "detail": {
+    "result_penalty": "✏️ 비밀벌칙토큰42",
+    "dom": "✏️ 비밀벌칙토큰42 당첨!",
+    "in_localstorage": false,
+    "in_datalayer": false,
+    "sent_hits": 0
+   }
+  },
+  {
+   "name": "custom_penalty_not_stored_or_sent",
+   "ok": true,
+   "detail": {
+    "result_penalty": "✏️ 비밀벌칙토큰42",
+    "dom": "✏️ 비밀벌칙토큰42 당첨!",
+    "in_localstorage": false,
+    "in_datalayer": false,
+    "sent_hits": 0
+   }
+  },
+  {
+   "name": "ga_only_4_events",
+   "ok": true,
+   "detail": [
+    "card_download",
+    "game_finish",
+    "game_start",
+    "new_record"
+   ]
+  },
+  {
+   "name": "ga_game_start_params",
+   "ok": true,
+   "detail": [
+    {
+     "name": "game_start",
+     "params": {
+      "game_key": "bomb_timer",
+      "mode": "classic",
+      "duration_preset": "normal",
+      "ad_mode": "own"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ga_game_finish_params",
+   "ok": true,
+   "detail": [
+    {
+     "name": "game_finish",
+     "params": {
+      "game_key": "bomb_timer",
+      "mode": "classic",
+      "total_passes": 3,
+      "duration_sec": 20,
+      "preset": "normal",
+      "reason": "bomb",
+      "ad_mode": "own"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ga_new_record_once",
+   "ok": true,
+   "detail": [
+    {
+     "name": "new_record",
+     "params": {
+      "game_key": "bomb_timer",
+      "mode": "classic"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ga_card_download_params",
+   "ok": true,
+   "detail": [
+    {
+     "name": "card_download",
+     "params": {
+      "game_key": "bomb_timer",
+      "mode": "classic",
+      "content": "result_card"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ga_net_collect_allowed",
+   "ok": true,
+   "detail": {
+    "net_events": [
+     "page_view"
+    ],
+    "count": 1
+   }
+  },
+  {
+   "name": "ga_no_collect_errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "guard_init_throwers_active",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "guard_audio_vibrate_throw_no_errors",
+   "ok": true,
+   "detail": {
+    "phase": "stopped",
+    "isExploded": true,
+    "page_errors": [],
+    "console_errors": []
+   }
+  },
+  {
+   "name": "auth_boards_registered",
+   "ok": true,
+   "detail": [
+    {
+     "game": "bomb_timer",
+     "mode": "classic",
+     "kind": "score",
+     "label": "폭탄 돌리기 타이머 · 클래식"
+    },
+    {
+     "game": "bomb_timer",
+     "mode": "free",
+     "kind": "score",
+     "label": "폭탄 돌리기 타이머 · 자유"
+    },
+    {
+     "game": "bomb_timer",
+     "mode": "speed",
+     "kind": "score",
+     "label": "폭탄 돌리기 타이머 · 스피드 릴레이"
+    }
+   ]
+  },
+  {
+   "name": "auth_merge_direction_max_vs_min",
+   "ok": true,
+   "detail": {
+    "version": "1.1.0",
+    "boards": [
+     {
+      "game": "bomb_timer",
+      "mode": "classic",
+      "kind": "score",
+      "label": "폭탄 돌리기 타이머 · 클래식"
+     },
+     {
+      "game": "bomb_timer",
+      "mode": "free",
+      "kind": "score",
+      "label": "폭탄 돌리기 타이머 · 자유"
+     },
+     {
+      "game": "bomb_timer",
+      "mode": "speed",
+      "kind": "score",
+      "label": "폭탄 돌리기 타이머 · 스피드 릴레이"
+     }
+    ],
+    "betterScore": true,
+    "betterAbsDiff": true
+   }
+  },
+  {
+   "name": "auth_version_1_1_0_kept",
+   "ok": true,
+   "detail": "1.1.0"
+  },
+  {
+   "name": "firestore_rules_bomb_board_added",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "hub_summary_live7",
+   "ok": true,
+   "detail": "6개 카테고리 · LIVE 7 · 준비중 20"
+  },
+  {
+   "name": "hub_counts_27_7_20",
+   "ok": true,
+   "detail": {
+    "total": 27,
+    "live": 7,
+    "soon": 20
+   }
+  },
+  {
+   "name": "hub_bomb_card_live",
+   "ok": true,
+   "detail": {
+    "tag": "A",
+    "status": "live",
+    "href": "bomb-timer.html",
+    "badge": "LIVE",
+    "cta": "지금 폭탄 돌리기 →",
+    "title": "폭탄 돌리기 타이머",
+    "img": "assets/home/thumb-bomb-timer.webp",
+    "imgLoaded": 640,
+    "imgW": 640,
+    "imgH": 480
+   }
+  },
+  {
+   "name": "hub_bomb_thumb_640x480",
+   "ok": true,
+   "detail": {
+    "tag": "A",
+    "status": "live",
+    "href": "bomb-timer.html",
+    "badge": "LIVE",
+    "cta": "지금 폭탄 돌리기 →",
+    "title": "폭탄 돌리기 타이머",
+    "img": "assets/home/thumb-bomb-timer.webp",
+    "imgLoaded": 640,
+    "imgW": 640,
+    "imgH": 480
+   }
+  },
+  {
+   "name": "hub_bomb_hero_btn",
+   "ok": true,
+   "detail": {
+    "href": "bomb-timer.html",
+    "text": "🎲 폭탄 돌리기 타이머 바로 가기"
+   }
+  },
+  {
+   "name": "hub_old_live5_copy_gone",
+   "ok": true,
+   "detail": {
+    "bodyHasLive5": false
+   }
+  },
+  {
+   "name": "hub_existing_live_cards_intact",
+   "ok": true,
+   "detail": [
+    "brain-snap",
+    "neon-ladder",
+    "bomb-timer",
+    "tail-snake",
+    "classic-snake",
+    "newyear-card",
+    "stopwatch-5s"
+   ]
+  },
+  {
+   "name": "hub_bet_category_counts",
+   "ok": true,
+   "detail": "LIVE 2 · 준비중 2"
+  },
+  {
+   "name": "hub_375_no_hscroll",
+   "ok": true,
+   "detail": 375
+  },
+  {
+   "name": "hub_click_bomb_navigates",
+   "ok": true,
+   "detail": "https://stepbystep-sketch.github.io/playground/bomb-timer.html"
+  },
+  {
+   "name": "desktop_1280_no_hscroll",
+   "ok": true,
+   "detail": 1280
+  },
+  {
+   "name": "desktop_no_errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "facts": {
+  "http": {
+   "bomb": 200,
+   "hub": 200,
+   "privacy": 200,
+   "bomb_bytes": 101575,
+   "hub_bytes": 38493
+  },
+  "frozen_files": {
+   "playground/brain-snap.html": true,
+   "playground/brain-levels.js": true,
+   "playground/neon-ladder.html": true,
+   "playground/tail-cut-snake.html": true,
+   "playground/classic-snake.html": true,
+   "playground/stopwatch-5s.html": true,
+   "playground/newyear-card.html": true,
+   "playground/assets/playground-shared.js": true,
+   "playground/assets/playground-shared.css": true,
+   "ads.txt": true,
+   "privacy.html": true
+  },
+  "stopwatch_merge_direction": {
+   "direction": "Math.min (absDiffMs 낮을수록 상위)",
+   "stopwatch_lines": [
+    [
+     464,
+     "function cmpRec(a, b) {"
+    ],
+    [
+     465,
+     "var d = (Number(a.absDiffMs) || 0) - (Number(b.absDiffMs) || 0);"
+    ],
+    [
+     492,
+     "var newBest = (prevBest === null) || (entry.absDiffMs < prevBest);"
+    ]
+   ],
+   "auth_lines": [
+    [
+     278,
+     "function isBetter(kind, nextValue, prevValue) {"
+    ],
+    [
+     280,
+     "if (kind === 'absDiff') return Number(nextValue) < Number(prevValue);"
+    ],
+    [
+     1256,
+     "function localCompare(kind, a, b) {"
+    ],
+    [
+     1258,
+     "var d = (Number(a.absDiffMs) || 0) - (Number(b.absDiffMs) || 0);"
+    ]
+   ],
+   "rules_lines": [
+    [
+     93,
+     "function isImprovement(boardId, next, prev) {"
+    ],
+    [
+     94,
+     "return isStopwatchBoard(boardId) ? next.value < prev.value : next.value > prev.value;"
+    ]
+   ]
+  },
+  "constants": {
+   "VERSION": "v1.0.0",
+   "RENDER": "bomb-timer-v1.0.0",
+   "GAME_KEY": "bomb_timer",
+   "REC_KEY": "pg_records_v1",
+   "MODE_ORDER": [
+    "classic",
+    "free",
+    "speed"
+   ],
+   "PRESET_ORDER": [
+    "short",
+    "normal",
+    "long"
+   ],
+   "PRESETS": {
+    "short": [
+     12000,
+     22000
+    ],
+    "normal": [
+     18000,
+     36000
+    ],
+    "long": [
+     28000,
+     52000
+    ]
+   },
+   "STAGES": {
+    "SAFE": {
+     "range": [
+      0.65,
+      1
+     ],
+     "tickMs": [
+      950,
+      800
+     ],
+     "color": "#06B6D4",
+     "vibrate": 0
+    },
+    "HURRY": {
+     "range": [
+      0.35,
+      0.65
+     ],
+     "tickMs": [
+      620,
+      440
+     ],
+     "color": "#F59E0B",
+     "vibrate": 0,
+     "flame": 1.3
+    },
+    "DANGER": {
+     "range": [
+      0.12,
+      0.35
+     ],
+     "tickMs": [
+      320,
+      200
+     ],
+     "color": "#EF4444",
+     "vibrate": 10
+    },
+    "CRITICAL": {
+     "range": [
+      0,
+      0.12
+     ],
+     "tickMs": [
+      180,
+      110
+     ],
+     "color": "#EF4444",
+     "doubleHeartbeat": true
+    }
+   },
+   "RING_RULE": {
+    "first": 4500,
+    "pass4to7": -250,
+    "pass8plus": -200,
+    "floor": 2200
+   },
+   "COOLDOWN_MS": 400,
+   "DRAG_TOLERANCE_PX": 12
+  },
+  "tick_endpoints": [
+   950,
+   875,
+   800,
+   530,
+   440,
+   260,
+   200,
+   145,
+   110
+  ],
+  "tick_exact": {
+   "r1": 950,
+   "r065": 800,
+   "r035": 440,
+   "r012": 200,
+   "r0": 110,
+   "r05": 530
+  },
+  "stage_boundaries": [
+   "SAFE",
+   "SAFE",
+   "HURRY",
+   "HURRY",
+   "DANGER",
+   "DANGER",
+   "CRITICAL",
+   "CRITICAL"
+  ],
+  "ring_limits": [
+   4500,
+   4500,
+   4500,
+   4250,
+   4000,
+   3750,
+   3500,
+   3300,
+   3100,
+   2900,
+   2300,
+   2200,
+   2200,
+   2200,
+   2200
+  ],
+  "topics_count": 50,
+  "topics_cats": [
+   "말장난·순발력",
+   "엔터·취미",
+   "여행·장소",
+   "음식·카페",
+   "일상·직장"
+  ],
+  "preset_observed": {
+   "short": {
+    "samples_ms": [
+     19700,
+     12500,
+     20800,
+     13800
+    ],
+    "range_ms": [
+     12000,
+     22000
+    ],
+    "ok": true
+   },
+   "normal": {
+    "samples_ms": [
+     28100,
+     27700,
+     21900,
+     33600
+    ],
+    "range_ms": [
+     18000,
+     36000
+    ],
+    "ok": true
+   },
+   "long": {
+    "samples_ms": [
+     40200,
+     42700,
+     50700,
+     37400
+    ],
+    "range_ms": [
+     28000,
+     52000
+    ],
+    "ok": true
+   }
+  },
+  "observed_ticks_target_10000": {
+   "tick_count": 25,
+   "tick_times_ms": [
+    950,
+    1860,
+    2730,
+    3570,
+    4180,
+    4760,
+    5310,
+    5820,
+    6300,
+    6750,
+    7060,
+    7350,
+    7630,
+    7890,
+    8140,
+    8370,
+    8590,
+    8800,
+    9000,
+    9170,
+    9330,
+    9480,
+    9620,
+    9750,
+    9880
+   ],
+   "tick_deltas_ms": [
+    950,
+    910,
+    870,
+    840,
+    610,
+    580,
+    550,
+    510,
+    480,
+    450,
+    310,
+    290,
+    280,
+    260,
+    250,
+    230,
+    220,
+    210,
+    200,
+    170,
+    160,
+    150,
+    140,
+    130,
+    130
+   ],
+   "stage_changes": [
+    {
+     "elapsed_ms": 0,
+     "stage": "SAFE"
+    },
+    {
+     "elapsed_ms": 3510,
+     "stage": "HURRY"
+    },
+    {
+     "elapsed_ms": 6510,
+     "stage": "DANGER"
+    },
+    {
+     "elapsed_ms": 8810,
+     "stage": "CRITICAL"
+    }
+   ],
+   "exploded_at_ms": 10000,
+   "max_abs_err_vs_curve_ms": 7
+  },
+  "tick_rate_windows": {
+   "SAFE(0-1s)": 1,
+   "HURRY(3.5-4.5s)": 2,
+   "DANGER(6.6-7.6s)": 3,
+   "CRITICAL(8.9-9.9s)": 7
+  },
+  "race_1_explode_then_pass": {
+   "after_advance": {
+    "phase": "stopped",
+    "passes": 0,
+    "isExploded": true
+   },
+   "after_late_pass": {
+    "phase": "stopped",
+    "passes": 0
+   }
+  },
+  "race_2_pass_at_1999_then_explode": {
+   "after_pass": {
+    "passes": 1,
+    "phase": "running"
+   },
+   "after_explode": {
+    "passes": 1,
+    "phase": "stopped",
+    "result": 1
+   },
+   "after_post_pass": {
+    "passes": 1
+   }
+  },
+  "race_3_pass_after_zero_deadline": {
+   "after_racePass": {
+    "phase": "stopped",
+    "passes": 0,
+    "isExploded": true,
+    "result": 0
+   },
+   "after_more_pass": 0
+  },
+  "debounce_drag": {
+   "after_click1": {
+    "passes": 1,
+    "cooling": true
+   },
+   "cooling_opacity_120ms": 0.483912,
+   "immediate_click2_passes": 1,
+   "cooling_after_470ms": false,
+   "click_after_cooldown_passes": 2,
+   "drag_26px_passes": 2,
+   "move_5px_passes": 3,
+   "touch_action": "manipulation"
+  },
+  "touch_tap": {
+   "before": 3,
+   "after": 4
+  },
+  "button_after_running": {
+   "btnText": "👉 패스! 다음 사람",
+   "bannerHidden": true
+  },
+  "visibility": {
+   "before_hidden": {
+    "phase": "running",
+    "tickCount": 0
+   },
+   "after_1800ms_hidden": {
+    "phase": "running",
+    "tickCount": 0,
+    "isExploded": false
+   },
+   "just_resumed": {
+    "phase": "running",
+    "tickCount": 0,
+    "isExploded": false
+   },
+   "after_resume_1500ms": {
+    "phase": "stopped",
+    "tickCount": 2,
+    "isExploded": true
+   }
+  },
+  "obfuscation": {
+   "remain_text": "??",
+   "token_hits": [],
+   "snapshot_keys": [
+    "phase",
+    "mode",
+    "preset",
+    "passes",
+    "stage",
+    "tickCount",
+    "isExploded",
+    "manual",
+    "muted",
+    "liveNewBest",
+    "proximityShown",
+    "bestBefore",
+    "best",
+    "records",
+    "topic",
+    "topicCat",
+    "passNumText",
+    "stageLabel",
+    "remainText",
+    "liveRibbon",
+    "btnText",
+    "cooling",
+    "resultPanelHidden",
+    "bannerHidden",
+    "penaltyId",
+    "penaltyLabel",
+    "result"
+   ],
+   "bad_snapshot_keys": []
+  },
+  "ribbon_layout_shift_px": 0.65,
+  "live_best": {
+   "passes_seq": [
+    {
+     "passes": 1,
+     "ribbon": "",
+     "proximity": false,
+     "newBest": false
+    },
+    {
+     "passes": 2,
+     "ribbon": "",
+     "proximity": false,
+     "newBest": false
+    },
+    {
+     "passes": 3,
+     "ribbon": "",
+     "proximity": false,
+     "newBest": false
+    },
+    {
+     "passes": 4,
+     "ribbon": "🔥 신기록 1회 남음!",
+     "proximity": true,
+     "newBest": false
+    },
+    {
+     "passes": 5,
+     "ribbon": "🔥 신기록 1회 남음!",
+     "proximity": true,
+     "newBest": false
+    },
+    {
+     "passes": 6,
+     "ribbon": "🏆 NEW BEST!",
+     "proximity": false,
+     "newBest": true
+    },
+    {
+     "passes": 7,
+     "ribbon": "🏆 NEW BEST!",
+     "proximity": false,
+     "newBest": true
+    }
+   ],
+   "result": {
+    "mode": "classic",
+    "passes": 7,
+    "prevBest": 5,
+    "best": 7,
+    "delta": 2,
+    "newBest": true,
+    "rank": 1,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": "☀️ 여름에 생각나는 것"
+   },
+   "dom": {
+    "passes": "7회",
+    "best": "7회",
+    "delta": "+2",
+    "mode": "클래식",
+    "note": "🏆 NEW RECORD! 클래식 최고 7회!",
+    "penalty": "☕ 커피 쏘기 당첨!",
+    "boom": "총 7회 패스 끝에 폭발!",
+    "ribbon": "🏆 NEW RECORD!"
+   }
+  },
+  "card_download": {
+   "filename": "bomb-timer-classic-7pass.png",
+   "size": 1010365,
+   "dim": [
+    1080,
+    1350
+   ]
+  },
+  "second_round": {
+   "result": {
+    "mode": "classic",
+    "passes": 3,
+    "prevBest": 7,
+    "best": 7,
+    "delta": -4,
+    "newBest": false,
+    "rank": 3,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": "🌸 꽃 이름"
+   },
+   "dom": {
+    "delta": "-4",
+    "best": "7회",
+    "note": "TOP5 3위 · 클래식 최고 7회!",
+    "ribbon": ""
+   }
+  },
+  "first_record": {
+   "result": {
+    "mode": "free",
+    "passes": 2,
+    "prevBest": null,
+    "best": 2,
+    "delta": null,
+    "newBest": true,
+    "rank": 1,
+    "reason": "bomb",
+    "penaltyId": "coffee",
+    "penaltyText": "☕ 커피 쏘기",
+    "topicText": ""
+   },
+   "dom": {
+    "delta": "첫 기록",
+    "best": "2회"
+   }
+  },
+  "top5_cap_speed": [
+   {
+    "passes": 8,
+    "score": 8,
+    "mode": "speed",
+    "date": "2026-12-24T08:22:12.370Z"
+   },
+   {
+    "passes": 7,
+    "score": 7,
+    "mode": "speed",
+    "date": "2026-12-24T08:22:11.776Z"
+   },
+   {
+    "passes": 6,
+    "score": 6,
+    "mode": "speed",
+    "date": "2026-12-24T08:22:11.245Z"
+   },
+   {
+    "passes": 5,
+    "score": 5,
+    "mode": "speed",
+    "date": "2026-12-24T08:22:10.770Z"
+   },
+   {
+    "passes": 4,
+    "score": 4,
+    "mode": "speed",
+    "date": "2026-12-24T08:22:10.314Z"
+   }
+  ],
+  "records_modal_rows": [
+   "👑18회스피드 모드12.24",
+   "27회스피드 모드12.24",
+   "36회스피드 모드12.24"
+  ],
+  "community_tab_text": "아직 커뮤니티 기록이 없어요 — 첫 기록의 주인공이 되어 보세요!",
+  "reset_2step": {
+   "armed_text": "⚠️ 한 번 더 누르면 초기화",
+   "still_before_second": true,
+   "after_reset": {
+    "classic": [],
+    "free": [],
+    "speed": []
+   },
+   "other_game_kept": {
+    "comfort": [
+     {
+      "score": 99,
+      "length": 10,
+      "foods": 10,
+      "level": 2,
+      "date": "2026-12-23T00:00:00.000Z"
+     }
+    ]
+   }
+  },
+  "speed_initial_ring_explode": {
+   "phase": "stopped",
+   "reason": "ring",
+   "passes": 0
+  },
+  "speed_ring_sequence": {
+   "accepted": [
+    {
+     "k": 1,
+     "limit": 4500,
+     "before": 0,
+     "after": 1
+    },
+    {
+     "k": 2,
+     "limit": 4500,
+     "before": 1,
+     "after": 2
+    },
+    {
+     "k": 3,
+     "limit": 4500,
+     "before": 2,
+     "after": 3
+    },
+    {
+     "k": 4,
+     "limit": 4250,
+     "before": 3,
+     "after": 4
+    },
+    {
+     "k": 5,
+     "limit": 4000,
+     "before": 4,
+     "after": 5
+    },
+    {
+     "k": 6,
+     "limit": 3750,
+     "before": 5,
+     "after": 6
+    },
+    {
+     "k": 7,
+     "limit": 3500,
+     "before": 6,
+     "after": 7
+    },
+    {
+     "k": 8,
+     "limit": 3300,
+     "before": 7,
+     "after": 8
+    },
+    {
+     "k": 9,
+     "limit": 3100,
+     "before": 8,
+     "after": 9
+    },
+    {
+     "k": 10,
+     "limit": 2900,
+     "before": 9,
+     "after": 10
+    },
+    {
+     "k": 11,
+     "limit": 2700,
+     "before": 10,
+     "after": 11
+    },
+    {
+     "k": 12,
+     "limit": 2500,
+     "before": 11,
+     "after": 12
+    },
+    {
+     "k": 13,
+     "limit": 2300,
+     "before": 12,
+     "after": 13
+    },
+    {
+     "k": 14,
+     "limit": 2200,
+     "before": 13,
+     "after": 14
+    },
+    {
+     "k": 15,
+     "limit": 2200,
+     "before": 14,
+     "after": 15
+    },
+    {
+     "k": 16,
+     "limit": 2200,
+     "before": 15,
+     "after": 16
+    },
+    {
+     "k": 17,
+     "limit": 2200,
+     "before": 16,
+     "after": 17
+    },
+    {
+     "k": 18,
+     "limit": 2200,
+     "before": 17,
+     "after": 18
+    },
+    {
+     "k": 19,
+     "limit": 2200,
+     "before": 18,
+     "after": 19
+    },
+    {
+     "k": 20,
+     "limit": 2200,
+     "before": 19,
+     "after": 20
+    },
+    {
+     "k": 21,
+     "limit": 2200,
+     "before": 20,
+     "after": 21
+    }
+   ],
+   "final": {
+    "phase": "stopped",
+    "passes": 21,
+    "reason": "ring"
+   }
+  },
+  "custom_penalty": {
+   "result_penalty": "✏️ 비밀벌칙토큰42",
+   "dom": "✏️ 비밀벌칙토큰42 당첨!",
+   "in_localstorage": false,
+   "in_datalayer": false,
+   "sent_hits": 0
+  },
+  "ga_events": {
+   "datalayer": [
+    {
+     "name": "game_start",
+     "params": {
+      "game_key": "bomb_timer",
+      "mode": "classic",
+      "duration_preset": "normal",
+      "ad_mode": "own"
+     }
+    },
+    {
+     "name": "game_finish",
+     "params": {
+      "game_key": "bomb_timer",
+      "mode": "classic",
+      "total_passes": 3,
+      "duration_sec": 20,
+      "preset": "normal",
+      "reason": "bomb",
+      "ad_mode": "own"
+     }
+    },
+    {
+     "name": "new_record",
+     "params": {
+      "game_key": "bomb_timer",
+      "mode": "classic"
+     }
+    },
+    {
+     "name": "card_download",
+     "params": {
+      "game_key": "bomb_timer",
+      "mode": "classic",
+      "content": "result_card"
+     }
+    }
+   ],
+   "net": [
+    "page_view"
+   ],
+   "names": [
+    "card_download",
+    "game_finish",
+    "game_start",
+    "new_record"
+   ]
+  },
+  "throw_guard": {
+   "phase": "stopped",
+   "isExploded": true,
+   "page_errors": [],
+   "console_errors": []
+  },
+  "auth": {
+   "version": "1.1.0",
+   "boards": [
+    {
+     "game": "bomb_timer",
+     "mode": "classic",
+     "kind": "score",
+     "label": "폭탄 돌리기 타이머 · 클래식"
+    },
+    {
+     "game": "bomb_timer",
+     "mode": "free",
+     "kind": "score",
+     "label": "폭탄 돌리기 타이머 · 자유"
+    },
+    {
+     "game": "bomb_timer",
+     "mode": "speed",
+     "kind": "score",
+     "label": "폭탄 돌리기 타이머 · 스피드 릴레이"
+    }
+   ],
+   "betterScore": true,
+   "betterAbsDiff": true
+  },
+  "hub": {
+   "summary": "6개 카테고리 · LIVE 7 · 준비중 20",
+   "total": 27,
+   "live": 7,
+   "soon": 20,
+   "liveIds": [
+    "brain-snap",
+    "neon-ladder",
+    "bomb-timer",
+    "tail-snake",
+    "classic-snake",
+    "newyear-card",
+    "stopwatch-5s"
+   ],
+   "liveHrefs": [
+    "brain-snap.html",
+    "neon-ladder.html",
+    "bomb-timer.html",
+    "tail-cut-snake.html",
+    "classic-snake.html",
+    "newyear-card.html",
+    "stopwatch-5s.html"
+   ],
+   "bomb": {
+    "tag": "A",
+    "status": "live",
+    "href": "bomb-timer.html",
+    "badge": "LIVE",
+    "cta": "지금 폭탄 돌리기 →",
+    "title": "폭탄 돌리기 타이머",
+    "img": "assets/home/thumb-bomb-timer.webp",
+    "imgLoaded": 640,
+    "imgW": 640,
+    "imgH": 480
+   },
+   "hero": {
+    "href": "bomb-timer.html",
+    "text": "🎲 폭탄 돌리기 타이머 바로 가기"
+   },
+   "betCounts": "LIVE 2 · 준비중 2",
+   "bodyHasLive5": false,
+   "staticHtmlLive7": true
+  }
+ },
+ "shot_dir": "/workspace/work/github-pages-mini-tools/screenshots/playground-bomb-timer-live"
+}
