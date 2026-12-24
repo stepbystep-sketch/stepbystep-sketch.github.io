@@ -19,8 +19,9 @@
  */
 window.PLAYGROUND_HOME = {
   version: '1.0',
-  updated: '2026-12-23',
+  updated: '2026-12-24',
   // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
+  // 2026-12-24: 내기·뽑기 '폭탄 돌리기 타이머' LIVE 전환(Day2 · 모듈 790~792행 확정 명세)
   categories: [
     {
       id: 'brain', icon: '🧠', name: '두뇌·이미지',
@@ -94,10 +95,13 @@ window.PLAYGROUND_HOME = {
       cta: '지금 공 떨어뜨리기 →'
     },
     {
-      id: 'bomb-timer', category: 'bet', status: 'soon', title: '폭탄 돌리기 타이머',
-      hook: '째깍째깍… 누구 손에서 터질까? 한 기기 점심 내기',
-      chips: ['타이머 내기', '파티'],
-      img: 'assets/home/thumb-bomb-timer.webp', alt: '폭탄 타이머를 돌리는 폭탄 돌리기 내기 미리보기'
+      id: 'bomb-timer', category: 'bet', status: 'live', title: '폭탄 돌리기 타이머',
+      hook: '째깍째깍… 누구 손에서 터질까? 스마트폰 1대를 돌려가며 주제에 맞는 답을 말하고 패스! 언제 터질지 모르는 숨김 타이머가 0이 되는 순간 💥 폭발. 클래식·자유·스피드 릴레이 3모드, 파티 주제 50선, 4단계 심박 가속·내 최고기록 실시간 비교·1080×1350 결과 카드 PNG까지 — 100% 무제한 무료.',
+      chips: ['3모드(클래식·자유·스피드)', '파티 주제 50선', '4단계 심박 가속', '결과 카드 PNG'],
+      img: 'assets/home/thumb-bomb-timer.webp',
+      alt: '네온 폭탄 다이얼과 ?? 남은 시간 배지, PASS 카운터가 빛나는 폭탄 돌리기 타이머 대표 이미지',
+      href: 'bomb-timer.html', moduleKey: 'bomb_timer',
+      cta: '지금 폭탄 돌리기 →'
     },
     {
       id: 'cup-shuffle', category: 'bet', status: 'soon', title: '운명의 컵 셔플',

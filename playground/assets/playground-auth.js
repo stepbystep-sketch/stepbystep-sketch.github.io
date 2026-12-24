@@ -19,7 +19,7 @@
  *  - 100% 무제한·게스트 우선: 로그인 안내는 결과창/기록 패널에 닫기 가능하게 1회만 노출(반복 강요 금지)
  *
  * 페이지 배선(비파괴):
- *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder">
+ *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder|bomb_timer">
  *   <script src="assets/playground-auth.js"></script>
  *   · 상단 슬롯:  [data-pg-auth-top]     → 'Google로 계속하기' 버튼 또는 닉네임 칩(프로필 모달)
  *   · 패널 슬롯:  [data-pg-auth-panel]   → 로그인 상태 패널(버튼·닉네임·로그아웃)
@@ -33,7 +33,7 @@
  *   nicknames/{lower}              { uid, nickname, createdAt }            (중복 방지 인덱스)
  *   scores/{boardId}/entries/{uid} { uid, nickname, mode, metric, value, score, absDiffMs, grade, revived, detail, createdAt, updatedAt }
  *     boardId: classic_snake_{comfort|classic|speed} · stopwatch_5s_{5s|10s|random}
- *              tail_cut_snake_{battle|sprint} · neon_ladder
+ *              bomb_timer_{classic|free|speed} · tail_cut_snake_{battle|sprint} · neon_ladder
  *     metric : 'score' | 'absDiffMs' | 'plays'  (value 기준 정렬 — absDiffMs만 낮을수록 상위)
  *   Spark 한계: 서버 검증(Cloud Functions) 불가 → Hard Cap·10초 쓰기 쿨다운·하향 덮어쓰기 금지 규칙 +
  *              랭킹 화면에 '커뮤니티 기록(부활 사용 배지 구분)' 명시.
@@ -131,6 +131,9 @@
     stopwatch_5s_5s: { game: 'stopwatch_5s', mode: '5s', kind: 'absDiff', label: '5.00초 스톱워치 · 5.00초' },
     stopwatch_5s_10s: { game: 'stopwatch_5s', mode: '10s', kind: 'absDiff', label: '5.00초 스톱워치 · 10.00초' },
     stopwatch_5s_random: { game: 'stopwatch_5s', mode: 'random', kind: 'absDiff', label: '5.00초 스톱워치 · 랜덤' },
+    bomb_timer_classic: { game: 'bomb_timer', mode: 'classic', kind: 'score', label: '폭탄 돌리기 타이머 · 클래식' },
+    bomb_timer_free: { game: 'bomb_timer', mode: 'free', kind: 'score', label: '폭탄 돌리기 타이머 · 자유' },
+    bomb_timer_speed: { game: 'bomb_timer', mode: 'speed', kind: 'score', label: '폭탄 돌리기 타이머 · 스피드 릴레이' },
     tail_cut_snake_battle: { game: 'tail_cut_snake', mode: 'battle', kind: 'score', label: '꼬리 절단 스네이크 · 역전 배틀' },
     tail_cut_snake_sprint: { game: 'tail_cut_snake', mode: 'sprint', kind: 'score', label: '꼬리 절단 스네이크 · 스프린트' },
     neon_ladder: { game: 'neon_ladder', mode: 'all', kind: 'plays', label: '네온 핀볼 드롭 · 누적 완주' }
@@ -139,7 +142,8 @@
 
   var LOCAL_BOARD_MAP = {
     classic_snake: { modes: ['comfort', 'classic', 'speed'], kind: 'score' },
-    stopwatch_5s: { modes: ['5s', '10s', 'random'], kind: 'absDiff' }
+    stopwatch_5s: { modes: ['5s', '10s', 'random'], kind: 'absDiff' },
+    bomb_timer: { modes: ['classic', 'free', 'speed'], kind: 'score' }
   };
 
   /* 사칭·운영 사칭 예약어(소문자 비교, 끝 숫자 변형 포함) */
@@ -1378,6 +1382,7 @@
     if (!b) return String(e.value);
     if (b.kind === 'absDiff') return '±' + fmtSec2(e.absDiffMs) + '초';
     if (b.kind === 'plays') return (Number(e.value) || 0) + '판';
+    if (b.game === 'bomb_timer') return (Number(e.value) || 0) + '회';
     return (Number(e.value) || 0) + '점';
   }
 
