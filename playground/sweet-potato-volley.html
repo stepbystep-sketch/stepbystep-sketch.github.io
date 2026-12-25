@@ -62,11 +62,22 @@
   .mode-btn .p-emoji,.level-btn .p-emoji{font-size:22px;line-height:1.2;flex:none}
   .mode-btn b,.level-btn b{display:block;font-size:15px;line-height:1.25;letter-spacing:-.01em}
   .mode-btn small,.level-btn small{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}
-  .mode-btn .tag,.level-btn .tag{position:absolute;top:7px;right:8px;font-size:10px;font-weight:900;color:#06202a;background:#67e8f9;border-radius:999px;padding:2px 6px;letter-spacing:.02em}
+  .mode-btn .tag,.level-btn .tag{position:absolute;top:7px;right:8px;font-size:10px;font-weight:900;color:#06202a;background:#67e8f9;border-radius:999px;padding:2px 6px;letter-spacing:.02em;line-height:1.2;white-space:nowrap}
   .level-btn.active .tag{background:#fde047}
   .level-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .level-btn{flex-direction:column;align-items:flex-start;gap:1px;min-height:92px}
   .level-btn .lvl-top{display:flex;align-items:center;gap:6px}
+  /* 2026-12-25 375px 배지 겹침 수정: 좁은 화면에서는 배지(기본·추천/2인)를 제목 위 별도 줄에 배치 */
+  @media (max-width:600px){
+    .mode-btn{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"tag tag" "emoji text";align-items:center;column-gap:9px;row-gap:3px}
+    .mode-btn .tag{position:static;grid-area:tag;justify-self:end}
+    .mode-btn .p-emoji{grid-area:emoji}
+    .mode-btn > span:last-child{grid-area:text}
+    .level-btn{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:16px auto auto;align-content:start;align-items:start;row-gap:1px}
+    .level-btn .tag{position:static;grid-row:1;justify-self:end}
+    .level-btn .lvl-top{grid-row:2}
+    .level-btn > small{grid-row:3}
+  }
   .level-btn b{font-size:15px}
   .level-btn .tier{font-size:11px;font-weight:900;color:#a5f3fc}
   .level-btn small{font-size:10.6px;line-height:1.35}
