@@ -19,9 +19,10 @@
  */
 window.PLAYGROUND_HOME = {
   version: '1.0',
-  updated: '2026-12-24',
+  updated: '2026-12-25',
   // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
   // 2026-12-24: 내기·뽑기 '폭탄 돌리기 타이머' LIVE 전환(Day2 · 모듈 790~792행 확정 명세)
+  // 2026-12-25: 2인 대결 '군고구마 vs 찐감자 1:1 배구' LIVE 전환(Day3 · 982·983행 확정 명세 · 2인 대결 첫 LIVE)
   categories: [
     {
       id: 'brain', icon: '🧠', name: '두뇌·이미지',
@@ -153,11 +154,15 @@ window.PLAYGROUND_HOME = {
     },
 
     /* ───── 2인 대결 ───── */
+    // 2026-12-25: 2인 대결 카테고리 최초 LIVE — 「군고구마 vs 찐감자 1:1 배구」(Day3)
     {
-      id: 'sweetpotato-volley', category: 'duel', status: 'soon', title: '군고구마 vs 찐감자 1:1 배구',
-      hook: '폰 하나로 둘이 붙는 4:4 매치포인트 불꽃 스파이크!',
-      chips: ['한 기기 2인', '배구'], badge: '신규 카테고리',
-      img: 'assets/home/thumb-sweetpotato-volley.webp', alt: '군고구마와 찐감자 캐릭터가 네트를 사이에 두고 배구를 하는 미리보기'
+      id: 'sweetpotato-volley', category: 'duel', status: 'live', title: '군고구마 vs 찐감자 1:1 배구',
+      hook: '폰 1대를 놓고 마주 보고 붙는 겨울 간식 1:1 배구! 군고구마 vs 찐감자 — 3점 선승 초스피드 한 판, 1P AI 3단계(포근·노릇·바삭)와 같은 기기 2P 상하 분할 대결. 랠리를 넘길수록 빨라지다 5랠리 돌파 시 뜨거운 군밤 공(불꽃 꼬리)으로 변신, 네트 위 스매시 히트스톱·매치포인트 슬로모션·1080×1350 결과 카드 PNG까지 — 100% 무제한 무료.',
+      chips: ['1P AI 3단계(포근·노릇·바삭)', '같은 기기 2P 상하 분할', '5랠리 뜨거운 군밤 공', '매치포인트 슬로모션', '결과 카드 PNG'],
+      img: 'assets/home/thumb-sweetpotato-volley.webp',
+      alt: '군고구마와 찐감자 캐릭터가 네트를 사이에 두고 불꽃 군밤 공으로 1:1 배구를 하는 대표 이미지',
+      href: 'sweet-potato-volley.html', moduleKey: 'sweet_potato_volley',
+      cta: '지금 1:1 배구 시작 →', badge: '2인 대결 첫 LIVE'
     },
     {
       id: 'reflex-button', category: 'duel', status: 'soon', title: '0.01초 눈치 버튼',

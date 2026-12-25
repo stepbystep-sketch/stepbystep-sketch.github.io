@@ -15,6 +15,7 @@ rules_version = '2';
 //     boardId = classic_snake_{comfort|classic|speed}
 //             | stopwatch_5s_{5s|10s|random}
 //             | bomb_timer_{classic|free|speed}
+//             | sweet_potato_volley_{ai_easy|ai_mid|ai_hard}
 //             | tail_cut_snake_{battle|sprint}
 //             | neon_ladder
 //     metric  = 'score' (높을수록 상위) | 'absDiffMs' (낮을수록 상위) | 'plays' (높을수록 상위)
@@ -49,6 +50,7 @@ service cloud.firestore {
     function isScoreBoard(b) {
       return b.matches('^classic_snake_(comfort|classic|speed)$')
         || b.matches('^bomb_timer_(classic|free|speed)$')
+        || b.matches('^sweet_potato_volley_(ai_easy|ai_mid|ai_hard)$')
         || b.matches('^tail_cut_snake_(battle|sprint)$');
     }
     function isLadderBoard(b) {
@@ -64,6 +66,7 @@ service cloud.firestore {
       // classic_snake: 20×20 그리드(최대 400칸) 기준 여유 상한 20,000점
       // tail_cut_snake: 100,000점 · neon_ladder: 누적 완주 100,000판 · stopwatch: 오차 120,000ms(120초)
       // bomb_timer: 최고 패스 수 100,000회(score 상한과 동일)
+      // sweet_potato_volley: 최고 연승 100,000(score 상한과 동일)
       return b.matches('^classic_snake_') ? 20000 : (isStopwatchBoard(b) ? 120000 : 100000);
     }
 
