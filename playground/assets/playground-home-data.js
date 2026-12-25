@@ -1,5 +1,6 @@
 /*!
  * 놀이터 6대 카테고리형 홈 데이터 (playground-home-data.js) — 2026-12-22
+ * 2026-12-25: 허브 Master-Detail 개편용 메타(time·players) 추가(기존 필드 무변경).
  * ------------------------------------------------------------------
  * 홈(playground/index.html)은 이 메타데이터 배열만 읽어 카테고리 칩·카드 그리드를 그린다.
  * 모듈이 늘면 modules 배열에 항목 1개만 추가하면 된다(카드 추가 구조).
@@ -59,6 +60,7 @@ window.PLAYGROUND_HOME = {
     /* ───── 두뇌·이미지 ───── */
     {
       id: 'brain-snap', category: 'brain', status: 'live', title: '뇌정지 1초 컷',
+      time: '약 1~2분', players: '1인',
       hook: '그림 속 모순 1곳을 직접 탭! 10% 초근접 조각이 줌아웃되는 정체는 이미지 위 글래스 칩으로 바로 탭, 고정관념을 깨는 발상 전환 퍼즐까지 — 매 판 38문제에서 랜덤 5문제 + 보너스 지옥 3문제.',
       chips: ['모순 직접 탭', '줌아웃 칩 탭', '발상 전환', '매 판 랜덤 38문제', '결과 카드 PNG'],
       img: 'assets/brain-snap/thumb-corner1.webp',
@@ -68,18 +70,21 @@ window.PLAYGROUND_HOME = {
     },
     {
       id: 'pixel-pic', category: 'brain', status: 'soon', title: '1픽셀 그림 맞추기',
+      time: '약 30초~1분', players: '1인',
       hook: '모자이크가 풀리기 전 3초 안에 맞히면 인정!',
       chips: ['이미지 추리', '3초 도전'],
       img: 'assets/home/thumb-pixel-pic.webp', alt: '모자이크 조각 너머로 그림을 맞혀 보는 1픽셀 그림 맞추기 미리보기'
     },
     {
       id: 'illusion-test', category: 'brain', status: 'soon', title: '1초 착시 감각 테스트',
+      time: '약 1분', players: '1인',
       hook: '두 선 중 어느 쪽이 길까? 눈이 속는 착시 챌린지',
       chips: ['착시', '눈썰미'],
       img: 'assets/home/thumb-illusion-test.webp', alt: '길이가 같아 보이지 않는 두 선을 비교하는 착시 테스트 미리보기'
     },
     {
       id: 'common-word', category: 'brain', status: 'soon', title: '3그림 공통 단어',
+      time: '약 1분', players: '1인',
       hook: '그림 3장의 공통 키워드, 5초 안에 떠오르나요?',
       chips: ['그림 퀴즈', '5초'],
       img: 'assets/home/thumb-common-word.webp', alt: '그림 세 장을 놓고 공통 단어를 맞히는 퀴즈 미리보기'
@@ -88,6 +93,7 @@ window.PLAYGROUND_HOME = {
     /* ───── 내기·뽑기 ───── */
     {
       id: 'neon-ladder', category: 'bet', status: 'live', title: '네온 핀볼 드롭',
+      time: '약 30초', players: '2~10인',
       hook: '이름 2~10명을 넣고 핀볼 공을 떨어뜨리세요! 핀 사이를 통통 튕기며 내려가 하단 이름 칸에 도착한 사람이 커피 담당·1등·벌칙 당첨. 결과는 순수 랜덤 시드로 공정하게, 같은 시드=같은 결과.',
       chips: ['핀볼 드롭', '핀 튕김 물리', '커피·1등·벌칙 프리셋', '결과 카드 PNG', '시드 공유'],
       img: 'assets/brain-snap/thumb-corner2-pinball.webp',
@@ -97,6 +103,7 @@ window.PLAYGROUND_HOME = {
     },
     {
       id: 'bomb-timer', category: 'bet', status: 'live', title: '폭탄 돌리기 타이머',
+      time: '약 1~3분', players: '2~8인',
       hook: '째깍째깍… 누구 손에서 터질까? 스마트폰 1대를 돌려가며 주제에 맞는 답을 말하고 패스! 언제 터질지 모르는 숨김 타이머가 0이 되는 순간 💥 폭발. 클래식·자유·스피드 릴레이 3모드, 파티 주제 50선, 4단계 심박 가속·내 최고기록 실시간 비교·1080×1350 결과 카드 PNG까지 — 100% 무제한 무료.',
       chips: ['3모드(클래식·자유·스피드)', '파티 주제 50선', '4단계 심박 가속', '결과 카드 PNG'],
       img: 'assets/home/thumb-bomb-timer.webp',
@@ -106,12 +113,14 @@ window.PLAYGROUND_HOME = {
     },
     {
       id: 'cup-shuffle', category: 'bet', status: 'soon', title: '운명의 컵 셔플',
+      time: '약 30초', players: '1~4인',
       hook: '3개 컵 속 황금 코인, 시드 공개 공정 추첨',
       chips: ['공정 추첨', '컵 셔플'],
       img: 'assets/home/thumb-cup-shuffle.webp', alt: '컵 세 개를 섞어 황금 코인을 찾는 컵 셔플 추첨 미리보기'
     },
     {
       id: 'lucky-mission', category: 'bet', status: 'soon', title: '오늘의 행운 미션 뽑기',
+      time: '약 10초', players: '1인',
       hook: '소소한 오늘의 미션 1장 뽑고 단톡방 공유',
       chips: ['미션 뽑기', '공유'],
       img: 'assets/home/thumb-lucky-mission.webp', alt: '행운 미션 카드를 한 장 뽑는 뽑기 미리보기'
@@ -120,6 +129,7 @@ window.PLAYGROUND_HOME = {
     /* ───── 아케이드 ───── */
     {
       id: 'tail-snake', category: 'arcade', status: 'live', title: '꼬리 절단 스네이크',
+      time: '약 60초', players: '1인',
       hook: '동글동글 귀여운 3D 아기 뱀이 나타났다! 넓은 아레나에서 내 주변만 또렷이 보이는 시야 안개·미니맵, 머리만 빼고 몸통 어디든 싹둑 절단 — 꼬리를 자르면 역전된다! 꼬리 절단 폭탄으로 1등 거대 뱀을 한 방에 역전, 봇 15마리 60초 배틀·30초 스프린트까지.',
       chips: ['꼬리 절단', '봇 15마리', '60초 역전 배틀', '결과 카드 PNG'],
       img: 'assets/home/thumb-tail-snake.webp', alt: '꼬리를 잘라 폭탄으로 던지는 꼬리 절단 스네이크 대표 이미지',
@@ -128,6 +138,7 @@ window.PLAYGROUND_HOME = {
     },
     {
       id: 'classic-snake', category: 'arcade', status: 'live', title: '클래식 스네이크',
+      time: '약 1~3분', players: '1인',
       hook: '벽에 부딪히면 즉시 게임오버! 내 몸통에 부딪혀도 즉시 게임오버! 관통·무적 없는 정통 클래식 룰 그대로 — 사과를 먹을 때마다 +1칸 길어지고 점수가 오르며, 10개마다 레벨업해 살짝 빨라진다. 편안함·클래식·스피드 3가지 속도 모드와 스와이프·D-pad·방향키 조작, 골든 사과 보너스, 결과 카드 PNG까지.',
       chips: ['벽·몸 충돌 즉시 게임오버', '속도 3모드', '스와이프·D-pad', '결과 카드 PNG'],
       img: 'assets/home/thumb-classic-snake.webp', alt: '초록 체크 보드 위 눈 달린 초록 뱀이 빨간 사과를 향해 기어가는 클래식 스네이크 대표 이미지',
@@ -136,18 +147,21 @@ window.PLAYGROUND_HOME = {
     },
     {
       id: 'shadow-worm', category: 'arcade', status: 'soon', title: '그림자 지렁이',
+      time: '약 30초', players: '1인',
       hook: '지렁이를 꼬았더니 그림자가 고양이가 된다?',
       chips: ['지렁이 변형', '그림자'],
       img: 'assets/home/thumb-shadow-worm.webp', alt: '구불구불한 지렁이와 고양이 그림자가 겹쳐 보이는 미리보기'
     },
     {
       id: 'gravity-runner', category: 'arcade', status: 'soon', title: '원탭 중력 반전 러너',
+      time: '약 15초', players: '1인',
       hook: '터치 한 번으로 천장·바닥 뒤집는 15초 생존',
       chips: ['원탭', '15초 생존'],
       img: 'assets/home/thumb-gravity-runner.webp', alt: '천장과 바닥을 오가며 달리는 원탭 중력 반전 러너 미리보기'
     },
     {
       id: 'brick-breaker', category: 'arcade', status: 'soon', title: '네온 벽돌 콤보 브레이커',
+      time: '약 1~2분', players: '1인',
       hook: '한 방에 공 50개 쏟아지는 무념 도파민 벽돌깨기',
       chips: ['벽돌깨기', '콤보'],
       img: 'assets/home/thumb-brick-breaker.webp', alt: '네온 벽돌과 공이 튀는 벽돌깨기 미리보기'
@@ -157,6 +171,7 @@ window.PLAYGROUND_HOME = {
     // 2026-12-25: 2인 대결 카테고리 최초 LIVE — 「군고구마 vs 찐감자 1:1 배구」(Day3)
     {
       id: 'sweetpotato-volley', category: 'duel', status: 'live', title: '군고구마 vs 찐감자 1:1 배구',
+      time: '약 1~2분', players: '1~2인',
       hook: '폰 1대를 놓고 마주 보고 붙는 겨울 간식 1:1 배구! 군고구마 vs 찐감자 — 3점 선승 초스피드 한 판, 1P AI 3단계(포근·노릇·바삭)와 같은 기기 2P 상하 분할 대결. 랠리를 넘길수록 빨라지다 5랠리 돌파 시 뜨거운 군밤 공(불꽃 꼬리)으로 변신, 네트 위 스매시 히트스톱·매치포인트 슬로모션·1080×1350 결과 카드 PNG까지 — 100% 무제한 무료.',
       chips: ['1P AI 3단계(포근·노릇·바삭)', '같은 기기 2P 상하 분할', '5랠리 뜨거운 군밤 공', '매치포인트 슬로모션', '결과 카드 PNG'],
       img: 'assets/home/thumb-sweetpotato-volley.webp',
@@ -166,18 +181,21 @@ window.PLAYGROUND_HOME = {
     },
     {
       id: 'reflex-button', category: 'duel', status: 'soon', title: '0.01초 눈치 버튼',
+      time: '약 10초', players: '2인',
       hook: '초록 불 켜지자마자 먼저 누르는 쪽이 승!',
       chips: ['반사신경', '1:1'],
       img: 'assets/home/thumb-reflex-button.webp', alt: '초록 불이 켜지는 순간 버튼을 누르는 0.01초 눈치 버튼 미리보기'
     },
     {
       id: 'air-hockey', category: 'duel', status: 'soon', title: '네온 에어하키 1:1',
+      time: '약 30초', players: '2인',
       hook: '폰 하나 마주 보고 손가락으로 치는 30초 에어하키',
       chips: ['에어하키', '30초'],
       img: 'assets/home/thumb-air-hockey.webp', alt: '네온 원형 테이블 위 퍽을 주고받는 에어하키 미리보기'
     },
     {
       id: 'tug-of-war', category: 'duel', status: 'soon', title: '5초 줄다리기 연타 배틀',
+      time: '약 5초', players: '2인',
       hook: '점심값 걸고 5초 광클 1:1 줄다리기',
       chips: ['연타 배틀', '5초'],
       img: 'assets/home/thumb-tug-of-war.webp', alt: '양쪽으로 팽팽하게 당기는 줄다리기 연타 배틀 미리보기'
@@ -187,6 +205,7 @@ window.PLAYGROUND_HOME = {
     // 2026-12-23: 캐릭터·변환 놀이 카테고리 최초 LIVE — 「보기왕 새해 덕담 카드 메이커」(시즌 특집 2026-12-26~2027-01-01)
     {
       id: 'newyear-card', category: 'character', status: 'live', title: '보기왕 새해 덕담 카드 메이커',
+      time: '약 3초', players: '1인',
       hook: '2027 새해 덕담 12종 × 보기왕 표정 6종 × 배경 테마 4종! 운빨 덕담 랜덤 룰렛을 돌리면 0.6초 만에 문구·표정·테마가 자동 선택돼요. 희귀 등급(S/A/B)·폭죽·팡파르, 3D 호일 틸트 미리보기, 1080×1350 카드 PNG 저장·공유까지 3초 완성 — 100% 무제한 무료.',
       chips: ['2027 덕담 12종', '운빨 룰렛·희귀 등급', '보기왕 표정 6종', '1080×1350 카드 PNG'],
       img: 'assets/home/thumb-newyear-card.webp',
@@ -196,6 +215,7 @@ window.PLAYGROUND_HOME = {
     },
     {
       id: 'character-play', category: 'character', status: 'soon', title: '캐릭터·별명·관상 놀이터',
+      time: '약 1분', players: '1인',
       hook: '사진 없이 3초 선택만으로 뽑는 별명·전생·관상 캐릭터 카드. 실사진 수집 없이 안전하게 즐기는 오락용 캐릭터 놀이 (AI 생성 일러스트).',
       chips: ['무사진', '캐릭터 카드', '오락용'], badge: '코너3',
       img: 'assets/brain-snap/thumb-corner3.webp',
@@ -203,18 +223,21 @@ window.PLAYGROUND_HOME = {
     },
     {
       id: 'past-life', category: 'character', status: 'soon', title: '전생 동물·사물 변환',
+      time: '약 30초', players: '1인',
       hook: '부위 5번 고르면 내 전생이 군고구마·여우로 변신!',
       chips: ['전생 변환', '무사진'],
       img: 'assets/home/thumb-past-life.webp', alt: '여우와 군고구마로 변신한 전생 캐릭터 미리보기'
     },
     {
       id: 'match-character', category: 'character', status: 'soon', title: '3초 찰떡 궁합 캐릭터',
+      time: '약 1분', players: '1~2인',
       hook: '실사진 0! 3문항으로 뽑는 오늘의 찰떡 궁합 캐릭터',
       chips: ['궁합 캐릭터', '3문항'],
       img: 'assets/home/thumb-match-character.webp', alt: '두 캐릭터가 하트와 함께 어울리는 찰떡 궁합 캐릭터 미리보기'
     },
     {
       id: 'mood-monster', category: 'character', status: 'soon', title: '오늘의 기분 몬스터',
+      time: '약 30초', players: '1인',
       hook: '지금 기분 3개 고르면 나만의 네온 몬스터 완성',
       chips: ['기분 몬스터', '3탭'],
       img: 'assets/home/thumb-mood-monster.webp', alt: '지금 기분을 고르면 나타나는 네온 몬스터 미리보기'
@@ -224,6 +247,7 @@ window.PLAYGROUND_HOME = {
     // 2026-12-23: 박자·반응 카테고리 최초 LIVE — 「5.00초 블라인드 스톱워치」(모듈 1순위)
     {
       id: 'stopwatch-5s', category: 'beat', status: 'live', title: '5.00초 블라인드 스톱워치',
+      time: '약 30초', players: '1인',
       hook: '3초 뒤 숫자가 사라져요! 마음속으로 세고 정확히 5.00초에 멈추세요. 10.00초 하드·랜덤 목표(3~12초) 3모드, 오차 0.00~0.05초 초정밀 S등급부터 JACKPOT까지 5등급 판정 — 심박 가속 틱·멈추는 순간 히트스톱 플래시·등급별 폭죽·한 끗 차 리본, 결과 카드 PNG까지.',
       chips: ['블라인드 페이드', '3모드(5·10·랜덤)', '5등급·한 끗 차', '결과 카드 PNG'],
       img: 'assets/home/thumb-stopwatch-5s.webp',
@@ -233,24 +257,28 @@ window.PLAYGROUND_HOME = {
     },
     {
       id: 'beat-timing', category: 'beat', status: 'soon', title: '네온 비트 타이밍 컷',
+      time: '약 30초', players: '1인',
       hook: '128BPM 비트 정중앙에 칼타이밍 원탭!',
       chips: ['박자', '원탭'],
       img: 'assets/home/thumb-beat-timing.webp', alt: '비트 정중앙에 원을 맞추는 네온 비트 타이밍 컷 미리보기'
     },
     {
       id: 'stroop-15', category: 'beat', status: 'soon', title: '색깔-글자 스트룹 15초',
+      time: '약 15초', players: '1인',
       hook: '글자 말고 색깔을 눌러라! 10초면 뇌정지 오는 테스트',
       chips: ['스트룹', '15초'],
       img: 'assets/home/thumb-stroop-15.webp', alt: '글자와 다른 색깔을 구분해 누르는 스트룹 테스트 미리보기'
     },
     {
       id: 'ten-seconds', category: 'beat', status: 'soon', title: '눈감고 10.00초 멈추기',
+      time: '약 10초', players: '1인',
       hook: '눈 감고 딱 10.00초에 멈추면 신의 감각',
       chips: ['시간 감각', '10.00초'],
       img: 'assets/home/thumb-ten-seconds.webp', alt: '눈을 감고 10.00초를 재는 스톱워치 미리보기'
     },
     {
       id: 'reverse-arrow', category: 'beat', status: 'soon', title: '반대 화살표 탭',
+      time: '약 30초', players: '1인',
       hook: '왼쪽 화살표엔 오른쪽 탭! 1초 만에 헷갈리는 반사신경',
       chips: ['반대 탭', '반사신경'],
       img: 'assets/home/thumb-reverse-arrow.webp', alt: '왼쪽 화살표와 오른쪽 화살표가 엇갈리는 반대 화살표 탭 미리보기'
