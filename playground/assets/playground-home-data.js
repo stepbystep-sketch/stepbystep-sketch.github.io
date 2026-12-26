@@ -20,10 +20,11 @@
  */
 window.PLAYGROUND_HOME = {
   version: '1.0',
-  updated: '2026-12-25',
+  updated: '2026-12-26',
   // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
   // 2026-12-24: 내기·뽑기 '폭탄 돌리기 타이머' LIVE 전환(Day2 · 모듈 790~792행 확정 명세)
   // 2026-12-25: 2인 대결 '군고구마 vs 찐감자 1:1 배구' LIVE 전환(Day3 · 982·983행 확정 명세 · 2인 대결 첫 LIVE)
+  // 2026-12-26: 박자·반응 '붕어빵 뒤집기 타이밍' LIVE 전환(Day4 · 1086~1088행 확정 명세 · LIVE 9·준비중 18)
   categories: [
     {
       id: 'brain', icon: '🧠', name: '두뇌·이미지',
@@ -255,12 +256,17 @@ window.PLAYGROUND_HOME = {
       href: 'stopwatch-5s.html', moduleKey: 'stopwatch_5s',
       cta: '지금 5.00초 도전 →'
     },
+    // 2026-12-26: 박자·반응 2번째 LIVE — 「붕어빵 뒤집기 타이밍」(Day4 · 1086~1088행 확정 명세)
+    // (COMING SOON placeholder 「네온 비트 타이밍 컷」 자리를 LIVE로 전환 — 총 27장·LIVE 9·준비중 18 유지)
     {
-      id: 'beat-timing', category: 'beat', status: 'soon', title: '네온 비트 타이밍 컷',
-      time: '약 30초', players: '1인',
-      hook: '128BPM 비트 정중앙에 칼타이밍 원탭!',
-      chips: ['박자', '원탭'],
-      img: 'assets/home/thumb-beat-timing.webp', alt: '비트 정중앙에 원을 맞추는 네온 비트 타이밍 컷 미리보기'
+      id: 'bungeoppang-flip', category: 'beat', status: 'live', title: '붕어빵 뒤집기 타이밍',
+      time: '약 1분', players: '1인',
+      hook: '겨울 길거리 붕어빵 무쇠틀 타이밍 아케이드! 빈 틀 탭으로 반죽 붓기 → 황금 구간(★)에서 탭해 뒤집기·완성. 60초 3페이즈(틀 3→4→6개), 🔴 팥/🟡 슈크림 주문 카드 최대 3장 매칭(+150점·마감 피크 1.5× 황금 주문), 5콤보 장인 불꽃 오라, 1080×1350 결과 카드 PNG·장인 등급 5단계까지 — 100% 무제한 무료.',
+      chips: ['팥·슈크림 주문 매칭', '황금 구간 ★ 뒤집기', '5콤보 장인 불꽃 오라', '결과 카드 PNG'],
+      img: 'assets/home/thumb-bungeoppang-flip.webp',
+      alt: '무쇠 붕어빵 틀에서 황금빛으로 구워진 붕어빵과 ★ 황금 구간 게이지, 팥·슈크림 주문 카드가 보이는 붕어빵 뒤집기 타이밍 대표 이미지',
+      href: 'bungeoppang-flip.html', moduleKey: 'bungeoppang_flip',
+      cta: '지금 붕어빵 굽기 →', badge: '박자·반응 2번째 LIVE'
     },
     {
       id: 'stroop-15', category: 'beat', status: 'soon', title: '색깔-글자 스트룹 15초',

@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>붕어빵 뒤집기 타이밍 — 겨울 길거리 붕어빵 무쇠틀 타이밍 아케이드! | 놀이터</title>
+<meta name="description" content="겨울 길거리 붕어빵 무쇠틀 타이밍 아케이드! 빈 틀을 탭해 반죽을 붓고, 황금 구간(★)에서 탭해 뒤집기·완성하세요. 60초 3페이즈(틀 3→4→6개), 🔴 팥/🟡 슈크림 주문 카드 최대 3장 매칭(+150점·마감 피크 1.5× 황금 주문), 5콤보 장인 불꽃 오라, 1080×1350 결과 카드 PNG·장인 등급 5단계. 100% 무제한 플레이·결제 없음·개인정보 직접 수집 없음.">
+<meta name="theme-color" content="#0d0724">
+<meta name="version" content="v1.0.0">
+<meta property="og:title" content="붕어빵 뒤집기 타이밍 — 겨울 길거리 붕어빵 무쇠틀 타이밍 아케이드!">
+<meta property="og:description" content="황금 구간(★)에서 탭해 뒤집기·완성! 팥/슈크림 주문 매칭·5콤보 장인 불꽃 오라·60초 3페이즈·1080×1350 결과 카드 PNG. 100% 무제한 무료.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stepbystep-sketch.github.io/playground/bungeoppang-flip.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://stepbystep-sketch.github.io/playground/bungeoppang-flip.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/playground-shared.css">
+<style>
+  [hidden]{display:none !important}
+  body{word-break:keep-all;overflow-wrap:break-word}
+  .brand-sub{color:var(--muted);font-weight:700;font-size:15px}
+  .top-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .icon-btn{
+    width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);
+    color:var(--ink);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;flex:none;
+  }
+  .icon-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .best-pill{
+    display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:5px 11px;border-radius:999px;
+    border:1px solid rgba(253,224,71,.5);background:rgba(253,224,71,.12);color:#fef08a;
+    font-size:12.5px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+
+  /* ── 히어로 ── */
+  .bf-hero{padding:14px 2px 4px;text-align:center}
+  .bf-hero h1{margin:12px 0 8px;font-size:clamp(27px,6.6vw,46px);line-height:1.12;letter-spacing:-.03em;font-weight:900}
+  .bf-hero h1 .grad{background:linear-gradient(120deg,#fde047,#fb923c 46%,#f472b6 78%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bf-hero p{margin:0 auto;max-width:760px;color:var(--muted);font-size:clamp(14px,2.6vw,16px);line-height:1.6}
+  .rule-one{
+    display:inline-block;margin-top:4px !important;padding:9px 14px;border-radius:14px;
+    background:rgba(253,224,71,.10);border:1px solid rgba(253,224,71,.42);color:#fef9c3 !important;
+    font-weight:900;font-size:clamp(13.5px,2.7vw,16px) !important;line-height:1.5 !important;
+  }
+  .rule-one b{color:#fde047}
+  .notice-line{margin:10px auto 0;max-width:760px;font-size:12.5px;color:var(--muted);opacity:.95;line-height:1.6}
+  .notice-line.safe{margin-top:6px;color:var(--cyan-soft);font-weight:800;opacity:1}
+  .unlimited-line{color:#bbf7d0;font-weight:900}
+
+  /* ── 로비 카드 ── */
+  .lobby-card{margin-top:14px;background:linear-gradient(165deg,rgba(52,26,20,.86),rgba(13,7,36,.96));border:1px solid rgba(251,146,60,.34);border-radius:24px;padding:14px 14px 14px;box-shadow:var(--shadow);text-align:left}
+  .opt-block + .opt-block{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .opt-block h2{margin:0 0 8px;font-size:15.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt-block h2 .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:rgba(251,146,60,.2);border:1px solid rgba(251,146,60,.6);color:#fed7aa;font-size:13px;font-weight:900;flex:none}
+  .opt-note{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .fill-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fill-btn{
+    min-height:52px;border-radius:15px;border:2px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);
+    font-weight:900;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
+    touch-action:manipulation;padding:6px 8px;line-height:1.2;
+  }
+  .fill-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .fill-btn .f-sub{font-size:10.5px;font-weight:800;color:var(--muted)}
+  .fill-btn[aria-checked="true"]{border-color:#fde047;background:linear-gradient(160deg,rgba(253,224,71,.22),rgba(251,146,60,.12));box-shadow:0 0 14px rgba(253,224,71,.35)}
+  .fill-btn.red[aria-checked="true"]{border-color:#f87171;background:linear-gradient(160deg,rgba(248,113,113,.3),rgba(185,28,28,.16));box-shadow:0 0 14px rgba(248,113,113,.45)}
+  .big-start{width:100%;min-height:64px;font-size:18.5px;border-radius:18px;letter-spacing:-.01em}
+  .best-board{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .best-board h3{margin:0 0 8px;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .best-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .best-cell{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+  .best-cell b{font-size:17px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums}
+  .best-cell span{font-size:11px;font-weight:800;color:var(--muted)}
+  .best-empty{margin:0;font-size:12.5px;color:var(--muted)}
+  .records-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .records-bar .pg-auth-panel{flex:1 1 220px}
+
+  /* ── 규칙 ── */
+  .rules{margin-top:16px;text-align:left;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+  .rules h3{margin:0 0 8px;font-size:15px}
+  .rules ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+  .rules li{font-size:13px;color:var(--muted);line-height:1.62}
+  .rules li b{color:var(--ink)}
+
+  /* ── 플레이 화면 (375×667 원스크린) ── */
+  body.mode-playing .pg-top, body.mode-playing .pg-foot{display:none}
+  body.mode-playing .pg-toast{bottom:66px;font-size:13px;padding:9px 13px}
+  body.mode-playing .pg-wrap{padding:0 8px 6px}
+  #gameView{display:flex;flex-direction:column;gap:6px;height:calc(100dvh - 8px);padding-top:4px;touch-action:manipulation;position:relative;max-width:560px;margin:0 auto}
+  .hud{flex:0 0 52px;display:flex;align-items:center;gap:6px;padding:2px 7px;border-radius:14px;background:linear-gradient(160deg,rgba(52,26,20,.92),rgba(20,12,48,.92));border:1px solid rgba(251,146,60,.38)}
+  .hud .icon-btn{width:44px;height:44px;font-size:17px}
+  .hud .h-item{display:flex;flex-direction:column;line-height:1.05;flex:none}
+  .hud .h-label{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.02em}
+  .hud .h-val{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #hudTime.warn{color:#fca5a5}
+  #hudCombo.flame{color:#fdba74;text-shadow:0 0 9px rgba(251,146,60,.95)}
+  #hudPhase{flex:1 1 40px;text-align:right;font-size:10.5px;font-weight:900;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .order-bar{flex:0 0 58px;display:flex;gap:5px;align-items:stretch}
+  .order-card{flex:1 1 0;min-width:0;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);padding:4px 6px;display:flex;flex-direction:column;justify-content:center;gap:1px;opacity:.66;overflow:hidden}
+  .order-card.front{opacity:1;border-color:rgba(253,224,71,.8);background:linear-gradient(160deg,rgba(253,224,71,.18),rgba(251,146,60,.10));box-shadow:inset 0 0 0 1px rgba(253,224,71,.35)}
+  .order-card.empty{opacity:.35;align-items:center;justify-content:center}
+  .order-card .oc-top{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:9.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden}
+  .order-card.front .oc-top{color:#fde68a}
+  .order-card .oc-items{display:flex;gap:4px;flex-wrap:wrap;row-gap:0;overflow:hidden}
+  .oc-item{font-size:12px;font-weight:900;white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}
+  .oc-item.done{opacity:.42;text-decoration:line-through}
+  .oc-gold{font-size:9.5px;font-weight:900;color:#fde047;white-space:nowrap}
+  @media (max-width:420px){.oc-item{font-size:11px}.order-card{padding:3px 5px}}
+  .oc-queue{font-size:9.5px;font-weight:900;letter-spacing:.02em}
+
+  .mold-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}
+  .mold{
+    position:relative;min-height:0;min-width:0;padding:3px 5px 3px;border-radius:16px;border:1px solid #3d3e4a;
+    background:radial-gradient(120% 120% at 20% 12%,#44454f 0%,#25262f 46%,#13141b 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.10),inset 0 -6px 12px rgba(0,0,0,.65),0 6px 14px rgba(0,0,0,.45);
+    display:flex;flex-direction:column;gap:2px;cursor:pointer;color:var(--ink);touch-action:manipulation;
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden;
+  }
+  .mold:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .mold-cv{flex:1 1 auto;width:100%;min-height:0;display:block}
+  .mold-state{font-size:10.5px;font-weight:900;text-align:center;color:#d8d2f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;flex:none}
+  .mold.is-empty .mold-state{color:#a5f3fc}
+  .mold.is-sideA .mold-state{color:#fde68a}
+  .mold.is-sideB .mold-state{color:#fdba74}
+  .mold.is-shake .mold-state{color:#fca5a5}
+  .mold.is-burnt .mold-state{color:#fca5a5}
+  .mold.is-burnt{border-color:#7f1d1d}
+  .mold.is-locked{cursor:default;filter:saturate(.35) brightness(.62)}
+  .mold-lock{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(8,6,20,.56);font-size:20px;font-weight:900;color:#cbd5e1;text-align:center;pointer-events:none}
+  .mold.is-locked .mold-lock{display:flex}
+  .mold-lock small{font-size:9.5px;font-weight:800;color:#a5b4fc}
+  .mold-tag{position:absolute;left:6px;top:5px;font-size:11px;line-height:1.2;padding:1px 4px;border-radius:8px;background:rgba(8,6,20,.7);border:1px solid rgba(255,255,255,.22);display:none;pointer-events:none}
+  .mold.is-sideA .mold-tag,.mold.is-sideB .mold-tag,.mold.is-shake .mold-tag{display:block}
+  .mold-msg{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-size:14px;font-weight:900;pointer-events:none;opacity:0;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.85);z-index:2}
+  .mold-msg.show{animation:msgPop .62s ease-out}
+  @keyframes msgPop{0%{opacity:0;transform:translate(-50%,-28%) scale(.72)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}66%{opacity:1}100%{opacity:0;transform:translate(-50%,-84%) scale(1)}}
+
+  .gauge{position:relative;flex:0 0 9px;height:9px;border-radius:6px;background:#0b0b12;border:1px solid rgba(255,255,255,.16);margin:1px 3px 3px}
+  .g-good,.g-perf{position:absolute;top:0;bottom:0;border-radius:3px}
+  .g-good{background:linear-gradient(90deg,#a4621f,#e3a23c)}
+  .g-perf{background:linear-gradient(90deg,#fde047,#fbbf24);box-shadow:0 0 8px rgba(253,224,71,.85)}
+  .g-star{position:absolute;top:-10px;transform:translateX(-50%);font-size:10px;line-height:1;color:#fde047;text-shadow:0 0 5px rgba(253,224,71,.95);pointer-events:none}
+  .g-needle{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#fff;border-radius:2px;box-shadow:0 0 5px #fff;pointer-events:none}
+  .g-needle.danger{background:#f87171;box-shadow:0 0 6px #f87171}
+  .mold.is-danger{animation:dangerBlink .34s steps(2,jump-none) infinite;border-color:#f87171}
+  @keyframes dangerBlink{
+    0%{box-shadow:inset 0 0 0 2px rgba(248,113,113,.95),0 0 18px rgba(248,113,113,.65)}
+    100%{box-shadow:inset 0 0 0 2px rgba(248,113,113,.22),0 0 4px rgba(248,113,113,.15)}
+  }
+  .mold.aura{
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.10),inset 0 -6px 12px rgba(0,0,0,.55),0 0 0 2px rgba(251,146,60,.95),0 0 22px rgba(251,100,40,.85);
+    animation:auraFlame .55s ease-in-out infinite alternate;border-color:#fb923c;
+  }
+  @keyframes auraFlame{
+    0%{box-shadow:inset 0 2px 0 rgba(255,255,255,.10),inset 0 -6px 12px rgba(0,0,0,.55),0 0 0 2px rgba(251,146,60,.65),0 0 10px rgba(251,100,40,.55)}
+    100%{box-shadow:inset 0 2px 0 rgba(255,255,255,.10),inset 0 -6px 12px rgba(0,0,0,.55),0 0 0 2px rgba(253,224,71,.98),0 0 28px rgba(251,100,40,.95)}
+  }
+  .mold.is-shake{animation:shakeX .07s linear infinite}
+  @keyframes shakeX{0%{transform:translateX(-3px)}50%{transform:translateX(3px)}100%{transform:translateX(-3px)}}
+
+  .fill-bar{flex:0 0 52px;display:flex;gap:8px}
+  .fill-bar .fill-btn{flex:1;min-height:48px;font-size:15px}
+
+  /* ── 일시정지 오버레이 ── */
+  .pause-ov{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,3,18,.8);backdrop-filter:blur(3px)}
+  .pause-card{width:min(100%,360px);background:linear-gradient(165deg,#3a2018,#170d3a);border:1px solid rgba(253,224,71,.5);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .pause-card b{display:block;font-size:20px;margin-bottom:6px}
+  .pause-card p{margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.6}
+  .pause-card .pg-btn{width:100%;min-height:54px;font-size:16.5px}
+
+  /* ── 결과 ── */
+  .result-panel{margin-top:12px;background:linear-gradient(165deg,rgba(52,26,20,.86),rgba(13,7,36,.96));border:1px solid rgba(253,224,71,.4);border-radius:24px;padding:16px 14px;box-shadow:var(--shadow);text-align:center}
+  .result-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .grade-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:999px;font-weight:900;font-size:clamp(15px,4vw,20px);color:#1b0f2e;background:linear-gradient(135deg,#fde047,#fb923c 60%,#f472b6)}
+  .best-ribbon{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-weight:900;font-size:13px;color:#052e16;background:linear-gradient(135deg,#86efac,#34d399)}
+  .result-title{margin:8px 0 0;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#a5f3fc}
+  .result-score{margin:2px 0 0;font-size:clamp(44px,12vw,70px);font-weight:900;line-height:1.05;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+  .result-score small{font-size:.36em;font-weight:800;color:var(--muted);margin-left:4px}
+  .result-note{margin:4px auto 0;max-width:640px;font-size:13px;color:var(--muted);line-height:1.6}
+  .pg-auth-result{margin-top:8px}
+  .result-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+  .mini-stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:7px 4px;display:flex;flex-direction:column;gap:1px}
+  .mini-stat b{font-size:17px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums}
+  .mini-stat span{font-size:10.5px;font-weight:800;color:var(--muted)}
+  .result-canvas{display:block;width:100%;max-width:330px;height:auto;margin:12px auto 0;border-radius:16px;border:1px solid rgba(253,224,71,.4);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+  .result-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+  .result-actions .pg-btn{flex:1 1 150px;min-height:50px}
+  .res-tip{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+
+  /* ── 랭킹 모달 목록 ── */
+  .rec-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rec-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13.5px;font-weight:800}
+  .rec-item.top{border-color:rgba(253,224,71,.6);background:rgba(253,224,71,.09)}
+  .rec-item.me{border-color:rgba(103,232,249,.85);background:rgba(103,232,249,.12);box-shadow:0 0 0 1px rgba(103,232,249,.4) inset}
+  .rec-item .ri-rank{flex:0 0 28px;text-align:center;font-weight:900;color:#fde68a}
+  .rec-item .ri-score{margin-left:auto;font-weight:900;color:#fff;white-space:nowrap}
+  .rec-item .ri-date{font-size:11px;color:var(--muted);flex:none}
+  .rec-item .pg-au-lb-nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec-item .pg-au-lb-me{flex:none;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:999px;background:#22d3ee;color:#062a33}
+  .rec-item .pg-au-lb-revived{flex:none;font-size:10px;font-weight:800;color:var(--muted)}
+  .rec-empty{margin:0;padding:12px;text-align:center;font-size:13px;color:var(--muted);list-style:none}
+
+  /* ── 데스크톱 (1280×720) ── */
+  @media (min-width:900px){
+    #gameView{max-width:1040px;height:calc(100dvh - 16px)}
+    .mold-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+    .hud{flex:0 0 54px}
+    .order-bar{flex:0 0 66px}
+    .fill-bar{flex:0 0 56px}
+    .mold-state{font-size:12.5px}
+    .oc-item{font-size:14px}
+    .order-card .oc-top{font-size:11px}
+    .mold-msg{font-size:19px}
+    .hud .h-val{font-size:22px}
+    #hudPhase{font-size:12.5px}
+  }
+</style>
+<!-- Google AdSense 확인용 스니펫 (사이트 심사 대비 · 광고 슬롯은 심사 통과 전까지 미호출) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
+     crossorigin="anonymous"></script>
+</head>
+<body data-pg-game="bungeoppang_flip">
+<div class="pg-wrap">
+
+  <header class="pg-top">
+    <a class="pg-brand" href="./" aria-label="놀이터 허브로">
+      <span class="mark" aria-hidden="true">🎪</span>
+      <span>놀이터 <span class="brand-sub">· 박자·반응</span></span>
+    </a>
+    <div class="top-right">
+      <span data-pg-auth-top></span>
+      <span class="best-pill" id="bestChip" aria-live="polite">🏆 MY BEST —</span>
+      <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false" aria-label="소리 끄기" title="소리 켜기/끄기">🔊</button>
+      <a class="nav-link" href="./">놀이터 허브</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ══════════ 로비 ══════════ -->
+    <section class="bf-hero" id="lobbyView" aria-labelledby="bfTitle">
+      <span class="pg-kicker">🥁 박자·반응 · LIVE · 타이밍 · 무제한 플레이</span>
+      <h1 id="bfTitle">🐟 붕어빵 <span class="grad">뒤집기 타이밍</span></h1>
+      <p class="rule-one">빈 틀 탭으로 반죽 붓기 → <b>황금 구간(★)</b>에서 탭해 뒤집기/완성! <b>60초</b> 안에 주문을 처리하세요</p>
+      <p class="notice-line">👆 틀을 탭 = ① 반죽 붓기 → ② 앞면 뒤집기 → ③ 뒷면 꺼내기 · 황금 구간을 놓치면 <b>덜 익거나 탐</b> · 상단 주문 카드(🔴 팥 / 🟡 슈크림, 최대 3장)와 같은 속재료로 완성하면 주문 완료!</p>
+      <p class="notice-line safe"><span class="unlimited-line">100% 무제한 플레이 · 횟수 제한 없음 · 티켓 차감 없음</span><br>무료 오락용 · 유료 결제 없음 · 현금/상품/경품 없음<br>개인정보 직접 수집 없음 · 기록은 이 기기에만 저장</p>
+
+      <div class="lobby-card">
+        <div class="opt-block">
+          <h2><span class="step">1</span> 속재료 <small class="opt-note">빈 틀에 붓는 반죽 — 기본값 · 팥</small></h2>
+          <div class="fill-row" role="radiogroup" aria-label="속재료 선택">
+            <button type="button" class="fill-btn red" id="lobbyFillRed" data-fill="red" role="radio" aria-checked="true">🔴 팥 <small class="f-sub">기본</small></button>
+            <button type="button" class="fill-btn yellow" id="lobbyFillYellow" data-fill="yellow" role="radio" aria-checked="false">🟡 슈크림</button>
+          </div>
+        </div>
+        <div class="opt-block">
+          <h2><span class="step">2</span> 60초 영업 시작 <small class="opt-note">Phase 1 틀 3개 → Phase 2 틀 4개 → Phase 3 틀 6개</small></h2>
+          <button type="button" class="pg-btn warm big-start" id="startBtn">🐟 붕어빵 굽기 시작 (60초) →</button>
+        </div>
+        <div class="best-board" id="bestBoard" aria-live="polite">
+          <h3>🏆 내 최고기록 <small class="opt-note">이 기기에만 저장 · pg_records_v1</small></h3>
+          <div class="best-grid" id="bestGrid"></div>
+          <p class="best-empty" id="bestEmpty">아직 기록이 없어요 — 첫 붕어빵을 구워 보세요!</p>
+        </div>
+        <div class="records-bar">
+          <button type="button" class="pg-btn ghost" id="openRankBtn">🏆 커뮤니티 랭킹 보기</button>
+          <div class="pg-auth-panel" data-pg-auth-panel></div>
+        </div>
+      </div>
+
+      <section class="rules" aria-label="게임 규칙">
+        <h3>📜 붕어빵 뒤집기 타이밍 — 규칙 &amp; 판정</h3>
+        <ul>
+          <li>🥟 <b>2스텝 상태 머신</b> — <b>빈 틀 탭</b> → 선택한 속재료(🔴 팥 / 🟡 슈크림)로 반죽 붓기(앞면) → <b>앞면 황금 구간(★)에서 탭</b> → 뒤집기(뒷면) → <b>뒷면 황금 구간에서 탭</b> → 꺼내기 완성!</li>
+          <li>⭐ <b>판정</b> — <b>양면 PERFECT</b> = 황금 완벽 <b>+120 × 콤보 배수</b>(1×→5×) · <b>PERFECT+GOOD 또는 양면 GOOD</b> = 노릇 완성 <b>+70</b>(콤보 유지) · <b>한 면이라도 덜 익음</b> = +20(콤보 리셋) · <b>탐</b> = −30(콤보 리셋 · 0.6초 청소).</li>
+          <li>🔥 <b>황금 콤보</b> — PERFECT가 연속되면 배수 상승(1×→2×→3×→4×→5× 상한). <b>5콤보 이상</b>이면 무쇠틀에 <b>장인 불꽃 오라</b>가 타오르고 PERFECT마다 추가 점수 <b>+30 × 콤보</b>!</li>
+          <li>🧾 <b>주문 카드</b>(최대 3장 대기열) — 맨 앞 주문의 필요 속재료와 같은 붕어빵을 완성하면 수량 차감, 주문 완료 시 <b>+150점</b>. Phase 3 <b>🌟 황금 주문은 1.5×</b>(+225). 다른 맛으로 완성하면 굽기 점수만 받고 “주문: 🟡 슈크림!” 안내.</li>
+          <li>⏱ <b>60초 3페이즈</b> — <b>Phase 1 (0~20초 · 워밍업)</b>: 틀 3개 · 1면 4.2초 · GOOD 0.50~0.88 · PERFECT 0.62~0.78(0.67초) / <b>Phase 2 (20~42초 · 러시)</b>: 틀 4개 · 3.5초 · GOOD 0.54~0.86 · PERFECT 0.64~0.77(0.46초) / <b>Phase 3 (42~60초 · 마감 피크)</b>: 틀 6개 · 2.9초 · GOOD 0.58~0.84 · PERFECT 0.66~0.76(0.29초).</li>
+          <li>👀 <b>시각·색맹 보조</b> — 연노란 반죽 → 노릇(GOOD) → 반짝이는 황금 + <b>★ 마커</b>(PERFECT) → <b>붉은 점멸 + 연기</b>(위험 0.84~1.00) → 까맣게 탐.</li>
+          <li>🛡️ <b>판정 게이트</b> — 프레임 드롭 순간 즉사 방지 <b>dt 0.05초 클램프</b> · 틀별 <b>220ms 연타 잠금</b>(pointerdown 단일 바인딩) · 다른 화면에 갔다 오면 <b>자동 일시정지</b>(복귀 즉사 0건) · <b>375px 원스크린</b>.</li>
+          <li>🏆 <b>장인 등급 5단계</b> — &lt;800 초보 알바 / 800~1,799 동네 붕어빵집 / 1,800~2,999 줄 서는 포장마차 / 3,000~4,499 겨울 간식 마스터 / 4,500+ 전설의 황금 붕어빵 장인. 결과는 <b>1080×1350 PNG 카드</b>로 저장·공유!</li>
+          <li>♾️ <b>100% 무제한 플레이</b> — 게스트도 몇 판이든 무료! 로그인(선택) 시 <b>최고 점수 Math.max 병합</b> 커뮤니티 랭킹(본인 행 <b>나</b> 배지).</li>
+        </ul>
+      </section>
+
+      <section class="pg-banner-slot" id="bannerSlot" aria-label="하단 배너 영역"></section>
+    </section>
+
+    <!-- ══════════ 플레이 ══════════ -->
+    <section id="gameView" hidden aria-label="붕어빵 뒤집기 타이밍 플레이">
+      <div class="hud" role="group" aria-label="남은 시간·점수·콤보">
+        <div class="h-item"><span class="h-label">남은 시간</span><span class="h-val" id="hudTime">60.0</span></div>
+        <div class="h-item"><span class="h-label">점수</span><span class="h-val" id="hudScore">0</span></div>
+        <div class="h-item"><span class="h-label">콤보</span><span class="h-val" id="hudCombo">×0</span></div>
+        <div class="h-item"><span class="h-label">주문</span><span class="h-val" id="hudOrders">0</span></div>
+        <span id="hudPhase">Phase 1 · 워밍업</span>
+        <button type="button" class="icon-btn" id="pauseBtn" aria-label="일시정지" title="일시정지">⏸</button>
+      </div>
+      <div class="order-bar" id="orderBar" aria-label="주문 카드 최대 3장"></div>
+      <div class="mold-grid" id="moldGrid" aria-label="무쇠 붕어빵 틀 6구"></div>
+      <div class="fill-bar" role="radiogroup" aria-label="속재료 선택">
+        <button type="button" class="fill-btn red" id="fillRed" data-fill="red" role="radio" aria-checked="true">🔴 팥 <small class="f-sub">기본</small></button>
+        <button type="button" class="fill-btn yellow" id="fillYellow" data-fill="yellow" role="radio" aria-checked="false">🟡 슈크림</button>
+      </div>
+    </section>
+
+    <!-- ══════════ 결과 ══════════ -->
+    <section class="result-panel" id="resultView" hidden aria-label="영업 결과">
+      <div class="result-top">
+        <span class="grade-badge" id="resGrade">동네 붕어빵집</span>
+        <span class="best-ribbon" id="bestRibbon" hidden>🏆 NEW BEST!</span>
+      </div>
+      <p class="result-title">🐟 오늘의 붕어빵 장인 등급</p>
+      <p class="result-score" id="resScore">0<small>점</small></p>
+      <p class="result-note" id="resNote"></p>
+      <div class="pg-auth-result" data-pg-auth-result hidden></div>
+      <div class="result-summary" aria-label="영업 요약">
+        <div class="mini-stat"><b id="resCombo">0</b><span>최고 콤보</span></div>
+        <div class="mini-stat"><b id="resPerfect">0</b><span>완벽 구이</span></div>
+        <div class="mini-stat"><b id="resOrders">0</b><span>주문 완료</span></div>
+        <div class="mini-stat"><b id="resSize">0</b><span>구운 붕어빵</span></div>
+      </div>
+      <canvas id="resultCanvas" class="result-canvas" width="1080" height="1350" aria-label="붕어빵 뒤집기 타이밍 결과 카드 미리보기 (1080×1350)"></canvas>
+      <div class="result-actions">
+        <button type="button" class="pg-btn primary" id="saveCardBtn">📸 결과 카드 저장 (PNG)</button>
+        <button type="button" class="pg-btn warm" id="shareBtn">📤 공유하기</button>
+        <button type="button" class="pg-btn warm" id="rematchBtn">🔁 한 판 더 (무료·무제한)</button>
+        <button type="button" class="pg-btn ghost" id="rankBtnResult">🏆 랭킹 보기</button>
+        <button type="button" class="pg-btn ghost" id="lobbyBtn">🏠 로비로</button>
+      </div>
+      <p class="res-tip">한 판 더는 <b>100% 무제한·무료</b>(횟수 제한·티켓 차감 없음)! 이 판 기록은 이 기기의 <b>pg_records_v1</b>(<b>bungeoppang_flip</b>)에 최고 점수·최고 콤보·완벽 구이·주문 완료로 저장돼요. · 1080×1350 PNG 결과 카드 · 무료 오락용</p>
+    </section>
+  </main>
+
+  <footer class="pg-foot">
+    © <span id="year">2026</span> 스텝바이스텝 · 놀이터 · 박자·반응 「붕어빵 뒤집기 타이밍」 v1.0.0 · 겨울 길거리 붕어빵 무쇠틀 타이밍 아케이드 ·
+    <a href="https://chaera.tistory.com" target="_blank" rel="noopener">블로그</a> ·
+    <a href="./">놀이터 허브</a> ·
+    <a href="../privacy.html">개인정보처리방침</a><br>
+    <span class="disc">100% 무제한 플레이(횟수 제한·티켓 차감 없음) · 무료 오락용 · 유료 결제 없음 · 현금/상품/경품 없음 · 개인정보 직접 수집 없음(이용 통계 GA4·광고 쿠키 사용) · 기록·설정은 이 기기에만 저장 · 자체 제작 Canvas 그래픽·Web Audio 합성음(외부 자산 0).</span>
+  </footer>
+</div>
+
+<!-- 일시정지 오버레이 -->
+<div class="pause-ov" id="pauseOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="pause-card">
+    <b id="pauseTitle">⏸ 일시정지</b>
+    <p id="pauseNote">다른 화면으로 이동해서 타이머와 모든 틀의 굽기를 멈췄어요. 준비되면 계속하기를 눌러 주세요.</p>
+    <button type="button" class="pg-btn primary" id="resumeBtn">▶ 계속하기</button>
+  </div>
+</div>
+
+<!-- 커뮤니티 랭킹 모달 -->
+<div class="pg-modal" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle" hidden>
+  <div class="pg-modal-card">
+    <h2 id="rankModalTitle">🏆 붕어빵 뒤집기 타이밍 · 커뮤니티 랭킹</h2>
+    <p><b>최고 점수</b> 기준 TOP 10이에요. Google 로그인 이용자의 커뮤니티 기록(서버 검증 없는 커뮤니티 기록 · 본인 행은 <b>나</b> 배지). 내 기기 기록은 로비 <b>🏆 내 최고기록</b>과 결과 화면에 표시돼요.</p>
+    <ol class="rec-list" id="globalList" aria-live="polite"></ol>
+    <div class="pg-modal-actions">
+      <button type="button" class="pg-btn primary" id="closeRankBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/playground-shared.js"></script>
+<script src="assets/playground-auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PG = window.Playground;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ───────────── 상수 (제미나이 명세 v1.0 · 데이터 434행) ───────────── */
+  var APP_VERSION = 'v1.0.0';
+  var RENDER_TAG = 'bungeoppang-flip-v1.0.0';
+  var REC_KEY = 'pg_records_v1', GAME_KEY = 'bungeoppang_flip', BOARD_ID = 'bungeoppang_flip';
+  var MUTE_KEY = 'bf_mute_v1';
+  var ROUND_MS = 60000;
+  var MOLD_COUNT = 6;
+  var MAX_ORDERS = 3;
+  var TAP_LOCK_MS = 220;          /* ② 연타 잠금 */
+  var DT_CLAMP_MS = 50;           /* ① dt 클램프 */
+  var SHAKE_MS = 250;             /* UNDER 경고 흔들림 */
+  var CLEAN_MS = 600;             /* BURNT 틀 청소 */
+  var COMBO_CAP = 5;              /* 콤보 배수 상한 5× */
+  var DANGER_VISUAL_P = 0.84;     /* 위험 붉은 점멸·연기 시작 (0.84~1.00) */
+  var START_DEBOUNCE_MS = 300;
+
+  var PHASES = [
+    { idx: 1, name: '워밍업', start: 0, end: 20000, active: 3, bakeMs: 4200, goodMin: 0.50, goodMax: 0.88, perfMin: 0.62, perfMax: 0.78, orderMin: 1, orderMax: 2 },
+    { idx: 2, name: '러시', start: 20000, end: 42000, active: 4, bakeMs: 3500, goodMin: 0.54, goodMax: 0.86, perfMin: 0.64, perfMax: 0.77, orderMin: 2, orderMax: 3 },
+    { idx: 3, name: '마감 피크', start: 42000, end: 60000, active: 6, bakeMs: 2900, goodMin: 0.58, goodMax: 0.84, perfMin: 0.66, perfMax: 0.76, orderMin: 2, orderMax: 4 }
+  ];
+  var SC = { perfect: 120, good: 70, under: 20, burnt: -30, comboBonus: 30, order: 150, goldenMult: 1.5 };
+  var GRADES = [
+    { tier: 1, min: 0, name: '초보 알바' },
+    { tier: 2, min: 800, name: '동네 붕어빵집' },
+    { tier: 3, min: 1800, name: '줄 서는 포장마차' },
+    { tier: 4, min: 3000, name: '겨울 간식 마스터' },
+    { tier: 5, min: 4500, name: '전설의 황금 붕어빵 장인' }
+  ];
+  var FILL = {
+    red: { key: 'red', name: '팥', emoji: '🔴', color: '#dc2626' },
+    yellow: { key: 'yellow', name: '슈크림', emoji: '🟡', color: '#facc15' }
+  };
+  var REDUCED = false;
+  try { REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+
+  /* ───────────── 상태 ───────────── */
+  var mode = 'lobby';               /* lobby | playing | paused | over */
+  var pausedBy = '';
+  var MANUAL = false;               /* 검증용: rAF 자동 진행 중지, debug.advance로만 진행 */
+  var clockMs = 0;                  /* 시뮬레이션 시계(플레이 중에만 증가) */
+  var roundMs = 0;
+  var phaseIdx = 0;
+  var score = 0, combo = 0, maxCombo = 0, perfectCount = 0, ordersCleared = 0, completedCount = 0;
+  var filling = 'red';
+  var orders = [], nextOrderId = 1;
+  var molds = [];
+  for (var mi = 0; mi < MOLD_COUNT; mi++) {
+    molds.push({ state: 'locked', p: 0, filling: null, frontVerdict: null, lastTapAt: -1e9, shakeMs: 0, cleanMs: 0 });
+  }
+  var resultView = null;
+  var lastVerdict = null;
+  var lastToast = { text: '', at: 0 };
+  var lastRawDtMs = 0, lastDtMs = 0, lastClamped = false;
+  var lastStartAt = -1e9;
+  var lastTickSec = -1;
+  var comboAuraOn = false;
+  var stats = { taps: 0, debounceBlocked: 0, flips: 0, completed: 0, burnt: 0, perfect: 0, ordersCleared: 0, mismatch: 0, rounds: 0, starts: 0, auraOn: 0, loopStarts: 0 };
+
+  /* ───────────── DOM 참조 ───────────── */
+  var moldEls = [];
+  function buildMoldDom() {
+    var grid = $('moldGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    moldEls = [];
+    for (var i = 0; i < MOLD_COUNT; i++) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mold is-locked';
+      btn.setAttribute('data-idx', String(i));
+      btn.setAttribute('aria-label', '틀 ' + (i + 1));
+      var tag = document.createElement('span'); tag.className = 'mold-tag'; tag.setAttribute('data-tag', '');
+      var cv = document.createElement('canvas'); cv.className = 'mold-cv'; cv.width = 400; cv.height = 300;
+      cv.setAttribute('aria-hidden', 'true');
+      var lock = document.createElement('span'); lock.className = 'mold-lock';
+      lock.innerHTML = '🔒<small>' + (i < 4 ? 'Phase 2 해금' : 'Phase 3 해금') + '</small>';
+      var msg = document.createElement('span'); msg.className = 'mold-msg'; msg.setAttribute('data-msg', '');
+      var stateEl = document.createElement('span'); stateEl.className = 'mold-state'; stateEl.setAttribute('data-state', ''); stateEl.textContent = '🔒 잠김';
+      var gauge = document.createElement('span'); gauge.className = 'gauge'; gauge.setAttribute('aria-hidden', 'true');
+      gauge.innerHTML = '<i class="g-good"></i><i class="g-perf"></i><b class="g-star">★</b><i class="g-needle"></i>';
+      btn.appendChild(tag); btn.appendChild(cv); btn.appendChild(lock); btn.appendChild(msg); btn.appendChild(stateEl); btn.appendChild(gauge);
+      (function (idx) {
+        btn.addEventListener('pointerdown', function (ev) {
+          if (ev && ev.button !== undefined && ev.button !== 0 && ev.pointerType === 'mouse') return;
+          ev.preventDefault();
+          handleMoldTap(idx, 'pointer');
+        });
+        btn.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); handleMoldTap(idx, 'keyboard'); }
+        });
+      })(i);
+      grid.appendChild(btn);
+      moldEls.push({ btn: btn, cv: cv, tag: tag, msg: msg, state: stateEl, gauge: gauge, good: gauge.querySelector('.g-good'), perf: gauge.querySelector('.g-perf'), star: gauge.querySelector('.g-star'), needle: gauge.querySelector('.g-needle'), lockSmall: lock.querySelector('small') });
+    }
+  }
+
+  var CV_W = 400, CV_H = 300;
+  function setupCanvases() {
+    for (var i = 0; i < moldEls.length; i++) {
+      var el = moldEls[i];
+      var r = el.cv.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) continue;
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var w = Math.max(160, Math.round(r.width * dpr));
+      var h = Math.max(120, Math.round(r.height * dpr));
+      if (el.cv.width !== w) el.cv.width = w;
+      if (el.cv.height !== h) el.cv.height = h;
+    }
+  }
+
+  /* ───────────── 판정·등급 유틸 ───────────── */
+  function phaseIndexFor(ms) {
+    if (ms < PHASES[1].start) return 0;
+    if (ms < PHASES[2].start) return 1;
+    return 2;
+  }
+  function verdictFor(p, phIdx) {
+    var ph = PHASES[phIdx === undefined ? phaseIdx : phIdx];
+    if (p > ph.goodMax) return 'BURNT';
+    if (p < ph.goodMin) return 'UNDER';
+    if (p >= ph.perfMin && p <= ph.perfMax) return 'PERFECT';
+    return 'GOOD';
+  }
+  function gradeInfo(sc) {
+    var g = GRADES[0];
+    for (var i = 0; i < GRADES.length; i++) { if (sc >= GRADES[i].min) g = GRADES[i]; }
+    return g;
+  }
+  function comboMult() { return combo <= 0 ? 1 : Math.min(COMBO_CAP, combo); }
+
+  /* ───────────── 기록 (localStorage pg_records_v1 → games.bungeoppang_flip) ───────────── */
+  function readRecords() {
+    try {
+      var raw = window.localStorage.getItem(REC_KEY);
+      var obj = raw ? JSON.parse(raw) : null;
+      if (!obj || typeof obj !== 'object') obj = {};
+      if (!obj.games || typeof obj.games !== 'object') obj.games = {};
+      return obj;
+    } catch (e) { return { games: {} }; }
+  }
+  function readGameRecord() {
+    var all = readRecords();
+    var g = all.games[GAME_KEY];
+    return (g && typeof g === 'object') ? g : null;
+  }
+  function writeGameRecord(rec) {
+    var all = readRecords();
+    all.games[GAME_KEY] = rec;
+    try { window.localStorage.setItem(REC_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+  function saveRunRecord(g, isNewBest, prevBest) {
+    var cur = readGameRecord() || {};
+    var nowIso = new Date().toISOString();
+    var rec = {
+      bestScore: Math.max(prevBest, score),
+      bestCombo: Math.max(Math.floor(Number(cur.bestCombo) || 0), maxCombo),
+      perfectCount: Math.max(0, Math.floor(Number(cur.perfectCount) || 0)) + perfectCount,
+      ordersCleared: Math.max(0, Math.floor(Number(cur.ordersCleared) || 0)) + ordersCleared,
+      plays: Math.max(0, Math.floor(Number(cur.plays) || 0)) + 1,
+      lastScore: score,
+      grade: '',
+      lastDate: nowIso,
+      bestDate: isNewBest ? nowIso : (cur.bestDate || nowIso),
+      updatedAt: nowIso
+    };
+    rec.grade = gradeInfo(rec.bestScore).name;
+    writeGameRecord(rec);
+    return rec;
+  }
+  function resetRecords() {
+    var all = readRecords();
+    try { delete all.games[GAME_KEY]; } catch (e) { all.games[GAME_KEY] = null; delete all.games[GAME_KEY]; }
+    try { window.localStorage.setItem(REC_KEY, JSON.stringify(all)); } catch (e) {}
+    renderBestBoard(); renderBestChip();
+    return readGameRecord();
+  }
+
+  /* ───────────── 사운드 (Web Audio 합성) ───────────── */
+  var audioCtx = null, masterGain = null;
+  var muted = false;
+  try { muted = window.localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+  function ensureAudio() {
+    if (audioCtx) { if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} } return audioCtx; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 0.55;
+      masterGain.connect(audioCtx.destination);
+    } catch (e) { audioCtx = null; masterGain = null; }
+    return audioCtx;
+  }
+  function tone(freq, dur, type, gain, delay, slideTo) {
+    var ac = ensureAudio(); if (!ac || !masterGain) return;
+    try {
+      var t0 = ac.currentTime + (delay || 0);
+      var o = ac.createOscillator(); var g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain || 0.2), t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  function noise(dur, gain, freq, delay, q) {
+    var ac = ensureAudio(); if (!ac || !masterGain) return;
+    try {
+      var t0 = ac.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq || 1200; flt.Q.value = q || 0.9;
+      var g = ac.createGain(); g.gain.setValueAtTime(gain || 0.2, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(flt); flt.connect(g); g.connect(masterGain);
+      src.start(t0);
+    } catch (e) {}
+  }
+  var sfx = {
+    pour: function () { noise(0.24, 0.22, 1800); tone(260, 0.1, 'sine', 0.08); },
+    flip: function () { tone(540, 0.07, 'triangle', 0.22); tone(780, 0.05, 'triangle', 0.14, 0.05); },
+    good: function () { tone(660, 0.11, 'sine', 0.2); tone(880, 0.12, 'sine', 0.14, 0.07); },
+    perfect: function () { tone(880, 0.12, 'sine', 0.26); tone(1320, 0.22, 'sine', 0.24, 0.09); tone(1760, 0.18, 'sine', 0.12, 0.16); },
+    under: function () { tone(320, 0.16, 'sawtooth', 0.1, 0, 210); },
+    burn: function () { noise(0.55, 0.32, 760, 0, 0.7); tone(96, 0.3, 'sawtooth', 0.12, 0, 70); },
+    comboFlame: function () { noise(0.42, 0.22, 520, 0, 0.6); tone(300, 0.36, 'sawtooth', 0.12, 0, 980); },
+    orderClear: function () { tone(660, 0.09, 'triangle', 0.22); tone(880, 0.09, 'triangle', 0.22, 0.08); tone(1100, 0.16, 'triangle', 0.22, 0.16); },
+    unlock: function () { tone(440, 0.1, 'sine', 0.14); tone(660, 0.14, 'sine', 0.14, 0.09); },
+    tick: function () { tone(1100, 0.04, 'square', 0.07); },
+    finish: function () { tone(523, 0.16, 'triangle', 0.22); tone(659, 0.16, 'triangle', 0.22, 0.13); tone(784, 0.16, 'triangle', 0.22, 0.26); tone(1046, 0.32, 'triangle', 0.24, 0.39); }
+  };
+  function vibrate(p) { try { if (navigator.vibrate && !muted) navigator.vibrate(p); } catch (e) {} }
+  function renderMute() {
+    var b = $('muteBtn'); if (!b) return;
+    b.textContent = muted ? '🔇' : '🔊';
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    b.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  }
+
+  /* ───────────── 토스트 ───────────── */
+  function toast(msg, ms) {
+    lastToast = { text: msg, at: clockMs };
+    try { if (PG && PG.showToast) PG.showToast(msg, ms || 1500); } catch (e) {}
+  }
+  function moldMsg(i, text, color) {
+    var el = moldEls[i]; if (!el) return;
+    el.msg.textContent = text;
+    el.msg.style.color = color || '#fff';
+    el.msg.classList.remove('show');
+    void el.msg.offsetWidth;
+    el.msg.classList.add('show');
+  }
+
+  /* ───────────── 주문 ───────────── */
+  function orderDone(ord) {
+    for (var i = 0; i < ord.items.length; i++) { if (ord.items[i].got < ord.items[i].need) return false; }
+    return true;
+  }
+  function orderNeedText(ord) {
+    var parts = [];
+    for (var i = 0; i < ord.items.length; i++) {
+      var it = ord.items[i]; var rem = it.need - it.got;
+      if (rem > 0) parts.push(FILL[it.filling].emoji + ' ' + FILL[it.filling].name + ' ' + rem);
+    }
+    return parts.join(' · ');
+  }
+  function genOrder(phIdx) {
+    var ph = PHASES[phIdx];
+    var total = ph.orderMin + Math.floor(Math.random() * (ph.orderMax - ph.orderMin + 1));
+    var red = 0, yellow = 0;
+    if (ph.idx === 1) {
+      if (total === 2 && Math.random() < 0.15) { red = 1; yellow = 1; }
+      else if (Math.random() < 0.5) red = total; else yellow = total;
+    } else if (ph.idx === 2) {
+      if (total === 2) {
+        if (Math.random() < 0.7) { red = 1; yellow = 1; }
+        else if (Math.random() < 0.5) red = 2; else yellow = 2;
+      } else {
+        if (Math.random() < 0.5) { red = 2; yellow = 1; } else { red = 1; yellow = 2; }
+      }
+    } else {
+      red = 1 + Math.floor(Math.random() * (total - 1));
+      yellow = total - red;
+    }
+    var golden = (ph.idx === 3) && (Math.random() < 0.35);
+    var items = [];
+    if (red > 0) items.push({ filling: 'red', need: red, got: 0 });
+    if (yellow > 0) items.push({ filling: 'yellow', need: yellow, got: 0 });
+    return { id: nextOrderId++, items: items, total: total, golden: golden, phase: ph.idx, createdAt: roundMs };
+  }
+  function maybeSpawnOrder() {
+    if (mode !== 'playing' && mode !== 'paused') return false;
+    var added = 0;
+    while (orders.length < MAX_ORDERS && roundMs <= ROUND_MS - 1500) {
+      orders.push(genOrder(phaseIndexFor(roundMs)));
+      added++;
+    }
+    if (added > 0) renderOrders();
+    return added > 0;
+  }
+  function renderOrders() {
+    var bar = $('orderBar'); if (!bar) return;
+    bar.innerHTML = '';
+    for (var i = 0; i < MAX_ORDERS; i++) {
+      var ord = orders[i];
+      var card = document.createElement('div');
+      card.className = 'order-card' + (i === 0 ? ' front' : '') + (ord ? '' : ' empty');
+      card.setAttribute('data-slot', String(i));
+      if (!ord) { card.innerHTML = '<span class="oc-top">— 주문 —</span>'; bar.appendChild(card); continue; }
+      card.setAttribute('data-oid', String(ord.id));
+      card.setAttribute('data-golden', ord.golden ? '1' : '0');
+      var html = '<div class="oc-top"><span class="oc-queue">' + (i === 0 ? '👉 1번 주문' : (i + 1) + '번 주문') + '</span>' +
+        (ord.golden ? '<span class="oc-gold" title="황금 주문 1.5×">🌟 1.5×</span>' : '<span class="oc-gold" style="color:#fde68a">+' + SC.order + '</span>') + '</div><div class="oc-items">';
+      for (var k = 0; k < ord.items.length; k++) {
+        var it = ord.items[k];
+        html += '<span class="oc-item' + (it.got >= it.need ? ' done' : '') + '" data-fill="' + it.filling + '">' + FILL[it.filling].emoji + ' ' + FILL[it.filling].name + ' ' + it.got + '/' + it.need + '</span>';
+      }
+      html += '</div>';
+      card.innerHTML = html;
+      bar.appendChild(card);
+    }
+  }
+
+  /* ───────────── 틀 조작 ───────────── */
+  function resetMold(i, state) {
+    var m = molds[i];
+    m.state = state; m.p = 0; m.filling = null; m.frontVerdict = null; m.shakeMs = 0; m.cleanMs = 0;
+  }
+  function initMolds(unlockCount) {
+    for (var i = 0; i < MOLD_COUNT; i++) {
+      resetMold(i, i < unlockCount ? 'empty' : 'locked');
+      molds[i].lastTapAt = -1e9;
+    }
+  }
+  function burnMold(i) {
+    var m = molds[i];
+    if (!(m.state === 'sideA' || m.state === 'sideB')) return false;
+    m.state = 'burnt'; m.cleanMs = CLEAN_MS; m.p = 1; m.frontVerdict = null;
+    score += SC.burnt;          /* -30 */
+    combo = 0;
+    stats.burnt++;
+    sfx.burn(); vibrate([40]);
+    moldMsg(i, '−30 탐!', '#fca5a5');
+    toast('탄 붕어빵! −30 · 콤보 리셋', 1200);
+    refreshUI();
+    return true;
+  }
+  function handleMoldTap(i, src) {
+    if (mode !== 'playing') return false;
+    var m = molds[i]; if (!m) return false;
+    if (m.state === 'locked' || m.state === 'burnt' || m.state === 'shake') return false;
+    var now = clockMs;
+    if (now - m.lastTapAt < TAP_LOCK_MS) { stats.debounceBlocked++; return false; }
+    m.lastTapAt = now;
+    stats.taps++;
+    if (m.state === 'empty') {
+      m.state = 'sideA'; m.p = 0; m.filling = filling; m.frontVerdict = null;
+      sfx.pour(); moldMsg(i, '반죽 붓기!', '#a5f3fc');
+      refreshUI();
+      return true;
+    }
+    if (m.state === 'sideA') return doFlip(i);
+    if (m.state === 'sideB') return doFinish(i);
+    return false;
+  }
+  function doFlip(i) {
+    var m = molds[i];
+    var v = verdictFor(m.p, phaseIdx);
+    if (v === 'BURNT') { return burnMold(i); }
+    m.frontVerdict = v;
+    stats.flips++;
+    if (v === 'UNDER') {
+      m.state = 'shake'; m.shakeMs = SHAKE_MS; m.p = 0;
+      sfx.under(); moldMsg(i, '덜 익음!', '#fca5a5');
+    } else if (v === 'PERFECT') {
+      m.state = 'sideB'; m.p = 0;
+      sfx.perfect(); moldMsg(i, '★ PERFECT!', '#fde047');
+    } else {
+      m.state = 'sideB'; m.p = 0;
+      sfx.flip(); moldMsg(i, 'GOOD', '#fdba74');
+    }
+    refreshUI();
+    return true;
+  }
+  function doFinish(i) {
+    var m = molds[i];
+    var ph = PHASES[phaseIdx];
+    var back = verdictFor(m.p, phaseIdx);
+    if (back === 'BURNT') { return burnMold(i); }
+    var front = m.frontVerdict || 'GOOD';
+    var kind, gain, mult = 1, bonus = 0;
+    if (front === 'PERFECT' && back === 'PERFECT') {
+      kind = 'golden';
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      perfectCount++; stats.perfect++;
+      mult = Math.min(COMBO_CAP, combo);
+      gain = SC.perfect * mult;
+      if (combo >= COMBO_CAP) { bonus = SC.comboBonus * combo; gain += bonus; }
+      sfx.perfect();
+      if (combo === COMBO_CAP) { stats.auraOn++; sfx.comboFlame(); toast('🔥 5콤보 장인 불꽃 오라 발동!', 1500); vibrate([20, 30, 20]); }
+      moldMsg(i, (combo >= COMBO_CAP ? '🔥 ' : '★ ') + '황금 완벽 +' + gain, '#fde047');
+    } else if (front !== 'UNDER' && back !== 'UNDER') {
+      kind = 'good'; gain = SC.good;
+      sfx.good(); moldMsg(i, '노릇 완성 +' + gain, '#fdba74');
+    } else {
+      kind = 'under'; gain = SC.under; combo = 0;
+      sfx.under(); moldMsg(i, '덜 익음 +' + gain, '#fca5a5');
+    }
+    score += gain;
+    completedCount++; stats.completed++;
+
+    /* 주문 매칭 (맨 앞 주문) */
+    var f = m.filling;
+    var ord = orders[0] || null;
+    var matched = false, cleared = false, orderBonus = 0;
+    if (ord) {
+      var item = null;
+      for (var k = 0; k < ord.items.length; k++) {
+        var it = ord.items[k];
+        if (it.filling === f && it.got < it.need) { item = it; break; }
+      }
+      if (item) {
+        item.got++; matched = true;
+        if (orderDone(ord)) {
+          cleared = true; ordersCleared++; stats.ordersCleared++;
+          orderBonus = Math.round(SC.order * (ord.golden ? SC.goldenMult : 1));
+          score += orderBonus;
+          orders.shift();
+          PG.track('bf_order_clear', { order_size: ord.total, golden: ord.golden ? 1 : 0, bonus: orderBonus, phase: ph.idx, combo: combo });
+          sfx.orderClear(); vibrate([25, 30]);
+          toast((ord.golden ? '🌟 황금 주문 완료! +' : '주문 완료! +') + orderBonus, 1400);
+          renderOrders();
+          maybeSpawnOrder();
+        }
+      } else {
+        stats.mismatch++;
+        toast('주문: ' + orderNeedText(ord) + '!', 1200);
+      }
+    }
+    lastVerdict = { idx: i, front: front, back: back, kind: kind, gain: gain, mult: mult, bonus: bonus, matched: matched, cleared: cleared, orderBonus: orderBonus, filling: f };
+
+    /* 틀 비움 */
+    m.state = 'empty'; m.p = 0; m.filling = null; m.frontVerdict = null;
+    renderOrders();
+    refreshUI();
+    return true;
+  }
+
+  /* ───────────── 페이즈·틱 ───────────── */
+  function applyGaugeZones() {
+    var ph = PHASES[phaseIdx];
+    for (var i = 0; i < moldEls.length; i++) {
+      var el = moldEls[i];
+      el.good.style.left = (ph.goodMin * 100).toFixed(1) + '%';
+      el.good.style.width = ((ph.goodMax - ph.goodMin) * 100).toFixed(1) + '%';
+      el.perf.style.left = (ph.perfMin * 100).toFixed(1) + '%';
+      el.perf.style.width = ((ph.perfMax - ph.perfMin) * 100).toFixed(1) + '%';
+      el.star.style.left = (((ph.perfMin + ph.perfMax) / 2) * 100).toFixed(1) + '%';
+    }
+    var hv = $('hudPhase');
+    if (hv) hv.textContent = 'Phase ' + ph.idx + ' · ' + ph.name + ' (' + ph.active + '틀)';
+  }
+  function updatePhaseState() {
+    var idx = phaseIndexFor(roundMs);
+    if (idx !== phaseIdx) {
+      phaseIdx = idx;
+      var ph = PHASES[phaseIdx];
+      var unlocked = 0;
+      for (var i = 0; i < MOLD_COUNT; i++) {
+        if (i < ph.active && molds[i].state === 'locked') { molds[i].state = 'empty'; unlocked++; }
+      }
+      applyGaugeZones();
+      if (unlocked > 0) { toast('Phase ' + ph.idx + ' · ' + ph.name + ' — 틀 ' + ph.active + '개 해금!', 1700); sfx.unlock(); }
+    }
+    var gv = $('gameView'); if (gv) gv.setAttribute('data-phase', String(phaseIdx + 1));
+  }
+  function updateMolds(dtMs) {
+    var ph = PHASES[phaseIdx];
+    for (var i = 0; i < MOLD_COUNT; i++) {
+      var m = molds[i];
+      if (m.state === 'shake') {
+        m.shakeMs -= dtMs;
+        if (m.shakeMs <= 0) { m.shakeMs = 0; m.state = 'sideB'; m.p = 0; }
+        continue;
+      }
+      if (m.state === 'burnt') {
+        m.cleanMs -= dtMs;
+        if (m.cleanMs <= 0) { resetMold(i, 'empty'); }
+        continue;
+      }
+      if (m.state === 'sideA' || m.state === 'sideB') {
+        m.p += dtMs / ph.bakeMs;
+        if (m.p > ph.goodMax) burnMold(i);
+      }
+    }
+  }
+  function step(rawMs) {
+    if (mode !== 'playing') return;
+    var raw = Number(rawMs);
+    if (!isFinite(raw) || raw < 0) raw = 0;
+    var dtMs = Math.min(raw, DT_CLAMP_MS);
+    lastRawDtMs = raw; lastDtMs = dtMs; lastClamped = raw > DT_CLAMP_MS;
+    clockMs += dtMs;
+    roundMs += dtMs;
+    updatePhaseState();
+    updateMolds(dtMs);
+    /* 마지막 5초 카운트다운 틱 */
+    var leftS = Math.ceil(Math.max(0, (ROUND_MS - roundMs) / 1000));
+    if (leftS <= 5 && leftS >= 1 && leftS !== lastTickSec) { lastTickSec = leftS; sfx.tick(); }
+    if (roundMs >= ROUND_MS) { roundMs = ROUND_MS; endRound(); }
+  }
+
+  /* ───────────── 시작·일시정지·종료 ───────────── */
+  var loopToken = 0, rafActive = false, rafId = null, lastTs = null;
+  function startLoop() {
+    loopToken++;
+    if (rafActive) return;
+    rafActive = true; lastTs = null;
+    var myToken = loopToken;
+    stats.loopStarts++;
+    function frame(ts) {
+      if (!rafActive || myToken !== loopToken) return;
+      rafId = window.requestAnimationFrame(frame);
+      if (MANUAL) { lastTs = ts; return; }
+      if (lastTs === null) { lastTs = ts; return; }
+      var raw = ts - lastTs; lastTs = ts;
+      if (mode === 'playing') step(raw);
+      if (mode === 'playing' || mode === 'paused') refreshUI();
+    }
+    rafId = window.requestAnimationFrame(frame);
+  }
+  function setFilling(f) {
+    if (f !== 'red' && f !== 'yellow') return;
+    filling = f;
+    renderFilling();
+  }
+  function renderFilling() {
+    ['fillRed', 'fillYellow', 'lobbyFillRed', 'lobbyFillYellow'].forEach(function (id) {
+      var b = $(id); if (!b) return;
+      var on = b.getAttribute('data-fill') === filling;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  function renderMode() {
+    var playing = (mode === 'playing' || mode === 'paused');
+    var lobby = $('lobbyView'), gv = $('gameView'), rv = $('resultView');
+    if (lobby) lobby.hidden = mode !== 'lobby';
+    if (gv) gv.hidden = !playing;
+    if (rv) rv.hidden = mode !== 'over';
+    document.body.classList.toggle('mode-playing', playing);
+    document.body.classList.toggle('mode-lobby', mode === 'lobby');
+    document.body.classList.toggle('mode-over', mode === 'over');
+    var mr = $('rankModal'); if (mr) mr.hidden = true;
+  }
+  function debouncedStartOk() {
+    var now = performance.now();
+    if (now - lastStartAt < START_DEBOUNCE_MS) return false;
+    lastStartAt = now;
+    return true;
+  }
+  function startRound(src) {
+    stats.starts++;
+    stats.rounds++;
+    mode = 'playing'; pausedBy = '';
+    clockMs = 0; roundMs = 0; phaseIdx = 0;
+    score = 0; combo = 0; maxCombo = 0; perfectCount = 0; ordersCleared = 0; completedCount = 0;
+    resultView = null; lastVerdict = null; lastTickSec = -1;
+    filling = 'red';
+    initMolds(PHASES[0].active);
+    nextOrderId = 1;
+    orders = [genOrder(0), genOrder(0), genOrder(0)];
+    lastRawDtMs = 0; lastDtMs = 0; lastClamped = false;
+    $('pauseOverlay').hidden = true;
+    renderMode();
+    renderFilling();
+    applyGaugeZones();
+    renderOrders();
+    lastTs = null;
+    setupCanvases();
+    refreshUI();
+    PG.track('bf_start', { ad_mode: PG.config.adMode, version: APP_VERSION });
+    try { ensureAudio(); } catch (e) {}
+    return true;
+  }
+  function beginFromButton(src) {
+    if (mode !== 'lobby' && mode !== 'over') return false;
+    if (!debouncedStartOk()) return false;
+    return startRound(src || 'button');
+  }
+  function pauseGame(by) {
+    if (mode !== 'playing') return false;
+    mode = 'paused'; pausedBy = by || 'manual';
+    var note = $('pauseNote');
+    if (note) note.textContent = (pausedBy === 'visibility')
+      ? '다른 화면으로 이동해서 라운드 타이머와 모든 틀의 굽기를 즉시 멈췄어요. 준비되면 계속하기를 눌러 주세요.'
+      : '잠시 멈췄어요. 타이머와 모든 틀의 굽기가 멈춰 있어요. 준비되면 계속하기를 눌러 주세요.';
+    $('pauseOverlay').hidden = false;
+    return true;
+  }
+  function resumeGame() {
+    if (mode !== 'paused') return false;
+    mode = 'playing'; pausedBy = '';
+    lastTs = null;
+    $('pauseOverlay').hidden = true;
+    return true;
+  }
+  function toLobby() {
+    mode = 'lobby'; pausedBy = '';
+    orders = []; resultView = null;
+    $('pauseOverlay').hidden = true;
+    renderMode();
+    renderBestBoard(); renderBestChip();
+    applyGaugeZones();
+  }
+  function endRound() {
+    if (mode === 'over') return;
+    mode = 'over';
+    for (var i = 0; i < MOLD_COUNT; i++) { if (molds[i].state !== 'locked') resetMold(i, 'empty'); }
+    combo = 0;
+    var g = gradeInfo(score);
+    var prevRec = readGameRecord();
+    var prevBest = prevRec ? Math.max(0, Math.floor(Number(prevRec.bestScore) || 0)) : 0;
+    var isNewBest = score > prevBest;
+    var rec = saveRunRecord(g, isNewBest, prevBest);
+    resultView = {
+      score: score, maxCombo: maxCombo, perfect: perfectCount, orders: ordersCleared, completed: completedCount,
+      grade: g.name, gradeTier: g.tier, newBest: isNewBest, prevBest: prevBest,
+      bestScore: rec.bestScore, bestCombo: rec.bestCombo, date: new Date().toISOString()
+    };
+    $('pauseOverlay').hidden = true;
+    renderMode();
+    renderBestChip(); renderBestBoard();
+    fillResultUI();
+    drawResultCard();
+    sfx.finish();
+    PG.track('bf_finish', { score: score, max_combo: maxCombo, orders: ordersCleared, grade: g.name });
+    if (window.PlaygroundAuth && rec.bestScore > 0) {
+      try {
+        window.PlaygroundAuth.reportResult({
+          boardId: BOARD_ID, score: Math.max(0, Math.floor(rec.bestScore)),
+          meta: { max_combo: maxCombo, perfect: perfectCount, orders: ordersCleared, grade: g.name, tier: g.tier },
+          revived: false
+        });
+      } catch (e) {}
+    }
+    try { $('resultView').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+  function fillResultUI() {
+    var r = resultView; if (!r) return;
+    $('resGrade').textContent = '🏅 ' + r.grade;
+    $('resScore').innerHTML = r.score + '<small>점</small>';
+    $('resCombo').textContent = String(r.maxCombo);
+    $('resPerfect').textContent = String(r.perfect);
+    $('resOrders').textContent = String(r.orders);
+    $('resSize').textContent = String(r.completed);
+    var rib = $('bestRibbon');
+    if (r.newBest) { rib.hidden = false; rib.textContent = '🏆 NEW BEST! ' + r.bestScore + '점'; }
+    else { rib.hidden = true; }
+    $('resNote').textContent = '붕어빵 ' + r.completed + '마리 완성 · 최고 콤보 ' + r.maxCombo + ' · 완벽 구이 ' + r.perfect + ' · 주문 완료 ' + r.orders +
+      (r.newBest ? ' · 내 최고 기록 경신! (이전 ' + r.prevBest + '점)' : ' · 내 최고 ' + r.bestScore + '점');
+  }
+
+  /* ───────────── HUD·DOM 동기 ───────────── */
+  var STATE_TEXT = {
+    locked: function (i) { return '🔒 ' + (i < 4 ? 'Phase 2 해금' : 'Phase 3 해금'); },
+    empty: function () { return '탭 → 반죽 붓기'; },
+    sideA: function () { return '앞면 · 탭 = 뒤집기'; },
+    sideB: function () { return '뒷면 · 탭 = 꺼내기'; },
+    shake: function () { return '덜 익음! 뒤집는 중…'; },
+    burnt: function () { return '탐! 청소 중…'; }
+  };
+  function updateHud() {
+    var tEl = $('hudTime'); if (!tEl) return;
+    var leftS = Math.max(0, (ROUND_MS - roundMs) / 1000);
+    tEl.textContent = leftS.toFixed(1);
+    tEl.classList.toggle('warn', leftS <= 10);
+    $('hudScore').textContent = String(score);
+    var cEl = $('hudCombo');
+    cEl.textContent = '×' + (combo > 0 ? comboMult() : 0);
+    cEl.classList.toggle('flame', combo >= COMBO_CAP);
+    $('hudOrders').textContent = String(ordersCleared);
+  }
+  function syncMoldDom(i) {
+    var el = moldEls[i]; if (!el) return;
+    var m = molds[i];
+    var st = m.state;
+    var ph = PHASES[phaseIdx];
+    var danger = (st === 'sideA' || st === 'sideB') && m.p >= DANGER_VISUAL_P;
+    var aura = combo >= COMBO_CAP && st !== 'locked' && i < ph.active;
+    var cls = 'mold is-' + st + (danger ? ' is-danger' : '') + (aura ? ' aura' : '');
+    if (el.btn.className !== cls) el.btn.className = cls;
+    var txt = STATE_TEXT[st] ? STATE_TEXT[st](i) : '';
+    if (el.state.textContent !== txt) el.state.textContent = txt;
+    var tagTxt = (st === 'sideA' || st === 'sideB' || st === 'shake') && m.filling ? FILL[m.filling].emoji : '';
+    if (el.tag.textContent !== tagTxt) el.tag.textContent = tagTxt;
+    var pct = (Math.min(1, Math.max(0, m.p)) * 100).toFixed(1) + '%';
+    if (el.needle.style.left !== pct) el.needle.style.left = pct;
+    var ncls = 'g-needle' + (danger ? ' danger' : '');
+    if (el.needle.className !== ncls) el.needle.className = ncls;
+    var lbl = '틀 ' + (i + 1) + ' · ' + txt + (m.filling ? ' · ' + FILL[m.filling].name : '');
+    if (el.btn.getAttribute('aria-label') !== lbl) el.btn.setAttribute('aria-label', lbl);
+  }
+  function refreshUI() {
+    if (mode === 'lobby' || mode === 'over') return;
+    for (var i = 0; i < MOLD_COUNT; i++) syncMoldDom(i);
+    updateHud();
+    drawMolds();
+  }
+  function renderBestChip() {
+    var el = $('bestChip'); if (!el) return;
+    var rec = readGameRecord();
+    var best = rec ? Math.max(0, Math.floor(Number(rec.bestScore) || 0)) : 0;
+    el.textContent = best > 0 ? '🏆 MY BEST ' + best + '점' : '🏆 MY BEST —';
+  }
+  function renderBestBoard() {
+    var grid = $('bestGrid'), empty = $('bestEmpty');
+    if (!grid) return;
+    var rec = readGameRecord();
+    var has = rec && Math.max(0, Math.floor(Number(rec.bestScore) || 0)) > 0;
+    grid.innerHTML = '';
+    if (!has) { if (empty) empty.hidden = false; return; }
+    if (empty) empty.hidden = true;
+    var cells = [
+      ['최고 점수', Math.floor(Number(rec.bestScore) || 0) + '점'],
+      ['등급', String(rec.grade || gradeInfo(Number(rec.bestScore) || 0).name)],
+      ['최고 콤보', Math.floor(Number(rec.bestCombo) || 0) + '콤보'],
+      ['완벽 구이 · 주문 완료', Math.floor(Number(rec.perfectCount) || 0) + '마리 · ' + Math.floor(Number(rec.ordersCleared) || 0) + '건'],
+      ['플레이', Math.floor(Number(rec.plays) || 0) + '판'],
+      ['최근 점수', Math.floor(Number(rec.lastScore) || 0) + '점']
+    ];
+    cells.forEach(function (c) {
+      var d = document.createElement('div'); d.className = 'best-cell';
+      var b = document.createElement('b'); b.textContent = c[1];
+      var s = document.createElement('span'); s.textContent = c[0];
+      d.appendChild(b); d.appendChild(s); grid.appendChild(d);
+    });
+  }
+
+  /* ───────────── 결과 카드 (1080×1350 PNG) ───────────── */
+  var CARD_FONT = '"Pretendard Variable", Pretendard, "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  function rr(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+  function drawResultCard() {
+    var cvs = $('resultCanvas'); if (!cvs) return;
+    var c = cvs.getContext('2d');
+    var r = resultView; if (!r) return;
+    var W = 1080, H = 1350;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0b1038'); bg.addColorStop(0.5, '#2a1630'); bg.addColorStop(1, '#431f1a');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    [[180, 240, 230, 'rgba(253,224,71,0.18)'], [900, 200, 250, 'rgba(251,146,60,0.18)'], [540, 760, 380, 'rgba(244,114,182,0.10)']].forEach(function (b) {
+      var g = c.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
+      g.addColorStop(0, b[3]); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.fillRect(b[0] - b[2], b[1] - b[2], b[2] * 2, b[2] * 2);
+    });
+    c.fillStyle = 'rgba(255,255,255,0.5)';
+    for (var i = 0; i < 52; i++) { c.beginPath(); c.arc((i * 197 + 53) % W, (i * 131 + 29) % H, 2 + (i % 4), 0, Math.PI * 2); c.fill(); }
+
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#a5f3fc'; c.font = '900 34px ' + CARD_FONT;
+    c.fillText('🎪 놀이터 · 박자·반응', W / 2, 84);
+    c.fillStyle = '#ffffff'; c.font = '900 64px ' + CARD_FONT;
+    c.fillText('붕어빵 뒤집기 타이밍', W / 2, 160);
+
+    /* 큰 붕어빵 일러스트 */
+    c.save();
+    c.translate(W / 2, 440);
+    c.scale(0.9, 0.9);
+    var glow = c.createRadialGradient(0, 0, 60, 0, 0, 360);
+    glow.addColorStop(0, 'rgba(253,224,71,0.34)'); glow.addColorStop(1, 'rgba(253,224,71,0)');
+    c.fillStyle = glow; c.beginPath(); c.arc(0, 0, 360, 0, Math.PI * 2); c.fill();
+    var fg = c.createLinearGradient(-190, -120, 190, 120);
+    fg.addColorStop(0, '#f7dd96'); fg.addColorStop(0.5, '#e2a648'); fg.addColorStop(1, '#a4601f');
+    c.fillStyle = fg;
+    fishBodyPath(c, 200); c.fill();
+    fishDorsalPath(c, 200); c.fill();
+    fishBellyFinPath(c, 200); c.fill();
+    c.lineWidth = 5; c.strokeStyle = 'rgba(70,36,12,0.85)';
+    fishBodyPath(c, 200); c.stroke();
+    /* 눈·아가미·비늘 */
+    c.fillStyle = '#3b1d0a'; c.beginPath(); c.arc(124, -28, 14, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff7dc'; c.beginPath(); c.arc(129, -33, 5, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(96,50,16,0.75)'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.arc(84, -4, 60, -1.0, 1.0); c.stroke();
+    [[-10, -24], [24, -4], [-4, 28], [36, 30]].forEach(function (sc) {
+      c.beginPath(); c.arc(sc[0], sc[1], 22, -0.9, 0.9); c.stroke();
+    });
+    c.beginPath(); c.moveTo(-150, -22); c.lineTo(-120, -6); c.moveTo(-150, 22); c.lineTo(-120, 6); c.stroke();
+    /* 반짝임 */
+    [[-150, -110], [150, -100], [176, 70], [-160, 86], [40, -140]].forEach(function (sp, k) {
+      star4(c, sp[0], sp[1], 16 + (k % 2) * 8, 0.95);
+    });
+    /* 김 모락 */
+    c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 7;
+    [-70, 0, 70].forEach(function (sx, k) {
+      c.beginPath();
+      for (var yy = 0; yy <= 1; yy += 0.1) {
+        var y = -150 - yy * 90;
+        var x = sx + Math.sin(yy * 6 + k * 1.4) * 16;
+        if (yy === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke();
+    });
+    c.restore();
+
+    /* 등급 배지 */
+    var gTxt = '🏅 ' + r.grade;
+    c.font = '900 52px ' + CARD_FONT;
+    var gw = c.measureText(gTxt).width + 96;
+    var ggd = c.createLinearGradient(W / 2 - gw / 2, 0, W / 2 + gw / 2, 0);
+    ggd.addColorStop(0, '#fde047'); ggd.addColorStop(0.6, '#fb923c'); ggd.addColorStop(1, '#f472b6');
+    c.fillStyle = ggd; rr(c, W / 2 - gw / 2, 588, gw, 92, 46); c.fill();
+    c.fillStyle = '#1b0f2e'; c.fillText(gTxt, W / 2, 636);
+    if (r.newBest) {
+      c.font = '900 34px ' + CARD_FONT;
+      var nw = c.measureText('🏆 NEW BEST!').width + 70;
+      c.fillStyle = '#34d399'; rr(c, W / 2 - nw / 2, 692, nw, 58, 29); c.fill();
+      c.fillStyle = '#052e16'; c.fillText('🏆 NEW BEST!', W / 2, 723);
+    }
+
+    /* 점수 */
+    c.fillStyle = '#fde047'; c.font = '900 176px ' + CARD_FONT;
+    c.fillText(String(r.score), W / 2, 876);
+    c.fillStyle = '#ffffff'; c.font = '900 44px ' + CARD_FONT;
+    c.fillText('점', W / 2, 968);
+
+    /* 스탯 박스 */
+    var st = [['최고 콤보', r.maxCombo + '콤보'], ['완벽 구이', r.perfect + '마리'], ['주문 완료', r.orders + '건']];
+    for (var s = 0; s < 3; s++) {
+      var bx = 90 + s * 310, bw = 280;
+      c.fillStyle = 'rgba(8,6,28,0.62)'; rr(c, bx, 1010, bw, 96, 22); c.fill();
+      c.strokeStyle = 'rgba(251,146,60,0.5)'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = '#fde047'; c.font = '900 42px ' + CARD_FONT; c.fillText(st[s][1], bx + bw / 2, 1046);
+      c.fillStyle = '#e9d5ff'; c.font = '800 24px ' + CARD_FONT; c.fillText(st[s][0], bx + bw / 2, 1084);
+    }
+
+    /* 푸터 */
+    c.fillStyle = '#ffffff'; c.font = '900 34px ' + CARD_FONT;
+    c.fillText('빈 틀 탭 → ★ 황금 구간에서 뒤집기/완성! · 60초 주문 영업', W / 2, 1180);
+    c.fillStyle = '#a5f3fc'; c.font = '800 27px ' + CARD_FONT;
+    c.fillText('stepbystep-sketch.github.io/playground/bungeoppang-flip.html', W / 2, 1236);
+    c.fillStyle = '#bbf7d0'; c.font = '800 24px ' + CARD_FONT;
+    c.fillText('무료 · 100% 무제한 · 설치 없음 · 붕어빵 ' + r.completed + '마리 · ' + new Date(r.date).toLocaleDateString('ko-KR'), W / 2, 1290);
+  }
+  function star4(c, x, y, r, a) {
+    c.save(); c.translate(x, y); c.globalAlpha = a; c.fillStyle = '#fef08a';
+    c.beginPath();
+    c.moveTo(0, -r);
+    c.quadraticCurveTo(r * 0.16, -r * 0.16, r, 0);
+    c.quadraticCurveTo(r * 0.16, r * 0.16, 0, r);
+    c.quadraticCurveTo(-r * 0.16, r * 0.16, -r, 0);
+    c.quadraticCurveTo(-r * 0.16, -r * 0.16, 0, -r);
+    c.fill(); c.restore();
+  }
+
+  /* ───────────── 무쇠틀 Canvas 일러스트 (100% 자체 벡터) ───────────── */
+  function fishBodyPath(c, s) {
+    c.beginPath();
+    c.moveTo(-0.98 * s, -0.34 * s);
+    c.quadraticCurveTo(-0.84 * s, -0.20 * s, -0.66 * s, -0.26 * s);
+    c.bezierCurveTo(-0.42 * s, -0.50 * s, -0.10 * s, -0.56 * s, 0.22 * s, -0.50 * s);
+    c.bezierCurveTo(0.55 * s, -0.46 * s, 0.86 * s, -0.34 * s, 0.96 * s, -0.06 * s);
+    c.bezierCurveTo(1.02 * s, 0.06 * s, 0.99 * s, 0.18 * s, 0.90 * s, 0.24 * s);
+    c.bezierCurveTo(0.62 * s, 0.42 * s, 0.30 * s, 0.52 * s, -0.02 * s, 0.52 * s);
+    c.bezierCurveTo(-0.30 * s, 0.52 * s, -0.54 * s, 0.36 * s, -0.66 * s, 0.26 * s);
+    c.quadraticCurveTo(-0.84 * s, 0.20 * s, -0.98 * s, 0.34 * s);
+    c.quadraticCurveTo(-0.86 * s, 0.12 * s, -0.84 * s, 0);
+    c.quadraticCurveTo(-0.86 * s, -0.12 * s, -0.98 * s, -0.34 * s);
+    c.closePath();
+  }
+  function fishDorsalPath(c, s) {
+    c.beginPath();
+    c.moveTo(-0.06 * s, -0.50 * s);
+    c.quadraticCurveTo(0.04 * s, -0.74 * s, 0.22 * s, -0.70 * s);
+    c.quadraticCurveTo(0.30 * s, -0.66 * s, 0.34 * s, -0.49 * s);
+    c.closePath();
+  }
+  function fishBellyFinPath(c, s) {
+    c.beginPath();
+    c.moveTo(0.06 * s, 0.50 * s);
+    c.quadraticCurveTo(0.02 * s, 0.68 * s, 0.20 * s, 0.66 * s);
+    c.quadraticCurveTo(0.28 * s, 0.60 * s, 0.30 * s, 0.46 * s);
+    c.closePath();
+  }
+  var BAKE_STOPS = [
+    [0.00, [250, 236, 192]],
+    [0.30, [248, 226, 162]],
+    [0.50, [242, 206, 126]],
+    [0.60, [234, 184, 92]],
+    [0.66, [226, 166, 70]],
+    [0.76, [214, 146, 56]],
+    [0.84, [176, 110, 42]],
+    [0.95, [112, 64, 26]],
+    [1.05, [56, 34, 16]]
+  ];
+  function bakeRGB(p) {
+    p = Math.max(0, p);
+    var a = BAKE_STOPS[0], b = BAKE_STOPS[BAKE_STOPS.length - 1];
+    for (var i = 0; i < BAKE_STOPS.length - 1; i++) {
+      if (p >= BAKE_STOPS[i][0] && p <= BAKE_STOPS[i + 1][0]) { a = BAKE_STOPS[i]; b = BAKE_STOPS[i + 1]; break; }
+    }
+    var k = b[0] === a[0] ? 0 : Math.min(1, Math.max(0, (p - a[0]) / (b[0] - a[0])));
+    var mid = [0, 1, 2].map(function (j) { return Math.round(a[1][j] + (b[1][j] - a[1][j]) * k); });
+    return {
+      light: mid.map(function (v) { return Math.min(255, Math.round(v * 1.15)); }),
+      mid: mid,
+      dark: mid.map(function (v) { return Math.round(v * 0.76); })
+    };
+  }
+  function rgb(a) { return 'rgb(' + a[0] + ',' + a[1] + ',' + a[2] + ')'; }
+
+  function drawMolds() {
+    for (var i = 0; i < MOLD_COUNT; i++) drawMoldCanvas(i);
+  }
+  function drawMoldCanvas(i) {
+    var el = moldEls[i]; if (!el) return;
+    var cvs = el.cv;
+    var c = cvs.getContext('2d'); if (!c) return;
+    var W = cvs.width, H = cvs.height;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W, H);
+    if (W < 8 || H < 8) return;
+    var sc = Math.min(W / CV_W, H / CV_H);
+    c.setTransform(sc, 0, 0, sc, (W - CV_W * sc) / 2, (H - CV_H * sc) / 2);
+
+    var m = molds[i];
+    var st = m.state;
+    var t = performance.now() / 1000;
+    var fs = 134;
+    c.save();
+    c.translate(CV_W / 2, CV_H / 2 + 6);
+
+    /* 캐비티(무쇠 홈) */
+    c.save();
+    c.translate(0, 5);
+    c.fillStyle = '#090604';
+    fishBodyPath(c, fs); c.fill();
+    fishDorsalPath(c, fs); c.fill();
+    fishBellyFinPath(c, fs); c.fill();
+    c.lineWidth = 3; c.strokeStyle = 'rgba(150,130,100,0.55)';
+    fishBodyPath(c, fs); c.stroke();
+    c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,220,160,0.16)';
+    fishBodyPath(c, fs - 7); c.stroke();
+    c.restore();
+
+    if (st === 'empty') {
+      /* 기름기 살짝 */
+      c.save();
+      c.fillStyle = 'rgba(255,220,150,0.06)';
+      c.beginPath(); c.ellipse(-10, 4, fs * 0.42, fs * 0.2, -0.15, 0, Math.PI * 2); c.fill();
+      c.restore();
+      c.restore();
+      return;
+    }
+    if (st === 'locked') { c.restore(); return; }
+
+    var p = Math.min(1, Math.max(0, m.p));
+    var burnt = (st === 'burnt');
+    var bake = burnt ? { light: [44, 36, 32], mid: [20, 16, 14], dark: [6, 5, 5] } : bakeRGB(p);
+    var isPerfectZone = false;
+    try { isPerfectZone = !burnt && (st === 'sideA' || st === 'sideB') && verdictFor(p, phaseIdx) === 'PERFECT'; } catch (e) {}
+
+    c.save();
+    if (st === 'sideB') c.scale(1, -1);                 /* 뒷면은 뒤집힌 모양 */
+    if (st === 'shake') c.rotate(Math.sin(t * 95) * 0.028);
+
+    /* 몸통 채우기 (클립) */
+    fishBodyPath(c, fs);
+    c.save();
+    c.clip();
+    var grd = c.createLinearGradient(-fs, -fs * 0.6, fs, fs * 0.6);
+    grd.addColorStop(0, rgb(bake.light)); grd.addColorStop(0.55, rgb(bake.mid)); grd.addColorStop(1, rgb(bake.dark));
+    c.fillStyle = grd; c.fillRect(-fs * 1.15, -fs * 0.85, fs * 2.3, fs * 1.7);
+    /* 굽는 점박이 */
+    var spots = 14;
+    for (var k = 0; k < spots; k++) {
+      var ang = (k * 2.399 + i * 1.3);
+      var rad = ((k * 37 + i * 11) % 100) / 100;
+      var sx = Math.cos(ang) * rad * fs * 0.72 + 0.08 * fs;
+      var sy = Math.sin(ang) * rad * fs * 0.38;
+      var sa = clamp01((p - 0.42) * 1.55) * 0.5;
+      if (sa <= 0.01) continue;
+      c.globalAlpha = sa;
+      c.fillStyle = burnt ? '#5b2110' : '#8a4a18';
+      c.beginPath(); c.ellipse(sx, sy, fs * 0.085, fs * 0.055, ang, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+    /* 황금 광택 */
+    if (isPerfectZone) {
+      var sh = c.createLinearGradient(-fs, -fs * 0.5, fs * 0.4, fs * 0.4);
+      sh.addColorStop(0, 'rgba(255,246,190,0.55)'); sh.addColorStop(0.5, 'rgba(255,224,120,0.14)'); sh.addColorStop(1, 'rgba(255,224,120,0)');
+      c.fillStyle = sh; c.fillRect(-fs * 1.15, -fs * 0.85, fs * 2.3, fs * 1.7);
+      c.strokeStyle = 'rgba(255,250,210,0.55)'; c.lineWidth = 5;
+      c.beginPath(); c.ellipse(-fs * 0.1, -fs * 0.12, fs * 0.42, fs * 0.1, -0.25, 0, Math.PI * 2); c.stroke();
+    }
+    /* 탄 자국 균열 */
+    if (burnt) {
+      c.strokeStyle = 'rgba(248,113,113,0.5)'; c.lineWidth = 2.5;
+      for (var ck = 0; ck < 5; ck++) {
+        c.beginPath();
+        c.moveTo(-fs * 0.5 + ck * fs * 0.22, -fs * 0.2 + (ck % 2) * fs * 0.18);
+        c.lineTo(-fs * 0.32 + ck * fs * 0.22, fs * 0.06 + (ck % 2) * fs * 0.1);
+        c.stroke();
+      }
+    }
+    c.restore(); /* clip */
+
+    /* 지느러미 */
+    c.fillStyle = rgb(bake.mid);
+    fishDorsalPath(c, fs); c.fill();
+    fishBellyFinPath(c, fs); c.fill();
+    c.strokeStyle = 'rgba(60,32,12,0.8)'; c.lineWidth = 2.2;
+    fishDorsalPath(c, fs); c.stroke();
+    fishBellyFinPath(c, fs); c.stroke();
+    fishBodyPath(c, fs); c.stroke();
+
+    /* 얼굴·비늘 디테일 */
+    var da = clamp01((p - 0.15) * 1.4) * (burnt ? 0.9 : 0.85);
+    if (da > 0.02) {
+      c.globalAlpha = da;
+      c.fillStyle = '#3b1d0a';
+      c.beginPath(); c.arc(0.62 * fs, -0.13 * fs, 0.052 * fs, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,247,220,0.9)';
+      c.beginPath(); c.arc(0.635 * fs, -0.145 * fs, 0.018 * fs, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(96,50,16,0.8)'; c.lineWidth = 2; c.lineCap = 'round';
+      c.beginPath(); c.arc(0.42 * fs, -0.02 * fs, 0.28 * fs, -0.95, 0.95); c.stroke();
+      [[-0.02, -0.12], [0.18, -0.04], [0.0, 0.14], [0.2, 0.15]].forEach(function (qs) {
+        c.beginPath(); c.arc(qs[0] * fs, qs[1] * fs, 0.1 * fs, -0.85, 0.85); c.stroke();
+      });
+      c.beginPath(); c.moveTo(-0.74 * fs, -0.12 * fs); c.lineTo(-0.6 * fs, -0.03 * fs);
+      c.moveTo(-0.74 * fs, 0.12 * fs); c.lineTo(-0.6 * fs, 0.03 * fs); c.stroke();
+      c.globalAlpha = 1;
+    }
+    /* 속재료 점 */
+    if (m.filling) {
+      c.fillStyle = FILL[m.filling].color;
+      c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(-0.8 * fs, 0, 0.055 * fs, 0, Math.PI * 2); c.fill(); c.stroke();
+    }
+    c.restore(); /* sideB flip */
+
+    /* PERFECT 황금 빛 */
+    if (isPerfectZone) {
+      c.save();
+      var glow = c.createRadialGradient(0, 0, fs * 0.45, 0, 0, fs * 1.25);
+      glow.addColorStop(0, 'rgba(253,224,71,0.30)'); glow.addColorStop(1, 'rgba(253,224,71,0)');
+      c.fillStyle = glow; c.beginPath(); c.arc(0, 0, fs * 1.25, 0, Math.PI * 2); c.fill();
+      var sp = [[-0.92, -0.46], [0.86, -0.52], [0.98, 0.42], [-0.78, 0.52], [0.12, -0.78]];
+      for (var s2 = 0; s2 < sp.length; s2++) {
+        var tw = 0.55 + 0.45 * Math.abs(Math.sin(t * 6 + s2 * 1.7));
+        star4(c, sp[s2][0] * fs, sp[s2][1] * fs, (12 + (s2 % 2) * 6) * tw, 0.9 * tw);
+      }
+      c.restore();
+    }
+    /* 위험: 붉은 점멸 + 연기 */
+    var danger = !burnt && (st === 'sideA' || st === 'sideB') && p >= DANGER_VISUAL_P;
+    if (danger) {
+      var pulse = 0.32 + 0.46 * Math.abs(Math.sin(t * 9));
+      c.save();
+      c.lineWidth = 4.5; c.strokeStyle = 'rgba(248,113,113,' + pulse.toFixed(3) + ')';
+      fishBodyPath(c, fs + 4); c.stroke();
+      c.restore();
+    }
+    if (danger || burnt) {
+      c.save();
+      for (var kk = 0; kk < 5; kk++) {
+        var ph2 = ((t * 0.85 + kk * 0.37) % 1);
+        var sx2 = -fs * 0.55 + kk * fs * 0.27 + Math.sin(t * 2 + kk) * 8;
+        var sy2 = -fs * 0.55 - ph2 * 66;
+        var r2 = 9 + ph2 * 20;
+        c.globalAlpha = (1 - ph2) * 0.42;
+        c.fillStyle = burnt ? '#9ca3af' : '#cbd5e1';
+        c.beginPath(); c.arc(sx2, sy2, r2, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+    }
+    /* 김 모락 */
+    if (!burnt && !danger && (st === 'sideA' || st === 'sideB') && p >= 0.3) {
+      c.save();
+      c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 2.6; c.lineCap = 'round'; c.globalAlpha = 0.4;
+      for (var sk = 0; sk < 3; sk++) {
+        var bx2 = -fs * 0.3 + sk * fs * 0.3;
+        c.beginPath();
+        for (var yy = 0; yy <= 1.001; yy += 0.125) {
+          var y = -fs * 0.58 - yy * 36;
+          var x = bx2 + Math.sin(yy * 6 + t * 2.2 + sk) * 5.5;
+          if (yy === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.stroke();
+      }
+      c.restore();
+    }
+    c.restore(); /* translate */
+  }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  /* ───────────── 랭킹 모달 ───────────── */
+  var rankOpen = false;
+  function openRank() {
+    rankOpen = true;
+    var m = $('rankModal'); m.hidden = false; m.classList.add('open');
+    var ol = $('globalList');
+    if (window.PlaygroundAuth) window.PlaygroundAuth.renderLeaderboard(ol, BOARD_ID);
+    else ol.innerHTML = '<li class="rec-empty">커뮤니티 랭킹을 불러오지 못했어요 — 지금은 내 기기 기록만 표시돼요.</li>';
+  }
+  function closeRank() {
+    rankOpen = false;
+    var m = $('rankModal'); m.hidden = true; m.classList.remove('open');
+  }
+
+  /* ───────────── 이벤트 바인딩 ───────────── */
+  function bind() {
+    $('startBtn').addEventListener('click', function () { if (beginFromButton('lobby')) { ensureAudio(); } });
+    $('rematchBtn').addEventListener('click', function () { if (beginFromButton('rematch')) { ensureAudio(); } });
+    $('lobbyBtn').addEventListener('click', function () { toLobby(); });
+    $('pauseBtn').addEventListener('click', function () { pauseGame('manual'); });
+    $('resumeBtn').addEventListener('click', function () { resumeGame(); ensureAudio(); });
+    ['fillRed', 'fillYellow', 'lobbyFillRed', 'lobbyFillYellow'].forEach(function (id) {
+      var b = $(id); if (!b) return;
+      b.addEventListener('click', function () { setFilling(b.getAttribute('data-fill')); });
+    });
+    $('muteBtn').addEventListener('click', function () {
+      muted = !muted; try { window.localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+      if (masterGain) masterGain.gain.value = muted ? 0 : 0.55;
+      renderMute();
+    });
+    $('saveCardBtn').addEventListener('click', function () {
+      if (!resultView) return;
+      var fname = 'bungeoppang-flip-' + resultView.score + '점-' + resultView.grade.replace(/\s+/g, '') + '.png';
+      PG.track('bf_card_save', { method: 'download', score: resultView.score, grade: resultView.grade });
+      PG.downloadCanvas($('resultCanvas'), fname).then(function (res) {
+        if (res && res.ok) PG.showToast('결과 카드 PNG(1080×1350)를 저장했어요!', 2200);
+      });
+    });
+    $('shareBtn').addEventListener('click', function () {
+      if (!resultView) return;
+      var fname = 'bungeoppang-flip-' + resultView.score + '점.png';
+      var text = '🐟 붕어빵 뒤집기 타이밍 — ' + resultView.score + '점 · ' + resultView.grade + ' (최고 콤보 ' + resultView.maxCombo + ' · 주문 완료 ' + resultView.orders + ') ' + location.href.split('#')[0];
+      PG.track('bf_card_save', { method: 'share', score: resultView.score, grade: resultView.grade });
+      PG.shareResultCard($('resultCanvas'), { filename: fname, title: '붕어빵 뒤집기 타이밍', text: text, content: 'result_card' }).then(function (res) {
+        if (res && res.ok) PG.showToast(res.method === 'native' ? '공유 시트를 열었어요!' : '결과 카드를 저장하고 문구를 복사했어요!', 2200);
+      });
+    });
+    $('openRankBtn').addEventListener('click', openRank);
+    $('rankBtnResult').addEventListener('click', openRank);
+    $('closeRankBtn').addEventListener('click', closeRank);
+    $('rankModal').addEventListener('click', function (e) { if (e.target === $('rankModal')) closeRank(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rankOpen) closeRank(); });
+
+    /* ③ visibilitychange 자동 일시정지 */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (mode === 'playing') pauseGame('visibility');
+      } else if (mode === 'paused' && pausedBy === 'visibility') {
+        $('pauseOverlay').hidden = false;   /* 복귀 시 '계속하기' 오버레이 유지 */
+      }
+      if (!document.hidden && (mode === 'playing' || mode === 'paused')) { setupCanvases(); refreshUI(); }
+    });
+    window.addEventListener('resize', function () { if (mode === 'playing' || mode === 'paused') { setupCanvases(); refreshUI(); } });
+    if (window.PlaygroundAuth && window.PlaygroundAuth.onRecordsMerged) {
+      window.PlaygroundAuth.onRecordsMerged(function () { renderBestChip(); renderBestBoard(); });
+    }
+  }
+
+  /* ───────────── 검증용 디버그 API ───────────── */
+  function snapshot() {
+    return {
+      mode: mode, pausedBy: pausedBy, manual: MANUAL, phaseIdx: phaseIdx, phase: PHASES[phaseIdx].idx,
+      roundMs: roundMs, clockMs: clockMs, timeLeft: Math.max(0, (ROUND_MS - roundMs) / 1000),
+      score: score, combo: combo, comboMult: comboMult(), maxCombo: maxCombo, perfectCount: perfectCount,
+      ordersCleared: ordersCleared, completed: completedCount, filling: filling,
+      aura: combo >= COMBO_CAP,
+      molds: molds.map(function (m) { return { state: m.state, p: Math.round(m.p * 1000) / 1000, filling: m.filling, frontVerdict: m.frontVerdict, lastTapAt: m.lastTapAt }; }),
+      orders: orders.map(function (o) { return JSON.parse(JSON.stringify(o)); }),
+      lastVerdict: lastVerdict ? JSON.parse(JSON.stringify(lastVerdict)) : null,
+      lastDtMs: lastDtMs, lastRawDtMs: lastRawDtMs, lastClamped: lastClamped,
+      lastToast: lastToast.text, stats: JSON.parse(JSON.stringify(stats)),
+      result: resultView ? JSON.parse(JSON.stringify(resultView)) : null,
+      pauseOverlayHidden: $('pauseOverlay').hidden,
+      lobbyHidden: $('lobbyView').hidden, gameHidden: $('gameView').hidden, resultHidden: $('resultView').hidden,
+      activeElement: document.activeElement ? (document.activeElement.tagName + (document.activeElement.id ? '#' + document.activeElement.id : '')) : ''
+    };
+  }
+  function dbgAdvance(ms) {
+    ms = Number(ms) || 0;
+    var left = ms, guard = 0;
+    while (left > 0 && guard < 200000) {
+      var d = Math.min(left, DT_CLAMP_MS); left -= d; guard++;
+      if (mode === 'playing') step(d);
+    }
+    refreshUI();
+    return snapshot();
+  }
+  function dbgTickRaw(raw) {
+    step(Number(raw) || 0);
+    refreshUI();
+    return snapshot();
+  }
+  function dbgTap(i) { handleMoldTap(Number(i) || 0, 'debug'); return snapshot(); }
+  function dbgSetMold(i, o) {
+    o = o || {};
+    var m = molds[i]; if (!m) return snapshot();
+    if (o.state !== undefined) m.state = o.state;
+    if (o.p !== undefined) m.p = Number(o.p);
+    if (o.filling !== undefined) m.filling = o.filling;
+    if (o.frontVerdict !== undefined) m.frontVerdict = o.frontVerdict;
+    if (o.shakeMs !== undefined) m.shakeMs = Number(o.shakeMs);
+    if (o.cleanMs !== undefined) m.cleanMs = Number(o.cleanMs);
+    refreshUI();
+    return snapshot();
+  }
+  function dbgSetRoundMs(ms) {
+    roundMs = Math.max(0, Number(ms) || 0);
+    updatePhaseState();
+    applyGaugeZones();
+    refreshUI();
+    return snapshot();
+  }
+  function dbgSetOrders(list) {
+    orders = (list || []).map(function (o) {
+      var items = (o.items || []).map(function (it) { return { filling: it.filling, need: it.need, got: it.got || 0 }; });
+      var total = items.reduce(function (a, it) { return a + it.need; }, 0);
+      return { id: nextOrderId++, items: items, total: total, golden: !!o.golden, phase: PHASES[phaseIdx].idx, createdAt: roundMs };
+    });
+    renderOrders();
+    return snapshot();
+  }
+  window.__bungeoppangDebug = {
+    constants: {
+      APP_VERSION: APP_VERSION, RENDER: RENDER_TAG, GAME_KEY: GAME_KEY, BOARD_ID: BOARD_ID, REC_KEY: REC_KEY,
+      ROUND_MS: ROUND_MS, MOLD_COUNT: MOLD_COUNT, MAX_ORDERS: MAX_ORDERS, TAP_LOCK_MS: TAP_LOCK_MS,
+      DT_CLAMP_MS: DT_CLAMP_MS, SHAKE_MS: SHAKE_MS, CLEAN_MS: CLEAN_MS, COMBO_CAP: COMBO_CAP,
+      DANGER_VISUAL_P: DANGER_VISUAL_P, START_DEBOUNCE_MS: START_DEBOUNCE_MS,
+      PHASES: JSON.parse(JSON.stringify(PHASES)), SC: SC, GRADES: JSON.parse(JSON.stringify(GRADES))
+    },
+    snapshot: snapshot,
+    setManual: function (on) { MANUAL = !!on; return MANUAL; },
+    advance: dbgAdvance,
+    tickRaw: dbgTickRaw,
+    startRound: function () { return startRound('debug'); },
+    startAttempt: function () { return beginFromButton('debug'); },
+    endRound: function () { endRound(); return snapshot(); },
+    tapMold: dbgTap,
+    setMold: dbgSetMold,
+    setRoundMs: dbgSetRoundMs,
+    setScore: function (n) { score = Number(n) || 0; updateHud(); return snapshot(); },
+    setCombo: function (n) { combo = Math.max(0, Math.floor(Number(n) || 0)); if (combo > maxCombo) maxCombo = combo; refreshUI(); return snapshot(); },
+    setOrders: dbgSetOrders,
+    refillOrders: function (phIdx) {
+      orders = [];
+      var k = (phIdx === undefined) ? phaseIndexFor(roundMs) : phIdx;
+      for (var i = 0; i < MAX_ORDERS; i++) orders.push(genOrder(k));
+      renderOrders();
+      return snapshot();
+    },
+    genOrder: function (phIdx) { return genOrder(phIdx === undefined ? 0 : phIdx); },
+    verdictAt: function (p, phIdx) { return verdictFor(Number(p), phIdx === undefined ? phaseIdx : phIdx); },
+    gradeFor: function (sc) { return gradeInfo(Number(sc) || 0); },
+    pause: function (by) { pauseGame(by || 'debug'); return snapshot(); },
+    resume: function () { resumeGame(); return snapshot(); },
+    toLobby: function () { toLobby(); return snapshot(); },
+    getRecords: function () { return readGameRecord(); },
+    resetRecords: resetRecords,
+    resultCardDataURL: function () { return $('resultCanvas').toDataURL('image/png'); },
+    gaugeStyles: function () {
+      return moldEls.map(function (el) {
+        return { goodLeft: el.good.style.left, goodWidth: el.good.style.width, perfLeft: el.perf.style.left, perfWidth: el.perf.style.width, starLeft: el.star.style.left, needleLeft: el.needle.style.left, cls: el.btn.className, stateText: el.state.textContent };
+      });
+    }
+  };
+
+  /* ───────────── 초기화 ───────────── */
+  (function initModuleEnter() {
+    try {
+      var raw = sessionStorage.getItem('pg_pending_module_enter');
+      if (raw) {
+        sessionStorage.removeItem('pg_pending_module_enter');
+        var pending = JSON.parse(raw);
+        if (pending && pending.module === 'bungeoppang_flip' && pending.t && (Date.now() - pending.t) < 15000) {
+          PG.track('module_enter', { module: 'bungeoppang_flip', source: pending.source || 'hub' });
+        }
+      }
+    } catch (e) {}
+  })();
+
+  document.body.setAttribute('data-ad-mode', PG.config.adMode);
+  buildMoldDom();
+  bind();
+  var yEl = $('year'); if (yEl) yEl.textContent = String(new Date().getFullYear());
+  renderMute();
+  renderFilling();
+  applyGaugeZones();
+  renderOrders();
+  renderBestChip();
+  renderBestBoard();
+  renderMode();
+  startLoop();
+})();
+</script>
+</body>
+</html>
