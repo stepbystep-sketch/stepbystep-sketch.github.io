@@ -19,7 +19,7 @@
  *  - 100% 무제한·게스트 우선: 로그인 안내는 결과창/기록 패널에 닫기 가능하게 1회만 노출(반복 강요 금지)
  *
  * 페이지 배선(비파괴):
- *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder|bomb_timer|sweet_potato_volley|bungeoppang_flip">
+ *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder|bomb_timer|sweet_potato_volley|bungeoppang_flip|swing_memory">
  *   <script src="assets/playground-auth.js"></script>
  *   · 상단 슬롯:  [data-pg-auth-top]     → 'Google로 계속하기' 버튼 또는 닉네임 칩(프로필 모달)
  *   · 패널 슬롯:  [data-pg-auth-panel]   → 로그인 상태 패널(버튼·닉네임·로그아웃)
@@ -36,6 +36,7 @@
  *              bomb_timer_{classic|free|speed} · tail_cut_snake_{battle|sprint} · neon_ladder
  *              sweet_potato_volley_{ai_easy|ai_mid|ai_hard}  (value = 최고 연승 · detail = maxRally·smash·winStreak)
  *              bungeoppang_flip  (2026-12-26 Day4 · value = 최고 점수 · Math.max 병합 · detail = max_combo·perfect·orders·grade)
+ *              swing_memory      (2026-12-27 Day5 · value = 최고 점수 · Math.max 병합 · detail = best_round·correct_steps·round·cleared·grade)
  *     metric : 'score' | 'absDiffMs' | 'plays'  (value 기준 정렬 — absDiffMs만 낮을수록 상위)
  *   Spark 한계: 서버 검증(Cloud Functions) 불가 → Hard Cap·10초 쓰기 쿨다운·하향 덮어쓰기 금지 규칙 +
  *              랭킹 화면에 '커뮤니티 기록(부활 사용 배지 구분)' 명시.
@@ -143,7 +144,9 @@
     sweet_potato_volley_ai_mid: { game: 'sweet_potato_volley', mode: 'ai_mid', kind: 'score', label: '군고구마 vs 찐감자 배구 · 노릇(중급)' },
     sweet_potato_volley_ai_hard: { game: 'sweet_potato_volley', mode: 'ai_hard', kind: 'score', label: '군고구마 vs 찐감자 배구 · 바삭(고급)' },
     /* 2026-12-26 Day4: 단일 보드 — 최고 점수(Math.max 병합 · detail = max_combo·perfect·orders·grade) */
-    bungeoppang_flip: { game: 'bungeoppang_flip', mode: 'all', kind: 'score', label: '붕어빵 뒤집기 타이밍 · 최고 점수' }
+    bungeoppang_flip: { game: 'bungeoppang_flip', mode: 'all', kind: 'score', label: '붕어빵 뒤집기 타이밍 · 최고 점수' },
+    /* 2026-12-27 Day5: 단일 보드 — 최고 점수(Math.max 병합 · detail = best_round·correct_steps·round·cleared·grade) */
+    swing_memory: { game: 'swing_memory', mode: 'all', kind: 'score', label: '보기왕 스윙 순서 기억 · 최고 점수' }
   };
   var BOARD_IDS = Object.keys(BOARDS);
 
@@ -153,7 +156,9 @@
     bomb_timer: { modes: ['classic', 'free', 'speed'], kind: 'score' },
     sweet_potato_volley: { modes: ['ai_easy', 'ai_mid', 'ai_hard'], kind: 'score' },
     /* 2026-12-26 Day4: pg_records_v1.games.bungeoppang_flip 은 객체(bestScore·bestCombo·perfectCount·ordersCleared) — 아래 병합부에서 전용 처리 */
-    bungeoppang_flip: { modes: ['all'], kind: 'score' }
+    bungeoppang_flip: { modes: ['all'], kind: 'score' },
+    /* 2026-12-27 Day5: pg_records_v1.games.swing_memory 은 객체(bestRound·bestScore·bestCorrectSteps) — 아래 병합부에서 전용 처리 */
+    swing_memory: { modes: ['all'], kind: 'score' }
   };
 
   /* 사칭·운영 사칭 예약어(소문자 비교, 끝 숫자 변형 포함) */
@@ -1278,6 +1283,21 @@
     return String(a.date || '').localeCompare(String(b.date || ''));
   }
   function localPayloadFor(kind, mode, entry, gameKey) {
+    if (gameKey === 'swing_memory') {
+      /* Day5 보기왕 스윙 순서 기억: 단일 보드 swing_memory — value = 최고 점수, detail = best_round·correct_steps·round·cleared·grade */
+      var sms = Math.max(0, Math.floor(Number(entry.score) || 0));
+      return {
+        metric: 'score', value: sms, score: sms, absDiffMs: 0, grade: '', revived: false,
+        detail: {
+          mode: 'all',
+          best_round: Math.max(0, Math.floor(Number(entry.bestRound) || 0)),
+          correct_steps: Math.max(0, Math.floor(Number(entry.correctSteps) || 0)),
+          round: Math.max(1, Math.floor(Number(entry.round) || 1)),
+          cleared: Math.max(0, Math.floor(Number(entry.cleared) || 0)),
+          grade: String(entry.grade || '').slice(0, 20)
+        }
+      };
+    }
     if (gameKey === 'bungeoppang_flip') {
       /* Day4 붕어빵 뒤집기 타이밍: 단일 보드 bungeoppang_flip — value = 최고 점수, detail = max_combo·perfect·orders·grade */
       var bfs = Math.max(0, Math.floor(Number(entry.score) || 0));
@@ -1398,6 +1418,37 @@
           });
           return;
         }
+        if (gameKey === 'swing_memory') {
+          /* Day5: 단일 보드 + 객체 기록 — bestRound·bestScore·bestCorrectSteps 모두 Math.max 병합(하향 금지), 서버가 더 높으면 로컬로 가져옴 */
+          chain = chain.then(function () {
+            if (hardError) return;
+            var smsc = Math.max(0, Math.floor(Number(g.bestScore) || 0));
+            var smbr = Math.max(0, Math.floor(Number(g.bestRound) || 0));
+            if (!(smsc > 0 || smbr > 0)) return;
+            var smpayload = localPayloadFor('score', 'all', {
+              score: smsc, bestRound: smbr, correctSteps: g.bestCorrectSteps, round: g.lastRound, cleared: g.lastCleared, grade: g.grade
+            }, 'swing_memory');
+            return submitToBoard('swing_memory', smpayload).then(function (res) {
+              if (res.status === 'created' || res.status === 'updated') {
+                mergedCount++;
+              } else if (res.status === 'not_improved') {
+                if (res.prev) {
+                  var sv = Math.max(0, Math.floor(Number(res.prev.value) || 0));
+                  var sd = res.prev.detail || {};
+                  if (sv > smsc) { g.bestScore = Math.max(smsc, sv); changedLocal = true; mergedCount++; }
+                  if (Number(sd.best_round) > smbr) { g.bestRound = Math.max(smbr, Math.floor(Number(sd.best_round) || 0)); changedLocal = true; }
+                  if (Number(sd.correct_steps) > (Number(g.bestCorrectSteps) || 0)) { g.bestCorrectSteps = Math.max(0, Math.floor(Number(sd.correct_steps) || 0)); changedLocal = true; }
+                  if (changedLocal) g.bestDate = new Date(Number(res.prev.updatedAt) || Date.now()).toISOString();
+                }
+              } else if (res.status === 'cooldown') {
+                hardError = true;
+              } else if (res.status === 'error' || res.status === 'unavailable') {
+                hardError = true;
+              }
+            });
+          });
+          return;
+        }
         spec.modes.forEach(function (mode) {
           chain = chain.then(function () {
             if (hardError) return;
@@ -1461,6 +1512,7 @@
     if (b.game === 'bomb_timer') return (Number(e.value) || 0) + '회';
     if (b.game === 'sweet_potato_volley') return '최고 ' + (Number(e.value) || 0) + '연승';
     if (b.game === 'bungeoppang_flip') return '최고 ' + (Number(e.value) || 0) + '점';
+    if (b.game === 'swing_memory') return '최고 ' + (Number(e.value) || 0) + '점';
     return (Number(e.value) || 0) + '점';
   }
 

@@ -20,11 +20,12 @@
  */
 window.PLAYGROUND_HOME = {
   version: '1.0',
-  updated: '2026-12-26',
+  updated: '2026-12-27',
   // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
   // 2026-12-24: 내기·뽑기 '폭탄 돌리기 타이머' LIVE 전환(Day2 · 모듈 790~792행 확정 명세)
   // 2026-12-25: 2인 대결 '군고구마 vs 찐감자 1:1 배구' LIVE 전환(Day3 · 982·983행 확정 명세 · 2인 대결 첫 LIVE)
   // 2026-12-26: 박자·반응 '붕어빵 뒤집기 타이밍' LIVE 전환(Day4 · 1086~1088행 확정 명세 · LIVE 9·준비중 18)
+  // 2026-12-27: 두뇌·이미지 '보기왕 스윙 순서 기억' LIVE 전환(Day5 · 대화 1167·1168행 명세 v1.0 · LIVE 10·준비중 17)
   categories: [
     {
       id: 'brain', icon: '🧠', name: '두뇌·이미지',
@@ -83,12 +84,17 @@ window.PLAYGROUND_HOME = {
       chips: ['착시', '눈썰미'],
       img: 'assets/home/thumb-illusion-test.webp', alt: '길이가 같아 보이지 않는 두 선을 비교하는 착시 테스트 미리보기'
     },
+    // 2026-12-27: 두뇌·이미지 2번째 LIVE — 「보기왕 스윙 순서 기억」(Day5 · 대화 1167·1168행 명세 v1.0)
+    // (COMING SOON placeholder 「3그림 공통 단어」 common-word 자리를 LIVE로 전환 — 총 27장·LIVE 10·준비중 17 유지)
     {
-      id: 'common-word', category: 'brain', status: 'soon', title: '3그림 공통 단어',
-      time: '약 1분', players: '1인',
-      hook: '그림 3장의 공통 키워드, 5초 안에 떠오르나요?',
-      chips: ['그림 퀴즈', '5초'],
-      img: 'assets/home/thumb-common-word.webp', alt: '그림 세 장을 놓고 공통 단어를 맞히는 퀴즈 미리보기'
+      id: 'swing-memory', category: 'brain', status: 'live', title: '보기왕 스윙 순서 기억',
+      time: '약 1~3분', players: '1인',
+      hook: '보기왕이 보여준 스윙 순서를 그대로 눌러라! 백스윙 → 다운스윙 → 임팩트 → 피니시 — 보기왕 골퍼의 2×2 대형 스윙 이미지를 순서대로 직접 탭. 1라운드 3스텝·650ms에서 라운드마다 +1스텝·−45ms(하한 280ms), 5라운드부터 3라운드마다 역순(🔄) 라운드, 동일 타일 3연속 금지, 1스텝 오답 즉시 종료+정답 표시, 보기왕 등급 5단계·1080×1350 결과 카드 PNG까지 — 100% 무제한 무료.',
+      chips: ['2×2 스윙 이미지 직접 탭', '5R부터 역순 라운드', '동일 타일 3연속 금지', '결과 카드 PNG'],
+      img: 'assets/home/thumb-swing-memory.webp',
+      alt: '보기왕 골퍼가 백스윙·다운스윙·임팩트·피니시 4단계 스윙 포즈를 보여주는 보기왕 스윙 순서 기억 대표 이미지',
+      href: 'swing-memory.html', moduleKey: 'swing_memory',
+      cta: '지금 스윙 순서 도전 →', badge: '두뇌·이미지 2번째 LIVE'
     },
 
     /* ───── 내기·뽑기 ───── */
