@@ -19,7 +19,7 @@
  *  - 100% 무제한·게스트 우선: 로그인 안내는 결과창/기록 패널에 닫기 가능하게 1회만 노출(반복 강요 금지)
  *
  * 페이지 배선(비파괴):
- *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder|bomb_timer|sweet_potato_volley|bungeoppang_flip|swing_memory">
+ *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder|bomb_timer|sweet_potato_volley|bungeoppang_flip|swing_memory|putting_distance">
  *   <script src="assets/playground-auth.js"></script>
  *   · 상단 슬롯:  [data-pg-auth-top]     → 'Google로 계속하기' 버튼 또는 닉네임 칩(프로필 모달)
  *   · 패널 슬롯:  [data-pg-auth-panel]   → 로그인 상태 패널(버튼·닉네임·로그아웃)
@@ -37,6 +37,7 @@
  *              sweet_potato_volley_{ai_easy|ai_mid|ai_hard}  (value = 최고 연승 · detail = maxRally·smash·winStreak)
  *              bungeoppang_flip  (2026-12-26 Day4 · value = 최고 점수 · Math.max 병합 · detail = max_combo·perfect·orders·grade)
  *              swing_memory      (2026-12-27 Day5 · value = 최고 점수 · Math.max 병합 · detail = best_round·correct_steps·round·cleared·grade)
+ *              putting_distance  (2026-12-28 Day6 · value = 최고 점수(500 만점) · Math.max 병합 · detail = hole_ins·best_hole_ins·grade)
  *     metric : 'score' | 'absDiffMs' | 'plays'  (value 기준 정렬 — absDiffMs만 낮을수록 상위)
  *   Spark 한계: 서버 검증(Cloud Functions) 불가 → Hard Cap·10초 쓰기 쿨다운·하향 덮어쓰기 금지 규칙 +
  *              랭킹 화면에 '커뮤니티 기록(부활 사용 배지 구분)' 명시.
@@ -146,7 +147,9 @@
     /* 2026-12-26 Day4: 단일 보드 — 최고 점수(Math.max 병합 · detail = max_combo·perfect·orders·grade) */
     bungeoppang_flip: { game: 'bungeoppang_flip', mode: 'all', kind: 'score', label: '붕어빵 뒤집기 타이밍 · 최고 점수' },
     /* 2026-12-27 Day5: 단일 보드 — 최고 점수(Math.max 병합 · detail = best_round·correct_steps·round·cleared·grade) */
-    swing_memory: { game: 'swing_memory', mode: 'all', kind: 'score', label: '보기왕 스윙 순서 기억 · 최고 점수' }
+    swing_memory: { game: 'swing_memory', mode: 'all', kind: 'score', label: '보기왕 스윙 순서 기억 · 최고 점수' },
+    /* 2026-12-28 Day6: 단일 보드 — 최고 점수(Math.max 병합 · detail = hole_ins·best_hole_ins·grade) */
+    putting_distance: { game: 'putting_distance', mode: 'all', kind: 'score', label: '보기왕 퍼팅 거리감 챌린지 · 최고 점수' }
   };
   var BOARD_IDS = Object.keys(BOARDS);
 
@@ -158,7 +161,9 @@
     /* 2026-12-26 Day4: pg_records_v1.games.bungeoppang_flip 은 객체(bestScore·bestCombo·perfectCount·ordersCleared) — 아래 병합부에서 전용 처리 */
     bungeoppang_flip: { modes: ['all'], kind: 'score' },
     /* 2026-12-27 Day5: pg_records_v1.games.swing_memory 은 객체(bestRound·bestScore·bestCorrectSteps) — 아래 병합부에서 전용 처리 */
-    swing_memory: { modes: ['all'], kind: 'score' }
+    swing_memory: { modes: ['all'], kind: 'score' },
+    /* 2026-12-28 Day6: pg_records_v1.games.putting_distance 은 객체(bestScore·bestHoleIns) — 아래 병합부에서 전용 처리 */
+    putting_distance: { modes: ['all'], kind: 'score' }
   };
 
   /* 사칭·운영 사칭 예약어(소문자 비교, 끝 숫자 변형 포함) */
@@ -1283,6 +1288,19 @@
     return String(a.date || '').localeCompare(String(b.date || ''));
   }
   function localPayloadFor(kind, mode, entry, gameKey) {
+    if (gameKey === 'putting_distance') {
+      /* Day6 보기왕 퍼팅 거리감 챌린지: 단일 보드 putting_distance — value = 최고 점수(500 만점), detail = hole_ins·best_hole_ins·grade */
+      var pds = Math.max(0, Math.floor(Number(entry.score) || 0));
+      return {
+        metric: 'score', value: pds, score: pds, absDiffMs: 0, grade: '', revived: false,
+        detail: {
+          mode: 'all',
+          hole_ins: Math.max(0, Math.floor(Number(entry.holeIns) || 0)),
+          best_hole_ins: Math.max(0, Math.floor(Number(entry.bestHoleIns) || 0)),
+          grade: String(entry.grade || '').slice(0, 20)
+        }
+      };
+    }
     if (gameKey === 'swing_memory') {
       /* Day5 보기왕 스윙 순서 기억: 단일 보드 swing_memory — value = 최고 점수, detail = best_round·correct_steps·round·cleared·grade */
       var sms = Math.max(0, Math.floor(Number(entry.score) || 0));
@@ -1418,6 +1436,36 @@
           });
           return;
         }
+        if (gameKey === 'putting_distance') {
+          /* Day6: 단일 보드 + 객체 기록 — bestScore·bestHoleIns 모두 Math.max 병합(하향 금지), 서버가 더 높으면 로컬로 가져옴 */
+          chain = chain.then(function () {
+            if (hardError) return;
+            var pdsc = Math.max(0, Math.floor(Number(g.bestScore) || 0));
+            if (!(pdsc > 0)) return;
+            var pdpayload = localPayloadFor('score', 'all', {
+              score: pdsc, holeIns: g.lastHoleIns, bestHoleIns: g.bestHoleIns, grade: g.grade
+            }, 'putting_distance');
+            return submitToBoard('putting_distance', pdpayload).then(function (res) {
+              if (res.status === 'created' || res.status === 'updated') {
+                mergedCount++;
+              } else if (res.status === 'not_improved') {
+                if (res.prev) {
+                  var pv = Math.max(0, Math.floor(Number(res.prev.value) || 0));
+                  var pdd = res.prev.detail || {};
+                  var pdChanged = false;
+                  if (pv > pdsc) { g.bestScore = Math.max(pdsc, pv); pdChanged = true; mergedCount++; }
+                  if (Number(pdd.best_hole_ins) > (Number(g.bestHoleIns) || 0)) { g.bestHoleIns = Math.max(0, Math.floor(Number(pdd.best_hole_ins) || 0)); pdChanged = true; }
+                  if (pdChanged) { g.bestDate = new Date(Number(res.prev.updatedAt) || Date.now()).toISOString(); changedLocal = true; }
+                }
+              } else if (res.status === 'cooldown') {
+                hardError = true;
+              } else if (res.status === 'error' || res.status === 'unavailable') {
+                hardError = true;
+              }
+            });
+          });
+          return;
+        }
         if (gameKey === 'swing_memory') {
           /* Day5: 단일 보드 + 객체 기록 — bestRound·bestScore·bestCorrectSteps 모두 Math.max 병합(하향 금지), 서버가 더 높으면 로컬로 가져옴 */
           chain = chain.then(function () {
@@ -1513,6 +1561,7 @@
     if (b.game === 'sweet_potato_volley') return '최고 ' + (Number(e.value) || 0) + '연승';
     if (b.game === 'bungeoppang_flip') return '최고 ' + (Number(e.value) || 0) + '점';
     if (b.game === 'swing_memory') return '최고 ' + (Number(e.value) || 0) + '점';
+    if (b.game === 'putting_distance') return '최고 ' + (Number(e.value) || 0) + '점';
     return (Number(e.value) || 0) + '점';
   }
 

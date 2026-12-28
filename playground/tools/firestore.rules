@@ -18,6 +18,7 @@ rules_version = '2';
 //             | sweet_potato_volley_{ai_easy|ai_mid|ai_hard}
 //             | bungeoppang_flip            (2026-12-26 Day4 · 단일 보드 · value = 최고 점수)
 //             | swing_memory                 (2026-12-27 Day5 · 단일 보드 · value = 최고 점수)
+//             | putting_distance             (2026-12-28 Day6 · 단일 보드 · value = 최고 점수(500 만점))
 //             | tail_cut_snake_{battle|sprint}
 //             | neon_ladder
 //     metric  = 'score' (높을수록 상위) | 'absDiffMs' (낮을수록 상위) | 'plays' (높을수록 상위)
@@ -55,6 +56,7 @@ service cloud.firestore {
         || b.matches('^sweet_potato_volley_(ai_easy|ai_mid|ai_hard)$')
         || b == 'bungeoppang_flip'
         || b == 'swing_memory'
+        || b == 'putting_distance'
         || b.matches('^tail_cut_snake_(battle|sprint)$');
     }
     function isLadderBoard(b) {
@@ -73,6 +75,7 @@ service cloud.firestore {
       // sweet_potato_volley: 최고 연승 100,000(score 상한과 동일)
       // bungeoppang_flip: 최고 점수 100,000(score 상한과 동일)
       // swing_memory: 최고 점수(runScore = clearedRounds*100 + steps) 100,000(score 상한과 동일)
+      // putting_distance: 최고 점수(5홀 × 100점 = 500 만점) 100,000(score 상한과 동일)
       return b.matches('^classic_snake_') ? 20000 : (isStopwatchBoard(b) ? 120000 : 100000);
     }
 

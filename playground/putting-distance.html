@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>보기왕 퍼팅 거리감 챌린지 — 홀컵에 딱 붙여라! | 놀이터</title>
+<meta name="description" content="보기왕 퍼팅 거리감 챌린지 — 꾹 눌렀다 떼면 그 파워만큼 공이 굴러가요! 5홀 동안 홀컵에 가장 가깝게 붙여라. 1~2홀 2~3.5m·바람 없음, 3~4홀 3.5~5.5m·바람, 5홀 5.5~7.5m·강풍. 홀인 100점·오차 감점, 홀인 0.25m(1~2홀)/0.20m(3~5홀)·립아웃 0.20~0.35m 연출, 보기왕 등급 5단계, 1080×1350 결과 카드 PNG. 100% 무제한 플레이·결제 없음·개인정보 직접 수집 없음.">
+<meta name="theme-color" content="#0d0724">
+<meta name="version" content="v1.0.0">
+<meta property="og:title" content="보기왕 퍼팅 거리감 챌린지 — 홀컵에 딱 붙여라!">
+<meta property="og:description" content="꾹 눌렀다 떼면 파워만큼 굴러가는 5홀 미니 퍼팅! 바람·거리감을 읽고 홀인 100점에 도전. 보기왕 등급 5단계·1080×1350 결과 카드 PNG. 100% 무제한 무료.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stepbystep-sketch.github.io/playground/putting-distance.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://stepbystep-sketch.github.io/playground/putting-distance.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%B3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/playground-shared.css">
+<style>
+  [hidden]{display:none !important}
+  body{word-break:keep-all;overflow-wrap:break-word}
+  .brand-sub{color:var(--muted);font-weight:700;font-size:15px}
+  .top-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .icon-btn{
+    width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);
+    color:var(--ink);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;flex:none;
+  }
+  .icon-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .best-pill{
+    display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:5px 11px;border-radius:999px;
+    border:1px solid rgba(253,224,71,.5);background:rgba(253,224,71,.12);color:#fef08a;
+    font-size:12.5px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+
+  /* ── 히어로 ── */
+  .pd-hero{padding:14px 2px 4px;text-align:center}
+  .pd-hero h1{margin:12px 0 8px;font-size:clamp(27px,6.6vw,46px);line-height:1.12;letter-spacing:-.03em;font-weight:900}
+  .pd-hero h1 .grad{background:linear-gradient(120deg,#6ee7b7,#fde047 42%,#fbbf24 62%,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pd-hero p{margin:0 auto;max-width:760px;color:var(--muted);font-size:clamp(14px,2.6vw,16px);line-height:1.6}
+  .rule-one{
+    display:inline-block;margin-top:4px !important;padding:10px 16px;border-radius:14px;
+    background:rgba(110,231,183,.12);border:1px solid rgba(110,231,183,.5);color:#d1fae5 !important;
+    font-weight:900;font-size:clamp(14px,2.9vw,17px) !important;line-height:1.5 !important;
+  }
+  .notice-line{margin:10px auto 0;max-width:760px;font-size:12.5px;color:var(--muted);opacity:.95;line-height:1.6}
+  .notice-line.safe{margin-top:6px;color:var(--cyan-soft);font-weight:800;opacity:1}
+  .unlimited-line{color:#bbf7d0;font-weight:900}
+
+  /* ── 로비 카드 ── */
+  .lobby-card{margin-top:14px;background:linear-gradient(165deg,rgba(14,42,34,.92),rgba(13,7,36,.96));border:1px solid rgba(110,231,183,.36);border-radius:24px;padding:14px;box-shadow:var(--shadow);text-align:left}
+  .opt-block + .opt-block{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .opt-block h2{margin:0 0 8px;font-size:15.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt-block h2 .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:rgba(110,231,183,.2);border:1px solid rgba(110,231,183,.6);color:#bbf7d0;font-size:13px;font-weight:900;flex:none}
+  .opt-note{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .hole-preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .hp-item{border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.045);padding:7px 4px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+  .hp-item .hp-h{font-size:11px;font-weight:900;color:#bbf7d0;letter-spacing:.02em}
+  .hp-item .hp-d{font-size:12.5px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+  .hp-item .hp-w{font-size:10px;font-weight:800;color:var(--muted);line-height:1.25}
+  .hp-item.h1,.hp-item.h2{border-color:rgba(110,231,183,.55)}
+  .hp-item.h3,.hp-item.h4{border-color:rgba(251,191,36,.55)}
+  .hp-item.h5{border-color:rgba(248,113,113,.65);background:linear-gradient(165deg,rgba(248,113,113,.14),rgba(255,255,255,.03))}
+  .big-start{width:100%;min-height:64px;font-size:18.5px;border-radius:18px;letter-spacing:-.01em}
+  .best-board{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .best-board h3,.local-board h3{margin:0 0 8px;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .best-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .best-cell{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+  .best-cell b{font-size:17px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums}
+  .best-cell span{font-size:11px;font-weight:800;color:var(--muted)}
+  .best-empty{margin:0;font-size:12.5px;color:var(--muted)}
+  .local-board{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .records-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .records-bar .pg-auth-panel{flex:1 1 220px}
+
+  /* ── 규칙 ── */
+  .rules{margin-top:16px;text-align:left;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+  .rules h3{margin:0 0 8px;font-size:15px}
+  .rules ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+  .rules li{font-size:13px;color:var(--muted);line-height:1.62}
+  .rules li b{color:var(--ink)}
+  .rules code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#bbf7d0}
+
+  /* ── 플레이 화면 ── */
+  body.mode-playing .pg-top, body.mode-playing .pg-foot{display:none}
+  body.mode-playing .pg-toast{bottom:66px;font-size:13px;padding:9px 13px}
+  body.mode-playing .pg-wrap{padding:0 8px 6px}
+  #gameView{display:flex;flex-direction:column;gap:6px;height:calc(100dvh - 8px);padding-top:4px;touch-action:manipulation;position:relative;max-width:560px;margin:0 auto}
+  .hud{flex:0 0 52px;display:flex;align-items:center;gap:5px;padding:2px 7px;border-radius:14px;background:linear-gradient(160deg,rgba(14,42,34,.95),rgba(16,10,44,.95));border:1px solid rgba(110,231,183,.4)}
+  .hud .icon-btn{width:44px;height:44px;font-size:16px}
+  .hud .h-item{display:flex;flex-direction:column;line-height:1.05;flex:1 1 0;min-width:0}
+  .hud .h-label{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.02em;white-space:nowrap}
+  .hud .h-val{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hudScore{color:#fde047}
+  #hudBest{color:#fcd34d}
+  #hudWind.wind-help{color:#86efac}
+  #hudWind.wind-against{color:#fca5a5}
+  .hole-info{flex:0 0 26px;display:flex;align-items:center;justify-content:center;border-radius:11px;padding:2px 10px;font-size:13.5px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid rgba(110,231,183,.42);background:rgba(110,231,183,.1);color:#d1fae5}
+
+  #green{position:relative;flex:1 1 auto;min-height:200px;border-radius:20px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 2px, transparent 2px 46px),
+      radial-gradient(120% 95% at 50% 100%, #35b06a 0%, #22864c 46%, #135d34 100%);
+    border:1px solid rgba(110,231,183,.45);
+    box-shadow:inset 0 12px 44px rgba(0,0,0,.4),inset 0 -18px 40px rgba(0,0,0,.28);
+  }
+  #green::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 34% at 50% 100%, rgba(255,255,255,.18), transparent 70%);pointer-events:none}
+  .ruler{position:absolute;left:0;top:0;bottom:0;width:38px;pointer-events:none;z-index:1}
+  .ruler i{position:absolute;left:0;width:12px;height:1px;background:rgba(255,255,255,.28)}
+  .ruler i.major{width:22px;background:rgba(255,255,255,.5)}
+  .ruler b{position:absolute;left:24px;transform:translateY(-50%);font-size:9.5px;font-weight:800;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}
+  #hole{position:absolute;left:50%;width:34px;height:34px;border-radius:50%;transform:translate(-50%,-50%);z-index:3;
+    background:radial-gradient(circle at 50% 45%, #050505 0 52%, #1b1f1b 60%, #0a0a0a 100%);
+    border:3px solid #fff;box-shadow:0 0 0 5px rgba(0,0,0,.22),0 4px 12px rgba(0,0,0,.55);
+  }
+  #hole.lip{animation:lipPulse .5s ease-out}
+  @keyframes lipPulse{0%{box-shadow:0 0 0 5px rgba(0,0,0,.22),0 0 0 0 rgba(253,224,71,.9)}100%{box-shadow:0 0 0 5px rgba(0,0,0,.22),0 0 0 26px rgba(253,224,71,0)}}
+  #flag{position:absolute;left:50%;transform:translateX(2px);font-size:30px;line-height:1;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+  #ball{position:absolute;left:50%;width:26px;height:26px;border-radius:50%;transform:translateX(-50%);z-index:5;
+    background:radial-gradient(circle at 35% 30%, #ffffff 0 46%, #e2e8f0 74%, #b6c2d1 100%);
+    box-shadow:0 4px 7px rgba(0,0,0,.45);transition:none;
+  }
+  #ball.rolling{transition:bottom .8s cubic-bezier(.17,.67,.3,1)}
+  #ball.holed{transform:translateX(-50%) scale(.55);opacity:.35;transition:transform .25s ease,opacity .25s ease}
+
+  .power-row{flex:0 0 24px;display:flex;align-items:center;gap:8px}
+  .power-row .p-label{font-size:11px;font-weight:900;color:var(--muted);flex:none}
+  #powerWrap{position:relative;flex:1 1 auto;height:22px;border-radius:11px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.4)}
+  #power{height:100%;width:0;border-radius:11px;background:linear-gradient(90deg,#6ee7b7,#fde047 55%,#fb923c 80%,#ef4444)}
+  .power-ticks{position:absolute;inset:0;display:flex;justify-content:space-between;pointer-events:none}
+  .power-ticks i{width:1px;height:100%;background:rgba(0,0,0,.28)}
+  #powerVal{flex:0 0 42px;text-align:right;font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums;color:#fde047}
+  #msg{flex:0 0 32px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(15px,4vw,19px);font-weight:900;min-height:32px;line-height:1.3;padding:0 4px}
+  #msg.in{color:#fde047;text-shadow:0 0 16px rgba(253,224,71,.55)}
+  #msg.lip{color:#fdba74}
+  #msg.miss{color:#e2e8f0}
+  .pg-btn.putt-btn{
+    flex:0 0 56px;width:100%;font-size:clamp(16px,4.4vw,19px);font-weight:900;border-radius:16px;
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+    background:linear-gradient(135deg,#fde047,#fbbf24 58%,#f59e0b);color:#1b1206;border:2px solid rgba(255,255,255,.4);
+    box-shadow:0 8px 20px rgba(245,158,11,.35);
+  }
+  .pg-btn.putt-btn.pressing{transform:scale(.985);filter:brightness(1.12);box-shadow:0 0 0 3px rgba(253,224,71,.4),0 6px 16px rgba(245,158,11,.4)}
+  .pg-btn.putt-btn:disabled{opacity:.55;cursor:default}
+  .hole-strip{flex:0 0 28px;display:flex;gap:5px}
+  .hs-chip{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:11.5px;font-weight:900;color:var(--muted);white-space:nowrap;overflow:hidden}
+  .hs-chip.cur{border-color:rgba(253,224,71,.85);color:#fde047;background:rgba(253,224,71,.12)}
+  .hs-chip.in{border-color:rgba(52,211,153,.8);color:#6ee7b7;background:rgba(52,211,153,.14)}
+  .hs-chip.lip{border-color:rgba(251,146,60,.8);color:#fdba74;background:rgba(251,146,60,.14)}
+  .hs-chip.miss{border-color:rgba(148,163,184,.5);color:#cbd5e1;background:rgba(148,163,184,.1)}
+
+  /* ── 결과 ── */
+  .result-panel{margin-top:12px;background:linear-gradient(165deg,rgba(14,42,34,.9),rgba(13,7,36,.96));border:1px solid rgba(110,231,183,.42);border-radius:24px;padding:16px 14px;box-shadow:var(--shadow);text-align:center}
+  .result-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .grade-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:999px;font-weight:900;font-size:clamp(15px,4vw,20px);color:#1b0f2e;background:linear-gradient(135deg,#fde047,#fb923c 55%,#34d399)}
+  .best-ribbon{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-weight:900;font-size:13px;color:#052e16;background:linear-gradient(135deg,#86efac,#34d399)}
+  .result-title{margin:8px 0 0;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#a5f3fc}
+  .result-score{margin:2px 0 0;font-size:clamp(44px,12vw,70px);font-weight:900;line-height:1.05;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+  .result-score small{font-size:.34em;font-weight:800;color:var(--muted);margin-left:4px}
+  .result-note{margin:4px auto 0;max-width:640px;font-size:13px;color:var(--muted);line-height:1.6}
+  .pg-auth-result{margin-top:8px}
+  .result-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+  .mini-stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:7px 4px;display:flex;flex-direction:column;gap:1px}
+  .mini-stat b{font-size:17px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums}
+  .mini-stat span{font-size:10.5px;font-weight:800;color:var(--muted)}
+  .mini-stat.hl{border-color:rgba(253,224,71,.85);background:linear-gradient(165deg,rgba(253,224,71,.2),rgba(251,146,60,.08));box-shadow:0 0 14px rgba(253,224,71,.3)}
+  .mini-stat.hl b{color:#fde047}
+  .res-hole-row{display:flex;gap:5px;margin-top:10px}
+  .res-hole{flex:1 1 0;min-width:0;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px}
+  .res-hole b{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
+  .res-hole span{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .res-hole.in{border-color:rgba(52,211,153,.8);background:rgba(52,211,153,.14)} .res-hole.in b{color:#6ee7b7}
+  .res-hole.lip{border-color:rgba(251,146,60,.8);background:rgba(251,146,60,.14)} .res-hole.lip b{color:#fdba74}
+  .res-hole.miss b{color:#e2e8f0}
+  .result-canvas{display:block;width:100%;max-width:330px;height:auto;margin:12px auto 0;border-radius:16px;border:1px solid rgba(253,224,71,.4);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+  .result-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+  .result-actions .pg-btn{flex:1 1 150px;min-height:50px}
+  .res-tip{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+
+  /* ── 랭킹 모달 목록 ── */
+  .rec-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rec-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13.5px;font-weight:800}
+  .rec-item.top{border-color:rgba(253,224,71,.6);background:rgba(253,224,71,.09)}
+  .rec-item.me{border-color:rgba(103,232,249,.85);background:rgba(103,232,249,.12);box-shadow:0 0 0 1px rgba(103,232,249,.4) inset}
+  .rec-item .ri-rank{flex:0 0 28px;text-align:center;font-weight:900;color:#fde68a}
+  .rec-item .ri-score{margin-left:auto;font-weight:900;color:#fff;white-space:nowrap}
+  .rec-item .ri-date{font-size:11px;color:var(--muted);flex:none}
+  .rec-item .pg-au-lb-nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec-item .pg-au-lb-me{flex:none;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:999px;background:#22d3ee;color:#062a33}
+  .rec-item .pg-au-lb-revived{flex:none;font-size:10px;font-weight:800;color:var(--muted)}
+  .rec-empty{margin:0;padding:12px;text-align:center;font-size:13px;color:var(--muted);list-style:none}
+
+  @media (max-width:400px){
+    .hole-preview{gap:4px}
+    .hp-item{padding:6px 2px 7px}
+    .hp-item .hp-d{font-size:11.5px}
+    .hp-item .hp-w{font-size:9px}
+  }
+  @media (min-width:900px){
+    #gameView{max-width:1040px;height:calc(100dvh - 16px)}
+    .hud{flex:0 0 54px}
+    .hole-info{flex:0 0 32px;font-size:15px}
+    .hud .h-val{font-size:21px}
+    .hud .h-label{font-size:10.5px}
+    .putt-btn{flex:0 0 60px}
+    .hole-strip{flex:0 0 32px}
+    .hs-chip{font-size:13px}
+    #msg{font-size:21px}
+    .hole-preview{gap:10px}
+    .hp-item .hp-d{font-size:15px}
+    .hp-item .hp-w{font-size:11.5px}
+  }
+</style>
+<!-- Google AdSense 확인용 스니펫 (사이트 심사 대비 · 광고 슬롯은 심사 통과 전까지 미호출) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
+     crossorigin="anonymous"></script>
+</head>
+<body data-pg-game="putting_distance">
+<div class="pg-wrap">
+
+  <header class="pg-top">
+    <a class="pg-brand" href="./" aria-label="놀이터 허브로">
+      <span class="mark" aria-hidden="true">🎪</span>
+      <span>놀이터 <span class="brand-sub">· 박자·반응</span></span>
+    </a>
+    <div class="top-right">
+      <span data-pg-auth-top></span>
+      <span class="best-pill" id="bestChip" aria-live="polite">🏆 MY BEST —</span>
+      <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false" aria-label="소리 끄기" title="소리 켜기/끄기">🔊</button>
+      <a class="nav-link" href="./">놀이터 허브</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ══════════ 로비 ══════════ -->
+    <section class="pd-hero" id="lobbyView" aria-labelledby="pdTitle">
+      <span class="pg-kicker">🥁 박자·반응 · LIVE · 거리감 · 무제한 플레이</span>
+      <h1 id="pdTitle">⛳ 보기왕 <span class="grad">퍼팅 거리감 챌린지</span></h1>
+      <p class="rule-one">꾹 눌렀다 떼면 그 파워만큼 공이 굴러가요 — 홀컵에 딱 붙여라!</p>
+      <p class="notice-line">👆 <b>꾹 눌렀다 떼면</b> 파워만큼 공이 굴러가요. 🎯 5홀 동안 <b>홀컵에 가장 가깝게</b> 붙이세요. 홀인 = <b>100점</b>! 🌬️ 홀마다 거리와 바람이 달라요 — 바람 방향을 보고 파워를 조절!</p>
+      <p class="notice-line safe"><span class="unlimited-line">100% 무제한 플레이 · 횟수 제한 없음 · 티켓 차감 없음</span><br>무료 오락용 · 유료 결제 없음 · 현금/상품/경품 없음<br>개인정보 직접 수집 없음 · 기록은 이 기기에만 저장</p>
+
+      <div class="lobby-card">
+        <div class="opt-block">
+          <h2><span class="step">1</span> 5홀 난이도 곡선 <small class="opt-note">1~2홀 온보딩 → 3~4홀 바람 → 5홀 강풍</small></h2>
+          <div class="hole-preview" id="holePreview" aria-label="5홀 난이도 미리보기">
+            <div class="hp-item h1"><span class="hp-h">1홀</span><span class="hp-d">2~3.5m</span><span class="hp-w">바람 없음</span></div>
+            <div class="hp-item h2"><span class="hp-h">2홀</span><span class="hp-d">2~3.5m</span><span class="hp-w">바람 없음</span></div>
+            <div class="hp-item h3"><span class="hp-h">3홀</span><span class="hp-d">3.5~5.5m</span><span class="hp-w">바람 ±0.8</span></div>
+            <div class="hp-item h4"><span class="hp-h">4홀</span><span class="hp-d">3.5~5.5m</span><span class="hp-w">바람 ±0.8</span></div>
+            <div class="hp-item h5"><span class="hp-h">5홀</span><span class="hp-d">5.5~7.5m</span><span class="hp-w">강풍 ±1.0</span></div>
+          </div>
+        </div>
+        <div class="opt-block">
+          <h2><span class="step">2</span> 퍼팅 시작 <small class="opt-note">5홀 · 꾹 눌러 떼기 1버튼 · 파워 100% = 8m</small></h2>
+          <button type="button" class="pg-btn primary big-start" id="startBtn">⛳ 퍼팅 거리감 챌린지 시작 →</button>
+        </div>
+        <div class="best-board" id="bestBoard" aria-live="polite">
+          <h3>🏆 내 최고기록 <small class="opt-note">이 기기에만 저장 · pg_records_v1</small></h3>
+          <div class="best-grid" id="bestGrid"></div>
+          <p class="best-empty" id="bestEmpty">아직 기록이 없어요 — 첫 퍼팅에 도전해 보세요!</p>
+        </div>
+        <div class="local-board" id="localBoardWrap" hidden>
+          <h3>📊 내 기기 TOP 5 <small class="opt-note">최고 점수순</small></h3>
+          <ol class="rec-list" id="localBoard"></ol>
+        </div>
+        <div class="records-bar">
+          <button type="button" class="pg-btn ghost" id="openRankBtn">🏆 커뮤니티 랭킹 보기</button>
+          <div class="pg-auth-panel" data-pg-auth-panel></div>
+        </div>
+      </div>
+
+      <section class="rules" aria-label="게임 규칙">
+        <h3>📜 보기왕 퍼팅 거리감 챌린지 — 규칙 &amp; 판정</h3>
+        <ul>
+          <li>👆 <b>조작</b> — 버튼을 <b>꾹 누르면</b> 파워 게이지가 0→100%까지 차오르고, 100%에 닿으면 다시 줄어들어요(왕복). <b>떼는 순간</b> 그 파워로 퍼팅!</li>
+          <li>🎯 <b>점수</b> — 홀인 <b>100점</b>. 그 외에는 오차 거리만큼 감점(오차 1m = −35점, 최저 0점). 5홀 합계 최대 <b>500점</b>.</li>
+          <li>📏 <b>거리 환산</b> — 파워 100% = <b>8m</b>. 바람은 굴러가는 거리에 비례해요(도움 +15%·방해 −15%, 강풍 ±1.0 기준).</li>
+          <li>🌬️ <b>홀별 난이도</b> — 1~2홀 2~3.5m·바람 없음(게이지 70%/s) → 3~4홀 3.5~5.5m·바람 ±0.8(85%/s) → 5홀 5.5~7.5m·강풍 ±1.0(105%/s).</li>
+          <li>🕳️ <b>판정</b> — 1~2홀 홀인 오차 <b>0.25m</b> 이내, 3~5홀 <b>0.20m</b> 이내. 오차 0.20~0.35m는 <b>립아웃</b>(“컵을 스쳤어요!”) 연출.</li>
+          <li>🏆 <b>보기왕 등급 5단계</b>(5홀 합계) — 0~179점 🏌️ 워밍업 단계 / 180~299점 ⛳ 그린 입문자 / 300~399점 🏆 보기왕 수제자 / 400~479점 🔥 싱글 퍼터 / 480~500점 👑 그린의 지배자. 결과는 <b>1080×1350 PNG 카드</b>로 저장·공유!</li>
+          <li>♾️ <b>100% 무제한 플레이</b> — 게스트도 몇 판이든 무료! 로그인(선택) 시 <b>최고 점수 Math.max 병합</b> 커뮤니티 랭킹(본인 행 <b>나</b> 배지).</li>
+        </ul>
+      </section>
+
+      <section class="pg-banner-slot" id="bannerSlot" aria-label="하단 배너 영역"></section>
+    </section>
+
+    <!-- ══════════ 플레이 ══════════ -->
+    <section id="gameView" hidden aria-label="보기왕 퍼팅 거리감 챌린지 플레이">
+      <div class="hud" role="group" aria-label="홀·거리·바람·점수·최고 기록">
+        <div class="h-item"><span class="h-label">홀</span><span class="h-val" id="hudHole">1/5</span></div>
+        <div class="h-item"><span class="h-label">거리</span><span class="h-val" id="hudDist">3.0m</span></div>
+        <div class="h-item"><span class="h-label">바람</span><span class="h-val" id="hudWind">—</span></div>
+        <div class="h-item"><span class="h-label">점수</span><span class="h-val" id="hudScore">0</span></div>
+        <div class="h-item"><span class="h-label">최고</span><span class="h-val" id="hudBest">—</span></div>
+        <button type="button" class="icon-btn" id="exitBtn" aria-label="그만두기" title="그만두기">✕</button>
+      </div>
+      <div class="hole-info" id="holeInfo">1홀 · 3.0m · 바람 없음 0.0</div>
+      <div id="green" aria-label="퍼팅 그린">
+        <div class="ruler" id="ruler" aria-hidden="true"></div>
+        <div id="flag" aria-hidden="true">🚩</div>
+        <div id="hole" aria-hidden="true"></div>
+        <div id="ball" aria-hidden="true"></div>
+      </div>
+      <div class="power-row">
+        <span class="p-label">파워</span>
+        <div id="powerWrap"><div id="power"></div><div class="power-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+        <span id="powerVal">0%</span>
+      </div>
+      <div id="msg" aria-live="polite">꾹 눌러 파워를 모아보세요</div>
+      <button type="button" class="pg-btn primary putt-btn" id="btn">⛳ 꾹 눌러 파워 모으기 (떼면 퍼팅!)</button>
+      <div class="hole-strip" id="holeStrip" aria-label="홀별 결과"></div>
+    </section>
+
+    <!-- ══════════ 결과 ══════════ -->
+    <section class="result-panel" id="resultView" hidden aria-label="퍼팅 거리감 챌린지 결과">
+      <div class="result-top">
+        <span class="grade-badge" id="resGrade">🏌️ 워밍업 단계</span>
+        <span class="best-ribbon" id="bestRibbon" hidden>🏆 NEW BEST!</span>
+      </div>
+      <p class="result-title">⛳ 보기왕 퍼팅 등급</p>
+      <p class="result-score" id="resScore">0<small>점 / 500</small></p>
+      <p class="result-note" id="resNote"></p>
+      <div class="pg-auth-result" data-pg-auth-result hidden></div>
+      <div class="result-summary" aria-label="이번 판 요약">
+        <div class="mini-stat"><b id="resHoleIns">0/5</b><span>홀인</span></div>
+        <div class="mini-stat"><b id="resBestPutt">—</b><span>최근접 오차</span></div>
+        <div class="mini-stat"><b id="resAvg">—</b><span>평균 오차</span></div>
+        <div class="mini-stat hl"><b id="resBestScore">—</b><span>🏆 최고 점수</span></div>
+      </div>
+      <div class="res-hole-row" id="resHoleRow" aria-label="홀별 결과"></div>
+      <canvas id="resultCanvas" class="result-canvas" width="1080" height="1350" aria-label="보기왕 퍼팅 거리감 챌린지 결과 카드 미리보기 (1080×1350)"></canvas>
+      <div class="result-actions">
+        <button type="button" class="pg-btn primary" id="saveCardBtn">📸 결과 카드 저장 (PNG)</button>
+        <button type="button" class="pg-btn warm" id="shareBtn">📤 공유하기</button>
+        <button type="button" class="pg-btn warm" id="retryBtn">🔄 다시 도전</button>
+        <button type="button" class="pg-btn ghost" id="rankBtnResult">🏆 랭킹 보기</button>
+        <button type="button" class="pg-btn ghost" id="lobbyBtn">🏠 놀이터 홈으로</button>
+      </div>
+      <p class="res-tip">다시 도전은 <b>100% 무제한·무료</b>(횟수 제한·티켓 차감 없음)! 이 판 기록은 이 기기의 <b>pg_records_v1</b>(<b>games.putting_distance</b>)에 최고 점수·홀인 기록으로 저장돼요. · 1080×1350 PNG 결과 카드 · 무료 오락용</p>
+    </section>
+  </main>
+
+  <footer class="pg-foot">
+    © <span id="year">2026</span> 스텝바이스텝 · 놀이터 · 박자·반응 「보기왕 퍼팅 거리감 챌린지」 v1.0.0 · 5홀 거리감 퍼팅 ·
+    <a href="https://chaera.tistory.com" target="_blank" rel="noopener">블로그</a> ·
+    <a href="./">놀이터 허브</a> ·
+    <a href="../privacy.html">개인정보처리방침</a><br>
+    <span class="disc">100% 무제한 플레이(횟수 제한·티켓 차감 없음) · 무료 오락용 · 유료 결제 없음 · 현금/상품/경품 없음 · 개인정보 직접 수집 없음(이용 통계 GA4·광고 쿠키 사용) · 기록·설정은 이 기기에만 저장 · 자체 제작 Canvas 그래픽·Web Audio 합성음(외부 자산 0).</span>
+  </footer>
+</div>
+
+<!-- 커뮤니티 랭킹 모달 -->
+<div class="pg-modal" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle" hidden>
+  <div class="pg-modal-card">
+    <h2 id="rankModalTitle">🏆 보기왕 퍼팅 거리감 챌린지 · 커뮤니티 랭킹</h2>
+    <p><b>최고 점수</b> 기준 TOP 10이에요. Google 로그인 이용자의 커뮤니티 기록(서버 검증 없는 커뮤니티 기록 · 본인 행은 <b>나</b> 배지). 내 기기 기록은 로비 <b>🏆 내 최고기록</b>과 결과 화면에 표시돼요.</p>
+    <ol class="rec-list" id="globalList" aria-live="polite"></ol>
+    <div class="pg-modal-actions">
+      <button type="button" class="pg-btn primary" id="closeRankBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/playground-shared.js"></script>
+<script src="assets/playground-auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PG = window.Playground;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ───────────── 상수 (AI 팀 게시판 대화 1291~1294행 · 제미나이 필수 패치 5건 · A안 5홀 1버튼) ───────────── */
+  var APP_VERSION = 'v1.0.0';
+  var RENDER_TAG = 'putting-distance-v1.0.0';
+  var REC_KEY = 'pg_records_v1', GAME_KEY = 'putting_distance', BOARD_ID = 'putting_distance';
+  var MUTE_KEY = 'pd_mute_v1';
+
+  var HOLE_COUNT = 5;
+  var MAX_DIST = 8;              /* 파워 100% = 8m (원형 그대로) */
+  var WIND_K = 0.15;             /* 바람 비례계수: base * (1 + wind * 0.15) */
+  var LIP_TOL = 0.35;            /* 립아웃 연출 상한 0.35m */
+  var ROLL_MS = 800;             /* 공 굴러가는 연출 */
+  var NEXT_MS = 1400;            /* 결과 표시 후 다음 홀까지 */
+  var START_DEBOUNCE_MS = 300;
+  var BALL_R = 13;
+  var BALL_PAD = 28;             /* 0m 기준 공 중심이 그린 하단에서 28px 위 */
+  var HOLE_PAD = 64;             /* 8m 기준 홀 중심이 그린 상단에서 64px 아래 */
+  var DEFAULT_GREEN_H = 420;
+
+  /* ② dt 기반 파워 속도: 1~2홀 70%/s · 3~4홀 85%/s · 5홀 105%/s */
+  function speedFor(h) { return h <= 2 ? 70 : (h <= 4 ? 85 : 105); }
+  /* ④ 홀인 허용 오차: 1~2홀 0.25m · 3~5홀 0.20m */
+  function holeInTol(h) { return h <= 2 ? 0.25 : 0.20; }
+
+  var GRADES = [
+    { tier: 1, min: 0, emoji: '🏌️', name: '워밍업 단계', line: '괜찮아요, 퍼팅은 거리감부터!' },
+    { tier: 2, min: 180, emoji: '⛳', name: '그린 입문자', line: '그린에 감이 슬슬 오네요!' },
+    { tier: 3, min: 300, emoji: '🏆', name: '보기왕 수제자', line: '홀컵이 손바닥처럼 보이죠?' },
+    { tier: 4, min: 400, emoji: '🔥', name: '싱글 퍼터', line: '이 거리감이면 라운딩에서도 버디각!' },
+    { tier: 5, min: 480, emoji: '👑', name: '그린의 지배자', line: '보기왕 인정! 오늘의 퍼팅 챔피언!' }
+  ];
+  function gradeFor(sc) {
+    var g = GRADES[0];
+    for (var i = 0; i < GRADES.length; i++) { if (sc >= GRADES[i].min) g = GRADES[i]; }
+    return g;
+  }
+
+  /* ───────────── 상태 ───────────── */
+  var mode = 'lobby';              /* lobby | playing | over */
+  var hole = 1, score = 0;
+  var charging = false, power = 0, dir = 1, raf = 0;
+  var playing = false, finished = false;
+  var lastT = 0;
+  var dist = 3, wind = 0;
+  var holeResults = [];
+  var resultView = null;
+  var MANUAL = false;              /* 검증용: rAF·실타이머 대신 debug.advance로만 진행 */
+  var clockMs = 0;
+  var timers = [], timerSeq = 0;
+  var forceNext = null;            /* 검증용 다음 홀 강제 {dist, wind} */
+  var lastStartAt = -1e9;
+
+  /* ───────────── 타이머(수동/실시간 공용) ───────────── */
+  function schedule(fn, ms) {
+    var t = { id: ++timerSeq, at: clockMs + ms, fn: fn, done: false, real: 0 };
+    timers.push(t);
+    if (!MANUAL) {
+      t.real = setTimeout(function () { fireTimer(t); }, ms);
+    }
+    return t.id;
+  }
+  function fireTimer(t) {
+    if (t.done) return;
+    t.done = true;
+    var k = timers.indexOf(t); if (k >= 0) timers.splice(k, 1);
+    try { t.fn(); } catch (e) {}
+  }
+  function clearTimers() {
+    for (var i = 0; i < timers.length; i++) {
+      timers[i].done = true;
+      if (timers[i].real) { try { clearTimeout(timers[i].real); } catch (e) {} }
+    }
+    timers = [];
+  }
+
+  /* ───────────── 좌표계 (④ distToY 단일 좌표계) ───────────── */
+  function greenH() {
+    var g = $('green');
+    var h = g ? g.clientHeight : 0;
+    return h > 40 ? h : DEFAULT_GREEN_H;
+  }
+  function distToY(m) {
+    var h = greenH();
+    var c = Number(m); if (!isFinite(c)) c = 0;
+    c = Math.max(0, Math.min(MAX_DIST, c));
+    var bottom = h - BALL_PAD, top = HOLE_PAD;
+    return bottom - (c / MAX_DIST) * (bottom - top);
+  }
+  function ballBottomFor(m) { return greenH() - distToY(m) - BALL_R; }
+
+  /* ───────────── 사운드 ───────────── */
+  var audioCtx = null, masterGain = null;
+  var muted = false;
+  try { muted = window.localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+  function ensureAudio() {
+    if (audioCtx) { if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} } return audioCtx; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 0.55;
+      masterGain.connect(audioCtx.destination);
+    } catch (e) { audioCtx = null; masterGain = null; }
+    return audioCtx;
+  }
+  function tone(freq, dur, type, gain, delay, slideTo) {
+    var ac = ensureAudio(); if (!ac || !masterGain) return;
+    try {
+      var t0 = ac.currentTime + (delay || 0);
+      var o = ac.createOscillator(); var g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain || 0.2), t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  function noise(dur, gain, freq, delay, q) {
+    var ac = ensureAudio(); if (!ac || !masterGain) return;
+    try {
+      var t0 = ac.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq || 1200; flt.Q.value = q || 0.9;
+      var g = ac.createGain(); g.gain.setValueAtTime(gain || 0.2, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(flt); flt.connect(g); g.connect(masterGain);
+      src.start(t0);
+    } catch (e) {}
+  }
+  var sfx = {
+    start: function () { tone(392, 0.1, 'sine', 0.16); tone(523, 0.14, 'sine', 0.18, 0.09); },
+    putt: function () { noise(0.09, 0.24, 640, 0, 0.9); tone(190, 0.12, 'triangle', 0.2, 0, 120); },
+    holeIn: function () { tone(523, 0.12, 'triangle', 0.22); tone(659, 0.12, 'triangle', 0.22, 0.1); tone(784, 0.16, 'triangle', 0.22, 0.2); tone(1046, 0.32, 'triangle', 0.24, 0.32); },
+    lipOut: function () { tone(300, 0.14, 'sawtooth', 0.12, 0, 220); tone(220, 0.2, 'sawtooth', 0.1, 0.13, 150); noise(0.12, 0.1, 900, 0, 0.8); },
+    miss: function () { tone(330, 0.1, 'sine', 0.14); tone(262, 0.14, 'sine', 0.12, 0.08); },
+    finish: function () { tone(523, 0.14, 'triangle', 0.22); tone(659, 0.14, 'triangle', 0.22, 0.12); tone(784, 0.14, 'triangle', 0.22, 0.24); tone(1046, 0.34, 'triangle', 0.24, 0.36); }
+  };
+  function vibrate(p) { try { if (navigator.vibrate && !muted) navigator.vibrate(p); } catch (e) {} }
+  function renderMute() {
+    var b = $('muteBtn'); if (!b) return;
+    b.textContent = muted ? '🔇' : '🔊';
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    b.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  }
+
+  /* ───────────── 기록 (localStorage pg_records_v1 → games.putting_distance · Math.max 병합) ───────────── */
+  function save(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function readRecords() {
+    try {
+      var raw = window.localStorage.getItem(REC_KEY);
+      var obj = raw ? JSON.parse(raw) : null;
+      if (!obj || typeof obj !== 'object') obj = {};
+      if (!obj.games || typeof obj.games !== 'object') obj.games = {};
+      return obj;
+    } catch (e) { return { games: {} }; }
+  }
+  function readGameRecord() {
+    var all = readRecords();
+    var g = all.games[GAME_KEY];
+    return (g && typeof g === 'object') ? g : null;
+  }
+  function writeGameRecord(rec) {
+    var all = readRecords();
+    all.games[GAME_KEY] = rec;
+    save(REC_KEY, JSON.stringify(all));
+  }
+  function dateShort(s) {
+    if (!s) return '';
+    var d = new Date(s); if (isNaN(d.getTime())) return '';
+    return ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2);
+  }
+  function countHoleIns(list) { var n = 0; for (var i = 0; i < list.length; i++) { if (list[i] && list[i].holeIn) n++; } return n; }
+  function saveRunRecord() {
+    var cur = readGameRecord() || {};
+    var nowIso = new Date().toISOString();
+    var prevBest = Math.max(0, Math.floor(Number(cur.bestScore) || 0));
+    var prevIns = Math.max(0, Math.floor(Number(cur.bestHoleIns) || 0));
+    var holeIns = countHoleIns(holeResults);
+    var isNewBest = (score > prevBest) || (holeIns > prevIns);
+    var history = Array.isArray(cur.history) ? cur.history.slice() : [];
+    history.push({ score: Math.max(0, Math.floor(score)), holeIns: holeIns, date: nowIso });
+    history.sort(function (a, b) { return (Number(b.score) || 0) - (Number(a.score) || 0) || String(b.date).localeCompare(String(a.date)); });
+    history = history.slice(0, 10);
+    var bestScore = Math.max(prevBest, Math.max(0, Math.floor(score)));
+    var rec = {
+      bestScore: bestScore,
+      bestHoleIns: Math.max(prevIns, holeIns),
+      plays: Math.max(0, Math.floor(Number(cur.plays) || 0)) + 1,
+      lastScore: Math.max(0, Math.floor(score)),
+      lastHoleIns: holeIns,
+      bestDate: isNewBest ? nowIso : (cur.bestDate || nowIso),
+      lastPlayedAt: nowIso,
+      updatedAt: nowIso,
+      grade: gradeFor(bestScore).name,
+      history: history
+    };
+    writeGameRecord(rec);
+    return { rec: rec, isNewBest: isNewBest, prevBest: prevBest, prevIns: prevIns };
+  }
+  function resetRecords() {
+    var all = readRecords();
+    try { delete all.games[GAME_KEY]; } catch (e) { all.games[GAME_KEY] = null; delete all.games[GAME_KEY]; }
+    save(REC_KEY, JSON.stringify(all));
+    renderBestBoard(); renderBestChip(); updateHud();
+    return readGameRecord();
+  }
+
+  /* ───────────── UI 렌더 ───────────── */
+  function buildRuler() {
+    var box = $('ruler'); if (!box) return;
+    box.innerHTML = '';
+    for (var m = 0; m <= MAX_DIST; m++) {
+      var y = distToY(m);
+      var i = document.createElement('i');
+      i.className = (m % 2 === 0) ? 'major' : '';
+      i.style.top = y.toFixed(1) + 'px';
+      box.appendChild(i);
+      if (m % 2 === 0) { var b = document.createElement('b'); b.style.top = y.toFixed(1) + 'px'; b.textContent = m + 'm'; box.appendChild(b); }
+    }
+  }
+  function buildHoleStrip() {
+    var box = $('holeStrip'); if (!box) return;
+    box.innerHTML = '';
+    for (var i = 0; i < HOLE_COUNT; i++) {
+      var c = document.createElement('div');
+      c.className = 'hs-chip' + (mode === 'playing' && (i + 1) === hole ? ' cur' : '');
+      c.setAttribute('data-hole', String(i + 1));
+      var r = holeResults[i];
+      if (r) {
+        c.classList.remove('cur');
+        c.classList.add(r.holeIn ? 'in' : (r.lipOut ? 'lip' : 'miss'));
+        c.textContent = (r.holeIn ? '⛳ ' : '') + r.pts + '점';
+      } else {
+        c.textContent = (i + 1) + '홀';
+      }
+      box.appendChild(c);
+    }
+  }
+  function renderBestChip() {
+    var rec = readGameRecord();
+    var b = rec ? Math.max(0, Math.floor(Number(rec.bestScore) || 0)) : 0;
+    var el = $('bestChip'); if (el) el.textContent = b > 0 ? ('🏆 MY BEST ' + b + '점') : '🏆 MY BEST —';
+  }
+  function renderBestBoard() {
+    var rec = readGameRecord();
+    var grid = $('bestGrid'), empty = $('bestEmpty'), wrap = $('localBoardWrap'), ol = $('localBoard');
+    if (!grid) return;
+    grid.innerHTML = '';
+    if (rec && (Number(rec.bestScore) > 0 || Number(rec.bestHoleIns) > 0)) {
+      if (empty) empty.hidden = true;
+      var cells = [
+        { label: '최고 점수', value: Math.floor(Number(rec.bestScore) || 0) + '점', sub: (rec.grade || '') + (rec.bestDate ? ' · ' + dateShort(rec.bestDate) : '') },
+        { label: '홀인', value: Math.floor(Number(rec.bestHoleIns) || 0) + '/5', sub: '' },
+        { label: '플레이', value: Math.floor(Number(rec.plays) || 0) + '판', sub: '' }
+      ];
+      cells.forEach(function (c) {
+        var d = document.createElement('div'); d.className = 'best-cell';
+        var b = document.createElement('b'); b.textContent = c.value;
+        var s = document.createElement('span'); s.textContent = c.label + (c.sub ? ' · ' + c.sub : '');
+        d.appendChild(b); d.appendChild(s); grid.appendChild(d);
+      });
+    } else {
+      if (empty) empty.hidden = false;
+    }
+    if (wrap && ol) {
+      var hist = (rec && Array.isArray(rec.history)) ? rec.history.slice(0, 5) : [];
+      if (hist.length) {
+        wrap.hidden = false;
+        ol.innerHTML = hist.map(function (h, idx) {
+          return '<li class="rec-item' + (idx === 0 ? ' top' : '') + '"><span class="ri-rank">' + (idx === 0 ? '👑' : (idx + 1)) + '</span>' +
+            '<span class="pg-au-lb-nick">' + Math.floor(Number(h.score) || 0) + '점 · 홀인 ' + Math.floor(Number(h.holeIns) || 0) + '/5</span>' +
+            '<span class="ri-date">' + dateShort(h.date) + '</span></li>';
+        }).join('');
+      } else { wrap.hidden = true; ol.innerHTML = ''; }
+    }
+  }
+  function setMsg(text, cls) {
+    var el = $('msg'); if (!el) return;
+    el.textContent = text;
+    el.className = cls || '';
+  }
+  function windText(w) { return w > 0 ? ('⬆️ 도움') : (w < 0 ? ('⬇️ 방해') : '없음'); }
+  function updateHud() {
+    var rec = readGameRecord();
+    var bs = rec ? Math.max(0, Math.floor(Number(rec.bestScore) || 0)) : 0;
+    var hEl = $('hudHole'); if (hEl) hEl.textContent = hole + '/' + HOLE_COUNT;
+    var dEl = $('hudDist'); if (dEl) dEl.textContent = dist.toFixed(1) + 'm';
+    var wEl = $('hudWind');
+    if (wEl) {
+      wEl.textContent = wind > 0 ? ('↑ ' + Math.abs(wind).toFixed(1)) : (wind < 0 ? ('↓ ' + Math.abs(wind).toFixed(1)) : '—');
+      wEl.classList.toggle('wind-help', wind > 0);
+      wEl.classList.toggle('wind-against', wind < 0);
+    }
+    var sEl = $('hudScore'); if (sEl) sEl.textContent = String(score);
+    var bEl = $('hudBest'); if (bEl) bEl.textContent = bs > 0 ? (bs + '점') : '—';
+  }
+  function renderMode() {
+    var isPlaying = (mode === 'playing');
+    var lobby = $('lobbyView'), gv = $('gameView'), rv = $('resultView');
+    if (lobby) lobby.hidden = mode !== 'lobby';
+    if (gv) gv.hidden = !isPlaying;
+    if (rv) rv.hidden = mode !== 'over';
+    document.body.classList.toggle('mode-playing', isPlaying);
+    document.body.classList.toggle('mode-lobby', mode === 'lobby');
+    document.body.classList.toggle('mode-over', mode === 'over');
+    if (isPlaying) { try { layoutHole(false); } catch (e) {} }
+  }
+
+  /* ───────────── 홀 준비 (⑤ 난이도 곡선) ───────────── */
+  function rollHoleParams(h) {
+    var d, w;
+    if (h <= 2) { d = +(2 + Math.random() * 1.5).toFixed(1); w = 0; }
+    else if (h <= 4) { d = +(3.5 + Math.random() * 2).toFixed(1); w = Math.round((Math.random() * 1.6 - 0.8) * 10) / 10; }
+    else { d = +(5.5 + Math.random() * 2).toFixed(1); w = Math.round((Math.random() * 2 - 1) * 10) / 10; }
+    return { dist: d, wind: w };
+  }
+  function layoutHole(animate) {
+    var h = greenH();
+    var hy = distToY(dist);
+    var holeEl = $('hole'), flagEl = $('flag'), ballEl = $('ball');
+    if (holeEl) { holeEl.style.top = hy.toFixed(1) + 'px'; holeEl.classList.remove('lip'); }
+    if (flagEl) flagEl.style.top = (hy - 34).toFixed(1) + 'px';
+    if (ballEl) {
+      if (!animate) { ballEl.classList.remove('rolling'); ballEl.classList.remove('holed'); }
+      ballEl.style.bottom = (h - distToY(0) - BALL_R).toFixed(1) + 'px';
+      ballEl.style.left = '50%';
+    }
+    buildRuler();
+  }
+  function setupHole() {
+    var frc = forceNext; forceNext = null;
+    var p = rollHoleParams(hole);
+    dist = frc && isFinite(Number(frc.dist)) ? Number(frc.dist) : p.dist;
+    wind = frc && isFinite(Number(frc.wind)) ? Number(frc.wind) : p.wind;
+    dist = Math.max(0.5, Math.min(7.9, dist));
+    wind = Math.max(-1, Math.min(1, wind));
+    power = 0; dir = 1; charging = false; playing = true;
+    var pw = $('power'); if (pw) pw.style.width = '0%';
+    var pv = $('powerVal'); if (pv) pv.textContent = '0%';
+    var hi = $('holeInfo');
+    if (hi) hi.textContent = hole + '홀 · ' + dist.toFixed(1) + 'm · ' + (wind === 0 ? '바람 없음' : ('바람 ' + windText(wind) + ' ' + Math.abs(wind).toFixed(1)));
+    var btn = $('btn');
+    if (btn) { btn.disabled = false; btn.classList.remove('pressing'); }
+    setMsg('꾹 눌러 파워를 모아보세요', '');
+    layoutHole(false);
+    updateHud(); buildHoleStrip();
+  }
+
+  /* ───────────── 게임 진행 ───────────── */
+  function begin() {
+    if (mode === 'playing') return;
+    clearTimers(); cancelAnimationFrame(raf); charging = false;
+    hole = 1; score = 0; holeResults = []; resultView = null; finished = false; playing = true; power = 0; dir = 1;
+    mode = 'playing';
+    var btn = $('btn'); if (btn) btn.textContent = '⛳ 꾹 눌러 파워 모으기 (떼면 퍼팅!)';
+    var hs = $('hudScore'); if (hs) hs.textContent = '0';
+    var rr = $('retryBtn');
+    setupHole();
+    renderMode();
+    try { PG.track('pd_start', { source: 'button' }); } catch (e) {}
+    sfx.start(); ensureAudio();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function retry() {
+    if (mode !== 'over') return;
+    begin();
+  }
+  function toLobby() {
+    if (mode === 'lobby') return;
+    clearTimers(); cancelAnimationFrame(raf); charging = false; playing = false; finished = false;
+    mode = 'lobby';
+    renderMode(); renderBestBoard(); renderBestChip(); updateHud();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function chargeTick(dt) {
+    if (!charging) return;
+    power += dir * speedFor(hole) * dt;
+    if (power >= 100) { power = 100; dir = -1; }
+    if (power <= 0) { power = 0; dir = 1; }
+    var pw = $('power'); if (pw) pw.style.width = power.toFixed(1) + '%';
+    var pv = $('powerVal'); if (pv) pv.textContent = Math.round(power) + '%';
+  }
+  function charge() {
+    if (!playing || charging) return;
+    charging = true; dir = 1; lastT = performance.now();
+    var btn = $('btn'); if (btn) btn.classList.add('pressing');
+    if (MANUAL) return;
+    var step = function (t) {
+      if (!charging) return;
+      var dt = Math.min(0.05, (t - lastT) / 1000);
+      lastT = t;
+      chargeTick(dt);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function release() {
+    if (!charging || !playing) return;
+    charging = false;
+    cancelAnimationFrame(raf);
+    playing = false;
+    var btn = $('btn'); if (btn) { btn.classList.remove('pressing'); btn.disabled = true; }
+    var pUsed = power;
+    var rolled = Math.max(0, (pUsed / 100 * MAX_DIST) * (1 + wind * WIND_K));
+    var err = Math.abs(rolled - dist);
+    var tol = holeInTol(hole);
+    var holeIn = err <= tol;
+    var lipOut = !holeIn && err <= LIP_TOL;
+    var pts = holeIn ? 100 : Math.max(0, Math.round(100 - err * 35));
+    score += pts;
+    var hs = $('hudScore'); if (hs) hs.textContent = String(score);
+    var rec = { hole: hole, dist: dist, wind: wind, power: Math.round(pUsed * 10) / 10, rolled: rolled, err: err, pts: pts, holeIn: holeIn, lipOut: lipOut };
+    holeResults.push(rec);
+
+    var ballEl = $('ball'), holeEl = $('hole');
+    if (ballEl) {
+      ballEl.classList.remove('holed');
+      ballEl.classList.add('rolling');
+      ballEl.style.bottom = ballBottomFor(rolled).toFixed(1) + 'px';
+      if (holeIn) { schedule(function () { ballEl.classList.add('holed'); }, ROLL_MS - 120); }
+    }
+    if (holeIn) {
+      setMsg('🎉 보기왕: 홀인! 100점', 'in');
+      if (holeEl) { holeEl.classList.remove('lip'); void holeEl.offsetWidth; holeEl.classList.add('lip'); }
+      sfx.holeIn(); vibrate([30, 40, 30]);
+    } else if (lipOut) {
+      setMsg('😱 보기왕: 립아웃! 컵을 스쳤어요 · ' + pts + '점', 'lip');
+      if (holeEl) { holeEl.classList.remove('lip'); void holeEl.offsetWidth; holeEl.classList.add('lip'); }
+      sfx.lipOut(); vibrate(40);
+    } else {
+      setMsg(rolled.toFixed(1) + 'm 굴렀어요 · 오차 ' + err.toFixed(1) + 'm · ' + pts + '점', 'miss');
+      sfx.miss(); vibrate(15);
+    }
+    sfx.putt();
+    buildHoleStrip();
+    updateHud();
+    try { PG.track('pd_hole', { hole: hole, dist: dist, wind: wind, power: Math.round(pUsed), rolled: Math.round(rolled * 100) / 100, err: Math.round(err * 100) / 100, pts: pts, hole_in: holeIn ? 1 : 0, lip_out: lipOut ? 1 : 0 }); } catch (e) {}
+
+    schedule(function () {
+      if (ballEl) { ballEl.classList.remove('rolling'); ballEl.classList.remove('holed'); }
+      if (hole >= HOLE_COUNT) { finish(false); }
+      else { hole++; setupHole(); }
+    }, NEXT_MS);
+  }
+
+  function finish(aborted) {
+    if (finished) return;
+    finished = true; playing = false; charging = false;
+    cancelAnimationFrame(raf); clearTimers();
+    mode = 'over';
+    var played = holeResults.length;
+    var holeIns = countHoleIns(holeResults);
+    var bestErr = null, sumErr = 0;
+    for (var i = 0; i < played; i++) {
+      var e = holeResults[i].err;
+      sumErr += e;
+      if (bestErr === null || e < bestErr) bestErr = e;
+    }
+    var avgErr = played ? sumErr / played : 0;
+    var saved = saveRunRecord();
+    var rec = saved.rec;
+    var g = gradeFor(score);
+    resultView = {
+      score: score, maxScore: HOLE_COUNT * 100, holeIns: holeIns, played: played, aborted: !!aborted,
+      bestErr: bestErr === null ? 0 : bestErr, avgErr: avgErr,
+      grade: g.name, gradeEmoji: g.emoji, gradeLine: g.line, gradeTier: g.tier,
+      newBest: saved.isNewBest, bestScore: rec.bestScore, prevBest: saved.prevBest,
+      holeResults: JSON.parse(JSON.stringify(holeResults)), date: new Date().toISOString()
+    };
+    setMsg('🏁 보기왕 최종 ' + score + '점 / ' + (HOLE_COUNT * 100) + '점', 'in');
+    var btn = $('btn'); if (btn) btn.textContent = '🔄 다시 도전';
+    renderMode(); renderBestChip(); renderBestBoard();
+    fillResultUI(); drawResultCard();
+    sfx.finish();
+    try { PG.track('pd_finish', { score: score, hole_ins: holeIns, played: played, best_err: Math.round((bestErr || 0) * 100) / 100, grade: g.name, aborted: aborted ? 1 : 0 }); } catch (e) {}
+    if (window.PlaygroundAuth && rec.bestScore > 0) {
+      try {
+        window.PlaygroundAuth.reportResult({
+          boardId: BOARD_ID, score: Math.max(0, Math.floor(rec.bestScore)),
+          meta: { hole_ins: holeIns, best_hole_ins: rec.bestHoleIns, grade: g.name, aborted: aborted ? 1 : 0 },
+          revived: false
+        });
+      } catch (e) {}
+    }
+    try { $('resultView').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+  function giveUp() {
+    if (mode !== 'playing') return;
+    finish(true);
+  }
+
+  function fillResultUI() {
+    var r = resultView; if (!r) return;
+    $('resGrade').textContent = r.gradeEmoji + ' ' + r.grade;
+    $('resScore').innerHTML = r.score + '<small>점 / ' + r.maxScore + '</small>';
+    $('resHoleIns').textContent = r.holeIns + '/' + HOLE_COUNT;
+    $('resBestPutt').textContent = r.played ? ('±' + r.bestErr.toFixed(2) + 'm') : '—';
+    $('resAvg').textContent = r.played ? ('±' + r.avgErr.toFixed(2) + 'm') : '—';
+    $('resBestScore').textContent = r.bestScore + '점';
+    var rib = $('bestRibbon');
+    if (r.newBest) { rib.hidden = false; rib.textContent = '🏆 NEW BEST! 최고 ' + r.bestScore + '점'; }
+    else { rib.hidden = true; }
+    $('resNote').textContent = r.gradeLine + (r.aborted ? ' · 중도 종료' : '') + ' · 홀인 ' + r.holeIns + '/' + HOLE_COUNT +
+      (r.played ? ' · 평균 오차 ' + r.avgErr.toFixed(2) + 'm' : '') +
+      (r.newBest ? ' · 내 최고 기록 경신! (이전 ' + r.prevBest + '점)' : ' · 내 최고 ' + r.bestScore + '점');
+    var row = $('resHoleRow');
+    if (row) {
+      row.innerHTML = '';
+      for (var i = 0; i < HOLE_COUNT; i++) {
+        var hr = r.holeResults[i];
+        var d = document.createElement('div');
+        d.className = 'res-hole' + (hr ? (hr.holeIn ? ' in' : (hr.lipOut ? ' lip' : ' miss')) : '');
+        var b = document.createElement('b');
+        var s = document.createElement('span');
+        if (hr) {
+          b.textContent = (hr.holeIn ? '⛳ ' : '') + hr.pts + '점';
+          s.textContent = (i + 1) + '홀 · ' + hr.dist.toFixed(1) + 'm';
+        } else { b.textContent = '—'; s.textContent = (i + 1) + '홀'; }
+        d.appendChild(b); d.appendChild(s); row.appendChild(d);
+      }
+    }
+  }
+
+  /* ───────────── 결과 카드 (1080×1350 PNG) ───────────── */
+  var CARD_FONT = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+  function rrPath(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+  function drawResultCard() {
+    var r = resultView; if (!r) return;
+    var cv = $('resultCanvas'); if (!cv) return;
+    var c = cv.getContext('2d'); if (!c) return;
+    var W = 1080, H = 1350;
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0b2b24'); bg.addColorStop(0.5, '#12224a'); bg.addColorStop(1, '#140b32');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    /* 글로우 */
+    var rg = c.createRadialGradient(W * 0.85, H * 0.16, 10, W * 0.85, H * 0.16, 420);
+    rg.addColorStop(0, 'rgba(110,231,183,.4)'); rg.addColorStop(1, 'rgba(110,231,183,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    var rg2 = c.createRadialGradient(W * 0.12, H * 0.86, 10, W * 0.12, H * 0.86, 460);
+    rg2.addColorStop(0, 'rgba(253,224,71,.26)'); rg2.addColorStop(1, 'rgba(253,224,71,0)');
+    c.fillStyle = rg2; c.fillRect(0, 0, W, H);
+    /* 프레임 */
+    c.strokeStyle = 'rgba(110,231,183,.5)'; c.lineWidth = 4; rrPath(c, 26, 26, W - 52, H - 52, 44); c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    /* 헤더 */
+    c.fillStyle = '#a5f3fc'; c.font = '800 26px ' + CARD_FONT;
+    c.fillText('STEP·BY·STEP 놀이터 · 박자·반응', W / 2, 104);
+    c.fillStyle = '#ffffff'; c.font = '900 54px ' + CARD_FONT;
+    c.fillText('⛳ 보기왕 퍼팅 거리감 챌린지', W / 2, 176);
+    /* 등급 배지 */
+    var gTxt = r.gradeEmoji + ' ' + r.grade;
+    c.font = '900 46px ' + CARD_FONT;
+    var gw = Math.min(900, c.measureText(gTxt).width + 96);
+    var ggd = c.createLinearGradient(W / 2 - gw / 2, 0, W / 2 + gw / 2, 0);
+    ggd.addColorStop(0, '#fde047'); ggd.addColorStop(0.55, '#fb923c'); ggd.addColorStop(1, '#34d399');
+    c.fillStyle = ggd; rrPath(c, W / 2 - gw / 2, 224, gw, 86, 43); c.fill();
+    c.fillStyle = '#1b0f2e'; c.fillText(gTxt, W / 2, 285);
+    if (r.newBest) {
+      c.font = '900 30px ' + CARD_FONT;
+      var nw = c.measureText('🏆 NEW BEST!').width + 70;
+      c.fillStyle = '#34d399'; rrPath(c, W / 2 - nw / 2, 322, nw, 50, 25); c.fill();
+      c.fillStyle = '#052e16'; c.fillText('🏆 NEW BEST!', W / 2, 358);
+    }
+    /* 점수 */
+    c.fillStyle = '#fde047'; c.font = '900 184px ' + CARD_FONT;
+    c.fillText(String(r.score), W / 2, 560);
+    c.fillStyle = '#ffffff'; c.font = '900 42px ' + CARD_FONT;
+    c.fillText('점 / ' + r.maxScore + '점', W / 2, 618);
+    /* 홀별 결과 5칸 */
+    var n = HOLE_COUNT, gap = 14, bw = (W - 120 - gap * (n - 1)) / n, bx0 = 60, by = 660, bh = 168;
+    for (var i = 0; i < n; i++) {
+      var hr = r.holeResults[i];
+      var bx = bx0 + i * (bw + gap);
+      c.fillStyle = 'rgba(255,255,255,.07)'; rrPath(c, bx, by, bw, bh, 22); c.fill();
+      var col = hr ? (hr.holeIn ? '#34d399' : (hr.lipOut ? '#fb923c' : 'rgba(148,163,184,.7)')) : 'rgba(148,163,184,.45)';
+      c.strokeStyle = col; c.lineWidth = 4; rrPath(c, bx, by, bw, bh, 22); c.stroke();
+      c.fillStyle = '#a5f3fc'; c.font = '800 24px ' + CARD_FONT;
+      c.fillText((i + 1) + '홀', bx + bw / 2, by + 42);
+      if (hr) {
+        c.fillStyle = hr.holeIn ? '#fde047' : (hr.lipOut ? '#fdba74' : '#e2e8f0'); c.font = '900 46px ' + CARD_FONT;
+        c.fillText(String(hr.pts), bx + bw / 2, by + 104);
+        c.fillStyle = '#d1fae5'; c.font = '800 22px ' + CARD_FONT;
+        c.fillText((hr.holeIn ? '⛳ 홀인' : (hr.lipOut ? '😱 립아웃' : ('오차 ' + hr.err.toFixed(1) + 'm'))), bx + bw / 2, by + 144);
+      } else {
+        c.fillStyle = 'rgba(148,163,184,.8)'; c.font = '900 40px ' + CARD_FONT;
+        c.fillText('—', bx + bw / 2, by + 108);
+      }
+    }
+    /* 요약 3칸 */
+    var st = [['홀인', r.holeIns + '/' + n], ['평균 오차', r.played ? ('±' + r.avgErr.toFixed(2) + 'm') : '—'], ['최고 점수', r.bestScore + '점']];
+    for (var s = 0; s < 3; s++) {
+      var sx = 76 + s * 322, sw = 286;
+      c.fillStyle = 'rgba(8,6,28,.55)'; rrPath(c, sx, 856, sw, 100, 24); c.fill();
+      c.strokeStyle = 'rgba(110,231,183,.5)'; c.lineWidth = 3; rrPath(c, sx, 856, sw, 100, 24); c.stroke();
+      c.fillStyle = '#fde047'; c.font = '900 42px ' + CARD_FONT; c.fillText(st[s][1], sx + sw / 2, 898);
+      c.fillStyle = '#d1fae5'; c.font = '800 24px ' + CARD_FONT; c.fillText(st[s][0], sx + sw / 2, 938);
+    }
+    /* 한마디 + 푸터 */
+    c.fillStyle = '#ffffff'; c.font = '900 34px ' + CARD_FONT;
+    c.fillText(r.gradeLine, W / 2, 1034);
+    c.fillStyle = '#a5f3fc'; c.font = '800 26px ' + CARD_FONT;
+    c.fillText('stepbystep-sketch.github.io/playground/putting-distance.html', W / 2, 1100);
+    c.fillStyle = '#bbf7d0'; c.font = '800 24px ' + CARD_FONT;
+    c.fillText('무료 · 100% 무제한 · 설치 없음 · ' + new Date(r.date).toLocaleDateString('ko-KR'), W / 2, 1146);
+    /* 하단 미니 그린 일러스트 */
+    c.fillStyle = 'rgba(34,134,76,.55)'; rrPath(c, 76, 1196, W - 152, 94, 47); c.fill();
+    c.strokeStyle = 'rgba(110,231,183,.6)'; c.lineWidth = 3; rrPath(c, 76, 1196, W - 152, 94, 47); c.stroke();
+    c.fillStyle = '#ffffff'; c.font = '900 30px ' + CARD_FONT;
+    c.fillText('꾹 눌렀다 떼면 파워만큼 굴러간다! · 5홀 거리감 퍼팅', W / 2, 1254);
+  }
+
+  /* ───────────── 랭킹 모달 ───────────── */
+  var rankOpen = false;
+  function openRank() {
+    rankOpen = true;
+    var m = $('rankModal'); m.hidden = false; m.classList.add('open');
+    var ol = $('globalList');
+    if (window.PlaygroundAuth) window.PlaygroundAuth.renderLeaderboard(ol, BOARD_ID);
+    else ol.innerHTML = '<li class="rec-empty">커뮤니티 랭킹을 불러오지 못했어요 — 지금은 내 기기 기록만 표시돼요.</li>';
+  }
+  function closeRank() {
+    rankOpen = false;
+    var m = $('rankModal'); m.hidden = true; m.classList.remove('open');
+  }
+
+  /* ───────────── 이벤트 바인딩 ───────────── */
+  function bind() {
+    var startBtn = $('startBtn');
+    if (startBtn) startBtn.addEventListener('click', function () {
+      var now = Date.now();
+      if (now - lastStartAt < START_DEBOUNCE_MS) return;
+      lastStartAt = now;
+      begin();
+    });
+    var retryBtn = $('retryBtn');
+    if (retryBtn) retryBtn.addEventListener('click', function () {
+      var now = Date.now();
+      if (now - lastStartAt < START_DEBOUNCE_MS) return;
+      lastStartAt = now;
+      retry();
+    });
+    $('lobbyBtn').addEventListener('click', toLobby);
+    $('exitBtn').addEventListener('click', giveUp);
+    $('muteBtn').addEventListener('click', function () {
+      muted = !muted; save(MUTE_KEY, muted ? '1' : '0');
+      if (masterGain) masterGain.gain.value = muted ? 0 : 0.55;
+      renderMute();
+    });
+    var btn = $('btn');
+    btn.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      if (finished) { retry(); return; }
+      charge();
+    });
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    window.addEventListener('pointerup', function () { release(); });
+    window.addEventListener('pointercancel', function () { if (charging) release(); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (finished) { retry(); return; } charge(); }
+    });
+    btn.addEventListener('keyup', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); }
+    });
+    $('saveCardBtn').addEventListener('click', function () {
+      if (!resultView) return;
+      var fname = 'putting-distance-' + resultView.score + '점-' + resultView.grade.replace(/\s+/g, '') + '.png';
+      try { PG.track('pd_card_save', { method: 'download', score: resultView.score, grade: resultView.grade }); } catch (e) {}
+      PG.downloadCanvas($('resultCanvas'), fname).then(function (res) {
+        if (res && res.ok) PG.showToast('결과 카드 PNG(1080×1350)를 저장했어요!', 2200);
+      });
+    });
+    $('shareBtn').addEventListener('click', function () {
+      if (!resultView) return;
+      var fname = 'putting-distance-' + resultView.score + '점.png';
+      var text = '⛳ 보기왕 퍼팅 거리감 챌린지 — ' + resultView.score + '점 · ' + resultView.grade + ' (홀인 ' + resultView.holeIns + '/5 · 평균 오차 ' + resultView.avgErr.toFixed(2) + 'm) ' + location.href.split('#')[0];
+      try { PG.track('pd_card_save', { method: 'share', score: resultView.score, grade: resultView.grade }); } catch (e) {}
+      PG.shareResultCard($('resultCanvas'), { filename: fname, title: '보기왕 퍼팅 거리감 챌린지', text: text, content: 'result_card' }).then(function (res) {
+        if (res && res.ok) PG.showToast(res.method === 'native' ? '공유 시트를 열었어요!' : '결과 카드를 저장하고 문구를 복사했어요!', 2200);
+      });
+    });
+    $('openRankBtn').addEventListener('click', openRank);
+    $('rankBtnResult').addEventListener('click', openRank);
+    $('closeRankBtn').addEventListener('click', closeRank);
+    $('rankModal').addEventListener('click', function (e) { if (e.target === $('rankModal')) closeRank(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && rankOpen) closeRank(); });
+    window.addEventListener('resize', function () {
+      if (mode === 'playing') { layoutHole(false); }
+    });
+    window.addEventListener('beforeunload', function () { clearTimers(); cancelAnimationFrame(raf); });
+    if (window.PlaygroundAuth && window.PlaygroundAuth.onRecordsMerged) {
+      window.PlaygroundAuth.onRecordsMerged(function () { renderBestChip(); renderBestBoard(); updateHud(); });
+    }
+  }
+
+  /* ───────────── 검증용 디버그 API ───────────── */
+  function snapshot() {
+    return {
+      mode: mode, manual: MANUAL, clockMs: clockMs,
+      hole: hole, score: score, dist: dist, wind: wind,
+      power: power, dir: dir, charging: charging, playing: playing, finished: finished,
+      msg: $('msg') ? $('msg').textContent : '', msgClass: $('msg') ? $('msg').className : '',
+      holeInfo: $('holeInfo') ? $('holeInfo').textContent : '',
+      powerWidth: $('power') ? $('power').style.width : '', powerVal: $('powerVal') ? $('powerVal').textContent : '',
+      btnText: $('btn') ? $('btn').textContent : '', btnDisabled: $('btn') ? $('btn').disabled : null,
+      ballBottom: $('ball') ? parseFloat($('ball').style.bottom) : null,
+      ballClass: $('ball') ? $('ball').className : '',
+      holeTop: $('hole') ? parseFloat($('hole').style.top) : null,
+      flagTop: $('flag') ? parseFloat($('flag').style.top) : null,
+      greenH: greenH(), y0: distToY(0), yDist: distToY(dist),
+      holeResults: JSON.parse(JSON.stringify(holeResults)),
+      result: resultView ? JSON.parse(JSON.stringify(resultView)) : null,
+      hud: { hole: $('hudHole') ? $('hudHole').textContent : '', dist: $('hudDist') ? $('hudDist').textContent : '', wind: $('hudWind') ? $('hudWind').textContent : '', score: $('hudScore') ? $('hudScore').textContent : '', best: $('hudBest') ? $('hudBest').textContent : '' },
+      bestChip: $('bestChip') ? $('bestChip').textContent : '',
+      lobbyHidden: $('lobbyView') ? $('lobbyView').hidden : null,
+      gameHidden: $('gameView') ? $('gameView').hidden : null,
+      resultHidden: $('resultView') ? $('resultView').hidden : null,
+      timers: timers.length,
+      records: readGameRecord()
+    };
+  }
+  function dbgAdvance(ms) {
+    var left = Number(ms) || 0;
+    while (left > 0) {
+      var d = Math.min(left, 10); left -= d;
+      clockMs += d;
+      if (charging) chargeTick(d / 1000);
+      var due = timers.filter(function (t) { return !t.done && t.at <= clockMs; }).sort(function (a, b) { return a.at - b.at; });
+      for (var i = 0; i < due.length; i++) fireTimer(due[i]);
+    }
+    return snapshot();
+  }
+  function dbgSetManual(on) { MANUAL = !!on; return MANUAL; }
+  function dbgForceNext(o) { forceNext = o || null; return snapshot(); }
+  function dbgSetHole(d, w) {
+    dist = Math.max(0.5, Math.min(7.9, Number(d) || 3));
+    wind = Math.max(-1, Math.min(1, Number(w) || 0));
+    power = 0; dir = 1; charging = false; playing = true;
+    var pw = $('power'); if (pw) pw.style.width = '0%';
+    var pv = $('powerVal'); if (pv) pv.textContent = '0%';
+    var hi = $('holeInfo');
+    if (hi) hi.textContent = hole + '홀 · ' + dist.toFixed(1) + 'm · ' + (wind === 0 ? '바람 없음' : ('바람 ' + windText(wind) + ' ' + Math.abs(wind).toFixed(1)));
+    layoutHole(false); updateHud(); buildHoleStrip();
+    return snapshot();
+  }
+  function dbgStart() { begin(); return snapshot(); }
+  function dbgCharge() { charge(); return snapshot(); }
+  function dbgRelease() { release(); return snapshot(); }
+  window.__puttingDebug = {
+    constants: {
+      APP_VERSION: APP_VERSION, RENDER: RENDER_TAG, GAME_KEY: GAME_KEY, BOARD_ID: BOARD_ID, REC_KEY: REC_KEY,
+      HOLE_COUNT: HOLE_COUNT, MAX_DIST: MAX_DIST, WIND_K: WIND_K, LIP_TOL: LIP_TOL, ROLL_MS: ROLL_MS, NEXT_MS: NEXT_MS,
+      BALL_R: BALL_R, BALL_PAD: BALL_PAD, HOLE_PAD: HOLE_PAD, GRADES: JSON.parse(JSON.stringify(GRADES)),
+      SPEEDS: [70, 70, 85, 85, 105], TOLS: [0.25, 0.25, 0.20, 0.20, 0.20]
+    },
+    snapshot: snapshot,
+    setManual: dbgSetManual,
+    advance: dbgAdvance,
+    startGame: dbgStart,
+    retry: function () { retry(); return snapshot(); },
+    toLobby: function () { toLobby(); return snapshot(); },
+    giveUp: function () { giveUp(); return snapshot(); },
+    forceNextHole: dbgForceNext,
+    setHole: dbgSetHole,
+    charge: dbgCharge,
+    release: dbgRelease,
+    speedFor: function (h) { return speedFor(Number(h) || 1); },
+    holeInTol: function (h) { return holeInTol(Number(h) || 1); },
+    distToY: function (m) { return distToY(m); },
+    rollHoleParams: function (h) { return rollHoleParams(Number(h) || 1); },
+    powerFor: function (d, w) { return (Number(d) * 100) / (MAX_DIST * (1 + (Number(w) || 0) * WIND_K)); },
+    gradeFor: function (n) { var g = gradeFor(Number(n) || 0); return { tier: g.tier, emoji: g.emoji, name: g.name, line: g.line }; },
+    getRecords: function () { return readGameRecord(); },
+    resetRecords: resetRecords,
+    resultCardDataURL: function () { return $('resultCanvas').toDataURL('image/png'); },
+    openRank: openRank,
+    closeRank: closeRank
+  };
+
+  /* ───────────── 초기화 ───────────── */
+  (function initModuleEnter() {
+    try {
+      var raw = sessionStorage.getItem('pg_pending_module_enter');
+      if (raw) {
+        sessionStorage.removeItem('pg_pending_module_enter');
+        var pending = JSON.parse(raw);
+        if (pending && pending.module === 'putting_distance' && pending.t && (Date.now() - pending.t) < 15000) {
+          PG.track('module_enter', { module: 'putting_distance', source: pending.source || 'hub' });
+        }
+      }
+    } catch (e) {}
+  })();
+
+  document.body.setAttribute('data-ad-mode', PG.config.adMode);
+  bind();
+  var yEl = $('year'); if (yEl) yEl.textContent = String(new Date().getFullYear());
+  renderMute();
+  renderBestChip();
+  renderBestBoard();
+  buildHoleStrip();
+  renderMode();
+})();
+</script>
+</body>
+</html>
