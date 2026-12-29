@@ -19,7 +19,7 @@
  *  - 100% 무제한·게스트 우선: 로그인 안내는 결과창/기록 패널에 닫기 가능하게 1회만 노출(반복 강요 금지)
  *
  * 페이지 배선(비파괴):
- *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder|bomb_timer|sweet_potato_volley|bungeoppang_flip|swing_memory|putting_distance">
+ *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder|bomb_timer|sweet_potato_volley|bungeoppang_flip|swing_memory|putting_distance|hotpack_catch">
  *   <script src="assets/playground-auth.js"></script>
  *   · 상단 슬롯:  [data-pg-auth-top]     → 'Google로 계속하기' 버튼 또는 닉네임 칩(프로필 모달)
  *   · 패널 슬롯:  [data-pg-auth-panel]   → 로그인 상태 패널(버튼·닉네임·로그아웃)
@@ -38,6 +38,7 @@
  *              bungeoppang_flip  (2026-12-26 Day4 · value = 최고 점수 · Math.max 병합 · detail = max_combo·perfect·orders·grade)
  *              swing_memory      (2026-12-27 Day5 · value = 최고 점수 · Math.max 병합 · detail = best_round·correct_steps·round·cleared·grade)
  *              putting_distance  (2026-12-28 Day6 · value = 최고 점수(500 만점) · Math.max 병합 · detail = hole_ins·best_hole_ins·grade)
+ *              hotpack_catch     (2026-12-29 Day7 · value = 최고 점수 · Math.max 병합 · detail = max_combo·catches·golds·grade)
  *     metric : 'score' | 'absDiffMs' | 'plays'  (value 기준 정렬 — absDiffMs만 낮을수록 상위)
  *   Spark 한계: 서버 검증(Cloud Functions) 불가 → Hard Cap·10초 쓰기 쿨다운·하향 덮어쓰기 금지 규칙 +
  *              랭킹 화면에 '커뮤니티 기록(부활 사용 배지 구분)' 명시.
@@ -149,7 +150,9 @@
     /* 2026-12-27 Day5: 단일 보드 — 최고 점수(Math.max 병합 · detail = best_round·correct_steps·round·cleared·grade) */
     swing_memory: { game: 'swing_memory', mode: 'all', kind: 'score', label: '보기왕 스윙 순서 기억 · 최고 점수' },
     /* 2026-12-28 Day6: 단일 보드 — 최고 점수(Math.max 병합 · detail = hole_ins·best_hole_ins·grade) */
-    putting_distance: { game: 'putting_distance', mode: 'all', kind: 'score', label: '보기왕 퍼팅 거리감 챌린지 · 최고 점수' }
+    putting_distance: { game: 'putting_distance', mode: 'all', kind: 'score', label: '보기왕 퍼팅 거리감 챌린지 · 최고 점수' },
+    /* 2026-12-29 Day7: 단일 보드 — 최고 점수(Math.max 병합 · detail = max_combo·catches·golds·grade) */
+    hotpack_catch: { game: 'hotpack_catch', mode: 'all', kind: 'score', label: '보기왕 핫팩 캐치 · 최고 점수' }
   };
   var BOARD_IDS = Object.keys(BOARDS);
 
@@ -163,7 +166,9 @@
     /* 2026-12-27 Day5: pg_records_v1.games.swing_memory 은 객체(bestRound·bestScore·bestCorrectSteps) — 아래 병합부에서 전용 처리 */
     swing_memory: { modes: ['all'], kind: 'score' },
     /* 2026-12-28 Day6: pg_records_v1.games.putting_distance 은 객체(bestScore·bestHoleIns) — 아래 병합부에서 전용 처리 */
-    putting_distance: { modes: ['all'], kind: 'score' }
+    putting_distance: { modes: ['all'], kind: 'score' },
+    /* 2026-12-29 Day7: pg_records_v1.games.hotpack_catch 은 객체(bestScore·bestCombo) — 아래 병합부에서 전용 처리 */
+    hotpack_catch: { modes: ['all'], kind: 'score' }
   };
 
   /* 사칭·운영 사칭 예약어(소문자 비교, 끝 숫자 변형 포함) */
@@ -1288,6 +1293,20 @@
     return String(a.date || '').localeCompare(String(b.date || ''));
   }
   function localPayloadFor(kind, mode, entry, gameKey) {
+    if (gameKey === 'hotpack_catch') {
+      /* Day7 보기왕 핫팩 캐치: 단일 보드 hotpack_catch — value = 최고 점수, detail = max_combo·catches·golds·grade */
+      var hps = Math.max(0, Math.floor(Number(entry.score) || 0));
+      return {
+        metric: 'score', value: hps, score: hps, absDiffMs: 0, grade: '', revived: false,
+        detail: {
+          mode: 'all',
+          max_combo: Math.max(0, Math.floor(Number(entry.maxCombo) || 0)),
+          catches: Math.max(0, Math.floor(Number(entry.catches) || 0)),
+          golds: Math.max(0, Math.floor(Number(entry.golds) || 0)),
+          grade: String(entry.grade || '').slice(0, 20)
+        }
+      };
+    }
     if (gameKey === 'putting_distance') {
       /* Day6 보기왕 퍼팅 거리감 챌린지: 단일 보드 putting_distance — value = 최고 점수(500 만점), detail = hole_ins·best_hole_ins·grade */
       var pds = Math.max(0, Math.floor(Number(entry.score) || 0));
@@ -1436,6 +1455,36 @@
           });
           return;
         }
+        if (gameKey === 'hotpack_catch') {
+          /* Day7: 단일 보드 + 객체 기록 — bestScore·bestCombo Math.max 병합(하향 금지), 서버가 더 높으면 로컬로 가져옴 */
+          chain = chain.then(function () {
+            if (hardError) return;
+            var hpsc = Math.max(0, Math.floor(Number(g.bestScore) || Number(g.best) || 0));
+            if (!(hpsc > 0)) return;
+            var hppayload = localPayloadFor('score', 'all', {
+              score: hpsc, maxCombo: g.bestCombo, catches: g.bestCatches, golds: g.lastGolds, grade: g.grade
+            }, 'hotpack_catch');
+            return submitToBoard('hotpack_catch', hppayload).then(function (res) {
+              if (res.status === 'created' || res.status === 'updated') {
+                mergedCount++;
+              } else if (res.status === 'not_improved') {
+                if (res.prev) {
+                  var hpv = Math.max(0, Math.floor(Number(res.prev.value) || 0));
+                  var hpd = res.prev.detail || {};
+                  var hpChanged = false;
+                  if (hpv > hpsc) { g.bestScore = Math.max(hpsc, hpv); g.best = g.bestScore; hpChanged = true; mergedCount++; }
+                  if (Number(hpd.max_combo) > (Number(g.bestCombo) || 0)) { g.bestCombo = Math.max(0, Math.floor(Number(hpd.max_combo) || 0)); hpChanged = true; }
+                  if (hpChanged) { g.bestDate = new Date(Number(res.prev.updatedAt) || Date.now()).toISOString(); changedLocal = true; }
+                }
+              } else if (res.status === 'cooldown') {
+                hardError = true;
+              } else if (res.status === 'error' || res.status === 'unavailable') {
+                hardError = true;
+              }
+            });
+          });
+          return;
+        }
         if (gameKey === 'putting_distance') {
           /* Day6: 단일 보드 + 객체 기록 — bestScore·bestHoleIns 모두 Math.max 병합(하향 금지), 서버가 더 높으면 로컬로 가져옴 */
           chain = chain.then(function () {
@@ -1562,6 +1611,7 @@
     if (b.game === 'bungeoppang_flip') return '최고 ' + (Number(e.value) || 0) + '점';
     if (b.game === 'swing_memory') return '최고 ' + (Number(e.value) || 0) + '점';
     if (b.game === 'putting_distance') return '최고 ' + (Number(e.value) || 0) + '점';
+    if (b.game === 'hotpack_catch') return '최고 ' + (Number(e.value) || 0) + '점';
     return (Number(e.value) || 0) + '점';
   }
 
@@ -2071,6 +2121,7 @@
       if (p.indexOf('stopwatch-5s') >= 0) return 'stopwatch_5s';
       if (p.indexOf('tail-cut-snake') >= 0) return 'tail_cut_snake';
       if (p.indexOf('neon-ladder') >= 0) return 'neon_ladder';
+      if (p.indexOf('hotpack-catch') >= 0) return 'hotpack_catch';
       return 'hub';
     } catch (e) { return 'hub'; }
   }

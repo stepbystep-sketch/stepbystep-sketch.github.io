@@ -20,13 +20,14 @@
  */
 window.PLAYGROUND_HOME = {
   version: '1.0',
-  updated: '2026-12-28',
+  updated: '2026-12-29',
   // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
   // 2026-12-24: 내기·뽑기 '폭탄 돌리기 타이머' LIVE 전환(Day2 · 모듈 790~792행 확정 명세)
   // 2026-12-25: 2인 대결 '군고구마 vs 찐감자 1:1 배구' LIVE 전환(Day3 · 982·983행 확정 명세 · 2인 대결 첫 LIVE)
   // 2026-12-26: 박자·반응 '붕어빵 뒤집기 타이밍' LIVE 전환(Day4 · 1086~1088행 확정 명세 · LIVE 9·준비중 18)
   // 2026-12-27: 두뇌·이미지 '보기왕 스윙 순서 기억' LIVE 전환(Day5 · 대화 1167·1168행 명세 v1.0 · LIVE 10·준비중 17)
   // 2026-12-28: 박자·반응 '보기왕 퍼팅 거리감 챌린지' LIVE 추가(Day6 · 대화 1291~1294행 · 제미나이 패치 5건 · A안 5홀 1버튼 · LIVE 11·준비중 17·총 28)
+  // 2026-12-29: 아케이드 '보기왕 핫팩 캐치' LIVE 추가(Day7 · 대화 1373~1375행 · Muse 제작 + 제미나이 교차검토 반영 · LIVE 12·준비중 17·총 29)
   categories: [
     {
       id: 'brain', icon: '🧠', name: '두뇌·이미지',
@@ -152,6 +153,18 @@ window.PLAYGROUND_HOME = {
       img: 'assets/home/thumb-classic-snake.webp', alt: '초록 체크 보드 위 눈 달린 초록 뱀이 빨간 사과를 향해 기어가는 클래식 스네이크 대표 이미지',
       href: 'classic-snake.html', moduleKey: 'classic_snake',
       cta: '지금 클래식 룰 도전 →'
+    },
+    // 2026-12-29: 아케이드 3번째 LIVE — 「보기왕 핫팩 캐치」(Day7 · 대화 1373~1375행 · Muse 제작본 + 제미나이 교차검토 반영)
+    // (신규 카드 추가 — 총 29장·LIVE 12·준비중 17)
+    {
+      id: 'hotpack-catch', category: 'arcade', status: 'live', title: '보기왕 핫팩 캐치',
+      time: '약 30초', players: '1인',
+      hook: '겨울 바람 뚫고 30초 동안 핫팩을 받아라! 손가락으로 바구니를 좌우로 끌어 🔥 핫팩 +10점·🌟 황금 핫팩 +30점을 받고 🧊 얼음(−15점·콤보 초기화·0.8초 동결)은 피하세요. 가끔 부는 겨울 바람 돌풍(1.8초)이 낙하 궤적을 밀고, 연속으로 받으면 콤보 배율(5연속 ×2·10연속 ×3) — 0~10초 → 10~20초 → 20~30초 3단계 가속, 보기왕 등급 4단계·1080×1350 결과 카드 PNG까지 — 100% 무제한 무료.',
+      chips: ['드래그 바구니 캐치', '겨울 바람 돌풍', '콤보 ×2·×3', '결과 카드 PNG'],
+      img: 'assets/home/thumb-hotpack-catch.webp',
+      alt: '보기왕 핫팩 캐치 — 겨울 하늘에서 떨어지는 핫팩과 황금 핫팩을 바구니로 받는 모습',
+      href: 'hotpack-catch.html', moduleKey: 'hotpack_catch',
+      cta: '지금 핫팩 잡기 →', badge: '아케이드 3번째 LIVE'
     },
     {
       id: 'shadow-worm', category: 'arcade', status: 'soon', title: '그림자 지렁이',
