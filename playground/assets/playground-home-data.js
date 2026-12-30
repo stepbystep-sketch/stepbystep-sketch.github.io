@@ -20,7 +20,7 @@
  */
 window.PLAYGROUND_HOME = {
   version: '1.0',
-  updated: '2026-12-29',
+  updated: '2026-12-30',
   // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
   // 2026-12-24: 내기·뽑기 '폭탄 돌리기 타이머' LIVE 전환(Day2 · 모듈 790~792행 확정 명세)
   // 2026-12-25: 2인 대결 '군고구마 vs 찐감자 1:1 배구' LIVE 전환(Day3 · 982·983행 확정 명세 · 2인 대결 첫 LIVE)
@@ -28,6 +28,7 @@ window.PLAYGROUND_HOME = {
   // 2026-12-27: 두뇌·이미지 '보기왕 스윙 순서 기억' LIVE 전환(Day5 · 대화 1167·1168행 명세 v1.0 · LIVE 10·준비중 17)
   // 2026-12-28: 박자·반응 '보기왕 퍼팅 거리감 챌린지' LIVE 추가(Day6 · 대화 1291~1294행 · 제미나이 패치 5건 · A안 5홀 1버튼 · LIVE 11·준비중 17·총 28)
   // 2026-12-29: 아케이드 '보기왕 핫팩 캐치' LIVE 추가(Day7 · 대화 1373~1375행 · Muse 제작 + 제미나이 교차검토 반영 · LIVE 12·준비중 17·총 29)
+  // 2026-12-30: 아케이드 '보기왕 눈토끼 잡기' LIVE 전환(Day8 · 대화 1442~1444행 · Muse 제작 + 제미나이 교차검토 보완 2건 · LIVE 13·준비중 16·총 29)
   categories: [
     {
       id: 'brain', icon: '🧠', name: '두뇌·이미지',
@@ -166,14 +167,18 @@ window.PLAYGROUND_HOME = {
       href: 'hotpack-catch.html', moduleKey: 'hotpack_catch',
       cta: '지금 핫팩 잡기 →', badge: '아케이드 3번째 LIVE'
     },
+    // 2026-12-30: 아케이드 4번째 LIVE — 「보기왕 눈토끼 잡기」(Day8 · 대화 1442~1444행 · Muse 제작본 + 제미나이 교차검토 보완 2건)
+    // (COMING SOON placeholder 「그림자 지렁이」 shadow-worm 자리를 LIVE로 전환 — 총 29장·LIVE 13·준비중 16 유지)
     {
-      id: 'shadow-worm', category: 'arcade', status: 'soon', title: '그림자 지렁이',
+      id: 'snow-rabbit', category: 'arcade', status: 'live', title: '보기왕 눈토끼 잡기',
       time: '약 30초', players: '1인',
-      hook: '지렁이를 꼬았더니 그림자가 고양이가 된다?',
-      chips: ['지렁이 변형', '그림자'],
-      img: 'assets/home/thumb-shadow-worm.webp', alt: '구불구불한 지렁이와 고양이 그림자가 겹쳐 보이는 미리보기'
-    },
-    {
+      hook: '눈구멍에서 튀어나오는 눈토끼를 빠르게 탭하라! 3×3 눈구멍에서 🐰 눈토끼 +10점·🐇 황금 토끼 +30점을 잡고 🧊 얼음 덩어리(−15점·콤보 초기화)는 피하세요. 놓치면 콤보 초기화, 5연속 ×2·10연속 ×3 콤보 배율 — 0~10초 → 10~20초 → 20~30초 3단계 가속, 보기왕 등급 4단계·1080×1350 결과 카드 PNG까지 — 100% 무제한 무료.',
+      chips: ['3×3 눈구멍 탭', '황금 토끼 +30', '콤보 ×2·×3', '결과 카드 PNG'],
+      img: 'assets/home/thumb-snow-rabbit.webp',
+      alt: '보기왕 눈토끼 잡기 — 3×3 눈구멍에서 눈토끼와 황금 토끼가 튀어나오는 모습',
+      href: 'snow-rabbit.html', moduleKey: 'snow_rabbit',
+      cta: '지금 눈토끼 잡기 →', badge: '아케이드 4번째 LIVE'
+    },    {
       id: 'gravity-runner', category: 'arcade', status: 'soon', title: '원탭 중력 반전 러너',
       time: '약 15초', players: '1인',
       hook: '터치 한 번으로 천장·바닥 뒤집는 15초 생존',
