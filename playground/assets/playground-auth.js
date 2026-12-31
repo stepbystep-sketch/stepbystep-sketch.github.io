@@ -19,7 +19,7 @@
  *  - 100% 무제한·게스트 우선: 로그인 안내는 결과창/기록 패널에 닫기 가능하게 1회만 노출(반복 강요 금지)
  *
  * 페이지 배선(비파괴):
- *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder|bomb_timer|sweet_potato_volley|bungeoppang_flip|swing_memory|putting_distance|hotpack_catch|snow_rabbit">
+ *   <body data-pg-game="hub|classic_snake|stopwatch_5s|tail_cut_snake|neon_ladder|bomb_timer|sweet_potato_volley|bungeoppang_flip|swing_memory|putting_distance|hotpack_catch|snow_rabbit|newyear_bell">
  *   <script src="assets/playground-auth.js"></script>
  *   · 상단 슬롯:  [data-pg-auth-top]     → 'Google로 계속하기' 버튼 또는 닉네임 칩(프로필 모달)
  *   · 패널 슬롯:  [data-pg-auth-panel]   → 로그인 상태 패널(버튼·닉네임·로그아웃)
@@ -40,6 +40,7 @@
  *              putting_distance  (2026-12-28 Day6 · value = 최고 점수(500 만점) · Math.max 병합 · detail = hole_ins·best_hole_ins·grade)
  *              hotpack_catch     (2026-12-29 Day7 · value = 최고 점수 · Math.max 병합 · detail = max_combo·catches·golds·grade)
  *              snow_rabbit       (2026-12-30 Day8 · value = 최고 점수 · Math.max 병합 · detail = max_combo·catches·golds·grade)
+ *              newyear_bell      (2026-12-31 Day9 · value = 최고 점수 · Math.max 병합 · detail = max_combo·perfects·hits·grade)
  *     metric : 'score' | 'absDiffMs' | 'plays'  (value 기준 정렬 — absDiffMs만 낮을수록 상위)
  *   Spark 한계: 서버 검증(Cloud Functions) 불가 → Hard Cap·10초 쓰기 쿨다운·하향 덮어쓰기 금지 규칙 +
  *              랭킹 화면에 '커뮤니티 기록(부활 사용 배지 구분)' 명시.
@@ -155,7 +156,9 @@
     /* 2026-12-29 Day7: 단일 보드 — 최고 점수(Math.max 병합 · detail = max_combo·catches·golds·grade) */
     hotpack_catch: { game: 'hotpack_catch', mode: 'all', kind: 'score', label: '보기왕 핫팩 캐치 · 최고 점수' },
     /* 2026-12-30 Day8: 단일 보드 — 최고 점수(Math.max 병합 · detail = max_combo·catches·golds·grade) */
-    snow_rabbit: { game: 'snow_rabbit', mode: 'all', kind: 'score', label: '보기왕 눈토끼 잡기 · 최고 점수' }
+    snow_rabbit: { game: 'snow_rabbit', mode: 'all', kind: 'score', label: '보기왕 눈토끼 잡기 · 최고 점수' },
+    /* 2026-12-31 Day9: 단일 보드 — 최고 점수(Math.max 병합 · detail = max_combo·perfects·hits·grade) */
+    newyear_bell: { game: 'newyear_bell', mode: 'all', kind: 'score', label: '보기왕 새해 종 치기 · 최고 점수' }
   };
   var BOARD_IDS = Object.keys(BOARDS);
 
@@ -173,7 +176,9 @@
     /* 2026-12-29 Day7: pg_records_v1.games.hotpack_catch 은 객체(bestScore·bestCombo) — 아래 병합부에서 전용 처리 */
     hotpack_catch: { modes: ['all'], kind: 'score' },
     /* 2026-12-30 Day8: pg_records_v1.games.snow_rabbit 은 객체(bestScore·bestCombo) — 아래 병합부에서 전용 처리 */
-    snow_rabbit: { modes: ['all'], kind: 'score' }
+    snow_rabbit: { modes: ['all'], kind: 'score' },
+    /* 2026-12-31 Day9: pg_records_v1.games.newyear_bell 은 객체(bestScore·bestCombo) — 아래 병합부에서 전용 처리 */
+    newyear_bell: { modes: ['all'], kind: 'score' }
   };
 
   /* 사칭·운영 사칭 예약어(소문자 비교, 끝 숫자 변형 포함) */
@@ -1298,6 +1303,20 @@
     return String(a.date || '').localeCompare(String(b.date || ''));
   }
   function localPayloadFor(kind, mode, entry, gameKey) {
+    if (gameKey === 'newyear_bell') {
+      /* Day9 보기왕 새해 종 치기: 단일 보드 newyear_bell — value = 최고 점수, detail = max_combo·perfects·hits·grade */
+      var nbs = Math.max(0, Math.floor(Number(entry.score) || 0));
+      return {
+        metric: 'score', value: nbs, score: nbs, absDiffMs: 0, grade: '', revived: false,
+        detail: {
+          mode: 'all',
+          max_combo: Math.max(0, Math.floor(Number(entry.maxCombo) || 0)),
+          perfects: Math.max(0, Math.floor(Number(entry.perfects) || 0)),
+          hits: Math.max(0, Math.floor(Number(entry.hits) || 0)),
+          grade: String(entry.grade || '').slice(0, 20)
+        }
+      };
+    }
     if (gameKey === 'snow_rabbit') {
       /* Day8 보기왕 눈토끼 잡기: 단일 보드 snow_rabbit — value = 최고 점수, detail = max_combo·catches·golds·grade */
       var srs = Math.max(0, Math.floor(Number(entry.score) || 0));
@@ -1504,6 +1523,36 @@
           });
           return;
         }
+        if (gameKey === 'newyear_bell') {
+          /* Day9: 단일 보드 + 객체 기록 — bestScore·bestCombo Math.max 병합(하향 금지), 서버가 더 높으면 로컬로 가져옴 */
+          chain = chain.then(function () {
+            if (hardError) return;
+            var nbsc = Math.max(0, Math.floor(Number(g.bestScore) || Number(g.best) || 0));
+            if (!(nbsc > 0)) return;
+            var nbpayload = localPayloadFor('score', 'all', {
+              score: nbsc, maxCombo: g.bestCombo, perfects: g.bestPerfects, hits: g.bestHits, grade: g.grade
+            }, 'newyear_bell');
+            return submitToBoard('newyear_bell', nbpayload).then(function (res) {
+              if (res.status === 'created' || res.status === 'updated') {
+                mergedCount++;
+              } else if (res.status === 'not_improved') {
+                if (res.prev) {
+                  var nbv = Math.max(0, Math.floor(Number(res.prev.value) || 0));
+                  var nbd = res.prev.detail || {};
+                  var nbChanged = false;
+                  if (nbv > nbsc) { g.bestScore = Math.max(nbsc, nbv); g.best = g.bestScore; nbChanged = true; mergedCount++; }
+                  if (Number(nbd.max_combo) > (Number(g.bestCombo) || 0)) { g.bestCombo = Math.max(0, Math.floor(Number(nbd.max_combo) || 0)); nbChanged = true; }
+                  if (nbChanged) { g.bestDate = new Date(Number(res.prev.updatedAt) || Date.now()).toISOString(); changedLocal = true; }
+                }
+              } else if (res.status === 'cooldown') {
+                hardError = true;
+              } else if (res.status === 'error' || res.status === 'unavailable') {
+                hardError = true;
+              }
+            });
+          });
+          return;
+        }
         if (gameKey === 'snow_rabbit') {
           /* Day8: 단일 보드 + 객체 기록 — bestScore·bestCombo Math.max 병합(하향 금지), 서버가 더 높으면 로컬로 가져옴 */
           chain = chain.then(function () {
@@ -1662,6 +1711,7 @@
     if (b.game === 'putting_distance') return '최고 ' + (Number(e.value) || 0) + '점';
     if (b.game === 'hotpack_catch') return '최고 ' + (Number(e.value) || 0) + '점';
     if (b.game === 'snow_rabbit') return '최고 ' + (Number(e.value) || 0) + '점';
+    if (b.game === 'newyear_bell') return '최고 ' + (Number(e.value) || 0) + '점';
     return (Number(e.value) || 0) + '점';
   }
 
@@ -2173,6 +2223,7 @@
       if (p.indexOf('neon-ladder') >= 0) return 'neon_ladder';
       if (p.indexOf('hotpack-catch') >= 0) return 'hotpack_catch';
       if (p.indexOf('snow-rabbit') >= 0) return 'snow_rabbit';
+      if (p.indexOf('newyear-bell') >= 0) return 'newyear_bell';
       return 'hub';
     } catch (e) { return 'hub'; }
   }

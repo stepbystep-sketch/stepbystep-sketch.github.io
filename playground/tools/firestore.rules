@@ -21,6 +21,7 @@ rules_version = '2';
 //             | putting_distance             (2026-12-28 Day6 · 단일 보드 · value = 최고 점수(500 만점))
 //             | hotpack_catch                (2026-12-29 Day7 · 단일 보드 · value = 최고 점수)
 //             | snow_rabbit                  (2026-12-30 Day8 · 단일 보드 · value = 최고 점수)
+//             | newyear_bell                 (2026-12-31 Day9 · 단일 보드 · value = 최고 점수)
 //             | tail_cut_snake_{battle|sprint}
 //             | neon_ladder
 //     metric  = 'score' (높을수록 상위) | 'absDiffMs' (낮을수록 상위) | 'plays' (높을수록 상위)
@@ -61,6 +62,7 @@ service cloud.firestore {
         || b == 'putting_distance'
         || b == 'hotpack_catch'
         || b == 'snow_rabbit'
+        || b == 'newyear_bell'
         || b.matches('^tail_cut_snake_(battle|sprint)$');
     }
     function isLadderBoard(b) {
@@ -82,6 +84,7 @@ service cloud.firestore {
       // putting_distance: 최고 점수(5홀 × 100점 = 500 만점) 100,000(score 상한과 동일)
       // hotpack_catch: 최고 점수(30초 핫팩 캐치) 100,000(score 상한과 동일)
       // snow_rabbit: 최고 점수(30초 눈토끼 잡기) 100,000(score 상한과 동일)
+      // newyear_bell: 최고 점수(30초 새해 종 치기) 100,000(score 상한과 동일)
       return b.matches('^classic_snake_') ? 20000 : (isStopwatchBoard(b) ? 120000 : 100000);
     }
 

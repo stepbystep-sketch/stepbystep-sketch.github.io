@@ -20,7 +20,7 @@
  */
 window.PLAYGROUND_HOME = {
   version: '1.0',
-  updated: '2026-12-30',
+  updated: '2026-12-31',
   // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
   // 2026-12-24: 내기·뽑기 '폭탄 돌리기 타이머' LIVE 전환(Day2 · 모듈 790~792행 확정 명세)
   // 2026-12-25: 2인 대결 '군고구마 vs 찐감자 1:1 배구' LIVE 전환(Day3 · 982·983행 확정 명세 · 2인 대결 첫 LIVE)
@@ -29,6 +29,7 @@ window.PLAYGROUND_HOME = {
   // 2026-12-28: 박자·반응 '보기왕 퍼팅 거리감 챌린지' LIVE 추가(Day6 · 대화 1291~1294행 · 제미나이 패치 5건 · A안 5홀 1버튼 · LIVE 11·준비중 17·총 28)
   // 2026-12-29: 아케이드 '보기왕 핫팩 캐치' LIVE 추가(Day7 · 대화 1373~1375행 · Muse 제작 + 제미나이 교차검토 반영 · LIVE 12·준비중 17·총 29)
   // 2026-12-30: 아케이드 '보기왕 눈토끼 잡기' LIVE 전환(Day8 · 대화 1442~1444행 · Muse 제작 + 제미나이 교차검토 보완 2건 · LIVE 13·준비중 16·총 29)
+  // 2026-12-31: 박자·반응 '보기왕 새해 종 치기' LIVE 전환(Day9 · 대화 1492~1494행 · Muse 제작 + 제미나이 교차검토 보완 4건 · LIVE 14·준비중 15·총 29)
   categories: [
     {
       id: 'brain', icon: '🧠', name: '두뇌·이미지',
@@ -312,12 +313,17 @@ window.PLAYGROUND_HOME = {
       chips: ['스트룹', '15초'],
       img: 'assets/home/thumb-stroop-15.webp', alt: '글자와 다른 색깔을 구분해 누르는 스트룹 테스트 미리보기'
     },
+    // 2026-12-31: 박자·반응 4번째 LIVE — 「보기왕 새해 종 치기」(Day9 · 대화 1492~1494행 · Muse 제작본 + 제미나이 교차검토 보완 4건)
+    // (COMING SOON placeholder 「눈감고 10.00초 멈추기」 ten-seconds 자리를 LIVE로 전환 — 총 29장·LIVE 14·준비중 15 유지)
     {
-      id: 'ten-seconds', category: 'beat', status: 'soon', title: '눈감고 10.00초 멈추기',
-      time: '약 10초', players: '1인',
-      hook: '눈 감고 딱 10.00초에 멈추면 신의 감각',
-      chips: ['시간 감각', '10.00초'],
-      img: 'assets/home/thumb-ten-seconds.webp', alt: '눈을 감고 10.00초를 재는 스톱워치 미리보기'
+      id: 'newyear-bell', category: 'beat', status: 'live', title: '보기왕 새해 종 치기',
+      time: '약 30초', players: '1인',
+      hook: '빨간 바늘이 황금 구간에 들어왔을 때 종을 쳐라! 왔다 갔다 하는 바늘이 한가운데 퍼펙트 구간이면 +30점·황금 구간이면 +15점, 벗어나면 콤보 초기화! 5연속 ×2·10연속 ×3 콤보 배율, 황금 구간은 칠 때마다 새 위치로 이동하며 0~10초(속도 0.55·구간 22%) → 10~20초(0.80·16%) → 20~30초(1.05·12%) 3단계로 빨라져요. 보기왕 등급 4단계·1080×1350 결과 카드 PNG까지 — 100% 무제한 무료.',
+      chips: ['황금 구간 타이밍 종 치기', '퍼펙트 +30·황금 +15', '콤보 ×2·×3', '결과 카드 PNG'],
+      img: 'assets/home/thumb-newyear-bell.webp',
+      alt: '보기왕 새해 종 치기 — 어두운 밤하늘 아래 빨간 바늘이 황금 구간에 들어온 타이밍 트랙과 새해 종',
+      href: 'newyear-bell.html', moduleKey: 'newyear_bell',
+      cta: '지금 종 치기 →', badge: '박자·반응 4번째 LIVE'
     },
     {
       id: 'reverse-arrow', category: 'beat', status: 'soon', title: '반대 화살표 탭',
