@@ -330,11 +330,7 @@ window.PLAYGROUND_HOME = {
   /* 스텝바이스텝의 다른 미니 도구·골프 도구 (놀이터 밖 같은 사이트 페이지) */
   tools: [
     { id: 'estimate-maker', icon: '🧾', name: '견적뚝딱', desc: '무료 PDF 견적서 생성기', href: '../estimate-maker.html' },
-    { id: 'bogeyking-settlement', icon: '⛳', name: '보기왕 골프 정산기', desc: '타당·실비 N빵 합산, 정산 카드·레벨 성장', href: '../bogeyking-golf-settlement.html' },
-    { id: 'golf-nbbang', icon: '🧮', name: '골프·모임 N빵 정산기', desc: '항목별 인원까지 나눠 1인당 금액 계산', href: '../1-golf-nbbang-calculator.html' },
-    { id: 'japan-golf-estimate', icon: '✈️', name: '일본 골프·여행 견적', desc: '항공·숙박·그린피 엔화·원화 1분 계산', href: '../2-japan-golf-trip-estimator.html' },
     { id: 'one-touch-putting', icon: '⛳', name: '1분 원터치 퍼팅', desc: '바람·경사 읽는 5홀 미니 퍼팅 게임', href: '../3-one-touch-putting-game.html' },
-    { id: 'dividend-tax', icon: '💰', name: '배당·세금 10초 계산기', desc: '목표 월배당·양도세·종합과세 확인', href: '../4-dividend-tax-calculator.html' },
     { id: 'zombie-defense', icon: '🧟', name: '데드라인 디펜스: DAY 0', desc: '좀비 로그라이크 타워 디펜스', href: '../zombie-defense.html' }
   ]
 };
