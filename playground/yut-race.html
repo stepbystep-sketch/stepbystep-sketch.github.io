@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>보기왕 윷 대결 — AI보다 먼저 20칸 완주! | 놀이터</title>
+<meta name="description" content="보기왕 윷 대결 — 윷가락 4개를 던져 AI보다 먼저 20칸을 완주하는 새해 윷놀이 대결! 도 1칸·개 2칸·걸 3칸·윷 4칸·모 5칸, 윷·모만 한 번 더 던지고 상대 말과 같은 칸에 도착하면 상대를 출발점으로 보내요(잡아도 추가 턴 없음). 최단 승리 기록·1080×1350 결과 카드 PNG. 100% 무제한 플레이·결제 없음·개인정보 직접 수집 없음.">
+<meta name="theme-color" content="#1b1440">
+<meta name="version" content="v1.0.0">
+<meta property="og:title" content="보기왕 윷 대결 — AI보다 먼저 20칸 완주!">
+<meta property="og:description" content="윷가락 4개를 던져 AI보다 먼저 20칸을 완주하는 새해 윷놀이 대결! 도 1칸·개 2칸·걸 3칸·윷 4칸·모 5칸, 윷·모만 한 번 더! 잡으면 상대는 출발점으로. 최단 승리 기록·1080×1350 결과 카드 PNG. 100% 무제한 무료.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stepbystep-sketch.github.io/playground/yut-race.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://stepbystep-sketch.github.io/playground/yut-race.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/playground-shared.css">
+<style>
+  [hidden]{display:none !important}
+  body{word-break:keep-all;overflow-wrap:break-word}
+  .brand-sub{color:var(--muted);font-weight:700;font-size:15px}
+  .top-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .icon-btn{
+    width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);
+    color:var(--ink);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;flex:none;
+  }
+  .icon-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .best-pill{
+    display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:5px 11px;border-radius:999px;
+    border:1px solid rgba(253,224,71,.5);background:rgba(253,224,71,.12);color:#fef08a;
+    font-size:12.5px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+
+  /* ── 히어로 ── */
+  .yr-hero{padding:14px 2px 4px;text-align:center}
+  .yr-hero h1{margin:12px 0 8px;font-size:clamp(27px,6.6vw,46px);line-height:1.12;letter-spacing:-.03em;font-weight:900}
+  .yr-hero h1 .grad{background:linear-gradient(120deg,#ffe082,#fff3c4 32%,#ffb300 58%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .yr-hero p{margin:0 auto;max-width:760px;color:var(--muted);font-size:clamp(14px,2.6vw,16px);line-height:1.6}
+  .rule-one{
+    display:inline-block;margin-top:4px !important;padding:10px 16px;border-radius:14px;
+    background:rgba(255,213,79,.12);border:1px solid rgba(255,213,79,.55);color:#fff3c4 !important;
+    font-weight:900;font-size:clamp(14px,2.9vw,17px) !important;line-height:1.5 !important;
+  }
+  .notice-line{margin:10px auto 0;max-width:760px;font-size:12.5px;color:var(--muted);opacity:.95;line-height:1.6}
+  .notice-line.safe{margin-top:6px;color:var(--cyan-soft);font-weight:800;opacity:1}
+  .unlimited-line{color:#bbf7d0;font-weight:900}
+
+  /* ── 로비 카드 ── */
+  .lobby-card{margin-top:14px;background:linear-gradient(165deg,rgba(43,25,92,.92),rgba(13,7,36,.96));border:1px solid rgba(255,213,79,.34);border-radius:24px;padding:14px;box-shadow:var(--shadow);text-align:left}
+  .opt-block + .opt-block{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .opt-block h2{margin:0 0 8px;font-size:15.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt-block h2 .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:rgba(255,213,79,.2);border:1px solid rgba(255,213,79,.6);color:#ffe082;font-size:13px;font-weight:900;flex:none}
+  .opt-note{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .phase-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .pp-item{border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.045);padding:7px 5px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+  .pp-item .pp-h{font-size:11px;font-weight:900;color:#ffe082;letter-spacing:.02em}
+  .pp-item .pp-d{font-size:12.5px;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+  .pp-item .pp-w{font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.3}
+  .pp-item.p1{border-color:rgba(125,211,252,.55)}
+  .pp-item.p2{border-color:rgba(253,224,71,.55)}
+  .pp-item.p3{border-color:rgba(248,113,113,.65);background:linear-gradient(165deg,rgba(248,113,113,.14),rgba(255,255,255,.03))}
+  .big-start{width:100%;min-height:64px;font-size:18.5px;border-radius:18px;letter-spacing:-.01em}
+  .best-board{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .best-board h3,.local-board h3{margin:0 0 8px;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .best-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .best-cell{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+  .best-cell b{font-size:17px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums}
+  .best-cell span{font-size:11px;font-weight:800;color:var(--muted)}
+  .best-empty{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+  .local-board{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  #board-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  #board-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13.5px;font-weight:800}
+  #board-list li.top{border-color:rgba(253,224,71,.6);background:rgba(253,224,71,.09)}
+  #board-list li.rec-empty{padding:12px;text-align:center;font-size:13px;color:var(--muted);justify-content:center}
+  #board-list .b-rank{flex:0 0 24px;text-align:center;font-weight:900;color:#fde68a}
+  #board-list .me{background:#ffd54f;color:#222;border-radius:6px;padding:0 6px;font-weight:800;font-size:11px}
+  #board-list small{margin-left:auto;color:var(--muted);font-size:11px}
+  .records-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .records-bar .pg-auth-panel{flex:1 1 220px}
+
+  /* ── 규칙 ── */
+  .rules{margin-top:16px;text-align:left;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+  .rules h3{margin:0 0 8px;font-size:15px}
+  .rules ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+  .rules li{font-size:13px;color:var(--muted);line-height:1.62}
+  .rules li b{color:var(--ink)}
+  .rules code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#bbf7d0}
+
+  /* ── 플레이 화면 ── */
+  body.mode-playing .pg-top, body.mode-playing .pg-foot, body.mode-playing .guide{display:none}
+  body.mode-playing .pg-toast{bottom:66px;font-size:13px;padding:9px 13px}
+  body.mode-playing .pg-wrap{padding:0 8px 6px}
+  #gameView{display:flex;flex-direction:column;gap:6px;max-width:560px;margin:0 auto;padding-top:6px;touch-action:manipulation;position:relative}
+  .hud{flex:0 0 48px;display:flex;align-items:center;gap:5px;padding:2px 7px;border-radius:14px;background:linear-gradient(160deg,rgba(43,25,92,.95),rgba(16,10,44,.95));border:1px solid rgba(255,213,79,.38)}
+  .hud .hud-pill{display:inline-flex;align-items:center;justify-content:center;font-size:clamp(12.5px,3.5vw,17px);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0 3px}
+  #myPill{flex:1 1 0;color:#86efac}
+  #turnPill{flex:1.15 1 0;color:#bae6fd}
+  #aiPill{flex:1 1 0;color:#fca5a5}
+  .hud .icon-btn{margin-left:auto;width:44px;height:44px;font-size:16px}
+  .start-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px;padding:2px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,213,79,.45);font-size:12px;font-weight:900;color:var(--muted)}
+  .start-strip .ss-tokens{font-size:18px;line-height:1;letter-spacing:2px;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+  #board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .cell{position:relative;height:clamp(46px,13.2vw,62px);border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:border-color .15s ease,background .15s ease}
+  .cell .cn{font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.1}
+  .cell .p{font-size:clamp(20px,5.8vw,28px);line-height:1.05;min-height:1.05em;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+  .cell.goal{background:linear-gradient(135deg,#fff3c4,#ffd54f 55%,#ffb300);border-color:rgba(255,255,255,.65)}
+  .cell.goal .cn{color:#5b3b05}
+  .cell.me{border-color:rgba(134,239,172,.85);box-shadow:0 0 0 1px rgba(134,239,172,.45) inset}
+  .cell.ai{border-color:rgba(252,165,165,.85);box-shadow:0 0 0 1px rgba(252,165,165,.45) inset}
+  .cell.both{border-color:#fde047;box-shadow:0 0 0 2px rgba(253,224,71,.6) inset,0 0 14px rgba(253,224,71,.45)}
+  .cell.pop{animation:cellPop .32s ease}
+  @keyframes cellPop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+  .sticks-row{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px}
+  #sticks{font-size:clamp(32px,9.6vw,44px);letter-spacing:6px;line-height:1;min-height:1em;text-align:center;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+  #sticks.roll{animation:stickShake .38s ease}
+  @keyframes stickShake{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-7px) rotate(-7deg)}50%{transform:translateY(1px) rotate(6deg)}75%{transform:translateY(-4px) rotate(-4deg)}100%{transform:translateY(0) rotate(0)}}
+  .legend{text-align:center;font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.3}
+  #msg{flex:0 0 40px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(14.5px,4.1vw,19px);font-weight:900;min-height:40px;line-height:1.32;padding:0 4px}
+  #msg.extra{color:#fde047;text-shadow:0 0 16px rgba(253,224,71,.5)}
+  #msg.cap{color:#fdba74;text-shadow:0 0 16px rgba(251,146,60,.5)}
+  #msg.win{color:#86efac;text-shadow:0 0 16px rgba(134,239,172,.5)}
+  #msg.lose{color:#fca5a5}
+  .pg-btn.throw-btn{
+    flex:0 0 56px;width:100%;font-size:clamp(15px,4.2vw,19px);font-weight:900;border-radius:16px;
+    background:linear-gradient(135deg,#ffe082,#ffd54f 58%,#ffb300);color:#2a1a06;border:2px solid rgba(255,255,255,.45);
+    box-shadow:0 8px 20px rgba(255,179,0,.3);
+  }
+  .pg-btn.throw-btn:disabled{opacity:.6;cursor:default}
+  .play-tip{margin:0;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+  /* ── 결과 ── */
+  .result-panel{margin-top:12px;background:linear-gradient(165deg,rgba(43,25,92,.9),rgba(13,7,36,.96));border:1px solid rgba(255,213,79,.42);border-radius:24px;padding:16px 14px;box-shadow:var(--shadow);text-align:center}
+  .result-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .grade-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:999px;font-weight:900;font-size:clamp(15px,4vw,20px);color:#2a1a06;background:linear-gradient(135deg,#fff3c4,#ffd54f 55%,#ffb300)}
+  .grade-badge.lose{background:linear-gradient(135deg,#cbd5e1,#94a3b8 55%,#64748b);color:#0f172a}
+  .best-ribbon{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-weight:900;font-size:13px;color:#052e16;background:linear-gradient(135deg,#86efac,#34d399)}
+  .result-title{margin:8px 0 0;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#ffe082}
+  .result-score{margin:2px 0 0;font-size:clamp(40px,11vw,64px);font-weight:900;line-height:1.08;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+  .result-score small{display:block;font-size:.3em;font-weight:800;color:var(--muted);margin-top:4px;letter-spacing:0}
+  .result-note{margin:4px auto 0;max-width:640px;font-size:13px;color:var(--muted);line-height:1.6}
+  .pg-auth-result{margin-top:8px}
+  .result-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+  .mini-stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:7px 4px;display:flex;flex-direction:column;gap:1px}
+  .mini-stat b{font-size:16px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums}
+  .mini-stat span{font-size:10.5px;font-weight:800;color:var(--muted)}
+  .mini-stat.hl{border-color:rgba(253,224,71,.85);background:linear-gradient(165deg,rgba(253,224,71,.2),rgba(255,179,0,.08));box-shadow:0 0 14px rgba(253,224,71,.3)}
+  .mini-stat.hl b{color:#fde047}
+  .result-canvas{display:block;width:100%;max-width:330px;height:auto;margin:12px auto 0;border-radius:16px;border:1px solid rgba(255,213,79,.4);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+  .result-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+  .result-actions .pg-btn{flex:1 1 150px;min-height:50px}
+  .res-tip{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+
+  /* ── 랭킹 모달 목록 ── */
+  .rec-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rec-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13.5px;font-weight:800}
+  .rec-item.top{border-color:rgba(253,224,71,.6);background:rgba(253,224,71,.09)}
+  .rec-item.me{border-color:rgba(103,232,249,.85);background:rgba(103,232,249,.12);box-shadow:0 0 0 1px rgba(103,232,249,.4) inset}
+  .rec-item .ri-rank{flex:0 0 28px;text-align:center;font-weight:900;color:#fde68a}
+  .rec-item .ri-score{margin-left:auto;font-weight:900;color:#fff;white-space:nowrap}
+  .rec-item .ri-date{font-size:11px;color:var(--muted);flex:none}
+  .rec-item .pg-au-lb-nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec-item .pg-au-lb-me{flex:none;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:999px;background:#22d3ee;color:#062a33}
+  .rec-item .pg-au-lb-revived{flex:none;font-size:10px;font-weight:800;color:var(--muted)}
+  .rec-empty{margin:0;padding:12px;text-align:center;font-size:13px;color:var(--muted);list-style:none}
+
+  @media (max-width:400px){
+    .phase-preview{gap:4px}
+    .pp-item{padding:6px 3px 7px}
+    .pp-item .pp-d{font-size:11.5px}
+    .pp-item .pp-w{font-size:9.5px}
+    .result-summary{gap:5px}
+    .mini-stat b{font-size:14.5px}
+  }
+  @media (min-width:900px){
+    #gameView{max-width:780px}
+    .hud{flex:0 0 52px}
+    .hud .hud-pill{font-size:19px}
+    #msg{font-size:20px}
+    .cell{height:72px}
+    .play-tip{font-size:12.5px}
+  }
+</style>
+<!-- Google AdSense 확인용 스니펫 (사이트 심사 대비 · 광고 슬롯은 심사 통과 전까지 미호출) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
+     crossorigin="anonymous"></script>
+</head>
+<body data-pg-game="yut_race">
+<div class="pg-wrap">
+
+  <header class="pg-top">
+    <a class="pg-brand" href="./" aria-label="놀이터 허브로">
+      <span class="mark" aria-hidden="true">🎪</span>
+      <span>놀이터 <span class="brand-sub">· 내기·뽑기</span></span>
+    </a>
+    <div class="top-right">
+      <span data-pg-auth-top></span>
+      <span class="best-pill" id="bestChip" aria-live="polite">🏆 최단 승리 —</span>
+      <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false" aria-label="소리 끄기" title="소리 켜기/끄기">🔊</button>
+      <a class="nav-link" href="./">놀이터 허브</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ══════════ 로비 ══════════ -->
+    <section class="yr-hero" id="lobbyView" aria-labelledby="yrTitle">
+      <span class="pg-kicker">🎲 내기·뽑기 · LIVE · 새해 윷놀이 · 무제한 플레이</span>
+      <h1 id="yrTitle">🎲 보기왕 <span class="grad">윷 대결</span></h1>
+      <p class="rule-one">윷을 던져 AI보다 먼저 20칸을 완주하세요!</p>
+      <p class="notice-line">도 1칸 · 개 2칸 · 걸 3칸 · <b>윷 4칸 · 모 5칸은 한 번 더!</b><br>🏃 상대 말과 같은 칸에 도착하면 <b>상대를 출발점으로</b> 보내요 (잡아도 추가 턴 없음, 윷·모만 추가 턴). 내가 먼저 던져요!</p>
+      <p class="notice-line safe"><span class="unlimited-line">100% 무제한 플레이 · 횟수 제한 없음 · 티켓 차감 없음</span><br>무료 오락용 · 유료 결제 없음 · 현금/상품/경품 없음<br>개인정보 직접 수집 없음 · 기록은 이 기기에 저장 · Google 로그인(선택) 시 누적 승수만 커뮤니티 랭킹에 동기화</p>
+
+      <div class="lobby-card">
+        <div class="opt-block">
+          <h2><span class="step">1</span> 윷가락 4개의 한 판 규칙 <small class="opt-note">🟫 배(앞) 개수로 칸 수 결정</small></h2>
+          <div class="phase-preview" id="phasePreview" aria-label="윷 대결 규칙 미리보기">
+            <div class="pp-item p1"><span class="pp-h">도·개·걸</span><span class="pp-d">1·2·3칸</span><span class="pp-w">배 1~3개 · 87.5%</span></div>
+            <div class="pp-item p2"><span class="pp-h">윷·모</span><span class="pp-d">4·5칸</span><span class="pp-w">한 번 더! · 12.5%</span></div>
+            <div class="pp-item p3"><span class="pp-h">잡기</span><span class="pp-d">출발점으로 💥</span><span class="pp-w">같은 칸 도착 · 추가 턴 없음</span></div>
+          </div>
+        </div>
+        <div class="opt-block">
+          <h2><span class="step">2</span> 윷 대결 시작 <small class="opt-note">AI 대전 · 20칸 완주 · 총 던지기 중앙값 17회</small></h2>
+          <button type="button" class="pg-btn primary big-start" id="startBtn">🎲 윷 대결 시작 →</button>
+        </div>
+        <div class="best-board" id="bestBoard" aria-live="polite">
+          <h3>🏆 내 최고기록 <small class="opt-note">이 기기에 저장 · pg_records_v1</small></h3>
+          <div class="best-grid" id="bestGrid"></div>
+          <p class="best-empty" id="best">아직 기록이 없어요</p>
+        </div>
+        <div class="local-board" id="localBoardWrap">
+          <h3>📊 리더보드 (이 기기) <small class="opt-note">TOP 5 · 최단 승리(총 던지기)순</small></h3>
+          <ol id="board-list"></ol>
+        </div>
+        <div class="records-bar">
+          <button type="button" class="pg-btn ghost" id="openRankBtn">🏆 커뮤니티 랭킹 보기</button>
+          <div class="pg-auth-panel" data-pg-auth-panel></div>
+        </div>
+      </div>
+
+      <section class="rules" aria-label="게임 규칙">
+        <h3>📜 보기왕 윷 대결 — 규칙 &amp; 판정</h3>
+        <ul>
+          <li>🎲 <b>윷가락 4개</b> — <b>🟫 배(앞) · 🪵 등(뒤)</b>. 배가 <b>1개면 도(1칸)</b> · <b>2개면 개(2칸)</b> · <b>3개면 걸(3칸)</b> · <b>4개면 윷(4칸)</b> · <b>0개면 모(5칸)</b>! 내가 먼저 던지고 AI가 이어서 던져요.</li>
+          <li>⚡ <b>추가 턴</b> — <b>윷·모만</b> 한 번 더 던져요. (잡아도 추가 턴 없음)</li>
+          <li>🏃 <b>잡기</b> — 상대 말과 <b>같은 칸</b>에 도착하면 상대를 <b>출발점으로</b> 보내요. 1칸 차이로 지나치면 못 잡아요.</li>
+          <li>🏁 <b>완주</b> — <b>20칸(🏁 완주)</b>에 먼저 도착하면 승리! 20칸을 넘겨도 20칸으로 맞춰 완주예요.</li>
+          <li>📊 <b>총 던지기</b> — 나와 AI가 던진 횟수를 <b>합한</b> 횟수예요. 승리하면 <b>최단 승리 총 던지기</b> 기록에 남아요.</li>
+          <li>🏆 <b>기록</b> — <b>누적 승수 · 승률 · 최단 승리</b>가 이 기기(<code>pg_records_v1.games.yut_race</code>)에 저장되고, 결과는 <b>1080×1350 PNG 카드</b>로 저장·공유!</li>
+          <li>♾️ <b>100% 무제한 플레이</b> — 게스트도 몇 판이든 무료! 로그인(선택) 시 <b>누적 승수</b> 커뮤니티 랭킹(본인 행 <b>나</b> 배지)에 동기화돼요.</li>
+        </ul>
+      </section>
+
+      <section class="pg-banner-slot" id="bannerSlot" aria-label="하단 배너 영역"></section>
+    </section>
+
+    <!-- ══════════ 플레이 ══════════ -->
+    <section id="gameView" hidden aria-label="보기왕 윷 대결 플레이">
+      <div class="hud" role="group" aria-label="나·총 던지기·AI 진행 상황">
+        <span class="hud-pill" id="myPill">🧑 나 <b id="myPos">0</b>/20칸</span>
+        <span class="hud-pill" id="turnPill"><span id="turns">총 던지기 0회</span></span>
+        <span class="hud-pill" id="aiPill">🤖 AI <b id="aiPos">0</b>/20칸</span>
+        <button type="button" class="icon-btn" id="exitBtn" aria-label="그만두기" title="그만두기">✕</button>
+      </div>
+      <div class="start-strip" aria-label="출발점"><span>🏁 출발점</span><span class="ss-tokens" id="startTokens">🧑 🤖</span></div>
+      <div id="board" role="group" aria-label="20칸 윷판 — 1칸부터 20칸 완주까지"></div>
+      <div class="sticks-row"><div id="sticks" aria-live="polite" aria-label="윷가락 4개">🪵🪵🪵🪵</div></div>
+      <div class="legend" aria-hidden="true">🟫 배(앞) · 🪵 등(뒤)</div>
+      <div id="msg" aria-live="polite">윷 던지기 버튼을 눌러주세요</div>
+      <button type="button" class="pg-btn throw-btn" id="btn">🎲 윷 던지기</button>
+      <p class="play-tip">윷·모만 한 번 더! · 같은 칸에 도착하면 상대를 출발점으로 💥 · 20칸 먼저 완주하면 승리!</p>
+    </section>
+
+    <!-- ══════════ 결과 ══════════ -->
+    <section class="result-panel" id="resultView" hidden aria-label="윷 대결 결과">
+      <div class="result-top">
+        <span class="grade-badge" id="resGrade">🎉 승리!</span>
+        <span class="best-ribbon" id="bestRibbon" hidden>🏆 NEW 최단 승리!</span>
+      </div>
+      <p class="result-title">🎲 보기왕 윷 대결 결과</p>
+      <p class="result-score" id="resScore">승리<small>총 17회 던지기</small></p>
+      <p class="result-note" id="resNote"></p>
+      <div class="pg-auth-result" data-pg-auth-result hidden></div>
+      <div class="result-summary" aria-label="이번 판 요약">
+        <div class="mini-stat"><b id="resThrows">0회</b><span>🎲 총 던지기</span></div>
+        <div class="mini-stat"><b id="resMyThrows">0회</b><span>🧑 내 던지기</span></div>
+        <div class="mini-stat"><b id="resCaptures">0번</b><span>🏃 내 잡기</span></div>
+        <div class="mini-stat hl"><b id="resBestThrows">—</b><span>🏆 최단 승리</span></div>
+      </div>
+      <canvas id="resultCanvas" class="result-canvas" width="1080" height="1350" aria-label="보기왕 윷 대결 결과 카드 미리보기 (1080×1350)"></canvas>
+      <div class="result-actions">
+        <button type="button" class="pg-btn primary" id="saveCardBtn">📸 결과 카드 저장 (PNG)</button>
+        <button type="button" class="pg-btn warm" id="shareBtn">📤 공유하기</button>
+        <button type="button" class="pg-btn warm" id="retryBtn">🎲 한 판 더 (무료·무제한)</button>
+        <button type="button" class="pg-btn ghost" id="rankBtnResult">🏆 랭킹 보기</button>
+        <button type="button" class="pg-btn ghost" id="lobbyBtn">🏠 놀이터 홈으로</button>
+      </div>
+      <p class="res-tip">다시 도전은 <b>100% 무제한·무료</b>(횟수 제한·티켓 차감 없음)! 이 판 기록은 이 기기의 <b>pg_records_v1</b>(<b>games.yut_race</b>)에 누적 승수·최단 승리로 저장돼요. · 1080×1350 PNG 결과 카드 · 무료 오락용</p>
+    </section>
+  </main>
+
+  <footer class="pg-foot">
+    © <span id="year">2026</span> 스텝바이스텝 · 놀이터 · 내기·뽑기 「보기왕 윷 대결」 v1.0.0 · AI 대전 20칸 윷놀이 ·
+    <a href="https://chaera.tistory.com" target="_blank" rel="noopener">블로그</a> ·
+    <a href="./">놀이터 허브</a> ·
+    <a href="../privacy.html">개인정보처리방침</a><br>
+    <span class="disc">100% 무제한 플레이(횟수 제한·티켓 차감 없음) · 무료 오락용 · 유료 결제 없음 · 현금/상품/경품 없음 · 개인정보 직접 수집 없음(이용 통계 GA4·광고 쿠키 사용) · 기록·설정은 이 기기에 저장 · Google 로그인(선택) 시 닉네임·누적 승수만 커뮤니티 랭킹에 동기화 · 자체 제작 그래픽·Web Audio 합성음(외부 자산 0).</span>
+  </footer>
+</div>
+
+<!-- 커뮤니티 랭킹 모달 -->
+<div class="pg-modal" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle" hidden>
+  <div class="pg-modal-card">
+    <h2 id="rankModalTitle">🏆 보기왕 윷 대결 · 커뮤니티 랭킹</h2>
+    <p><b>누적 승수</b> 기준 TOP 10이에요. Google 로그인 이용자의 커뮤니티 기록(서버 검증 없는 커뮤니티 기록 · 본인 행은 <b>나</b> 배지). 내 기기 기록은 로비 <b>🏆 내 최고기록</b>과 결과 화면에 표시돼요.</p>
+    <ol class="rec-list" id="globalList" aria-live="polite"></ol>
+    <div class="pg-modal-actions">
+      <button type="button" class="pg-btn primary" id="closeRankBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/playground-shared.js"></script>
+<script src="assets/playground-auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PG = window.Playground;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ───────────── 상수 (제작 규칙 + 교차검토 보완 4건: 초과 완주 클램핑·윷·모만 추가 턴·총 던지기 표기·배/등 범례) ───────────── */
+  var APP_VERSION = 'v1.0.0';
+  var RENDER_TAG = 'yut-race-v1.0.0';
+  var REC_KEY = 'pg_records_v1', GAME_KEY = 'yut_race', BOARD_ID = 'yut_race';
+  var BOARD_KEY = 'pg_board_' + GAME_KEY;
+  var MUTE_KEY = 'yr_mute_v1';
+
+  var GOAL = 20;                 /* 20칸 완주 (초과분은 20으로 클램핑 — 보완 ①) */
+  var STICK_COUNT = 4;
+  var NAMES = { 1: '도', 2: '개', 3: '걸', 4: '윷', 5: '모' };
+  /* 배(앞면 🟫) 개수 → 칸 수: 1=도, 2=개, 3=걸, 4=윷, 0=모 */
+  var STEPS_BY_FRONT = { 0: 5, 1: 1, 2: 2, 3: 3, 4: 4 };
+  var PROB_TEXT = { 1: '25%', 2: '37.5%', 3: '25%', 4: '6.25%', 5: '6.25%' };
+  var AI_DELAY_MS = 700;         /* AI 기본 턴 간격 */
+  var AI_EXTRA_DELAY_MS = 900;   /* AI 윷·모 추가 턴 간격 */
+  var START_DEBOUNCE_MS = 300;
+  var RESTART_COOLDOWN_MS = 700;
+
+  /* ───────────── 상태 ───────────── */
+  var mode = 'lobby';             /* lobby | playing | over */
+  var MANUAL = false;             /* 검증용: setTimeout 대신 debug.advance로만 진행 */
+  var vclock = 0, timers = [];
+  var nextRolls = [];             /* 검증용: 다음 윷 배(앞) 개수 큐 */
+  var pos = [0, 0];               /* 0 = 나(🧑) · 1 = AI(🤖) */
+  var throws = 0, myThrows = 0, aiThrows = 0, myCaptures = 0, aiCaptures = 0;
+  var turn = 0;                   /* 0 = 나 · 1 = AI */
+  var playing = false, busy = false;
+  var endedAt = -1e9, lastStartAt = -1e9;
+  var resultView = null;
+  var cells = [];
+
+  /* ───────────── 사운드 ───────────── */
+  var audioCtx = null, masterGain = null;
+  var muted = false;
+  try { muted = window.localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+  function ensureAudio() {
+    if (audioCtx) { if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} } return audioCtx; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 0.55;
+      masterGain.connect(audioCtx.destination);
+    } catch (e) { audioCtx = null; masterGain = null; }
+    return audioCtx;
+  }
+  function tone(freq, dur, type, gain, delay, slideTo) {
+    var ac = ensureAudio(); if (!ac || !masterGain) return;
+    try {
+      var at = ac.currentTime + (delay || 0);
+      var o = ac.createOscillator(); var g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, at);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), at + dur);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain || 0.2), at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(masterGain);
+      o.start(at); o.stop(at + dur + 0.03);
+    } catch (e) {}
+  }
+  function noise(dur, gain, freq, delay, q) {
+    var ac = ensureAudio(); if (!ac || !masterGain) return;
+    try {
+      var at = ac.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq || 1200; flt.Q.value = q || 0.9;
+      var g = ac.createGain(); g.gain.setValueAtTime(gain || 0.2, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      src.connect(flt); flt.connect(g); g.connect(masterGain);
+      src.start(at);
+    } catch (e) {}
+  }
+  var sfx = {
+    start: function () { tone(523, 0.1, 'sine', 0.16); tone(659, 0.14, 'sine', 0.18, 0.09); },
+    roll: function () { noise(0.05, 0.16, 1900, 0, 1.4); noise(0.05, 0.13, 1500, 0.06, 1.4); noise(0.06, 0.12, 2100, 0.13, 1.4); noise(0.05, 0.1, 1700, 0.2, 1.4); },
+    step: function () { tone(660, 0.09, 'triangle', 0.14); tone(880, 0.12, 'triangle', 0.13, 0.07); },
+    extra: function () { tone(784, 0.12, 'triangle', 0.18); tone(1046, 0.22, 'sine', 0.16, 0.09); },
+    capture: function () { tone(220, 0.26, 'sawtooth', 0.16, 0, 90); noise(0.16, 0.16, 700, 0, 1.1); tone(523, 0.2, 'triangle', 0.14, 0.12); },
+    win: function () { tone(523, 0.14, 'triangle', 0.22); tone(659, 0.14, 'triangle', 0.22, 0.12); tone(784, 0.14, 'triangle', 0.22, 0.24); tone(1046, 0.34, 'triangle', 0.24, 0.36); tone(1318, 0.5, 'sine', 0.16, 0.38); },
+    lose: function () { tone(440, 0.2, 'triangle', 0.18); tone(349, 0.22, 'triangle', 0.16, 0.16); tone(262, 0.36, 'sine', 0.16, 0.34); }
+  };
+  function vibrate(p) { try { if (navigator.vibrate && !muted) navigator.vibrate(p); } catch (e) {} }
+  function renderMute() {
+    var b = $('muteBtn'); if (!b) return;
+    b.textContent = muted ? '🔇' : '🔊';
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    b.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  }
+
+  /* ───────────── 가상 타이머 (검증 MANUAL 모드에서 결정적 진행) ───────────── */
+  function schedule(fn, delay) {
+    if (MANUAL) { timers.push({ at: vclock + Math.max(0, Number(delay) || 0), fn: fn }); return; }
+    window.setTimeout(fn, delay);
+  }
+  function clearTimers() { timers = []; }
+
+  /* ───────────── 기록 (localStorage pg_records_v1 → games.yut_race · Math.max/누적) ───────────── */
+  function save(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function readRecords() {
+    try {
+      var raw = window.localStorage.getItem(REC_KEY);
+      var obj = raw ? JSON.parse(raw) : null;
+      if (!obj || typeof obj !== 'object') obj = {};
+      if (!obj.games || typeof obj.games !== 'object') obj.games = {};
+      return obj;
+    } catch (e) { return { games: {} }; }
+  }
+  function readGameRecord() {
+    var all = readRecords();
+    var g = all.games[GAME_KEY];
+    if (g && typeof g === 'object') return g;
+    /* 기존 단독 저장 위치(pg_records_v1.yut_race = {wins,games,bestThrows}) 호환 */
+    var legacy = all[GAME_KEY];
+    if (legacy && typeof legacy === 'object' && (Number(legacy.games) > 0 || Number(legacy.wins) > 0)) {
+      var lw = Math.max(0, Math.floor(Number(legacy.wins) || 0));
+      var lg = Math.max(0, Math.floor(Number(legacy.games) || 0));
+      var lb = Math.max(0, Math.floor(Number(legacy.bestThrows) || 0));
+      return { wins: lw, games: lg, bestThrows: lb, best: lw, bestScore: lw, plays: lg };
+    }
+    return null;
+  }
+  function writeGameRecord(rec) {
+    var all = readRecords();
+    all.games[GAME_KEY] = rec;
+    save(REC_KEY, JSON.stringify(all));
+  }
+  function kstDate() {
+    try { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); } catch (e) { return ''; }
+  }
+  function dateShort(s) {
+    if (!s) return '';
+    var d = new Date(s); if (isNaN(d.getTime())) return '';
+    return ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2);
+  }
+  function winRateText(wins, games) {
+    if (!games) return '0%';
+    return Math.round((wins / games) * 100) + '%';
+  }
+  function readDeviceBoard() {
+    try {
+      var b = JSON.parse(window.localStorage.getItem(BOARD_KEY) || '[]');
+      return Array.isArray(b) ? b : [];
+    } catch (e) { return []; }
+  }
+  function saveRunRecord(winner, aborted) {
+    var cur = readGameRecord() || {};
+    var nowIso = new Date().toISOString();
+    var prevWins = Math.max(0, Math.floor(Number(cur.wins) || 0));
+    var prevGames = Math.max(0, Math.floor(Number(cur.games) || 0));
+    var prevBest = Math.max(0, Math.floor(Number(cur.bestThrows) || 0));   /* 0 = 아직 승리 없음 */
+    var won = winner === 0 && !aborted;
+    var wins = prevWins + (won ? 1 : 0);
+    var games = prevGames + (aborted ? 0 : 1);
+    var bestThrows = prevBest;
+    var isNewBest = false;
+    if (won) {
+      if (!prevBest || throws < prevBest) { bestThrows = throws; isNewBest = true; }
+    }
+    var history = Array.isArray(cur.history) ? cur.history.slice() : [];
+    history.push({ win: won, aborted: !!aborted, throws: throws, myThrows: myThrows, aiThrows: aiThrows, captures: myCaptures, date: nowIso });
+    history = history.slice(-10);
+    var rec = {
+      best: wins, bestScore: wins, last: throws, lastScore: throws, plays: games,
+      wins: wins, games: games, winRate: games ? Math.round((wins / games) * 100) : 0,
+      bestThrows: bestThrows, lastWon: won, lastThrows: throws,
+      bestDate: isNewBest ? nowIso : (cur.bestDate || ''),
+      lastPlayedAt: nowIso, updatedAt: nowIso,
+      history: history
+    };
+    writeGameRecord(rec);
+    /* 기기 리더보드 pg_board_yut_race — 승리한 판만 최단 승리(총 던지기 오름차순) TOP 5 · KST 날짜 +9h */
+    if (won) {
+      var board = readDeviceBoard();
+      board.push({ throws: throws, myThrows: myThrows, captures: myCaptures, date: kstDate() });
+      board.sort(function (a, c) { return (Number(a.throws) || 0) - (Number(c.throws) || 0); });
+      save(BOARD_KEY, JSON.stringify(board.slice(0, 5)));
+    }
+    return { rec: rec, isNewBest: isNewBest, prevWins: prevWins, prevBest: prevBest };
+  }
+  function resetRecords() {
+    var all = readRecords();
+    try { delete all.games[GAME_KEY]; } catch (e) { all.games[GAME_KEY] = null; delete all.games[GAME_KEY]; }
+    try { delete all[GAME_KEY]; } catch (e) {}
+    save(REC_KEY, JSON.stringify(all));
+    try { window.localStorage.removeItem(BOARD_KEY); } catch (e) {}
+    renderBestBoard(); renderBestChip();
+    return readGameRecord();
+  }
+
+  /* ───────────── UI 렌더 ───────────── */
+  function renderBestChip() {
+    var rec = readGameRecord();
+    var b = rec ? Math.max(0, Math.floor(Number(rec.bestThrows) || 0)) : 0;
+    var w = rec ? Math.max(0, Math.floor(Number(rec.wins) || 0)) : 0;
+    var el = $('bestChip'); if (!el) return;
+    el.textContent = b > 0 ? ('🏆 최단 승리 ' + b + '회 · ' + w + '승') : (w > 0 ? ('🏆 누적 ' + w + '승') : '🏆 최단 승리 —');
+  }
+  function renderBestBoard() {
+    var rec = readGameRecord();
+    var grid = $('bestGrid'), emptyLine = $('best');
+    if (!grid) return;
+    grid.innerHTML = '';
+    var wins = rec ? Math.max(0, Math.floor(Number(rec.wins) || 0)) : 0;
+    var games = rec ? Math.max(0, Math.floor(Number(rec.games) || 0)) : 0;
+    var best = rec ? Math.max(0, Math.floor(Number(rec.bestThrows) || 0)) : 0;
+    if (rec && games > 0) {
+      if (emptyLine) emptyLine.textContent = wins + '승 ' + (games - wins) + '패 · 승률 ' + winRateText(wins, games) + ' · ' + games + '판';
+      var cellsData = [
+        { label: '누적 승수', value: wins + '승', sub: '승률 ' + winRateText(wins, games) },
+        { label: '최단 승리', value: best > 0 ? (best + '회') : '—', sub: rec.bestDate ? dateShort(rec.bestDate) : '' },
+        { label: '플레이', value: games + '판', sub: '' }
+      ];
+      cellsData.forEach(function (c) {
+        var d = document.createElement('div'); d.className = 'best-cell';
+        var b = document.createElement('b'); b.textContent = c.value;
+        var s = document.createElement('span'); s.textContent = c.label + (c.sub ? ' · ' + c.sub : '');
+        d.appendChild(b); d.appendChild(s); grid.appendChild(d);
+      });
+    } else if (emptyLine) {
+      emptyLine.textContent = '아직 기록이 없어요';
+    }
+    var ol = $('board-list');
+    if (ol) {
+      var list = readDeviceBoard();
+      if (list.length) {
+        ol.innerHTML = list.map(function (x, i) {
+          return '<li class="' + (i === 0 ? 'top' : '') + '"><span class="b-rank">' + (i === 0 ? '👑' : (i + 1)) + '</span>' +
+            '<span>총 ' + Math.max(0, Math.floor(Number(x.throws) || 0)) + '회 던지기 <span class="me">나</span></span>' +
+            '<small>' + String(x.date || '') + '</small></li>';
+        }).join('');
+      } else {
+        ol.innerHTML = '<li class="rec-empty">아직 승리 기록이 없어요</li>';
+      }
+    }
+  }
+  function setMsg(text, cls) {
+    var el = $('msg'); if (!el) return;
+    el.textContent = text;
+    el.className = cls || '';
+  }
+  function renderBoard() {
+    cells.forEach(function (c, i) {
+      var n = i + 1;
+      var s = '';
+      if (pos[0] === n) s += '🧑';
+      if (pos[1] === n) s += '🤖';
+      c.querySelector('.p').textContent = s;
+      c.classList.toggle('me', pos[0] === n);
+      c.classList.toggle('ai', pos[1] === n);
+      c.classList.toggle('both', pos[0] === n && pos[1] === n);
+    });
+    var st = $('startTokens');
+    if (st) {
+      var t = '';
+      if (pos[0] === 0) t += '🧑';
+      if (pos[1] === 0) t += '🤖';
+      st.textContent = t || '—';
+    }
+  }
+  function render() {
+    renderBoard();
+    var mp = $('myPos'), ap = $('aiPos'), tu = $('turns');
+    if (mp) mp.textContent = String(Math.min(pos[0], GOAL));
+    if (ap) ap.textContent = String(Math.min(pos[1], GOAL));
+    if (tu) tu.textContent = '총 던지기 ' + throws + '회';
+  }
+  function popCell(n) {
+    var c = cells[n - 1]; if (!c) return;
+    c.classList.remove('pop');
+    void c.offsetWidth;
+    c.classList.add('pop');
+    schedule(function () { try { c.classList.remove('pop'); } catch (e) {} }, 340);
+  }
+  function animateSticks() {
+    var s = $('sticks'); if (!s) return;
+    s.classList.remove('roll'); void s.offsetWidth; s.classList.add('roll');
+    schedule(function () { try { s.classList.remove('roll'); } catch (e) {} }, 400);
+  }
+  function renderMode() {
+    var isPlaying = mode === 'playing';
+    var lobby = $('lobbyView'), gv = $('gameView'), rv = $('resultView');
+    if (lobby) lobby.hidden = mode !== 'lobby';
+    if (gv) gv.hidden = !isPlaying;
+    if (rv) rv.hidden = mode !== 'over';
+    document.body.classList.toggle('mode-playing', isPlaying);
+    document.body.classList.toggle('mode-lobby', mode === 'lobby');
+    document.body.classList.toggle('mode-over', mode === 'over');
+  }
+  function setBtn(enabled, text) {
+    var b = $('btn'); if (!b) return;
+    b.disabled = !enabled;
+    if (text) b.textContent = text;
+  }
+
+  /* ───────────── 윷 던지기·이동 ───────────── */
+  function frontsFromRandom() {
+    var f = 0;
+    for (var i = 0; i < STICK_COUNT; i++) { if (Math.random() < 0.5) f++; }
+    return f;
+  }
+  function rollYut() {
+    var front = nextRolls.length ? Number(nextRolls.shift()) : frontsFromRandom();
+    front = Math.max(0, Math.min(STICK_COUNT, Math.floor(front)));
+    /* 배가 앞쪽으로 몰리지 않게 섞어 보여줌(앞면 개수는 동일) — 이모지 코드 유닛이 아닌 토큰 단위로 섞음 */
+    var arr = [];
+    for (var i = 0; i < STICK_COUNT; i++) arr.push(i < front ? '🟫' : '🪵');
+    for (var j = arr.length - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var tmp = arr[j]; arr[j] = arr[k]; arr[k] = tmp;
+    }
+    var el = $('sticks'); if (el) el.textContent = arr.join('');
+    var steps = STEPS_BY_FRONT[front];
+    return { front: front, steps: steps, name: NAMES[steps] };
+  }
+  function doThrow(who) {
+    if (!playing) return;
+    var roll = rollYut();
+    animateSticks();
+    throws++; if (who === 0) myThrows++; else aiThrows++;
+    sfx.roll();
+    var label = who === 0 ? '🧑 나' : '🤖 AI';
+    var m = label + ' — ' + roll.name + '! ' + roll.steps + '칸 전진';
+    pos[who] += roll.steps;
+    if (pos[who] >= GOAL) {
+      pos[who] = GOAL;               /* 20칸 초과 완주 클램핑 — 보완 ① */
+      render(); popCell(GOAL);
+      setMsg(m + ' · 🏁 완주!', who === 0 ? 'win' : 'lose');
+      sfx.step();
+      finish(who, false);
+      return;
+    }
+    var captured = false;
+    if (pos[who] === pos[1 - who] && pos[who] > 0) {
+      pos[1 - who] = 0; captured = true;
+      if (who === 0) myCaptures++; else aiCaptures++;
+      m += ' · 상대 잡았다! 출발점으로 💥';
+      sfx.capture(); vibrate([15, 30, 15]);
+    } else {
+      sfx.step(); vibrate(8);
+    }
+    var extra = roll.steps >= 4;      /* 윷·모만 추가 턴 (잡아도 추가 턴 없음) — 보완 ② */
+    if (extra) m += ' · 한 번 더 던져요!';
+    setMsg(m, captured ? 'cap' : (extra ? 'extra' : ''));
+    render(); popCell(pos[who]);
+    if (extra) {
+      if (who === 0) { busy = false; setBtn(true, '🎲 윷 던지기'); }
+      else { schedule(function () { if (playing && turn === 1) doThrow(1); }, AI_EXTRA_DELAY_MS); }
+      return;
+    }
+    turn = 1 - who;
+    if (turn === 1) {
+      busy = true; setBtn(false, '🤖 AI 던지는 중…');
+      schedule(function () { if (playing && turn === 1) doThrow(1); }, AI_DELAY_MS);
+    } else {
+      busy = false; setBtn(true, '🎲 윷 던지기');
+    }
+  }
+  function playerThrow() {
+    if (mode !== 'playing' || !playing) return;
+    if (turn !== 0 || busy) return;
+    busy = true; setBtn(false, '🤖 AI 던지는 중…');
+    doThrow(0);
+  }
+
+  /* ───────────── 게임 시작·종료 ───────────── */
+  function begin() {
+    if (playing) return false;
+    if (performance.now() - endedAt < RESTART_COOLDOWN_MS) return false;
+    clearTimers(); vclock = 0;
+    pos = [0, 0]; throws = 0; myThrows = 0; aiThrows = 0; myCaptures = 0; aiCaptures = 0;
+    turn = 0; busy = false; playing = true;
+    resultView = null;
+    mode = 'playing';
+    var st = $('sticks'); if (st) st.textContent = '🪵🪵🪵🪵';
+    setBtn(true, '🎲 윷 던지기');
+    renderMode(); render();
+    setMsg('윷 던지기 버튼을 눌러주세요', '');
+    try { PG.track('yr_start', { source: 'button' }); } catch (e) {}
+    sfx.start(); ensureAudio();
+    try { window.scrollTo(0, 0); } catch (e) {}
+    return true;
+  }
+  function retry() {
+    if (mode !== 'over') return false;
+    return begin();
+  }
+  function toLobby() {
+    if (mode === 'lobby') return;
+    clearTimers(); playing = false; busy = false;
+    mode = 'lobby';
+    renderMode(); renderBestBoard(); renderBestChip(); render();
+    setMsg('윷 던지기 버튼을 눌러주세요', '');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function finish(winner, aborted) {
+    if (!playing) return;
+    playing = false; busy = false;
+    clearTimers();
+    endedAt = performance.now();
+    var saved = saveRunRecord(winner, aborted);
+    var rec = saved.rec;
+    var won = winner === 0 && !aborted;
+    resultView = {
+      win: won, aborted: !!aborted, winner: winner,
+      throws: throws, myThrows: myThrows, aiThrows: aiThrows,
+      myCaptures: myCaptures, aiCaptures: aiCaptures,
+      pos: [pos[0], pos[1]],
+      wins: rec.wins, games: rec.games, bestThrows: rec.bestThrows,
+      newBest: saved.isNewBest, prevBest: saved.prevBest,
+      winRate: rec.winRate, date: new Date().toISOString()
+    };
+    if (!aborted) {
+      setMsg(won ? ('🎉 승리! 총 ' + throws + '회 던지기 만에 완주했어요') : '🤖 AI 승리… 한 판 더 도전해요!', won ? 'win' : 'lose');
+    }
+    mode = 'over';
+    renderMode(); renderBestChip(); renderBestBoard(); render();
+    fillResultUI(); drawResultCard();
+    if (won) sfx.win(); else if (!aborted) sfx.lose();
+    try { PG.track('yr_finish', { win: won ? 1 : 0, throws: throws, my_throws: myThrows, captures: myCaptures, aborted: aborted ? 1 : 0 }); } catch (e) {}
+    if (!aborted && window.PlaygroundAuth && rec.wins > 0) {
+      try {
+        window.PlaygroundAuth.reportResult({
+          boardId: BOARD_ID, score: Math.max(0, Math.floor(rec.wins)),
+          meta: { games: rec.games, best_throws: rec.bestThrows, win_rate: rec.winRate, last_win: won ? 1 : 0 },
+          revived: false
+        });
+      } catch (e) {}
+    }
+    try { $('resultView').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+  function giveUp() {
+    if (mode !== 'playing') return;
+    finish(-1, true);
+  }
+
+  function fillResultUI() {
+    var r = resultView; if (!r) return;
+    var badge = $('resGrade');
+    badge.textContent = r.aborted ? '🚪 중도 종료' : (r.win ? '🎉 승리!' : '🤖 AI 승리');
+    badge.classList.toggle('lose', !r.win);
+    var scoreEl = $('resScore');
+    scoreEl.innerHTML = (r.aborted ? '중도 종료' : (r.win ? '승리' : '패배')) + '<small>' + (r.aborted ? '기록은 저장되지 않았어요' : ('총 ' + r.throws + '회 던지기')) + '</small>';
+    $('resThrows').textContent = r.throws + '회';
+    $('resMyThrows').textContent = r.myThrows + '회';
+    $('resCaptures').textContent = r.myCaptures + '번';
+    $('resBestThrows').textContent = r.bestThrows > 0 ? (r.bestThrows + '회') : '—';
+    var rib = $('bestRibbon');
+    if (r.newBest) { rib.hidden = false; rib.textContent = '🏆 NEW 최단 승리! 총 ' + r.bestThrows + '회'; }
+    else { rib.hidden = true; }
+    var note = r.aborted
+      ? '중도 종료 — 이 판은 기록에 저장되지 않았어요.'
+      : ((r.win ? '내가 먼저 20칸 완주! ' : 'AI가 먼저 20칸 완주… ') +
+        '내 던지기 ' + r.myThrows + '회 · AI 던지기 ' + r.aiThrows + '회 · 내 잡기 ' + r.myCaptures + '번 · AI 잡기 ' + r.aiCaptures + '번' +
+        ' · 누적 ' + r.wins + '승 / ' + r.games + '판 (승률 ' + r.winRate + '%)' +
+        (r.win ? (r.newBest ? ' · 최단 승리 기록 경신! (이전 ' + (r.prevBest ? r.prevBest + '회' : '없음') + ')' : ' · 최단 승리 ' + r.bestThrows + '회') : ''));
+    $('resNote').textContent = note;
+  }
+
+  /* ───────────── 결과 카드 (1080×1350 PNG) ───────────── */
+  var CARD_FONT = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+  var EMOJI_FONT = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+  function rrPath(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+  function drawResultCard() {
+    var r = resultView; if (!r) return;
+    var cv = $('resultCanvas'); if (!cv) return;
+    var c = cv.getContext('2d'); if (!c) return;
+    var W = 1080, H = 1350;
+    c.clearRect(0, 0, W, H);
+    var bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#120b2c'); bg.addColorStop(0.5, '#2b1a5e'); bg.addColorStop(1, '#0b1030');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    var rg = c.createRadialGradient(W * 0.85, H * 0.14, 10, W * 0.85, H * 0.14, 420);
+    rg.addColorStop(0, 'rgba(255,213,79,.34)'); rg.addColorStop(1, 'rgba(255,213,79,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    var rg2 = c.createRadialGradient(W * 0.12, H * 0.86, 10, W * 0.12, H * 0.86, 460);
+    rg2.addColorStop(0, 'rgba(134,239,172,.18)'); rg2.addColorStop(1, 'rgba(134,239,172,0)');
+    c.fillStyle = rg2; c.fillRect(0, 0, W, H);
+    var sparks = [[92, 210, 6], [208, 120, 4], [316, 250, 5], [742, 110, 5], [905, 232, 6], [988, 120, 4], [150, 470, 4], [952, 520, 5], [70, 720, 4], [1010, 760, 4], [180, 980, 5], [900, 1000, 4]];
+    c.fillStyle = 'rgba(255,236,179,.8)';
+    for (var s = 0; s < sparks.length; s++) { c.beginPath(); c.arc(sparks[s][0], sparks[s][1], sparks[s][2], 0, Math.PI * 2); c.fill(); }
+    c.strokeStyle = 'rgba(255,213,79,.55)'; c.lineWidth = 4; rrPath(c, 26, 26, W - 52, H - 52, 44); c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#ffe082'; c.font = '800 26px ' + CARD_FONT;
+    c.fillText('STEP·BY·STEP 놀이터 · 내기·뽑기', W / 2, 100);
+    c.fillStyle = '#ffffff'; c.font = '900 54px ' + CARD_FONT;
+    c.fillText('🎲 보기왕 윷 대결', W / 2, 172);
+    /* 결과 배지 */
+    var gTxt = r.aborted ? '🚪 중도 종료' : (r.win ? '🎉 승리!' : '🤖 AI 승리');
+    c.font = '900 46px ' + CARD_FONT;
+    var gw = Math.min(920, c.measureText(gTxt).width + 96);
+    var ggd = c.createLinearGradient(W / 2 - gw / 2, 0, W / 2 + gw / 2, 0);
+    if (r.win) { ggd.addColorStop(0, '#fff3c4'); ggd.addColorStop(0.55, '#ffd54f'); ggd.addColorStop(1, '#ffb300'); }
+    else { ggd.addColorStop(0, '#e2e8f0'); ggd.addColorStop(0.55, '#94a3b8'); ggd.addColorStop(1, '#64748b'); }
+    c.fillStyle = ggd; rrPath(c, W / 2 - gw / 2, 208, gw, 84, 42); c.fill();
+    c.fillStyle = r.win ? '#2a1a06' : '#0f172a'; c.fillText(gTxt, W / 2, 267);
+    if (r.newBest) {
+      c.font = '900 30px ' + CARD_FONT;
+      var nbTxt = '🏆 NEW 최단 승리 ' + r.bestThrows + '회';
+      var nw = c.measureText(nbTxt).width + 70;
+      c.fillStyle = '#34d399'; rrPath(c, W / 2 - nw / 2, 306, nw, 46, 23); c.fill();
+      c.fillStyle = '#052e16'; c.fillText(nbTxt, W / 2, 339);
+    }
+    /* 총 던지기 */
+    c.fillStyle = '#fde047'; c.font = '900 168px ' + CARD_FONT;
+    c.fillText(String(r.throws), W / 2, 548);
+    c.fillStyle = '#ffffff'; c.font = '900 40px ' + CARD_FONT;
+    c.fillText('회 던지기', W / 2, 600);
+    /* 미니 윷판 5×4 */
+    var bx = 78, by = 632, bw = (W - 156 - 4 * 12) / 5, bh = 54;
+    for (var n = 1; n <= GOAL; n++) {
+      var col = (n - 1) % 5, row = Math.floor((n - 1) / 5);
+      var cx = bx + col * (bw + 12), cy = by + row * (bh + 10);
+      c.fillStyle = n === GOAL ? 'rgba(255,213,79,.92)' : 'rgba(12,10,44,.6)';
+      rrPath(c, cx, cy, bw, bh, 12); c.fill();
+      c.strokeStyle = n === GOAL ? 'rgba(255,255,255,.7)' : 'rgba(255,213,79,.4)'; c.lineWidth = 2.5; rrPath(c, cx, cy, bw, bh, 12); c.stroke();
+      var tok = (r.pos[0] === n ? '🧑' : '') + (r.pos[1] === n ? '🤖' : '');
+      if (tok) { c.font = '30px ' + EMOJI_FONT; c.fillText(tok, cx + bw / 2, cy + 38); }
+      else { c.fillStyle = n === GOAL ? '#5b3b05' : 'rgba(207,199,232,.65)'; c.font = '800 18px ' + CARD_FONT; c.fillText(n === GOAL ? '🏁' : String(n), cx + bw / 2, cy + 34); }
+    }
+    /* 요약 4칸 */
+    var st = [['총 던지기', r.throws + '회'], ['내 던지기', r.myThrows + '회'], ['내 잡기', r.myCaptures + '번'], ['누적 승수', r.wins + '승']];
+    var sw = (W - 120 - 3 * 14) / 4;
+    for (var k = 0; k < 4; k++) {
+      var sx = 60 + k * (sw + 14);
+      c.fillStyle = 'rgba(12,10,44,.6)'; rrPath(c, sx, 920, sw, 104, 22); c.fill();
+      c.strokeStyle = 'rgba(255,213,79,.55)'; c.lineWidth = 3; rrPath(c, sx, 920, sw, 104, 22); c.stroke();
+      c.fillStyle = '#fde047'; c.font = '900 42px ' + CARD_FONT; c.fillText(st[k][1], sx + sw / 2, 978);
+      c.fillStyle = '#ffe082'; c.font = '800 23px ' + CARD_FONT; c.fillText(st[k][0], sx + sw / 2, 1012);
+    }
+    /* 한마디 */
+    c.fillStyle = '#ffffff'; c.font = '900 32px ' + CARD_FONT;
+    c.fillText(r.win ? '윷·모만 한 번 더! 같은 칸에 도착하면 상대를 출발점으로 💥' : '잡아도 추가 턴 없음 · 윷·모만 한 번 더!', W / 2, 1078);
+    c.fillStyle = '#ffe082'; c.font = '800 26px ' + CARD_FONT;
+    c.fillText('stepbystep-sketch.github.io/playground/yut-race.html', W / 2, 1136);
+    c.fillStyle = '#bbf7d0'; c.font = '800 24px ' + CARD_FONT;
+    c.fillText('무료 · 100% 무제한 · 설치 없음 · ' + new Date(r.date).toLocaleDateString('ko-KR'), W / 2, 1180);
+    c.fillStyle = 'rgba(255,213,79,.16)'; rrPath(c, 76, 1210, W - 152, 80, 40); c.fill();
+    c.strokeStyle = 'rgba(255,213,79,.6)'; c.lineWidth = 3; rrPath(c, 76, 1210, W - 152, 80, 40); c.stroke();
+    c.fillStyle = '#ffffff'; c.font = '900 28px ' + CARD_FONT;
+    c.fillText('🎲 윷 던져 AI보다 먼저 20칸 완주! · 최단 승리 기록 도전', W / 2, 1260);
+  }
+
+  /* ───────────── 랭킹 모달 ───────────── */
+  var rankOpen = false;
+  function openRank() {
+    rankOpen = true;
+    var m = $('rankModal'); m.hidden = false; m.classList.add('open');
+    var ol = $('globalList');
+    if (window.PlaygroundAuth) window.PlaygroundAuth.renderLeaderboard(ol, BOARD_ID);
+    else ol.innerHTML = '<li class="rec-empty">커뮤니티 랭킹을 불러오지 못했어요 — 지금은 내 기기 기록만 표시돼요.</li>';
+  }
+  function closeRank() {
+    rankOpen = false;
+    var m = $('rankModal'); m.hidden = true; m.classList.remove('open');
+  }
+
+  /* ───────────── 이벤트 바인딩 ───────────── */
+  function bind() {
+    var startBtn = $('startBtn');
+    if (startBtn) startBtn.addEventListener('click', function () {
+      var now = Date.now();
+      if (now - lastStartAt < START_DEBOUNCE_MS) return;
+      lastStartAt = now;
+      begin();
+    });
+    var retryBtn = $('retryBtn');
+    if (retryBtn) retryBtn.addEventListener('click', function () {
+      var now = Date.now();
+      if (now - lastStartAt < START_DEBOUNCE_MS) return;
+      lastStartAt = now;
+      retry();
+    });
+    $('lobbyBtn').addEventListener('click', toLobby);
+    $('exitBtn').addEventListener('click', giveUp);
+    $('muteBtn').addEventListener('click', function () {
+      muted = !muted; save(MUTE_KEY, muted ? '1' : '0');
+      if (masterGain) masterGain.gain.value = muted ? 0 : 0.55;
+      renderMute();
+    });
+    $('btn').addEventListener('click', function () { playerThrow(); });
+    document.addEventListener('keydown', function (e) {
+      if (mode !== 'playing') {
+        if (e.key === 'Escape' && rankOpen) closeRank();
+        return;
+      }
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); playerThrow(); }
+    });
+    $('saveCardBtn').addEventListener('click', function () {
+      if (!resultView) return;
+      var fname = 'yut-race-' + (resultView.win ? '승리-' : '') + resultView.throws + '회-' + kstDate() + '.png';
+      try { PG.track('yr_card_save', { method: 'download', win: resultView.win ? 1 : 0, throws: resultView.throws }); } catch (e) {}
+      PG.downloadCanvas($('resultCanvas'), fname).then(function (res) {
+        if (res && res.ok) PG.showToast('결과 카드 PNG(1080×1350)를 저장했어요!', 2200);
+      });
+    });
+    $('shareBtn').addEventListener('click', function () {
+      if (!resultView) return;
+      var fname = 'yut-race-' + resultView.throws + '회.png';
+      var text = '🎲 보기왕 윷 대결 — ' + (resultView.win ? '승리!' : 'AI 승리') + ' · 총 ' + resultView.throws + '회 던지기 (내 던지기 ' + resultView.myThrows + '회·잡기 ' + resultView.myCaptures + '번) ' + location.href.split('#')[0];
+      try { PG.track('yr_card_save', { method: 'share', win: resultView.win ? 1 : 0, throws: resultView.throws }); } catch (e) {}
+      PG.shareResultCard($('resultCanvas'), { filename: fname, title: '보기왕 윷 대결', text: text, content: 'result_card' }).then(function (res) {
+        if (res && res.ok) PG.showToast(res.method === 'native' ? '공유 시트를 열었어요!' : '결과 카드를 저장하고 문구를 복사했어요!', 2200);
+      });
+    });
+    $('openRankBtn').addEventListener('click', openRank);
+    $('rankBtnResult').addEventListener('click', openRank);
+    $('closeRankBtn').addEventListener('click', closeRank);
+    $('rankModal').addEventListener('click', function (e) { if (e.target === $('rankModal')) closeRank(); });
+    window.addEventListener('beforeunload', function () { clearTimers(); });
+    if (window.PlaygroundAuth && window.PlaygroundAuth.onRecordsMerged) {
+      window.PlaygroundAuth.onRecordsMerged(function () { renderBestChip(); renderBestBoard(); });
+    }
+  }
+
+  /* ───────────── 검증용 디버그 API ───────────── */
+  function snapshot() {
+    return {
+      mode: mode, manual: MANUAL, playing: playing, busy: busy, turn: turn,
+      pos: [pos[0], pos[1]],
+      throws: throws, myThrows: myThrows, aiThrows: aiThrows, myCaptures: myCaptures, aiCaptures: aiCaptures,
+      msg: $('msg') ? $('msg').textContent : '', msgClass: $('msg') ? $('msg').className : '',
+      sticks: $('sticks') ? $('sticks').textContent : '',
+      myPosText: $('myPos') ? $('myPos').textContent : '', aiPosText: $('aiPos') ? $('aiPos').textContent : '',
+      turnsText: $('turns') ? $('turns').textContent : '',
+      btnText: $('btn') ? $('btn').textContent : '', btnDisabled: $('btn') ? $('btn').disabled : null,
+      lobbyHidden: $('lobbyView') ? $('lobbyView').hidden : null,
+      gameHidden: $('gameView') ? $('gameView').hidden : null,
+      resultHidden: $('resultView') ? $('resultView').hidden : null,
+      bestChip: $('bestChip') ? $('bestChip').textContent : '',
+      bestText: $('best') ? $('best').textContent : '',
+      deviceBoard: readDeviceBoard(),
+      records: readGameRecord(),
+      restartBlocked: (performance.now() - endedAt) < RESTART_COOLDOWN_MS,
+      result: resultView ? JSON.parse(JSON.stringify(resultView)) : null
+    };
+  }
+  function advance(ms) {
+    var target = vclock + Math.max(0, Number(ms) || 0);
+    var guard = 0;
+    while (guard++ < 2000) {
+      timers.sort(function (a, b) { return a.at - b.at; });
+      var t = timers[0];
+      if (!t || t.at > target) break;
+      vclock = Math.max(vclock, t.at);
+      timers.shift();
+      try { t.fn(); } catch (e) {}
+    }
+    vclock = target;
+    return snapshot();
+  }
+  window.__yutDebug = {
+    constants: {
+      APP_VERSION: APP_VERSION, RENDER: RENDER_TAG, GAME_KEY: GAME_KEY, BOARD_ID: BOARD_ID, REC_KEY: REC_KEY, BOARD_KEY: BOARD_KEY,
+      GOAL: GOAL, STICK_COUNT: STICK_COUNT, NAMES: JSON.parse(JSON.stringify(NAMES)), STEPS_BY_FRONT: JSON.parse(JSON.stringify(STEPS_BY_FRONT)),
+      AI_DELAY_MS: AI_DELAY_MS, AI_EXTRA_DELAY_MS: AI_EXTRA_DELAY_MS, START_DEBOUNCE_MS: START_DEBOUNCE_MS, RESTART_COOLDOWN_MS: RESTART_COOLDOWN_MS
+    },
+    snapshot: snapshot,
+    setManual: function (on) { MANUAL = !!on; return MANUAL; },
+    advance: advance,
+    setRolls: function (arr) { nextRolls = Array.isArray(arr) ? arr.slice() : []; return nextRolls.length; },
+    startGame: function () { begin(); return snapshot(); },
+    retry: function () { retry(); return snapshot(); },
+    toLobby: function () { toLobby(); return snapshot(); },
+    throwNow: function () { playerThrow(); return snapshot(); },
+    giveUp: function () { giveUp(); return snapshot(); },
+    stepsForFront: function (f) { return STEPS_BY_FRONT[Number(f)]; },
+    setPositions: function (a, b, t) { pos[0] = Math.max(0, Math.min(GOAL, Number(a) || 0)); pos[1] = Math.max(0, Math.min(GOAL, Number(b) || 0)); if (t === 0 || t === 1) turn = t; render(); return snapshot(); },
+    getRecords: function () { return readGameRecord(); },
+    getDeviceBoard: readDeviceBoard,
+    resetRecords: resetRecords,
+    resultCardDataURL: function () { return $('resultCanvas').toDataURL('image/png'); },
+    openRank: openRank,
+    closeRank: closeRank,
+    kstDate: kstDate,
+    winRateText: function (w, g) { return winRateText(Number(w) || 0, Number(g) || 0); }
+  };
+
+  /* ───────────── 초기화 ───────────── */
+  (function initModuleEnter() {
+    try {
+      var raw = sessionStorage.getItem('pg_pending_module_enter');
+      if (raw) {
+        sessionStorage.removeItem('pg_pending_module_enter');
+        var pending = JSON.parse(raw);
+        if (pending && pending.module === 'yut_race' && pending.t && (Date.now() - pending.t) < 15000) {
+          PG.track('module_enter', { module: 'yut_race', source: pending.source || 'hub' });
+        }
+      }
+    } catch (e) {}
+  })();
+
+  (function initBoard() {
+    var board = $('board'); if (!board) return;
+    for (var i = 1; i <= GOAL; i++) {
+      var d = document.createElement('div');
+      d.className = 'cell' + (i === GOAL ? ' goal' : '');
+      d.setAttribute('data-cell', String(i));
+      var cn = document.createElement('span'); cn.className = 'cn'; cn.textContent = (i === GOAL ? '🏁 완주' : i + '칸');
+      var p = document.createElement('span'); p.className = 'p';
+      d.appendChild(cn); d.appendChild(p);
+      board.appendChild(d); cells.push(d);
+    }
+  })();
+
+  document.body.setAttribute('data-ad-mode', PG.config.adMode);
+  bind();
+  var yEl = $('year'); if (yEl) yEl.textContent = String(new Date().getFullYear());
+  renderMute();
+  renderBestChip();
+  renderBestBoard();
+  renderMode();
+  render();
+  setMsg('윷 던지기 버튼을 눌러주세요', '');
+})();
+</script>
+
+<section class="guide" aria-label="보기왕 윷 대결 소개와 공략"><style>.guide{max-width:760px;margin:32px auto;padding:20px;line-height:1.75;font-size:16px}.guide h2{font-size:22px;margin:0 0 10px}.guide h3{font-size:17px;margin:18px 0 6px}.guide ul{padding-left:20px}.guide nav{margin-top:20px;font-size:14px}.guide a{color:inherit;text-decoration:underline}</style><h2>보기왕 윷 대결 소개</h2><p>새해 윷놀이를 한 사람도 AI와 함께 즐기는 20칸 완주 대결입니다. 윷가락 4개를 던져 나온 칸만큼 내 말을 전진시키고, AI보다 먼저 20칸(🏁 완주)에 도착하면 승리해요. 윷·모가 나오면 한 번 더 던지고, 상대 말과 같은 칸에 도착하면 상대를 출발점으로 돌려보낼 수 있어요.</p><h3>플레이 방법</h3><p>윷 던지기 버튼(또는 스페이스·Enter 키)을 누르면 윷가락 4개가 던져져요. 🟫 배(앞)가 1개면 도(1칸), 2개면 개(2칸), 3개면 걸(3칸), 4개면 윷(4칸), 0개면 모(5칸)입니다. 윷·모만 한 번 더 던지고, 잡아도 추가 턴은 없어요. 내가 먼저 던지고 AI가 이어서 던집니다.</p><h3>공략 팁</h3><ul><li>내 말이 상대보다 1~3칸 앞서면 상대가 같은 칸에 도착해 잡을 수 있으니, 잡기 위험 범위를 기억하세요.</li><li>잡으면 상대를 출발점으로 돌려보내는 큰 이득이지만, 잡아도 추가 턴은 없어요.</li><li>윷·모는 12.5% 확률로 나오는 추가 턴 — 연속 윷·모가 나오면 단숨에 완주까지 노릴 수 있어요.</li><li>20칸을 넘겨도 20칸으로 맞춰 완주하니, 막판에는 1칸이라도 남으면 언제든 역전할 수 있어요.</li></ul><p>이 게임은 설치 없이 브라우저에서 바로 실행되며, 기록은 기기와 리더보드에 저장됩니다. 다른 게임도 <a href="./">놀이터 허브</a>에서 골라 즐길 수 있고, <a href="guide-bogeyking.html">보기왕 시리즈 소개</a>와 <a href="guide-winter.html">겨울 미니게임 모음</a>에서 배경 이야기를 읽을 수 있습니다.</p><nav>함께 즐기기: <a href="newyear-bell.html">보기왕 새해 종 치기</a> · <a href="bomb-timer.html">폭탄 돌리기 타이머</a> · <a href="neon-ladder.html">네온 핀볼 드롭</a> · <a href="newyear-card.html">보기왕 새해 덕담 카드 메이커</a> · <a href="snow-rabbit.html">보기왕 눈토끼 잡기</a></nav></section>
+</body>
+</html>
