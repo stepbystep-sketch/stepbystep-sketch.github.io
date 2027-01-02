@@ -20,7 +20,7 @@
  */
 window.PLAYGROUND_HOME = {
   version: '1.0',
-  updated: '2027-01-01',
+  updated: '2027-01-02',
   // 2026-12-22 02:31 KST: 아케이드 1순위 '꼬리 절단 스네이크' LIVE 전환(모듈3)
   // 2026-12-24: 내기·뽑기 '폭탄 돌리기 타이머' LIVE 전환(Day2 · 모듈 790~792행 확정 명세)
   // 2026-12-25: 2인 대결 '군고구마 vs 찐감자 1:1 배구' LIVE 전환(Day3 · 982·983행 확정 명세 · 2인 대결 첫 LIVE)
@@ -31,6 +31,7 @@ window.PLAYGROUND_HOME = {
   // 2026-12-30: 아케이드 '보기왕 눈토끼 잡기' LIVE 전환(Day8 · 대화 1442~1444행 · Muse 제작 + 제미나이 교차검토 보완 2건 · LIVE 13·준비중 16·총 29)
   // 2026-12-31: 박자·반응 '보기왕 새해 종 치기' LIVE 전환(Day9 · 대화 1492~1494행 · Muse 제작 + 제미나이 교차검토 보완 4건 · LIVE 14·준비중 15·총 29)
   // 2027-01-01: 내기·뽑기 '보기왕 윷 대결' LIVE 전환(Day10 · 2027-01 대화 57·60·62행 · 교차검토 보완 4건 반영 · LIVE 15·준비중 14·총 29)
+  // 2027-01-02: 아케이드 '보기왕 고드름 피하기' LIVE 전환(Day11 · 2027-01 대화 156~158행 · 교차검토 필수 수정 2건+등급선 안A 반영 · LIVE 16·준비중 13·총 29)
   categories: [
     {
       id: 'brain', icon: '🧠', name: '두뇌·이미지',
@@ -185,12 +186,18 @@ window.PLAYGROUND_HOME = {
       alt: '보기왕 눈토끼 잡기 — 3×3 눈구멍에서 눈토끼와 황금 토끼가 튀어나오는 모습',
       href: 'snow-rabbit.html', moduleKey: 'snow_rabbit',
       cta: '지금 눈토끼 잡기 →', badge: '아케이드 4번째 LIVE'
-    },    {
-      id: 'gravity-runner', category: 'arcade', status: 'soon', title: '원탭 중력 반전 러너',
-      time: '약 15초', players: '1인',
-      hook: '터치 한 번으로 천장·바닥 뒤집는 15초 생존',
-      chips: ['원탭', '15초 생존'],
-      img: 'assets/home/thumb-gravity-runner.webp', alt: '천장과 바닥을 오가며 달리는 원탭 중력 반전 러너 미리보기'
+    },
+    // 2027-01-02: 아케이드 5번째 LIVE — 「보기왕 고드름 피하기」(Day11 · 2027-01 대화 156~158행 · 교차검토 필수 수정 2건 + 등급선 안A 반영)
+    // (COMING SOON placeholder 「원탭 중력 반전 러너」 gravity-runner 자리를 LIVE로 전환 — 총 29장·LIVE 16·준비중 13 유지)
+    {
+      id: 'icicle-dodge', category: 'arcade', status: 'live', title: '보기왕 고드름 피하기',
+      time: '약 30초', players: '1인',
+      hook: '겨울 처마 고드름을 피하며 30초를 버텨라! 드래그(또는 ←→)로 보기왕을 움직여 🧊 고드름은 피하고(통과 +15점·아슬아슬 +25점) ❄️ 눈송이 +20점·✨ 황금 눈송이 +40점을 모으세요. 1초 생존 +5점, 맞으면 하트 −1(❤️ 3개·1초 무적). 0~10초 → 10~20초 → 20~30초 3단계 가속, 보기왕 등급 4단계(550/900/1150)·1080×1350 결과 카드 PNG까지 — 100% 무제한 무료.',
+      chips: ['드래그로 고드름 피하기', '아슬아슬 +25', '하트 3개·1초 무적', '결과 카드 PNG'],
+      img: 'assets/home/thumb-icicle-dodge.webp',
+      alt: '보기왕 고드름 피하기 — 겨울 하늘에서 떨어지는 고드름을 눈사람 보기왕이 피하는 모습',
+      href: 'icicle-dodge.html', moduleKey: 'icicle_dodge',
+      cta: '지금 고드름 피하기 →', badge: '아케이드 5번째 LIVE'
     },
     {
       id: 'brick-breaker', category: 'arcade', status: 'soon', title: '네온 벽돌 콤보 브레이커',

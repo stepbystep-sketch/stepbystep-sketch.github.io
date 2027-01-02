@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>보기왕 고드름 피하기 — 30초 고드름 피하기 아케이드! | 놀이터</title>
+<meta name="description" content="보기왕 고드름 피하기 — 30초 동안 드래그(또는 ←→)로 보기왕을 움직여 고드름을 피하고 눈송이를 모으세요! 🧊 고드름 통과 +15점·아슬아슬 +25점, ❄️ 눈송이 +20점·✨ 황금 눈송이 +40점, 1초 생존 +5점. 맞으면 하트 −1(❤️ 3개·1초 무적), 0~10초 → 10~20초 → 20~30초 3단계 가속, 등급 550/900/1150, 1080×1350 결과 카드 PNG. 100% 무제한 플레이·결제 없음·개인정보 직접 수집 없음.">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="version" content="v1.0.0">
+<meta property="og:title" content="보기왕 고드름 피하기 — 30초 고드름 피하기 아케이드!">
+<meta property="og:description" content="30초 동안 드래그로 보기왕을 움직여 고드름을 피하고 눈송이를 모아라! 고드름 통과 +15·아슬아슬 +25·눈송이 +20·황금 +40·생존 1초 +5, 하트 3개(1초 무적), 3단계 가속, 등급 550/900/1150, 1080×1350 결과 카드 PNG. 100% 무제한 무료.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stepbystep-sketch.github.io/playground/icicle-dodge.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://stepbystep-sketch.github.io/playground/icicle-dodge.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/playground-shared.css">
+<style>
+  [hidden]{display:none !important}
+  body{word-break:keep-all;overflow-wrap:break-word}
+  .brand-sub{color:var(--muted);font-weight:700;font-size:15px}
+  .top-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .icon-btn{
+    width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);
+    color:var(--ink);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;flex:none;
+  }
+  .icon-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .best-pill{
+    display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:5px 11px;border-radius:999px;
+    border:1px solid rgba(253,224,71,.5);background:rgba(253,224,71,.12);color:#fef08a;
+    font-size:12.5px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+
+  /* ── 히어로 ── */
+  .ic-hero{padding:14px 2px 4px;text-align:center}
+  .ic-hero h1{margin:12px 0 8px;font-size:clamp(27px,6.6vw,46px);line-height:1.12;letter-spacing:-.03em;font-weight:900}
+  .ic-hero h1 .grad{background:linear-gradient(120deg,#7dd3fc,#e0f2fe 34%,#fde047 62%,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ic-hero p{margin:0 auto;max-width:760px;color:var(--muted);font-size:clamp(14px,2.6vw,16px);line-height:1.6}
+  .rule-one{
+    display:inline-block;margin-top:4px !important;padding:10px 16px;border-radius:14px;
+    background:rgba(125,211,252,.12);border:1px solid rgba(125,211,252,.5);color:#e0f2fe !important;
+    font-weight:900;font-size:clamp(14px,2.9vw,17px) !important;line-height:1.5 !important;
+  }
+  .notice-line{margin:10px auto 0;max-width:760px;font-size:12.5px;color:var(--muted);opacity:.95;line-height:1.6}
+  .notice-line.safe{margin-top:6px;color:var(--cyan-soft);font-weight:800;opacity:1}
+  .unlimited-line{color:#bbf7d0;font-weight:900}
+
+  /* ── 로비 카드 ── */
+  .lobby-card{margin-top:14px;background:linear-gradient(165deg,rgba(8,34,66,.92),rgba(10,14,40,.96));border:1px solid rgba(125,211,252,.36);border-radius:24px;padding:14px;box-shadow:var(--shadow);text-align:left}
+  .opt-block + .opt-block{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .opt-block h2{margin:0 0 8px;font-size:15.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .opt-block h2 .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:rgba(125,211,252,.2);border:1px solid rgba(125,211,252,.6);color:#bae6fd;font-size:13px;font-weight:900;flex:none}
+  .opt-note{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .phase-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .pp-item{border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.045);padding:7px 5px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+  .pp-item .pp-h{font-size:11px;font-weight:900;color:#bae6fd;letter-spacing:.02em}
+  .pp-item .pp-d{font-size:12.5px;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+  .pp-item .pp-w{font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.3}
+  .pp-item.p1{border-color:rgba(125,211,252,.55)}
+  .pp-item.p2{border-color:rgba(253,224,71,.55)}
+  .pp-item.p3{border-color:rgba(248,113,113,.65);background:linear-gradient(165deg,rgba(248,113,113,.14),rgba(255,255,255,.03))}
+  .big-start{width:100%;min-height:64px;font-size:18.5px;border-radius:18px;letter-spacing:-.01em}
+  .best-board{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .best-board h3,.local-board h3{margin:0 0 8px;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .best-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .best-cell{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:13px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+  .best-cell b{font-size:17px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums}
+  .best-cell span{font-size:11px;font-weight:800;color:var(--muted)}
+  .best-empty{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+  .local-board{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  #board-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  #board-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13.5px;font-weight:800}
+  #board-list li.top{border-color:rgba(253,224,71,.6);background:rgba(253,224,71,.09)}
+  #board-list li.rec-empty{padding:12px;text-align:center;font-size:13px;color:var(--muted);justify-content:center}
+  #board-list .b-rank{flex:0 0 24px;text-align:center;font-weight:900;color:#fde68a}
+  #board-list .me{background:#ffd54f;color:#222;border-radius:6px;padding:0 6px;font-weight:800;font-size:11px}
+  #board-list small{margin-left:auto;color:var(--muted);font-size:11px}
+  .records-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .records-bar .pg-auth-panel{flex:1 1 220px}
+
+  /* ── 규칙 ── */
+  .rules{margin-top:16px;text-align:left;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+  .rules h3{margin:0 0 8px;font-size:15px}
+  .rules ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+  .rules li{font-size:13px;color:var(--muted);line-height:1.62}
+  .rules li b{color:var(--ink)}
+  .rules code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#bbf7d0}
+
+  /* ── 플레이 화면 ── */
+  body.mode-playing .pg-top, body.mode-playing .pg-foot, body.mode-playing .guide{display:none}
+  body.mode-playing .pg-toast{bottom:66px;font-size:13px;padding:9px 13px}
+  body.mode-playing .pg-wrap{padding:0 8px 6px}
+  #gameView{display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto;padding-top:6px;touch-action:manipulation;position:relative}
+  .hud{flex:0 0 48px;display:flex;align-items:center;gap:5px;padding:2px 7px;border-radius:14px;background:linear-gradient(160deg,rgba(8,34,66,.95),rgba(12,10,40,.95));border:1px solid rgba(125,211,252,.4)}
+  .hud .hud-pill{display:inline-flex;align-items:center;justify-content:center;font-size:clamp(12.5px,3.5vw,17px);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0 4px}
+  #time{flex:0 0 auto;color:#bae6fd}
+  #score{flex:1 1 0;color:#fde047}
+  #hearts{flex:0 0 auto;letter-spacing:1px;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+  .hud .icon-btn{margin-left:auto;width:44px;height:44px;font-size:16px}
+  #stage{
+    position:relative;flex:0 0 auto;width:100%;max-width:660px;margin:0 auto;
+    height:clamp(300px,calc(100vh - 160px),540px);
+    border-radius:22px;overflow:hidden;
+    background:linear-gradient(#bfe6ff,#eef9ff 70%,#fff);
+    box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 1px rgba(125,211,252,.5);
+    touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  }
+  #stage:before{content:"";position:absolute;left:0;right:0;top:0;height:34px;background:linear-gradient(#7fc4ee,#dff3ff);border-bottom:4px solid #fff;pointer-events:none;z-index:1}
+  #stage .ground{pointer-events:none;position:absolute;left:0;right:0;bottom:0;height:54px;background:#fff;border-top:3px solid #cfeaff}
+  #player{
+    pointer-events:none;position:absolute;bottom:42px;width:64px;height:64px;margin-left:-32px;
+    font-size:52px;line-height:64px;text-align:center;filter:drop-shadow(0 4px 4px rgba(0,0,0,.28));transition:none;z-index:3;
+    font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  }
+  #player.invuln{opacity:.45}
+  .obj{position:absolute;transform:translate(-50%,0);z-index:2;pointer-events:none;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+  .icicle{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:58px solid #8fd3f7;filter:drop-shadow(0 2px 2px rgba(105,183,221,.9))}
+  .flake{font-size:34px;line-height:1}
+  .gold{font-size:38px;line-height:1;filter:drop-shadow(0 0 8px gold)}
+  .ic-pop{position:absolute;transform:translate(-50%,0);font-weight:900;color:#0873b8;text-shadow:0 1px #fff;z-index:4;pointer-events:none;animation:icUp .8s forwards;white-space:nowrap;font-size:16px}
+  .ic-pop.near{color:#b45309}
+  .ic-pop.gold{color:#b45309}
+  .ic-pop.hit{color:#d6336c}
+  @keyframes icUp{to{transform:translate(-50%,-44px);opacity:0}}
+  #msg{flex:0 0 34px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(15px,4.2vw,20px);font-weight:900;min-height:34px;line-height:1.3;padding:0 4px}
+  #msg.near{color:#fde047;text-shadow:0 0 16px rgba(253,224,71,.55)}
+  #msg.gold{color:#fbbf24;text-shadow:0 0 18px rgba(251,191,36,.65)}
+  #msg.hit{color:#fca5a5;text-shadow:0 0 16px rgba(248,113,113,.6)}
+  #msg.in{color:#86efac}
+  .play-tip{margin:0;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+  /* ── 결과 ── */
+  .result-panel{margin-top:12px;background:linear-gradient(165deg,rgba(8,34,66,.9),rgba(10,14,40,.96));border:1px solid rgba(125,211,252,.42);border-radius:24px;padding:16px 14px;box-shadow:var(--shadow);text-align:center}
+  .result-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .grade-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:999px;font-weight:900;font-size:clamp(15px,4vw,20px);color:#0b2440;background:linear-gradient(135deg,#e0f2fe,#7dd3fc 55%,#fde047)}
+  .grade-badge.lose{background:linear-gradient(135deg,#cbd5e1,#94a3b8 55%,#64748b);color:#0f172a}
+  .best-ribbon{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-weight:900;font-size:13px;color:#052e16;background:linear-gradient(135deg,#86efac,#34d399)}
+  .result-title{margin:8px 0 0;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#a5f3fc}
+  .result-score{margin:2px 0 0;font-size:clamp(44px,12vw,70px);font-weight:900;line-height:1.05;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+  .result-score small{font-size:.34em;font-weight:800;color:var(--muted);margin-left:4px}
+  .result-note{margin:4px auto 0;max-width:640px;font-size:13px;color:var(--muted);line-height:1.6}
+  .pg-auth-result{margin-top:8px}
+  .result-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+  .mini-stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:7px 4px;display:flex;flex-direction:column;gap:1px}
+  .mini-stat b{font-size:16px;font-weight:900;color:#fde68a;font-variant-numeric:tabular-nums}
+  .mini-stat span{font-size:10.5px;font-weight:800;color:var(--muted)}
+  .mini-stat.hl{border-color:rgba(253,224,71,.85);background:linear-gradient(165deg,rgba(253,224,71,.2),rgba(125,211,252,.08));box-shadow:0 0 14px rgba(253,224,71,.3)}
+  .mini-stat.hl b{color:#fde047}
+  .result-canvas{display:block;width:100%;max-width:330px;height:auto;margin:12px auto 0;border-radius:16px;border:1px solid rgba(125,211,252,.4);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+  .result-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+  .result-actions .pg-btn{flex:1 1 150px;min-height:50px}
+  .res-tip{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+
+  /* ── 랭킹 모달 목록 ── */
+  .rec-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rec-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13.5px;font-weight:800}
+  .rec-item.top{border-color:rgba(253,224,71,.6);background:rgba(253,224,71,.09)}
+  .rec-item.me{border-color:rgba(103,232,249,.85);background:rgba(103,232,249,.12);box-shadow:0 0 0 1px rgba(103,232,249,.4) inset}
+  .rec-item .ri-rank{flex:0 0 28px;text-align:center;font-weight:900;color:#fde68a}
+  .rec-item .ri-score{margin-left:auto;font-weight:900;color:#fff;white-space:nowrap}
+  .rec-item .ri-date{font-size:11px;color:var(--muted);flex:none}
+  .rec-item .pg-au-lb-nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec-item .pg-au-lb-me{flex:none;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:999px;background:#22d3ee;color:#062a33}
+  .rec-item .pg-au-lb-revived{flex:none;font-size:10px;font-weight:800;color:var(--muted)}
+  .rec-empty{margin:0;padding:12px;text-align:center;font-size:13px;color:var(--muted);list-style:none}
+
+  @media (max-width:400px){
+    .phase-preview{gap:4px}
+    .pp-item{padding:6px 3px 7px}
+    .pp-item .pp-d{font-size:11.5px}
+    .pp-item .pp-w{font-size:9.5px}
+    .result-summary{gap:5px}
+    .mini-stat b{font-size:14.5px}
+  }
+  @media (min-width:900px){
+    #gameView{max-width:780px}
+    .hud{flex:0 0 52px}
+    .hud .hud-pill{font-size:19px}
+    #msg{font-size:20px}
+    .play-tip{font-size:12.5px}
+  }
+</style>
+<!-- Google AdSense 확인용 스니펫 (사이트 심사 대비 · 광고 슬롯은 심사 통과 전까지 미호출) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3391503365418430"
+     crossorigin="anonymous"></script>
+</head>
+<body data-pg-game="icicle_dodge">
+<div class="pg-wrap">
+
+  <header class="pg-top">
+    <a class="pg-brand" href="./" aria-label="놀이터 허브로">
+      <span class="mark" aria-hidden="true">🎪</span>
+      <span>놀이터 <span class="brand-sub">· 아케이드</span></span>
+    </a>
+    <div class="top-right">
+      <span data-pg-auth-top></span>
+      <span class="best-pill" id="bestChip" aria-live="polite">🏆 MY BEST —</span>
+      <button type="button" class="icon-btn" id="muteBtn" aria-pressed="false" aria-label="소리 끄기" title="소리 켜기/끄기">🔊</button>
+      <a class="nav-link" href="./">놀이터 허브</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ══════════ 로비 ══════════ -->
+    <section class="ic-hero" id="lobbyView" aria-labelledby="icTitle">
+      <span class="pg-kicker">🧊 아케이드 · LIVE · 고드름 피하기 · 무제한 플레이</span>
+      <h1 id="icTitle">🧊 보기왕 <span class="grad">고드름 피하기</span></h1>
+      <p class="rule-one">30초 동안 드래그로 고드름을 피하고 눈송이를 모으세요!</p>
+      <p class="notice-line"><b>드래그(또는 ←→)</b>로 보기왕을 움직여요. 🧊 고드름 통과 <b>+15점</b> · 아슬아슬 <b>+25점</b> · ❄️ 눈송이 <b>+20점</b> · ✨ 황금 눈송이 <b>+40점</b> · 1초 생존 <b>+5점</b><br>맞으면 <b>하트 −1</b>(❤️ 3개 · 1초 무적)! 0~10초 → 10~20초 → 20~30초 <b>3단계 가속</b>.</p>
+      <p class="notice-line safe"><span class="unlimited-line">100% 무제한 플레이 · 횟수 제한 없음 · 티켓 차감 없음</span><br>무료 오락용 · 유료 결제 없음 · 현금/상품/경품 없음<br>개인정보 직접 수집 없음 · 기록은 이 기기에 저장 · Google 로그인(선택) 시 최고 점수만 커뮤니티 랭킹에 동기화</p>
+
+      <div class="lobby-card">
+        <div class="opt-block">
+          <h2><span class="step">1</span> 30초 난이도 곡선 <small class="opt-note">초반은 천천히 → 후반 가속 · 눈송이 2.2초마다</small></h2>
+          <div class="phase-preview" id="phasePreview" aria-label="30초 난이도 미리보기">
+            <div class="pp-item p1"><span class="pp-h">0~10초</span><span class="pp-d">스폰 0.90초</span><span class="pp-w">속도 260 · 황금 15%</span></div>
+            <div class="pp-item p2"><span class="pp-h">10~20초</span><span class="pp-d">스폰 0.70초</span><span class="pp-w">속도 365 · 황금 15%</span></div>
+            <div class="pp-item p3"><span class="pp-h">20~30초</span><span class="pp-d">스폰 0.52초</span><span class="pp-w">속도 485 · 황금 15%</span></div>
+          </div>
+        </div>
+        <div class="opt-block">
+          <h2><span class="step">2</span> 고드름 피하기 시작 <small class="opt-note">30초 · 하트 3개 · 1초 무적</small></h2>
+          <button type="button" class="pg-btn primary big-start" id="startBtn">🧊 고드름 피하기 시작 (30초) →</button>
+        </div>
+        <div class="best-board" id="bestBoard" aria-live="polite">
+          <h3>🏆 내 최고기록 <small class="opt-note">이 기기에 저장 · pg_records_v1</small></h3>
+          <div class="best-grid" id="bestGrid"></div>
+          <p class="best-empty" id="best">아직 기록이 없어요</p>
+        </div>
+        <div class="local-board" id="localBoardWrap">
+          <h3>📊 리더보드 (이 기기) <small class="opt-note">TOP 5 · 최고 점수순</small></h3>
+          <ol id="board-list"></ol>
+        </div>
+        <div class="records-bar">
+          <button type="button" class="pg-btn ghost" id="openRankBtn">🏆 커뮤니티 랭킹 보기</button>
+          <div class="pg-auth-panel" data-pg-auth-panel></div>
+        </div>
+      </div>
+
+      <section class="rules" aria-label="게임 규칙">
+        <h3>📜 보기왕 고드름 피하기 — 규칙 &amp; 판정</h3>
+        <ul>
+          <li>👆 <b>조작</b> — 게임 화면을 <b>드래그</b>(또는 <b>←→ 키</b>)해서 보기왕을 좌우로 움직여요. 30초 한 판!</li>
+          <li>🧊 <b>고드름</b> — 바닥까지 지나가면 <b>+15점</b>. 바로 옆으로 <b>아슬아슬</b>하게 피하면 <b>+25점</b>(+10 보너스)!</li>
+          <li>❄️ <b>눈송이</b> — ❄️ 눈송이 <b>+20점</b>, ✨ 황금 눈송이 <b>+40점</b>(눈송이의 15%).</li>
+          <li>❤️ <b>하트 3개</b> — 고드름에 맞으면 <b>하트 −1</b>과 함께 <b>1초 무적</b>(무적 중 정면 피격은 점수 없음). 하트가 다 닳으면 끝!</li>
+          <li>⏱ <b>생존 점수</b> — 1초 버틸 때마다 <b>+5점</b>. 30초 완주하면 보너스 대신 그대로 합산!</li>
+          <li>⏩ <b>난이도 3단계</b> — 0~10초 스폰 0.90초·속도 260 → 10~20초 0.70초·365 → 20~30초 0.52초·485.</li>
+          <li>🏆 <b>보기왕 등급 4단계</b> — 0~549점 ⛄ 눈사람 수습생 / 550~899점 🥉 브론즈 보기왕 / 900~1149점 🥈 실버 보기왕 / 1150점 이상 🥇 골드 보기왕. 결과는 <b>1080×1350 PNG 카드</b>로 저장·공유!</li>
+          <li>♾️ <b>100% 무제한 플레이</b> — 게스트도 몇 판이든 무료! 로그인(선택) 시 <b>최고 점수 Math.max 병합</b> 커뮤니티 랭킹(본인 행 <b>나</b> 배지).</li>
+        </ul>
+      </section>
+
+      <section class="pg-banner-slot" id="bannerSlot" aria-label="하단 배너 영역"></section>
+    </section>
+
+    <!-- ══════════ 플레이 ══════════ -->
+    <section id="gameView" hidden aria-label="보기왕 고드름 피하기 플레이">
+      <div class="hud" role="group" aria-label="남은 시간·점수·하트">
+        <span class="hud-pill" id="time">⏱ 30.0초</span>
+        <span class="hud-pill" id="score">점수 0</span>
+        <span class="hud-pill" id="hearts" aria-label="하트 3개">❤️❤️❤️</span>
+        <button type="button" class="icon-btn" id="exitBtn" aria-label="그만두기" title="그만두기">✕</button>
+      </div>
+      <div id="stage" role="application" aria-label="고드름 피하기 — 드래그 또는 좌우 화살표로 보기왕을 움직이세요">
+        <div class="ground"></div>
+        <div id="player" aria-hidden="true">⛄</div>
+      </div>
+      <div id="msg" aria-live="polite">드래그로 보기왕을 움직여 고드름을 피하세요!</div>
+      <p class="play-tip">👆 드래그(또는 ←→)로 이동 · 🧊 통과 +15(아슬 +25) · ❄️ +20 · ✨ +40 · ❤️ 3개 · 1초 무적</p>
+    </section>
+
+    <!-- ══════════ 결과 ══════════ -->
+    <section class="result-panel" id="resultView" hidden aria-label="고드름 피하기 결과">
+      <div class="result-top">
+        <span class="grade-badge" id="resGrade">⛄ 눈사람 수습생</span>
+        <span class="best-ribbon" id="bestRibbon" hidden>🏆 NEW BEST!</span>
+      </div>
+      <p class="result-title">🧊 보기왕 고드름 피하기 등급</p>
+      <p class="result-score" id="resScore">0<small>점</small></p>
+      <p class="result-note" id="resNote"></p>
+      <div class="pg-auth-result" data-pg-auth-result hidden></div>
+      <div class="result-summary" aria-label="이번 판 요약">
+        <div class="mini-stat"><b id="resNears">0번</b><span>아슬아슬</span></div>
+        <div class="mini-stat"><b id="resFlakes">0개</b><span>❄️ 눈송이</span></div>
+        <div class="mini-stat"><b id="resGolds">0개</b><span>✨ 황금</span></div>
+        <div class="mini-stat hl"><b id="resBestScore">—</b><span>🏆 최고 점수</span></div>
+      </div>
+      <canvas id="resultCanvas" class="result-canvas" width="1080" height="1350" aria-label="보기왕 고드름 피하기 결과 카드 미리보기 (1080×1350)"></canvas>
+      <div class="result-actions">
+        <button type="button" class="pg-btn primary" id="saveCardBtn">📸 결과 카드 저장 (PNG)</button>
+        <button type="button" class="pg-btn warm" id="shareBtn">📤 공유하기</button>
+        <button type="button" class="pg-btn warm" id="retryBtn">🧊 한 판 더 (무료·무제한)</button>
+        <button type="button" class="pg-btn ghost" id="rankBtnResult">🏆 랭킹 보기</button>
+        <button type="button" class="pg-btn ghost" id="lobbyBtn">🏠 놀이터 홈으로</button>
+      </div>
+      <p class="res-tip">다시 도전은 <b>100% 무제한·무료</b>(횟수 제한·티켓 차감 없음)! 이 판 기록은 이 기기의 <b>pg_records_v1</b>(<b>games.icicle_dodge</b>)에 최고 점수·아슬아슬로 저장돼요. · 1080×1350 PNG 결과 카드 · 무료 오락용</p>
+    </section>
+  </main>
+
+  <footer class="pg-foot">
+    © <span id="year">2026</span> 스텝바이스텝 · 놀이터 · 아케이드 「보기왕 고드름 피하기」 v1.0.0 · 30초 고드름 피하기 아케이드 ·
+    <a href="https://chaera.tistory.com" target="_blank" rel="noopener">블로그</a> ·
+    <a href="./">놀이터 허브</a> ·
+    <a href="../privacy.html">개인정보처리방침</a><br>
+    <span class="disc">100% 무제한 플레이(횟수 제한·티켓 차감 없음) · 무료 오락용 · 유료 결제 없음 · 현금/상품/경품 없음 · 개인정보 직접 수집 없음(이용 통계 GA4·광고 쿠키 사용) · 기록·설정은 이 기기에 저장 · Google 로그인(선택) 시 닉네임·최고 점수만 커뮤니티 랭킹에 동기화 · 자체 제작 그래픽·Web Audio 합성음(외부 자산 0).</span>
+  </footer>
+</div>
+
+<!-- 커뮤니티 랭킹 모달 -->
+<div class="pg-modal" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle" hidden>
+  <div class="pg-modal-card">
+    <h2 id="rankModalTitle">🏆 보기왕 고드름 피하기 · 커뮤니티 랭킹</h2>
+    <p><b>최고 점수</b> 기준 TOP 10이에요. Google 로그인 이용자의 커뮤니티 기록(서버 검증 없는 커뮤니티 기록 · 본인 행은 <b>나</b> 배지). 내 기기 기록은 로비 <b>🏆 내 최고기록</b>과 결과 화면에 표시돼요.</p>
+    <ol class="rec-list" id="globalList" aria-live="polite"></ol>
+    <div class="pg-modal-actions">
+      <button type="button" class="pg-btn primary" id="closeRankBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/playground-shared.js"></script>
+<script src="assets/playground-auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PG = window.Playground;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ───────────── 상수 (Day11 제작본 + 교차검토 필수 수정 2건 · 등급선 안A 550/900/1150 · 경미 2건 반영) ───────────── */
+  var APP_VERSION = 'v1.0.0';
+  var RENDER_TAG = 'icicle-dodge-v1.0.0';
+  var REC_KEY = 'pg_records_v1', GAME_KEY = 'icicle_dodge', BOARD_ID = 'icicle_dodge';
+  var BOARD_KEY = 'pg_board_' + GAME_KEY;
+  var MUTE_KEY = 'ic_mute_v1';
+
+  var DURATION = 30;                 /* 30초 한 판 */
+  var HEARTS_MAX = 3;                /* 하트 3개 */
+  var INVULN_MS = 1000;              /* 피격 후 1초 무적 */
+  /* 난이도 3단계 — 0~10초 900ms/260 → 10~20초 700ms/365 → 20~30초 520ms/485 (제작본 수치 그대로) */
+  var PHASES = [
+    { until: 10, spawn: 900, speed: 260 },
+    { until: 20, spawn: 700, speed: 365 },
+    { until: 30, spawn: 520, speed: 485 }
+  ];
+  var FLAKE_SPAWN_MS = 2200;         /* 눈송이 2.2초마다 */
+  var FLAKE_SPEED_MULT = 0.62;       /* 눈송이 낙하 속도 = 고드름 속도 × 0.62 */
+  var GOLD_CHANCE = 0.15;            /* 황금 눈송이 15% */
+  var ICICLE_H = 58, FLAKE_H = 34;   /* 판정 높이 */
+  var PLAYER_W = 64, PLAYER_H = 64, PLAYER_BOTTOM = 42;
+  var PLAYER_HALF = 34;              /* |o.x - px| < 34 충돌 */
+  var NEAR_BAND = 72;                /* 34 <= dist < 72 아슬아슬 */
+  var FLAKE_HALF = 46;               /* 눈송이 획득 폭 */
+  var PASS_SCORE = 15, NEAR_SCORE = 25, FLAKE_SCORE = 20, GOLD_SCORE = 40, SURVIVE_SCORE = 5;
+  var KEY_SPEED = 0.42;              /* ←→ 이동 420px/s */
+  var SPAWN_START_ACC = 650;         /* 시작 직후 첫 고드름까지 250ms */
+  var FLAKE_START_ACC = 1200;        /* 시작 직후 첫 눈송이까지 1000ms */
+  var START_DEBOUNCE_MS = 300;
+
+  /* 보기왕 등급 4단계 — 등급선 안A 550/900/1150 */
+  var GRADES = [
+    { tier: 1, min: 0, emoji: '⛄', name: '눈사람 수습생', line: '첫 고드름 피하기 — 다음 판엔 더 멀리 가요!' },
+    { tier: 2, min: 550, emoji: '🥉', name: '브론즈 보기왕', line: '고드름을 제법 잘 피해요!' },
+    { tier: 3, min: 900, emoji: '🥈', name: '실버 보기왕', line: '아슬아슬한 순간도 척척 피해내요!' },
+    { tier: 4, min: 1150, emoji: '🥇', name: '골드 보기왕', line: '보기왕 인정! 오늘의 고드름 피하기 챔피언!' }
+  ];
+  function gradeFor(sc) {
+    var g = GRADES[0];
+    for (var i = 0; i < GRADES.length; i++) { if (sc >= GRADES[i].min) g = GRADES[i]; }
+    return g;
+  }
+  function phaseFor(tSec) {
+    for (var i = 0; i < PHASES.length; i++) { if (tSec < PHASES[i].until) return PHASES[i]; }
+    return PHASES[2];
+  }
+
+  /* ───────────── 상태 ───────────── */
+  var mode = 'lobby';             /* lobby | playing | over */
+  var MANUAL = false;             /* 검증용: rAF 대신 debug.advance로만 진행 */
+  var clock = 0;                  /* 판 시작 후 경과 ms */
+  var raf = 0, lastFrameTs = 0;
+  var W = 0, H = 0;
+  var px = 0;
+  var score = 0, hearts = HEARTS_MAX, invulnUntil = 0;
+  var objs = [];                  /* { el, x, y, vy, type, passed, hit } */
+  var spawnAcc = 0, flakeAcc = 0, survAcc = 0;
+  var passes = 0, nears = 0, flakes = 0, golds = 0, hits = 0, spawns = 0;
+  var playing = false, finished = false;
+  var spawnEnabled = true;
+  var keys = {}, dragging = false;
+  var resultView = null;
+  var lastStartAt = -1e9;
+  var stage = $('stage'), player = $('player');
+  var timeEl = $('time'), scoreEl = $('score'), heartsEl = $('hearts');
+
+  /* ───────────── 사운드 ───────────── */
+  var audioCtx = null, masterGain = null;
+  var muted = false;
+  try { muted = window.localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+  function ensureAudio() {
+    if (audioCtx) { if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} } return audioCtx; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 0.55;
+      masterGain.connect(audioCtx.destination);
+    } catch (e) { audioCtx = null; masterGain = null; }
+    return audioCtx;
+  }
+  function tone(freq, dur, type, gain, delay, slideTo) {
+    var ac = ensureAudio(); if (!ac || !masterGain) return;
+    try {
+      var at = ac.currentTime + (delay || 0);
+      var o = ac.createOscillator(); var g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, at);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), at + dur);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain || 0.2), at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(masterGain);
+      o.start(at); o.stop(at + dur + 0.03);
+    } catch (e) {}
+  }
+  function noise(dur, gain, freq, delay, q) {
+    var ac = ensureAudio(); if (!ac || !masterGain) return;
+    try {
+      var at = ac.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq || 1200; flt.Q.value = q || 0.9;
+      var g = ac.createGain(); g.gain.setValueAtTime(gain || 0.2, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      src.connect(flt); flt.connect(g); g.connect(masterGain);
+      src.start(at);
+    } catch (e) {}
+  }
+  var sfx = {
+    start: function () { tone(392, 0.1, 'sine', 0.16); tone(523, 0.14, 'sine', 0.18, 0.09); },
+    pass: function () { tone(520, 0.06, 'triangle', 0.1, 0, 620); },
+    near: function () { tone(660, 0.07, 'triangle', 0.18); tone(880, 0.12, 'triangle', 0.16, 0.06); },
+    flake: function () { tone(740, 0.08, 'triangle', 0.18); tone(988, 0.12, 'triangle', 0.16, 0.06); },
+    gold: function () { tone(784, 0.08, 'triangle', 0.2); tone(988, 0.08, 'triangle', 0.2, 0.07); tone(1318, 0.16, 'triangle', 0.22, 0.14); },
+    hit: function () { noise(0.16, 0.22, 900, 0, 1.3); tone(180, 0.22, 'sawtooth', 0.16, 0, 90); },
+    finish: function () { tone(523, 0.14, 'triangle', 0.22); tone(659, 0.14, 'triangle', 0.22, 0.12); tone(784, 0.14, 'triangle', 0.22, 0.24); tone(1046, 0.34, 'triangle', 0.24, 0.36); },
+    over: function () { tone(440, 0.2, 'triangle', 0.18); tone(349, 0.22, 'triangle', 0.16, 0.16); tone(262, 0.36, 'sine', 0.16, 0.34); }
+  };
+  function vibrate(p) { try { if (navigator.vibrate && !muted) navigator.vibrate(p); } catch (e) {} }
+  function renderMute() {
+    var b = $('muteBtn'); if (!b) return;
+    b.textContent = muted ? '🔇' : '🔊';
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    b.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  }
+
+  /* ───────────── 기록 (localStorage pg_records_v1 → games.icicle_dodge · Math.max 병합) ───────────── */
+  function save(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function readRecords() {
+    try {
+      var raw = window.localStorage.getItem(REC_KEY);
+      var obj = raw ? JSON.parse(raw) : null;
+      if (!obj || typeof obj !== 'object') obj = {};
+      if (!obj.games || typeof obj.games !== 'object') obj.games = {};
+      return obj;
+    } catch (e) { return { games: {} }; }
+  }
+  function readGameRecord() {
+    var all = readRecords();
+    var g = all.games[GAME_KEY];
+    if (g && typeof g === 'object') return g;
+    /* 제작본 단독 저장 위치(pg_records_v1.icicle_dodge = {best,games,last,updatedAt}) 호환 */
+    var legacy = all[GAME_KEY];
+    if (legacy && typeof legacy === 'object' && (Number(legacy.best) > 0 || Number(legacy.games) > 0)) {
+      var lb = Math.max(0, Math.floor(Number(legacy.best) || 0));
+      var ll = Math.max(0, Math.floor(Number(legacy.last) || 0));
+      return { best: lb, bestScore: lb, last: ll, lastScore: ll, plays: Math.max(0, Math.floor(Number(legacy.games) || 0)) };
+    }
+    return null;
+  }
+  function writeGameRecord(rec) {
+    var all = readRecords();
+    all.games[GAME_KEY] = rec;
+    save(REC_KEY, JSON.stringify(all));
+  }
+  function kstDate() {
+    try { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); } catch (e) { return ''; }
+  }
+  function dateShort(s) {
+    if (!s) return '';
+    var d = new Date(s); if (isNaN(d.getTime())) return '';
+    return ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2);
+  }
+  function readDeviceBoard() {
+    try {
+      var b = JSON.parse(window.localStorage.getItem(BOARD_KEY) || '[]');
+      return Array.isArray(b) ? b : [];
+    } catch (e) { return []; }
+  }
+  function saveRunRecord() {
+    var cur = readGameRecord() || {};
+    var nowIso = new Date().toISOString();
+    var runScore = Math.max(0, Math.floor(score));
+    var prevBest = Math.max(0, Math.floor(Number(cur.bestScore) || Number(cur.best) || 0));
+    var isNewBest = runScore > prevBest;
+    var bestScore = Math.max(prevBest, runScore);
+    var history = Array.isArray(cur.history) ? cur.history.slice() : [];
+    history.push({ score: runScore, nears: nears, flakes: flakes, golds: golds, hits: hits, date: nowIso });
+    history.sort(function (a, b) { return (Number(b.score) || 0) - (Number(a.score) || 0) || String(b.date).localeCompare(String(a.date)); });
+    history = history.slice(0, 10);
+    var rec = {
+      best: bestScore, bestScore: bestScore,
+      last: runScore, lastScore: runScore,
+      plays: Math.max(0, Math.floor(Number(cur.plays) || 0)) + 1,
+      bestNears: Math.max(Math.max(0, Math.floor(Number(cur.bestNears) || 0)), nears),
+      bestFlakes: Math.max(Math.max(0, Math.floor(Number(cur.bestFlakes) || 0)), flakes),
+      bestGolds: Math.max(Math.max(0, Math.floor(Number(cur.bestGolds) || 0)), golds),
+      lastNears: nears, lastFlakes: flakes, lastGolds: golds,
+      grade: gradeFor(bestScore).name,
+      bestDate: isNewBest ? nowIso : (cur.bestDate || nowIso),
+      lastPlayedAt: nowIso, updatedAt: nowIso,
+      history: history
+    };
+    writeGameRecord(rec);
+    /* 기기 리더보드 pg_board_icicle_dodge — 최고 점수 내림차순 TOP 5 · KST 날짜 +9h */
+    var board = readDeviceBoard();
+    board.push({ score: runScore, date: kstDate() });
+    board.sort(function (a, c) { return (Number(c.score) || 0) - (Number(a.score) || 0); });
+    save(BOARD_KEY, JSON.stringify(board.slice(0, 5)));
+    return { rec: rec, isNewBest: isNewBest, prevBest: prevBest };
+  }
+  function resetRecords() {
+    var all = readRecords();
+    try { delete all.games[GAME_KEY]; } catch (e) { all.games[GAME_KEY] = null; delete all.games[GAME_KEY]; }
+    try { delete all[GAME_KEY]; } catch (e) {}
+    save(REC_KEY, JSON.stringify(all));
+    try { window.localStorage.removeItem(BOARD_KEY); } catch (e) {}
+    renderBestBoard(); renderBestChip();
+    return readGameRecord();
+  }
+
+  /* ───────────── UI 렌더 ───────────── */
+  function renderBestChip() {
+    var rec = readGameRecord();
+    var b = rec ? Math.max(0, Math.floor(Number(rec.bestScore) || Number(rec.best) || 0)) : 0;
+    var el = $('bestChip'); if (el) el.textContent = b > 0 ? ('🏆 MY BEST ' + b + '점') : '🏆 MY BEST —';
+  }
+  function renderBestBoard() {
+    var rec = readGameRecord();
+    var grid = $('bestGrid'), emptyLine = $('best');
+    if (!grid) return;
+    grid.innerHTML = '';
+    var best = rec ? Math.max(0, Math.floor(Number(rec.bestScore) || Number(rec.best) || 0)) : 0;
+    if (rec && best > 0) {
+      if (emptyLine) emptyLine.textContent = '최고 ' + best + '점 · 최근 ' + Math.max(0, Math.floor(Number(rec.lastScore) || Number(rec.last) || 0)) + '점 · ' + Math.max(0, Math.floor(Number(rec.plays) || 0)) + '판';
+      var cells = [
+        { label: '최고 점수', value: best + '점', sub: (rec.grade || '') + (rec.bestDate ? ' · ' + dateShort(rec.bestDate) : '') },
+        { label: '아슬아슬', value: Math.max(0, Math.floor(Number(rec.bestNears) || 0)) + '번', sub: '' },
+        { label: '플레이', value: Math.max(0, Math.floor(Number(rec.plays) || 0)) + '판', sub: '' }
+      ];
+      cells.forEach(function (c) {
+        var d = document.createElement('div'); d.className = 'best-cell';
+        var b = document.createElement('b'); b.textContent = c.value;
+        var s = document.createElement('span'); s.textContent = c.label + (c.sub ? ' · ' + c.sub : '');
+        d.appendChild(b); d.appendChild(s); grid.appendChild(d);
+      });
+    } else if (emptyLine) {
+      emptyLine.textContent = '아직 기록이 없어요';
+    }
+    var ol = $('board-list');
+    if (ol) {
+      var list = readDeviceBoard();
+      if (list.length) {
+        ol.innerHTML = list.map(function (x, i) {
+          return '<li class="' + (i === 0 ? 'top' : '') + '"><span class="b-rank">' + (i === 0 ? '👑' : (i + 1)) + '</span>' +
+            '<span>' + Math.max(0, Math.floor(Number(x.score) || 0)) + '점 <span class="me">나</span></span>' +
+            '<small>' + String(x.date || '') + '</small></li>';
+        }).join('');
+      } else {
+        ol.innerHTML = '<li class="rec-empty">아직 기록이 없어요</li>';
+      }
+    }
+  }
+  function setMsg(text, cls) {
+    var el = $('msg'); if (!el) return;
+    el.textContent = text;
+    el.className = cls || '';
+  }
+  function setTime(left) { if (timeEl) timeEl.textContent = '⏱ ' + Math.max(0, left).toFixed(1) + '초'; }
+  function renderHearts() {
+    if (!heartsEl) return;
+    var h = Math.max(0, hearts);
+    heartsEl.textContent = '❤️'.repeat(h) + '🖤'.repeat(HEARTS_MAX - h);
+    heartsEl.setAttribute('aria-label', '하트 ' + h + '개');
+  }
+  function renderMode() {
+    var isPlaying = mode === 'playing';
+    var lobby = $('lobbyView'), gv = $('gameView'), rv = $('resultView');
+    if (lobby) lobby.hidden = mode !== 'lobby';
+    if (gv) gv.hidden = !isPlaying;
+    if (rv) rv.hidden = mode !== 'over';
+    document.body.classList.toggle('mode-playing', isPlaying);
+    document.body.classList.toggle('mode-lobby', mode === 'lobby');
+    document.body.classList.toggle('mode-over', mode === 'over');
+  }
+
+  /* ───────────── 스테이지 · 플레이어 ───────────── */
+  function clampPx(x) { var w = W || 343; return Math.max(PLAYER_HALF, Math.min(w - PLAYER_HALF, x)); }
+  function setPx(x) { px = clampPx(Number(x) || 0); if (player) player.style.left = px + 'px'; }
+  function resize() {
+    if (!stage) return;
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (w > 0) { W = w; H = h > 0 ? h : 520; }
+    if (!px) px = (W || 343) / 2;
+    setPx(px);
+  }
+  function playerTopY() { return H - PLAYER_BOTTOM - PLAYER_H; }
+  function stageX(e) { return e.clientX - stage.getBoundingClientRect().left; }
+
+  /* ───────────── 오브젝트 ───────────── */
+  function pop(x, y, txt, cls) {
+    if (!stage) return;
+    var pops = stage.querySelectorAll('.ic-pop');
+    if (pops.length >= 14) { try { pops[0].remove(); } catch (e) {} }
+    var d = document.createElement('div');
+    d.className = 'ic-pop' + (cls ? ' ' + cls : '');
+    d.textContent = txt;
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    stage.appendChild(d);
+    setTimeout(function () { try { d.remove(); } catch (e) {} }, 820);
+  }
+  function resetPops() {
+    if (!stage) return;
+    var pops = stage.querySelectorAll('.ic-pop');
+    for (var i = pops.length - 1; i >= 0; i--) { try { pops[i].remove(); } catch (e) {} }
+  }
+  function addScore(n, x, y, label, cls) {
+    score += n;
+    if (scoreEl) scoreEl.textContent = '점수 ' + score;
+    if (label) pop(x, y, label, cls);
+  }
+  function spawnIcicle(speed) {
+    if (!stage) return;
+    var el = document.createElement('div');
+    el.className = 'obj icicle';
+    var x = 24 + Math.random() * Math.max(1, W - 48);
+    el.style.left = x + 'px';
+    el.style.top = '30px';
+    stage.appendChild(el);
+    objs.push({ el: el, x: x, y: 30, vy: speed * (0.9 + Math.random() * 0.25), type: 'icicle', passed: false, hit: false });
+    spawns++;
+  }
+  function spawnFlake(speed) {
+    if (!stage) return;
+    var gold = Math.random() < GOLD_CHANCE;
+    var el = document.createElement('div');
+    el.className = 'obj ' + (gold ? 'gold' : 'flake');
+    el.textContent = gold ? '✨' : '❄️';
+    var x = 30 + Math.random() * Math.max(1, W - 60);
+    el.style.left = x + 'px';
+    el.style.top = '34px';
+    stage.appendChild(el);
+    objs.push({ el: el, x: x, y: 34, vy: speed * FLAKE_SPEED_MULT, type: gold ? 'gold' : 'flake' });
+    spawns++;
+  }
+  function removeObj(i) {
+    var o = objs[i]; if (!o) return;
+    try { o.el.remove(); } catch (e) {}
+    objs.splice(i, 1);
+  }
+  function clearObjs() {
+    for (var i = 0; i < objs.length; i++) { try { objs[i].el.remove(); } catch (e) {} }
+    objs = [];
+  }
+
+  /* ───────────── 핵심 스텝 (창작 규칙 그대로 + 교차검토 수정 반영) ───────────── */
+  function step(dt) {
+    if (!playing) return;
+    clock += dt;
+    var elapsed = clock / 1000;
+    var left = Math.max(0, DURATION - elapsed);
+    setTime(left);
+    if (keys['ArrowLeft']) setPx(px - dt * KEY_SPEED);
+    if (keys['ArrowRight']) setPx(px + dt * KEY_SPEED);
+    var p = phaseFor(elapsed);
+    spawnAcc += dt; flakeAcc += dt; survAcc += dt;
+    if (spawnEnabled) {
+      if (spawnAcc >= p.spawn) { spawnAcc = 0; spawnIcicle(p.speed); }
+      if (flakeAcc >= FLAKE_SPAWN_MS) { flakeAcc = 0; spawnFlake(p.speed); }
+    }
+    if (survAcc >= 1000) { survAcc -= 1000; addScore(SURVIVE_SCORE, px, H - 130, '+5'); }
+    var playerTop = playerTopY();
+    var invuln = clock < invulnUntil;
+    if (player) {
+      if (invuln) player.classList.add('invuln'); else player.classList.remove('invuln');
+    }
+    for (var i = objs.length - 1; i >= 0; i--) {
+      var o = objs[i];
+      o.y += o.vy * dt / 1000;
+      o.el.style.top = o.y + 'px';
+      var tipY = o.y + (o.type === 'icicle' ? ICICLE_H : FLAKE_H);
+      /* ① 몸통 구간 상시 충돌 체크 — 무적 중 정면 충돌도 o.hit=true 처리 */
+      if (o.type === 'icicle' && !o.hit && tipY >= playerTop + 14 && o.y <= playerTop + 54 && Math.abs(o.x - px) < PLAYER_HALF) {
+        o.hit = true;
+        if (clock >= invulnUntil) {
+          hearts--; hits++;
+          renderHearts();
+          invulnUntil = clock + INVULN_MS;
+          if (player) player.classList.add('invuln');
+          pop(px, playerTop - 10, '아야! -❤️', 'hit');
+          setMsg('아야! 하트 −1 · 1초 무적', 'hit');
+          sfx.hit(); vibrate(60);
+          if (hearts <= 0) { finish('hit'); return; }
+        }
+      }
+      /* ② 통과·아슬아슬 점수는 !passed && !hit && o.y > playerTop+58일 때만 */
+      if (o.type === 'icicle' && !o.passed && !o.hit && o.y > playerTop + 58) {
+        o.passed = true;
+        var dist = Math.abs(o.x - px);
+        if (dist >= PLAYER_HALF && dist < NEAR_BAND) {
+          nears++;
+          addScore(NEAR_SCORE, o.x, H - 90, '아슬! +25', 'near');
+          setMsg('아슬아슬! +25', 'near');
+          sfx.near(); vibrate(10);
+        } else {
+          passes++;
+          addScore(PASS_SCORE, o.x, H - 90, '+15');
+          setMsg('고드름 통과 +15', '');
+          sfx.pass();
+        }
+      }
+      if ((o.type === 'flake' || o.type === 'gold') && tipY >= playerTop && tipY <= playerTop + 70 && Math.abs(o.x - px) < FLAKE_HALF) {
+        if (o.type === 'gold') {
+          golds++;
+          addScore(GOLD_SCORE, o.x, playerTop - 14, '+40 ✨', 'gold');
+          setMsg('✨ 황금 눈송이! +40', 'gold');
+          sfx.gold(); vibrate([15, 25, 15]);
+        } else {
+          flakes++;
+          addScore(FLAKE_SCORE, o.x, playerTop - 14, '+20 ❄️', '');
+          setMsg('❄️ 눈송이 +20', '');
+          sfx.flake(); vibrate(10);
+        }
+        removeObj(i);
+        continue;
+      }
+      if (o.y > H) { removeObj(i); }
+    }
+    if (left <= 0) { finish('time'); return; }
+  }
+  function frame(ts) {
+    if (!playing) return;
+    if (!lastFrameTs) lastFrameTs = ts;
+    var dt = ts - lastFrameTs;
+    lastFrameTs = ts;
+    if (!(dt > 0)) dt = 16;
+    if (dt > 50) dt = 50;
+    step(dt);
+    if (playing) raf = requestAnimationFrame(frame);
+  }
+
+  /* ───────────── 게임 시작·종료 ───────────── */
+  function begin() {
+    if (mode === 'playing') return false;
+    cancelAnimationFrame(raf);
+    clearObjs(); resetPops();
+    mode = 'playing'; playing = true; finished = false;
+    clock = 0; score = 0; hearts = HEARTS_MAX; invulnUntil = 0;
+    passes = 0; nears = 0; flakes = 0; golds = 0; hits = 0; spawns = 0;
+    spawnAcc = SPAWN_START_ACC; flakeAcc = FLAKE_START_ACC; survAcc = 0;
+    keys = {}; dragging = false;
+    px = 0;
+    resultView = null;
+    if (player) player.classList.remove('invuln');
+    renderHearts();
+    if (scoreEl) scoreEl.textContent = '점수 0';
+    setTime(DURATION);
+    setMsg('드래그(또는 ←→)로 보기왕을 움직여 고드름을 피하세요!', '');
+    renderMode();
+    resize();
+    setPx(W / 2);
+    lastFrameTs = 0;
+    if (!MANUAL) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    try { PG.track('id_start', { source: 'button' }); } catch (e) {}
+    sfx.start(); ensureAudio();
+    try { window.scrollTo(0, 0); } catch (e) {}
+    return true;
+  }
+  function retry() {
+    if (mode !== 'over') return false;
+    return begin();
+  }
+  function toLobby() {
+    if (mode === 'lobby') return;
+    cancelAnimationFrame(raf);
+    clearObjs(); resetPops();
+    playing = false; finished = false;
+    mode = 'lobby';
+    renderMode(); renderBestBoard(); renderBestChip();
+    if (player) player.classList.remove('invuln');
+    setMsg('드래그로 보기왕을 움직여 고드름을 피하세요!', '');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function finish(reason) {
+    if (!playing) return;
+    playing = false; finished = true;
+    cancelAnimationFrame(raf);
+    clearObjs(); resetPops();
+    keys = {}; dragging = false;
+    if (player) player.classList.remove('invuln');
+    if (reason === 'time') setTime(0);
+    var aborted = reason === 'abort';
+    var saved = saveRunRecord();
+    var rec = saved.rec;
+    var g = gradeFor(score);
+    resultView = {
+      score: score, hearts: hearts, reason: reason, aborted: aborted,
+      passes: passes, nears: nears, flakes: flakes, golds: golds, hits: hits, spawns: spawns,
+      grade: g.name, gradeEmoji: g.emoji, gradeLine: g.line, gradeTier: g.tier,
+      newBest: saved.isNewBest, bestScore: rec.bestScore, prevBest: saved.prevBest,
+      plays: rec.plays, date: new Date().toISOString()
+    };
+    var why = reason === 'time' ? '30초 완주! ' : (reason === 'hit' ? '하트 소진! ' : '중도 종료 — ');
+    setMsg((saved.isNewBest ? '🎉 신기록! ' : '') + why + score + '점 · ' + g.emoji + ' ' + g.name, saved.isNewBest ? 'in' : (reason === 'hit' ? 'hit' : ''));
+    mode = 'over';
+    renderMode(); renderBestChip(); renderBestBoard();
+    fillResultUI(); drawResultCard();
+    if (reason === 'hit' || aborted) sfx.over(); else sfx.finish();
+    try { PG.track('id_finish', { score: score, nears: nears, flakes: flakes, golds: golds, hits: hits, hearts: hearts, grade: g.name, reason: reason }); } catch (e) {}
+    if (window.PlaygroundAuth && rec.bestScore > 0) {
+      try {
+        window.PlaygroundAuth.reportResult({
+          boardId: BOARD_ID, score: Math.max(0, Math.floor(rec.bestScore)),
+          meta: { nears: nears, flakes: flakes, golds: golds, grade: g.name, reason: reason },
+          revived: false
+        });
+      } catch (e) {}
+    }
+    try { $('resultView').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+  function giveUp() {
+    if (mode !== 'playing') return;
+    finish('abort');
+  }
+
+  function fillResultUI() {
+    var r = resultView; if (!r) return;
+    var badge = $('resGrade');
+    badge.textContent = r.aborted ? '🚪 중도 종료' : (r.gradeEmoji + ' ' + r.grade);
+    badge.classList.toggle('lose', r.aborted);
+    $('resScore').innerHTML = r.score + '<small>점</small>';
+    $('resNears').textContent = r.nears + '번';
+    $('resFlakes').textContent = r.flakes + '개';
+    $('resGolds').textContent = r.golds + '개';
+    $('resBestScore').textContent = r.bestScore + '점';
+    var rib = $('bestRibbon');
+    if (r.newBest) { rib.hidden = false; rib.textContent = '🏆 NEW BEST! 최고 ' + r.bestScore + '점'; }
+    else { rib.hidden = true; }
+    $('resNote').textContent = r.gradeLine + (r.aborted ? ' · 중도 종료' : '') +
+      ' · 아슬아슬 ' + r.nears + '번 · 눈송이 ' + r.flakes + '개(황금 ' + r.golds + '개)' +
+      ' · 남은 하트 ' + Math.max(0, r.hearts) + '/' + HEARTS_MAX +
+      (r.newBest ? ' · 내 최고 기록 경신! (이전 ' + r.prevBest + '점)' : ' · 내 최고 ' + r.bestScore + '점');
+  }
+
+  /* ───────────── 결과 카드 (1080×1350 PNG) ───────────── */
+  var CARD_FONT = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+  var EMOJI_FONT = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+  function rrPath(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+  function drawResultCard() {
+    var r = resultView; if (!r) return;
+    var cv = $('resultCanvas'); if (!cv) return;
+    var c = cv.getContext('2d'); if (!c) return;
+    var W2 = 1080, H2 = 1350;
+    c.clearRect(0, 0, W2, H2);
+    /* 겨울 하늘 배경 */
+    var bg = c.createLinearGradient(0, 0, 0, H2);
+    bg.addColorStop(0, '#061a33'); bg.addColorStop(0.5, '#124a80'); bg.addColorStop(1, '#0a1c33');
+    c.fillStyle = bg; c.fillRect(0, 0, W2, H2);
+    var rg = c.createRadialGradient(W2 * 0.85, H2 * 0.14, 10, W2 * 0.85, H2 * 0.14, 420);
+    rg.addColorStop(0, 'rgba(125,211,252,.42)'); rg.addColorStop(1, 'rgba(125,211,252,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, W2, H2);
+    var rg2 = c.createRadialGradient(W2 * 0.12, H2 * 0.86, 10, W2 * 0.12, H2 * 0.86, 460);
+    rg2.addColorStop(0, 'rgba(253,224,71,.22)'); rg2.addColorStop(1, 'rgba(253,224,71,0)');
+    c.fillStyle = rg2; c.fillRect(0, 0, W2, H2);
+    /* 눈송이 점 */
+    var snow = [[92, 210, 6], [208, 120, 4], [316, 250, 5], [742, 110, 5], [905, 232, 6], [988, 120, 4], [150, 470, 4], [952, 520, 5], [70, 720, 4], [1010, 760, 4], [180, 980, 5], [900, 1000, 4]];
+    c.fillStyle = 'rgba(255,255,255,.78)';
+    for (var s = 0; s < snow.length; s++) { c.beginPath(); c.arc(snow[s][0], snow[s][1], snow[s][2], 0, Math.PI * 2); c.fill(); }
+    /* 고드름 장식 (위쪽 삼각형) */
+    var icX = [120, 250, 820, 960];
+    for (var t = 0; t < icX.length; t++) {
+      c.fillStyle = 'rgba(143,211,247,.85)';
+      c.beginPath(); c.moveTo(icX[t] - 22, 40); c.lineTo(icX[t] + 22, 40); c.lineTo(icX[t], 150 + (t % 2) * 40); c.closePath(); c.fill();
+    }
+    /* 프레임 */
+    c.strokeStyle = 'rgba(125,211,252,.55)'; c.lineWidth = 4; rrPath(c, 26, 26, W2 - 52, H2 - 52, 44); c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    /* 헤더 */
+    c.fillStyle = '#a5f3fc'; c.font = '800 26px ' + CARD_FONT;
+    c.fillText('STEP·BY·STEP 놀이터 · 아케이드', W2 / 2, 100);
+    c.fillStyle = '#ffffff'; c.font = '900 54px ' + CARD_FONT;
+    c.fillText('🧊 보기왕 고드름 피하기', W2 / 2, 178);
+    /* 등급 배지 */
+    var gTxt = r.aborted ? '🚪 중도 종료' : (r.gradeEmoji + ' ' + r.grade);
+    c.font = '900 46px ' + CARD_FONT;
+    var gw = Math.min(920, c.measureText(gTxt).width + 96);
+    var ggd = c.createLinearGradient(W2 / 2 - gw / 2, 0, W2 / 2 + gw / 2, 0);
+    ggd.addColorStop(0, '#e0f2fe'); ggd.addColorStop(0.55, '#7dd3fc'); ggd.addColorStop(1, '#fde047');
+    c.fillStyle = ggd; rrPath(c, W2 / 2 - gw / 2, 214, gw, 84, 42); c.fill();
+    c.fillStyle = '#0b2440'; c.fillText(gTxt, W2 / 2, 273);
+    if (r.newBest) {
+      c.font = '900 30px ' + CARD_FONT;
+      var nw = c.measureText('🏆 NEW BEST!').width + 70;
+      c.fillStyle = '#34d399'; rrPath(c, W2 / 2 - nw / 2, 312, nw, 46, 23); c.fill();
+      c.fillStyle = '#052e16'; c.fillText('🏆 NEW BEST!', W2 / 2, 345);
+    }
+    /* 점수 */
+    c.fillStyle = '#fde047'; c.font = '900 176px ' + CARD_FONT;
+    c.fillText(String(r.score), W2 / 2, 556);
+    c.fillStyle = '#ffffff'; c.font = '900 40px ' + CARD_FONT;
+    c.fillText('점', W2 / 2, 608);
+    /* 요약 4칸 */
+    var st = [['아슬아슬', r.nears + '번'], ['눈송이', r.flakes + '개'], ['황금 눈송이', r.golds + '개'], ['최고 점수', r.bestScore + '점']];
+    var sw = (W2 - 120 - 3 * 14) / 4;
+    for (var k = 0; k < 4; k++) {
+      var sx = 60 + k * (sw + 14);
+      c.fillStyle = 'rgba(8,20,44,.6)'; rrPath(c, sx, 644, sw, 114, 22); c.fill();
+      c.strokeStyle = 'rgba(125,211,252,.55)'; c.lineWidth = 3; rrPath(c, sx, 644, sw, 114, 22); c.stroke();
+      c.fillStyle = '#fde047'; c.font = '900 42px ' + CARD_FONT; c.fillText(st[k][1], sx + sw / 2, 704);
+      c.fillStyle = '#d1fae5'; c.font = '800 23px ' + CARD_FONT; c.fillText(st[k][0], sx + sw / 2, 740);
+    }
+    /* 한마디 */
+    c.fillStyle = '#ffffff'; c.font = '900 32px ' + CARD_FONT;
+    c.fillText(r.gradeLine, W2 / 2, 822);
+    /* 미니 일러스트 (이모지 + 고드름) */
+    c.font = '84px ' + EMOJI_FONT; c.fillText('❄️', 300, 950); c.fillText('✨', 780, 928);
+    c.fillStyle = 'rgba(143,211,247,.92)';
+    c.beginPath(); c.moveTo(452, 852); c.lineTo(492, 852); c.lineTo(472, 946); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(590, 852); c.lineTo(630, 852); c.lineTo(610, 918); c.closePath(); c.fill();
+    c.font = '116px ' + EMOJI_FONT; c.fillText('⛄', 540, 1006);
+    /* URL·푸터 */
+    c.fillStyle = '#a5f3fc'; c.font = '800 26px ' + CARD_FONT;
+    c.fillText('stepbystep-sketch.github.io/playground/icicle-dodge.html', W2 / 2, 1104);
+    c.fillStyle = '#bbf7d0'; c.font = '800 24px ' + CARD_FONT;
+    c.fillText('무료 · 100% 무제한 · 설치 없음 · ' + new Date(r.date).toLocaleDateString('ko-KR'), W2 / 2, 1150);
+    /* 하단 배너 */
+    c.fillStyle = 'rgba(125,211,252,.16)'; rrPath(c, 76, 1196, W2 - 152, 86, 43); c.fill();
+    c.strokeStyle = 'rgba(125,211,252,.6)'; c.lineWidth = 3; rrPath(c, 76, 1196, W2 - 152, 86, 43); c.stroke();
+    c.fillStyle = '#ffffff'; c.font = '900 29px ' + CARD_FONT;
+    c.fillText('드래그로 고드름을 피하고 눈송이를 모아라! · 30초 아케이드', W2 / 2, 1250);
+  }
+
+  /* ───────────── 랭킹 모달 ───────────── */
+  var rankOpen = false;
+  function openRank() {
+    rankOpen = true;
+    var m = $('rankModal'); m.hidden = false; m.classList.add('open');
+    var ol = $('globalList');
+    if (window.PlaygroundAuth) window.PlaygroundAuth.renderLeaderboard(ol, BOARD_ID);
+    else ol.innerHTML = '<li class="rec-empty">커뮤니티 랭킹을 불러오지 못했어요 — 지금은 내 기기 기록만 표시돼요.</li>';
+  }
+  function closeRank() {
+    rankOpen = false;
+    var m = $('rankModal'); m.hidden = true; m.classList.remove('open');
+  }
+
+  /* ───────────── 이벤트 바인딩 ───────────── */
+  function bind() {
+    var startBtn = $('startBtn');
+    if (startBtn) startBtn.addEventListener('click', function () {
+      var now = Date.now();
+      if (now - lastStartAt < START_DEBOUNCE_MS) return;
+      lastStartAt = now;
+      begin();
+    });
+    var retryBtn = $('retryBtn');
+    if (retryBtn) retryBtn.addEventListener('click', function () {
+      var now = Date.now();
+      if (now - lastStartAt < START_DEBOUNCE_MS) return;
+      lastStartAt = now;
+      retry();
+    });
+    $('lobbyBtn').addEventListener('click', toLobby);
+    $('exitBtn').addEventListener('click', giveUp);
+    $('muteBtn').addEventListener('click', function () {
+      muted = !muted; save(MUTE_KEY, muted ? '1' : '0');
+      if (masterGain) masterGain.gain.value = muted ? 0 : 0.55;
+      renderMute();
+    });
+    /* 터치·마우스 드래그 — #player/.ground pointer-events:none + clientX-rect + setPointerCapture */
+    stage.addEventListener('pointerdown', function (e) {
+      if (!playing) return;
+      dragging = true;
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      setPx(stageX(e));
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (playing && dragging) setPx(stageX(e));
+    });
+    stage.addEventListener('pointerup', function () { dragging = false; });
+    stage.addEventListener('pointercancel', function () { dragging = false; });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        if (playing) e.preventDefault();
+        keys[e.key] = true;
+      }
+      if (e.key === 'Escape' && rankOpen) closeRank();
+    });
+    document.addEventListener('keyup', function (e) { keys[e.key] = false; });
+    window.addEventListener('blur', function () { keys = {}; dragging = false; });
+    window.addEventListener('resize', function () { resize(); });
+    $('saveCardBtn').addEventListener('click', function () {
+      if (!resultView) return;
+      var fname = 'icicle-dodge-' + resultView.score + '점-' + String(resultView.grade).replace(/\s+/g, '') + '.png';
+      try { PG.track('id_card_save', { method: 'download', score: resultView.score, grade: resultView.grade }); } catch (e) {}
+      PG.downloadCanvas($('resultCanvas'), fname).then(function (res) {
+        if (res && res.ok) PG.showToast('결과 카드 PNG(1080×1350)를 저장했어요!', 2200);
+      });
+    });
+    $('shareBtn').addEventListener('click', function () {
+      if (!resultView) return;
+      var fname = 'icicle-dodge-' + resultView.score + '점.png';
+      var text = '🧊 보기왕 고드름 피하기 — ' + resultView.score + '점 · ' + resultView.grade + ' (아슬아슬 ' + resultView.nears + '번·눈송이 ' + resultView.flakes + '개) ' + location.href.split('#')[0];
+      try { PG.track('id_card_save', { method: 'share', score: resultView.score, grade: resultView.grade }); } catch (e) {}
+      PG.shareResultCard($('resultCanvas'), { filename: fname, title: '보기왕 고드름 피하기', text: text, content: 'result_card' }).then(function (res) {
+        if (res && res.ok) PG.showToast(res.method === 'native' ? '공유 시트를 열었어요!' : '결과 카드를 저장하고 문구를 복사했어요!', 2200);
+      });
+    });
+    $('openRankBtn').addEventListener('click', openRank);
+    $('rankBtnResult').addEventListener('click', openRank);
+    $('closeRankBtn').addEventListener('click', closeRank);
+    $('rankModal').addEventListener('click', function (e) { if (e.target === $('rankModal')) closeRank(); });
+    window.addEventListener('beforeunload', function () { cancelAnimationFrame(raf); });
+    if (window.PlaygroundAuth && window.PlaygroundAuth.onRecordsMerged) {
+      window.PlaygroundAuth.onRecordsMerged(function () { renderBestChip(); renderBestBoard(); });
+    }
+  }
+
+  /* ───────────── 검증용 디버그 API ───────────── */
+  function objState() {
+    return objs.map(function (o) { return { x: Math.round(o.x * 10) / 10, y: Math.round(o.y * 10) / 10, vy: Math.round(o.vy * 10) / 10, type: o.type, passed: !!o.passed, hit: !!o.hit }; });
+  }
+  function snapshot() {
+    return {
+      mode: mode, manual: MANUAL, clock: clock, playing: playing, finished: finished,
+      time: timeEl ? timeEl.textContent : '',
+      scoreText: scoreEl ? scoreEl.textContent : '',
+      heartsText: heartsEl ? heartsEl.textContent : '',
+      msg: $('msg') ? $('msg').textContent : '', msgClass: $('msg') ? $('msg').className : '',
+      score: score, hearts: hearts, invulnUntil: invulnUntil, invulnActive: clock < invulnUntil,
+      passes: passes, nears: nears, flakes: flakes, golds: golds, hits: hits, spawns: spawns,
+      px: Math.round(px * 10) / 10, W: W, H: H, playerTop: playerTopY(),
+      playerLeft: player ? player.style.left : '', playerClass: player ? player.className : '',
+      objs: objState(), objCount: objs.length,
+      lobbyHidden: $('lobbyView') ? $('lobbyView').hidden : null,
+      gameHidden: $('gameView') ? $('gameView').hidden : null,
+      resultHidden: $('resultView') ? $('resultView').hidden : null,
+      bestChip: $('bestChip') ? $('bestChip').textContent : '',
+      bestText: $('best') ? $('best').textContent : '',
+      deviceBoard: readDeviceBoard(),
+      records: readGameRecord(),
+      result: resultView ? JSON.parse(JSON.stringify(resultView)) : null
+    };
+  }
+  function dbgAdvance(ms) {
+    var left = Number(ms) || 0;
+    while (left > 0) {
+      var d = Math.min(left, 10); left -= d;
+      step(d);
+      if (!playing) break;
+    }
+    return snapshot();
+  }
+  window.__icDebug = {
+    constants: {
+      APP_VERSION: APP_VERSION, RENDER: RENDER_TAG, GAME_KEY: GAME_KEY, BOARD_ID: BOARD_ID, REC_KEY: REC_KEY, BOARD_KEY: BOARD_KEY,
+      DURATION: DURATION, HEARTS_MAX: HEARTS_MAX, INVULN_MS: INVULN_MS, PHASES: JSON.parse(JSON.stringify(PHASES)),
+      FLAKE_SPAWN_MS: FLAKE_SPAWN_MS, FLAKE_SPEED_MULT: FLAKE_SPEED_MULT, GOLD_CHANCE: GOLD_CHANCE,
+      ICICLE_H: ICICLE_H, FLAKE_H: FLAKE_H, PLAYER_W: PLAYER_W, PLAYER_H: PLAYER_H, PLAYER_BOTTOM: PLAYER_BOTTOM,
+      PLAYER_HALF: PLAYER_HALF, NEAR_BAND: NEAR_BAND, FLAKE_HALF: FLAKE_HALF,
+      PASS_SCORE: PASS_SCORE, NEAR_SCORE: NEAR_SCORE, FLAKE_SCORE: FLAKE_SCORE, GOLD_SCORE: GOLD_SCORE, SURVIVE_SCORE: SURVIVE_SCORE,
+      KEY_SPEED: KEY_SPEED, START_DEBOUNCE_MS: START_DEBOUNCE_MS, GRADES: JSON.parse(JSON.stringify(GRADES))
+    },
+    snapshot: snapshot,
+    setManual: function (on) { MANUAL = !!on; return MANUAL; },
+    advance: dbgAdvance,
+    startGame: function () { begin(); return snapshot(); },
+    retry: function () { retry(); return snapshot(); },
+    toLobby: function () { toLobby(); return snapshot(); },
+    giveUp: function () { if (mode === 'playing') finish('abort'); return snapshot(); },
+    phaseFor: function (t) { return JSON.parse(JSON.stringify(phaseFor(Number(t) || 0))); },
+    gradeFor: function (n) { var g = gradeFor(Number(n) || 0); return { tier: g.tier, emoji: g.emoji, name: g.name, line: g.line }; },
+    setAuto: function (o) { if (o) { if ('spawn' in o) spawnEnabled = !!o.spawn; } return { spawn: spawnEnabled }; },
+    forceIcicle: function (x, y, vy) {
+      var el = document.createElement('div'); el.className = 'obj icicle';
+      var ox = clampPx(Number(x) || 0), oy = Number(y) || 0;
+      el.style.left = ox + 'px'; el.style.top = oy + 'px'; stage.appendChild(el);
+      objs.push({ el: el, x: ox, y: oy, vy: Number(vy) || 0, type: 'icicle', passed: false, hit: false });
+      return snapshot();
+    },
+    forceFlake: function (x, y, vy, gold) {
+      var el = document.createElement('div'); el.className = 'obj ' + (gold ? 'gold' : 'flake');
+      el.textContent = gold ? '✨' : '❄️';
+      var ox = clampPx(Number(x) || 0), oy = Number(y) || 0;
+      el.style.left = ox + 'px'; el.style.top = oy + 'px'; stage.appendChild(el);
+      objs.push({ el: el, x: ox, y: oy, vy: Number(vy) || 0, type: gold ? 'gold' : 'flake' });
+      return snapshot();
+    },
+    setPx: function (x) { setPx(Number(x) || 0); return snapshot(); },
+    getPx: function () { return px; },
+    getObjs: objState,
+    clearObjs: function () { clearObjs(); return snapshot(); },
+    setHearts: function (n) { hearts = Math.max(0, Math.min(HEARTS_MAX, Math.floor(Number(n) || 0))); renderHearts(); return snapshot(); },
+    getRecords: function () { return readGameRecord(); },
+    getDeviceBoard: readDeviceBoard,
+    resetRecords: resetRecords,
+    resultCardDataURL: function () { return $('resultCanvas').toDataURL('image/png'); },
+    openRank: openRank,
+    closeRank: closeRank,
+    kstDate: kstDate
+  };
+
+  /* ───────────── 초기화 ───────────── */
+  (function initModuleEnter() {
+    try {
+      var raw = sessionStorage.getItem('pg_pending_module_enter');
+      if (raw) {
+        sessionStorage.removeItem('pg_pending_module_enter');
+        var pending = JSON.parse(raw);
+        if (pending && pending.module === 'icicle_dodge' && pending.t && (Date.now() - pending.t) < 15000) {
+          PG.track('module_enter', { module: 'icicle_dodge', source: pending.source || 'hub' });
+        }
+      }
+    } catch (e) {}
+  })();
+
+  document.body.setAttribute('data-ad-mode', PG.config.adMode);
+  bind();
+  var yEl = $('year'); if (yEl) yEl.textContent = String(new Date().getFullYear());
+  renderMute();
+  renderBestChip();
+  renderBestBoard();
+  renderHearts();
+  renderMode();
+})();
+</script>
+
+<section class="guide" aria-label="보기왕 고드름 피하기 소개와 공략"><style>.guide{max-width:760px;margin:32px auto;padding:20px;line-height:1.75;font-size:16px}.guide h2{font-size:22px;margin:0 0 10px}.guide h3{font-size:17px;margin:18px 0 6px}.guide ul{padding-left:20px}.guide nav{margin-top:20px;font-size:14px}.guide a{color:inherit;text-decoration:underline}</style><h2>보기왕 고드름 피하기 소개</h2><p>겨울 처마에서 떨어지는 고드름을 30초 동안 피하는 아케이드 게임입니다. 화면을 좌우로 드래그해 보기왕을 움직이며, 고드름을 피하고 하늘에서 내려오는 눈송이를 모으면 점수가 쌓입니다. 하트는 3개, 맞으면 1초 동안 무적이라 한 번의 실수로 끝나지 않지만 하트가 다 닳으면 바로 종료됩니다.</p><h3>플레이 방법</h3><p>게임 화면을 손가락으로 드래그하면 보기왕이 그 위치로 따라옵니다. 키보드의 ←→ 키로도 움직일 수 있습니다. 고드름이 바닥까지 지나가면 +15점, 바로 옆으로 아슬아슬하게 피하면 +25점, ❄️ 눈송이 +20점, ✨ 황금 눈송이 +40점, 1초 버틸 때마다 +5점입니다. 고드름에 맞으면 하트가 하나 줄고 1초 동안 무적이 됩니다.</p><h3>공략 팁</h3><ul><li>고드름을 아슬아슬하게 옆으로 피하면 통과(+15점)보다 10점 많은 +25점이라, 욕심내지 않고 한 칸 옆을 스치는 게 이득입니다.</li><li>눈송이는 고드름보다 느리게 내려와요. 눈송이를 받으러 가다가 고드름과 겹치지 않게, 먼저 내려오는 고드름의 위치를 보고 움직이세요.</li><li>0~10초는 천천히 시작해 10초마다 고드름이 빨라지고 자주 떨어집니다. 후반에는 욕심보다 안전하게 중앙 근처를 지키는 편이 점수에 좋습니다.</li></ul><p>이 게임은 설치 없이 브라우저에서 바로 실행되며, 기록은 기기와 리더보드에 저장됩니다. 다른 게임도 <a href="./">놀이터 허브</a>에서 골라 즐길 수 있고, <a href="guide-bogeyking.html">보기왕 시리즈 소개</a>와 <a href="guide-winter.html">겨울 미니게임 모음</a>에서 배경 이야기를 읽을 수 있습니다.</p><nav>함께 즐기기: <a href="snow-rabbit.html">보기왕 눈토끼 잡기</a> · <a href="hotpack-catch.html">보기왕 핫팩 캐치</a> · <a href="newyear-bell.html">보기왕 새해 종 치기</a> · <a href="yut-race.html">보기왕 윷 대결</a> · <a href="bomb-timer.html">폭탄 돌리기 타이머</a></nav></section>
+</body>
+</html>

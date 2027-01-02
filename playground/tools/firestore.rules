@@ -23,6 +23,7 @@ rules_version = '2';
 //             | snow_rabbit                  (2026-12-30 Day8 · 단일 보드 · value = 최고 점수)
 //             | newyear_bell                 (2026-12-31 Day9 · 단일 보드 · value = 최고 점수)
 //             | yut_race                     (2027-01-01 Day10 · 단일 보드 · value = 누적 승수)
+//             | icicle_dodge                 (2027-01-02 Day11 · 단일 보드 · value = 최고 점수)
 //             | tail_cut_snake_{battle|sprint}
 //             | neon_ladder
 //     metric  = 'score' (높을수록 상위) | 'absDiffMs' (낮을수록 상위) | 'plays' (높을수록 상위)
@@ -65,6 +66,7 @@ service cloud.firestore {
         || b == 'snow_rabbit'
         || b == 'newyear_bell'
         || b == 'yut_race'
+        || b == 'icicle_dodge'
         || b.matches('^tail_cut_snake_(battle|sprint)$');
     }
     function isLadderBoard(b) {
@@ -88,6 +90,7 @@ service cloud.firestore {
       // snow_rabbit: 최고 점수(30초 눈토끼 잡기) 100,000(score 상한과 동일)
       // newyear_bell: 최고 점수(30초 새해 종 치기) 100,000(score 상한과 동일)
       // yut_race: 누적 승수(20칸 윷 대결) 100,000(score 상한과 동일)
+      // icicle_dodge: 최고 점수(30초 고드름 피하기) 100,000(score 상한과 동일)
       return b.matches('^classic_snake_') ? 20000 : (isStopwatchBoard(b) ? 120000 : 100000);
     }
 
